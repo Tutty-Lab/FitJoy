@@ -75,12 +75,15 @@ export function bonusFor(day: number): BonusExercise | undefined {
   return assigned ?? shuffled[(blockStart - 1) / 3]
 }
 
-// Until the customer delivers per-day affirmations, show a default so there is always a sentence to speak.
-export const affirmationFor = (day: number) => (lang === 'de' && dayStory(day)?.affirmation) || dayContent(day).affirmation || L('Ich stehe sicher. Mein Gleichgewicht wird jeden Tag stärker.', 'Tôi đứng vững. Sự thăng bằng của tôi mỗi ngày một mạnh hơn.')
-
 // ---- User-facing, language-aware views (admin keeps working on the German originals above) ----
-type ViDay = { begruessung: string; bonusImpuls: string; phase: string }
+type ViDay = { begruessung: string; bonusImpuls: string; phase: string; affirmation?: string }
 const viDays = contentVi.tage as ViDay[]
+
+// Per-day affirmation: German from the companion story, Vietnamese from the vi content file; fall back to a default.
+export const affirmationFor = (day: number) => (lang === 'vi'
+  ? viDays[clampDay(day) - 1]?.affirmation || dayContent(day).affirmation
+  : dayStory(day)?.affirmation || dayContent(day).affirmation)
+  || L('Ich stehe sicher. Mein Gleichgewicht wird jeden Tag stärker.', 'Tôi đứng vững. Sự thăng bằng của tôi mỗi ngày một mạnh hơn.')
 const viBonus = contentVi.bonusUebungen as Record<string, { titel: string; anleitung: string }>
 
 export const localDay = (day: number): ProgramDay => (lang === 'vi' ? { ...dayContent(day), ...viDays[clampDay(day) - 1], ...pickText(readOverrides()[clampDay(day)]) } : dayContent(day))
