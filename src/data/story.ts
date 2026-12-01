@@ -3,6 +3,7 @@ import { storyScenes } from './storyScenes'
 export { chapterFor, storyChapters } from './storyChapters'
 import { storyMid } from './storyMid'
 import { storyEnd } from './storyEnd'
+import { companionBeat, companionTitle } from './companionStory'
 export type Copy = { de: string; vi: string }
 export type Region = { id: 'harbor' | 'forest' | 'lighthouse'; start: number; end: number; name: Copy; mission: Copy }
 export const regions: Region[] = [
@@ -52,8 +53,15 @@ export function earnedEpisodes(completed: number[]) {
 // One story beat per session, so every practice moves the day's story on:
 // 1 = the day's scene, 2 = Vestibu brings the discovery home, 3 = the day closes with what comes next.
 export function storyBeat(day: number, session: number): Copy {
+  const companion = companionBeat(day, session)
+  if (companion) return companion
   const e = episodeFor(day)
   if (session <= 1) return e.before
   if (session === 2) return storyMid[day] ?? e.before
   return storyEnd[day] ?? e.after
+}
+
+// Day title: customer companion title when available, otherwise the harbor episode title.
+export function dayTitle(day: number): Copy {
+  return companionTitle(day) ?? episodeFor(day).title
 }

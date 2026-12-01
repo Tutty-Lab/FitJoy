@@ -11,7 +11,7 @@ import { completeLesson, sessionsDone, useCompleted } from '../../lib/progress'
 import { affirmationFor, baseText, baseVideo, bonusesUpTo, categoryLabel, PRACTICE_SECONDS, PROGRAM_DAYS, SESSIONS_PER_DAY, type BonusExercise } from '../../data/program'
 import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlayer'
 import { loadProfile, saveProfile } from '../../lib/profile'
-import { episodeFor, regionFor, storyBeat } from '../../data/story'
+import { dayTitle, episodeFor, regionFor, storyBeat } from '../../data/story'
 import { type Who } from '../../data/storyDialog'
 import { Flame, Gem, ChevronDown } from 'lucide-react'
 import poster from '../../assets/home/vestibu-welcome.png'
@@ -213,7 +213,7 @@ export default function WorkoutDetail() {
     {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
       {intro_ === 0 && <>
         <div className="story-scene" style={{ backgroundImage: `url(${sceneUrl})` }}>
-          <span className="story-scene-title">{L(episode.title.de, episode.title.vi)}</span>
+          <span className="story-scene-title">{L(dayTitle(day).de, dayTitle(day).vi)}</span>
         </div>
         <div className="flex items-start gap-2"><Vestibu mood="wave" className="w-16 shrink-0" /><div className="chat flex-1" aria-live="polite" ref={chatEnd}>
           {chat.map((m, i) => <p key={i} style={{ animationDelay: `${i * 0.35}s` }} className={`chat-line ${m.me ? 'me' : ''} ${m.who === 'p' ? 'pip' : ''}`}>{m.who === 'p' && <img src="/map/seagull.webp" alt="Pip" className="chat-pip" />}{m.text}</p>)}
