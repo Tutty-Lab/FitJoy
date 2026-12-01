@@ -488,6 +488,246 @@ export const companionStory: Record<number, CompanionDay> = {
       c('Das Gehirn verknüpft Sehen, Gleichgewicht und Tiefensensibilität zur räumlichen Orientierung. „Sammelst du auch solche Funde? Was hat dir zuletzt geholfen, dich zurechtzufinden?“', 'Não nối thị giác, thăng bằng và cảm nhận sâu thành khả năng định hướng. "Bạn cũng đang góp nhặt những phát hiện như thế chứ? Điều gì vừa giúp bạn định hướng?"'),
     ],
   },
+  61: {
+    title: c('Dein eigener Fund', 'Phát hiện của chính bạn'),
+    beats: [
+      c('Du stehst vom Küchentisch auf und bemerkst, wie sich dein Gewicht auf die Füße verlagert.', 'Bạn đứng dậy khỏi bàn bếp và nhận ra trọng tâm dồn lên bàn chân.'),
+      c('Seit Vestibu dich nach deinen eigenen Beobachtungen gefragt hat, fallen dir solche Wechsel häufiger auf.', 'Từ khi Vestibu hỏi về quan sát của riêng bạn, những chuyển đổi như thế đập vào mắt bạn thường hơn.'),
+      c('Du nennst als Erstes den Druck unter den Füßen, und Vestibu trägt deinen Fund in die freie Zeile ein.', 'Bạn nêu trước tiên: áp lực dưới bàn chân, và Vestibu ghi phát hiện của bạn vào dòng để trống.'),
+    ],
+  },
+  62: {
+    title: c('Wo es langsamer wird', 'Chỗ chậm lại'),
+    beats: [
+      c('Du ziehst beim Telefonieren mit der Hand eine kleine Spirale in die Luft.', 'Vừa nói điện thoại, bạn vừa vẽ một vòng xoắn nhỏ trong không khí bằng tay.'),
+      c('Dabei merkst du, wie leicht der Anfang ist und wo die Bewegung langsamer wird.', 'Bạn thấy đoạn mở đầu nhẹ nhàng thế nào và chỗ nào chuyển động chậm lại.'),
+      c('Du ergänzt selbst Vestibus Notiz über das Bewegungstempo.', 'Chính bạn bổ sung vào ghi chú của Vestibu về nhịp chuyển động.'),
+    ],
+  },
+  63: {
+    title: c('Der Arm hilft mit', 'Cánh tay đỡ cùng'),
+    beats: [
+      c('Vestibu legt am Küstenweg eine Hand auf das Holzgeländer und schaut hinaus.', 'Trên lối ven biển, Vestibu đặt tay lên lan can gỗ và nhìn ra xa.'),
+      c('Beim Abstützen des Arms bemerkt er, wie sich der Druck unter seinen Füßen verändert.', 'Khi tì cánh tay, cậu nhận ra áp lực dưới bàn chân đổi khác.'),
+      c('Der Arm übernimmt Gewicht, und die Fußsohlen melden die Entlastung, damit der Stand stabil bleibt. „Beobachtest du so etwas auch schon?“', 'Cánh tay gánh bớt trọng lượng, và lòng bàn chân báo sự nhẹ đi để thế đứng vẫn vững. "Bạn cũng để ý điều này rồi chứ?"'),
+    ],
+  },
+  64: {
+    title: c('Kante und Kontakt', 'Mép bậc và cái chạm'),
+    beats: [
+      c('Du setzt am Treppenabsatz einen Fuß auf die nächste Stufe.', 'Ở chiếu nghỉ cầu thang, bạn đặt một chân lên bậc kế tiếp.'),
+      c('Dein Blick hatte die Höhe schon erfasst, die Fußsohle meldet den Kontakt erst jetzt.', 'Mắt bạn đã ước lượng độ cao từ trước, lòng bàn chân giờ mới báo cái chạm.'),
+      c('Vestibu möchte morgen darauf achten, wann ein Kontakt wieder aufhört.', 'Vestibu muốn ngày mai để ý xem khi nào một cái chạm kết thúc.'),
+    ],
+  },
+  65: {
+    title: c('Halten und loslassen', 'Nắm và buông'),
+    beats: [
+      c('Du öffnest die Finger, nachdem du eine Weile den Schlüssel festgehalten hast.', 'Bạn xòe ngón tay ra sau một lúc nắm chặt chìa khóa.'),
+      c('Erst jetzt merkst du, dass du noch genauso fest zupackst wie vor der Haustür.', 'Giờ bạn mới thấy mình vẫn siết chặt y như lúc ở trước cửa.'),
+      c('An den Fingern merkst du, wann du festhältst und wann du freigibst.', 'Ở ngón tay, bạn nhận ra khi nào mình nắm và khi nào buông.'),
+    ],
+  },
+  66: {
+    title: c('Ein Blick nach hinten', 'Liếc ra sau'),
+    beats: [
+      c('Du siehst dich im Flur um, bevor du einen Schritt zurücktrittst, um die Tür zu öffnen.', 'Bạn nhìn quanh hành lang trước khi lùi một bước để mở cửa.'),
+      c('Während du Platz machst, siehst du die Kante hinter dir schon wieder nicht.', 'Trong lúc nhường chỗ, bạn lại không còn thấy mép phía sau mình.'),
+      c('Du ergänzt, dass ein Blick nach hinten dir schon vor dem nächsten Schritt einen Hinweis geben kann.', 'Bạn ghi thêm: một cái liếc ra sau có thể cho gợi ý ngay trước bước kế tiếp.'),
+    ],
+  },
+  67: {
+    title: c('Die höhere Stufe', 'Bậc cao hơn'),
+    beats: [
+      c('Auf der Holztreppe ist eine Stufe höher als die davor. Vestibu sieht die Kante und unterbricht den Schwung für einen Moment.', 'Trên cầu thang gỗ, một bậc cao hơn bậc trước. Vestibu thấy mép và khựng nhịp một thoáng.'),
+      c('Er hebt den Fuß höher und setzt ihn sicher auf; beim Aufsetzen merkt er, dass die ganze Sohle Platz hat.', 'Cậu nhấc chân cao hơn và đặt xuống thật vững; khi đặt, cậu thấy cả bàn chân có chỗ.'),
+      c('Deine Augen erkennen die veränderte Stufenhöhe vor dem Schritt, das Gehirn passt die Beinbewegung an, und die Füße bestätigen den sicheren Stand.', 'Mắt bạn nhận ra bậc đổi độ cao trước khi bước, não chỉnh động tác chân, và bàn chân xác nhận thế đứng vững.'),
+    ],
+  },
+  68: {
+    title: c('Blick hin und zurück', 'Nhìn đi rồi về'),
+    beats: [
+      c('Du liest eine Nachricht und schaust dann zur Uhr am anderen Ende des Zimmers.', 'Bạn đọc một tin nhắn rồi nhìn đồng hồ ở cuối phòng.'),
+      c('Als dein Blick zurückkehrt, findest du die Zeile wieder.', 'Khi ánh nhìn quay lại, bạn tìm thấy đúng dòng.'),
+      c('Vestibu heftet deinen Blickwechsel an die allererste Notiz über die Drehung in der Küche – den vertrauten Ablauf hast du diesmal selbst erkannt.', 'Vestibu ghim cú đổi hướng nhìn vào ghi chú đầu tiên về cú xoay trong bếp – chuỗi quen thuộc lần này chính bạn nhận ra.'),
+    ],
+  },
+  69: {
+    title: c('Finger zählen', 'Đếm ngón tay'),
+    beats: [
+      c('Du zählst beim Einräumen an den Fingern ab, was noch fehlt.', 'Khi xếp đồ, bạn đếm trên ngón tay xem còn thiếu gì.'),
+      c('Auch ohne hinzuschauen findest du den nächsten Finger.', 'Không cần nhìn, bạn vẫn tìm đúng ngón tiếp theo.'),
+      c('Auf dem Schlüsselzettel ergänzt du, dass du deine Finger auch beim Abzählen gut auseinanderhalten kannst.', 'Trên mẩu "chìa khóa", bạn ghi thêm: lúc đếm bạn vẫn phân biệt rõ từng ngón.'),
+    ],
+  },
+  70: {
+    title: c('Wie Bewegung endet', 'Khi chuyển động dừng'),
+    beats: [
+      c('Vestibu steht an der offenen Tür, während sich draußen das Meer bewegt.', 'Vestibu đứng ở cửa mở, ngoài kia biển đang động.'),
+      c('Ihm fiel der letzte Augenblick des Gehens auf, als seine Bewegung langsamer wurde und die Muskelspannung sanft heruntergesteuert wurde.', 'Cậu để ý khoảnh khắc cuối của bước đi, khi chuyển động chậm lại và lực cơ được hạ xuống thật êm.'),
+      c('Jetzt hat er einen Fund darüber, wie Bewegung endet: „Auch Abbremsen hat einen Verlauf.“', 'Giờ cậu có một phát hiện về cách chuyển động kết thúc: "Phanh lại cũng có diễn tiến của nó."'),
+    ],
+  },
+  71: {
+    title: c('Kante und Halt', 'Mép bậc và chỗ vịn'),
+    beats: [
+      c('Du streifst mit der Fußspitze die Kante der ersten Stufe und legst eine Hand ans Geländer.', 'Bạn chạm mũi chân vào mép bậc đầu và đặt một tay lên lan can.'),
+      c('Vestibu sieht, dass der Blick die Kante erfasst und deine Hand zugleich festen Kontakt hat.', 'Vestibu thấy mắt nắm được mép bậc còn tay thì có chỗ bám chắc cùng lúc.'),
+      c('Diesmal sind dir zwei Dinge klar: wo die Stufe beginnt und wo du bei Bedarf Halt findest.', 'Lần này bạn rõ hai điều: bậc bắt đầu ở đâu và chỗ vịn khi cần.'),
+    ],
+  },
+  72: {
+    title: c('Vor dem Schritt', 'Trước khi bước'),
+    beats: [
+      c('Du schaust an der Tür nach rechts und links, bevor du auf den Gehweg trittst.', 'Ở cửa, bạn nhìn phải rồi trái trước khi bước ra vỉa hè.'),
+      c('Dir fällt auf, dass du dir genau den Moment genommen hast, den du brauchtest.', 'Bạn nhận ra mình đã dành đúng khoảnh khắc mình cần.'),
+      c('Inzwischen entscheidest du selbst, wann ein Blick zur Seite sinnvoll ist, und Vestibu findet die Stelle auf dem alten Zettel über Eile.', 'Giờ chính bạn quyết khi nào nên liếc sang bên, và Vestibu tìm lại chỗ ấy trên mẩu "vội" ngày xưa.'),
+    ],
+  },
+  73: {
+    title: c('Pendeln mit Arm', 'Đung đưa kèm tay'),
+    beats: [
+      c('Du streckst einen Arm zur Seite, um eine Tür offen zu halten, und dein Gewicht wandert ein wenig mit.', 'Bạn duỗi một tay sang bên để giữ cửa, và trọng tâm dịch theo một chút.'),
+      c('Vestibu erkennt darin das vertraute Pendeln aus der Küche mit einem zusätzlichen Mitspieler.', 'Vestibu nhận ra ở đó cái "đung đưa" quen thuộc từ bếp, thêm một người chơi mới.'),
+      c('Vestibu notiert am Rand, was dein ausgestreckter Arm daran verändert.', 'Vestibu ghi bên lề: cánh tay duỗi đã làm thay đổi điều gì.'),
+    ],
+  },
+  74: {
+    title: c('Eine Stufe höher', 'Lên một bậc'),
+    beats: [
+      c('Beim Hochgreifen zur Laterne legt Vestibu den Kopf in den Nacken und neigt sich nach hinten.', 'Khi với lên treo đèn, Vestibu ngả đầu ra sau rồi nghiêng cả người về phía sau.'),
+      c('Er steigt eine Stufe höher, hebt den Arm und bleibt dabei aufrecht; die Füße liegen flach auf.', 'Cậu bước lên một bậc, nâng tay mà vẫn giữ thẳng người; hai bàn chân đặt bằng phẳng.'),
+      c('Starkes Zurücklehnen verschiebt den Schwerpunkt nach hinten; auf der höheren Stufe melden Tiefensensibilität und Fußsohlen wieder einen stabilen Stand in der Körpermitte.', 'Ngả nhiều ra sau đẩy trọng tâm ra phía sau; đứng trên bậc cao hơn, cảm nhận sâu và bàn chân lại báo một thế đứng vững ở giữa người.'),
+    ],
+  },
+  75: {
+    title: c('Antwort oben', 'Trả lời khi lên tới'),
+    beats: [
+      c('Auf der Treppe hörst du jemanden deinen Namen sagen und wartest mit der Antwort, bis du oben bist.', 'Trên cầu thang, bạn nghe ai đó gọi tên và nán lại chưa trả lời cho tới khi lên tới nơi.'),
+      c('Dort drehst du dich um und fragst, was gesagt wurde.', 'Lên tới nơi, bạn quay lại và hỏi vừa nãy nói gì.'),
+      c('Dir ist aufgefallen, dass du den Moment deiner Antwort selbst wählen kannst.', 'Bạn nhận ra mình có thể tự chọn thời điểm để trả lời.'),
+    ],
+  },
+  76: {
+    title: c('Ein Bogen am Fenster', 'Vòng cung bên cửa sổ'),
+    beats: [
+      c('Dein Blick folgt einer Fliege in einem Bogen am Küchenfenster und kehrt zum Rahmen zurück.', 'Ánh nhìn bạn theo một con ruồi vẽ vòng cung ở cửa sổ bếp rồi về lại khung cửa.'),
+      c('Vestibu erkennt die vertraute Abfolge, obwohl sich die Spur diesmal krümmt.', 'Vestibu nhận ra chuỗi quen thuộc, dù dấu vết lần này cong.'),
+      c('Beim Fensterrahmen erkennst du selbst, woran dein Blick nach dem Bogen wieder anknüpft.', 'Ở khung cửa, chính bạn nhận ra ánh nhìn bám lại vào đâu sau vòng cung.'),
+    ],
+  },
+  77: {
+    title: c('Ein stimmiges Bild', 'Một bức tranh trọn vẹn'),
+    beats: [
+      c('Vestibu blättert im Sammelbuch und findet eine Seite mit Platz.', 'Vestibu lật cuốn sổ sưu tầm và tìm thấy một trang còn chỗ.'),
+      c('Er zeichnet einen Fuß und einen angewinkelten Arm, weil er beim Sitzen beides zugleich bemerkt hat: den Boden unter den Füßen und die Hand am Blatt.', 'Cậu vẽ một bàn chân và một cánh tay gập, vì khi ngồi cậu cảm cả hai cùng lúc: sàn dưới chân và bàn tay trên trang giấy.'),
+      c('Dein Gehirn bündelt Berührungs- und Druckreize von verschiedenen Körperstellen zu einem stimmigen Bild deiner Körperhaltung.', 'Não bạn gộp các tín hiệu chạm và ép từ nhiều nơi trên cơ thể thành một bức tranh thống nhất về tư thế.'),
+    ],
+  },
+  78: {
+    title: c('Die ungewohnte Hand', 'Tay không thuận'),
+    beats: [
+      c('Du greifst mit der ungewohnten Hand zur Tasse, weil die andere schon etwas hält.', 'Bạn với lấy cốc bằng tay không thuận vì tay kia đang cầm thứ khác.'),
+      c('Der Griff dauert einen Augenblick länger, und du nimmst dir diesen Augenblick.', 'Động tác cầm lâu hơn một nhịp, và bạn cho mình đúng nhịp ấy.'),
+      c('Du erkennst dieselbe kleine Verzögerung wie bei den verschränkten Händen.', 'Bạn nhận ra cùng độ trễ nhỏ như lúc đan tay.'),
+    ],
+  },
+  79: {
+    title: c('Richtung oder Ablenkung', 'Hướng hay xao nhãng'),
+    beats: [
+      c('Du gehst neben einer Fuge entlang und siehst, wie sie dir die Richtung zeigt.', 'Bạn đi dọc theo một đường ron và thấy nó chỉ hướng cho mình.'),
+      c('Als das Telefon klingelt, lässt du es bis zur Tür klingeln.', 'Khi điện thoại reo, bạn cứ để nó reo cho tới khi ra tới cửa.'),
+      c('Die Fuge liefert eine Richtung, das Klingeln eine mögliche Ablenkung – du entscheidest, was du gerade brauchst.', 'Đường ron cho một hướng, tiếng chuông cho một xao nhãng khả dĩ – bạn quyết điều nào mình đang cần.'),
+    ],
+  },
+  80: {
+    title: c('Weg vom Bildschirm', 'Rời màn hình'),
+    beats: [
+      c('Beim Arbeiten hebst du den Blick vom Bildschirm und bemerkst, wie nahe du davor sitzt.', 'Khi làm việc, bạn ngẩng khỏi màn hình và nhận ra mình ngồi gần đến thế nào.'),
+      c('Du lehnst dich ein Stück zurück und schaust in den Raum.', 'Bạn ngả ra sau một chút và nhìn vào không gian.'),
+      c('Auch ohne seinen Zettel findest du einen weiter entfernten Punkt, an dem dein Blick einen Moment bleiben kann.', 'Không cần mẩu giấy của cậu, bạn tự tìm một điểm xa hơn để ánh nhìn dừng lại một lát.'),
+    ],
+  },
+  81: {
+    title: c('Zwei Hände am Bild', 'Hai tay bên bức tranh'),
+    beats: [
+      c('An der Bilderwand rutscht eine Ecke des Hafenbilds nach unten.', 'Trên tường tranh, một góc bức tranh bến cảng tụt xuống.'),
+      c('Vestibu hält sie mit links fest und richtet mit rechts die obere Kante aus; sobald sie sich bewegt, muss die linke Hand ein wenig nachgeben.', 'Vestibu giữ bằng tay trái và chỉnh cạnh trên bằng tay phải; hễ cạnh trên động, tay trái phải nhường một chút.'),
+      c('Während die Augen die Ausrichtung prüfen, tauschen beide Hände über Druck- und Bewegungssensoren laufend Signale aus.', 'Trong khi mắt kiểm tra độ cân, hai tay liên tục trao tín hiệu qua cảm biến ép và chuyển động.'),
+    ],
+  },
+  82: {
+    title: c('Nur die Richtung', 'Chỉ cần hướng'),
+    beats: [
+      c('Du sitzt zu Hause und hörst ein Geräusch aus dem Treppenhaus.', 'Bạn ngồi ở nhà và nghe một tiếng động từ cầu thang.'),
+      c('Diesmal reicht dir die Richtung, und du bleibst bei dem, was du gerade tust.', 'Lần này chỉ cần hướng là đủ, và bạn vẫn tiếp tục việc đang làm.'),
+      c('Damals ging es nur darum, wo das Geräusch herkam – heute entscheidest du, ob es überhaupt wichtig ist.', 'Ngày xưa chỉ là tiếng động từ đâu – nay bạn quyết nó có quan trọng hay không.'),
+    ],
+  },
+  83: {
+    title: c('Reihenfolge egal', 'Thứ tự nào cũng được'),
+    beats: [
+      c('Du räumst nacheinander Tasse, Löffel, Glas und Teller weg.', 'Bạn dọn lần lượt cốc, thìa, ly và đĩa.'),
+      c('Als die Reihenfolge durcheinandergerät, stellst du das Glas eben zuerst ab.', 'Khi thứ tự đảo lộn, bạn cứ đặt cái ly xuống trước.'),
+      c('Vestibu schreibt diese beiden Beobachtungen einmal in dieselbe Zeile.', 'Vestibu viết cả hai quan sát ấy vào cùng một dòng.'),
+    ],
+  },
+  84: {
+    title: c('Das Ziel im Gehen', 'Mục tiêu khi đang đi'),
+    beats: [
+      c('Vestibu blättert im Sammelbuch, durchs Fenster sieht man den Leuchtturm.', 'Vestibu lật cuốn sổ, qua cửa sổ thấy ngọn hải đăng.'),
+      c('Ihm fällt ein neuer Fund auf: Der Türgriff war für einen Moment auch so ein fester Punkt, den er schon sah, als seine Füße noch Schritte machten.', 'Cậu nhận ra một phát hiện mới: tay nắm cửa cũng từng là một điểm tựa, mà cậu đã thấy khi chân còn đang bước.'),
+      c('„Die Augen erfassen das Ziel während der Bewegung, das Gehirn berechnet Position und Entfernung, und die Hand findet den Griff im Gehen.“', '"Mắt bắt lấy mục tiêu ngay trong khi di chuyển, não tính vị trí và khoảng cách, và tay tìm trúng nắm cửa khi đang đi."'),
+    ],
+  },
+  85: {
+    title: c('Hand hält, Fuß richtet', 'Tay giữ, chân chỉnh'),
+    beats: [
+      c('Du greifst nach einem Glas und drehst dich zum Spülbecken.', 'Bạn với lấy một cái ly rồi xoay về phía bồn rửa.'),
+      c('Während die Hand das Glas aufrecht hält, richten sich deine Füße neu aus.', 'Trong khi tay giữ ly đứng thẳng, hai bàn chân sắp lại thế đứng.'),
+      c('Du kannst beschreiben, wie Hände und Füße bei einer gewöhnlichen Drehung Verschiedenes beitragen.', 'Bạn có thể mô tả tay và chân đóng góp những phần khác nhau trong một cú xoay thường ngày.'),
+    ],
+  },
+  86: {
+    title: c('Bleiben oder rücken', 'Ở yên hay nhích'),
+    beats: [
+      c('Du legst auf dem Sofa eine Hand auf die gegenüberliegende Schulter und spürst die Wärme durch den Stoff.', 'Trên sofa, bạn đặt một tay lên vai bên kia và cảm hơi ấm qua lớp vải.'),
+      c('Du kannst an dieser Stelle bleiben oder noch ein Stück rücken – du entscheidest.', 'Bạn có thể ở yên hoặc nhích thêm một chút – bạn quyết.'),
+      c('Vestibu merkt, dass manche Zettel inzwischen schon eine Antwort von dir enthalten.', 'Vestibu nhận ra giờ đây một số mẩu giấy đã mang sẵn câu trả lời của bạn.'),
+    ],
+  },
+  87: {
+    title: c('Ein neues Detail', 'Một chi tiết mới'),
+    beats: [
+      c('Du stehst im Flur und streichst mit der linken Hand einen Fussel vom rechten Knie, das du dafür etwas anhebst.', 'Bạn đứng ở hành lang, tay trái phủi một sợi vải khỏi gối phải mà bạn khẽ nhấc lên.'),
+      c('In einem vertrauten Raum entdeckst du plötzlich ein Detail, das du bisher kaum beachtet hast.', 'Trong một không gian quen, bạn bỗng thấy một chi tiết lâu nay hầu như chưa để ý.'),
+      c('Du hältst fest, woran du beim Anheben des Knies Kontakt und Stand bemerkt hast; Vestibu legt es zu deinem ersten Fund unter den Füßen.', 'Bạn ghi lại điều mình cảm được về tiếp xúc và thế đứng khi nhấc gối; Vestibu để nó cạnh phát hiện đầu tiên dưới bàn chân.'),
+    ],
+  },
+  88: {
+    title: c('Eine Böe und ein Schritt', 'Cơn gió và một bước'),
+    beats: [
+      c('Auf dem Leuchtturm fängt eine Böe die Fahne und zieht Vestibus Arm zur Seite.', 'Trên hải đăng, một cơn gió giật lá cờ và kéo cánh tay Vestibu sang bên.'),
+      c('Sein Gewicht wandert mit, und ein Fuß rückt nach außen, bevor er darüber nachdenkt; er zeichnet bloß eine schräge Fahne und zwei Füße.', 'Trọng tâm dịch theo, một bàn chân bước ra ngoài trước khi cậu kịp nghĩ; cậu chỉ vẽ một lá cờ nghiêng và hai bàn chân.'),
+      c('Als blitzschnelle Schutzreaktion melden Innenohr sowie Muskel- und Gelenksensoren die Bewegung an Rückenmark und Gehirn, sodass ein Ausfallschritt dich abfängt, bevor du bewusst nachdenkst.', 'Như một phản xạ bảo vệ chớp nhoáng, tai trong cùng cảm biến cơ-khớp báo về tủy sống và não, một bước đỡ tự bắt lấy bạn trước khi kịp suy nghĩ.'),
+    ],
+  },
+  89: {
+    title: c('Die Frage kehrt zurück', 'Câu hỏi trở lại'),
+    beats: [
+      c('Du drehst dich im Sitzen zur Tür und wieder zum Tisch.', 'Bạn xoay người khi ngồi ra phía cửa rồi quay lại bàn.'),
+      c('In dieser kleinen Bewegung erkennst du die Frage vom ersten Tag wieder: Woran merkst du, wie du dich gerade bewegst?', 'Trong động tác nhỏ ấy, bạn gặp lại câu hỏi ngày đầu: nhờ đâu bạn biết mình đang chuyển động thế nào?'),
+      c('Weder beim Ausweichen vor dem Fahrrad noch beim Aufstehen von der Bank konnte ein einzelner Mitspieler erklären, wie du dich orientiert hast.', 'Dù là né xe đạp hay đứng dậy khỏi ghế băng, không một "người chơi" đơn lẻ nào giải thích nổi bạn đã định hướng ra sao.'),
+    ],
+  },
+  90: {
+    title: c('Gleichgewicht', 'Thăng bằng'),
+    beats: [
+      c('In der Küche verlagerst du dein Gewicht wie am ersten Tag, diesmal fällt es dir selbst auf.', 'Trong bếp, bạn dồn trọng tâm như ngày đầu, nhưng lần này chính bạn nhận ra.'),
+      c('Vestibu liest seine erste Frage und schreibt darunter: „Gleichgewicht – so heißt das Zusammenspiel, mit dem du dich beim Stehen und Bewegen orientierst.“', 'Vestibu đọc lại câu hỏi đầu tiên và viết bên dưới: "Thăng bằng – đó là tên của sự phối hợp giúp bạn định hướng khi đứng và khi di chuyển."'),
+      c('Der Blick legt einen neuen Zettel dazu: „Warum fühlt es sich am Bahnhof manchmal an, als führest du los, obwohl nur der Zug neben dir fährt?“', 'Ánh nhìn đặt thêm một mẩu mới: "Vì sao ở ga tàu đôi khi tưởng mình đang chạy, dù chỉ có đoàn tàu bên cạnh đang lăn bánh?"'),
+    ],
+  },
 }
 
 export const companionDay = (day: number): CompanionDay | undefined => companionStory[Math.floor(day)]
