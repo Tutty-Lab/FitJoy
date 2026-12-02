@@ -528,7 +528,7 @@ body {
 .streak-cal .day.l::before,.streak-cal .day.r::after{content:'';position:absolute;top:2px;bottom:2px;background:#fed7aa}
 .streak-cal .day.l::before{left:0;right:50%}
 .streak-cal .day.r::after{left:50%;right:0}
-.streak-cal .day.today i{box-shadow:0 0 0 3px #0b4a54}
+.streak-cal .day.today i{box-shadow:0 0 0 3px #f97316}
 @media (prefers-reduced-motion:reduce){.streak-backdrop,.streak-sheet{animation:none!important}}
 
 /* Day sheet on the map: story + three sessions */
@@ -640,6 +640,7 @@ body {
 .day-path-node.is-locked .day-path-label{color:#9aa}
 .day-path-link{flex:1;height:5px;border-radius:9px;background:#e2ecec;margin-top:24px;max-width:60px}
 .day-path-link[data-done=true]{background:#32b49a}
+.day-path-hint{margin-top:8px;text-align:center;font-size:13px;font-weight:700;color:#7c9195}
 .day-coach{display:flex;align-items:flex-start;gap:10px;margin-top:14px}
 .day-coach .game-speech{flex:1;background:#fff6e5;border-color:#f1e2bf;font-size:16px}
 .day-coach .game-speech:before{background:#fff6e5;border-color:#f1e2bf}

@@ -217,7 +217,6 @@ export default function WorkoutDetail() {
       </>}
       {intro_ === 1 && <>
         <SessionCoach session={session} moment="guide" compact />
-        <h2 className="text-2xl font-black">{baseText.title}</h2>
         <ol className="flex flex-col gap-2">{baseText.steps.map((s, i) => <li key={i} className="duo-step"><b>{i + 1}</b><span>{s}</span></li>)}</ol>
       </>}
       {intro_ === 2 && guided && <>
@@ -229,19 +228,20 @@ export default function WorkoutDetail() {
         : <button type="button" className={`${primary} intro-cta`} onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>}
     </section>}
 
-    {stage === 'practice' && <>
-      <SessionCoach session={session} moment={running?'practice':'pause'} text={`„${affirmation}“`} compact />
-      <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="text-center text-6xl font-black tabular-nums text-brand-deep">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</div>
-      {/* TEMP: test skip */}<button type="button" className="self-center text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>
-      <VideoPlayer key={`${day}:practice`} ref={player} src={video} poster={poster} autoPlay loop onPlaybackChange={setRunning} />
+    {stage === 'practice' && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
+      <div className="flex flex-1 flex-col items-center justify-center gap-5">
+        <SessionCoach session={session} moment={running?'practice':'pause'} text={`„${affirmation}“`} compact />
+        <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="text-center text-7xl font-black tabular-nums text-brand-deep">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</div>
+        <VideoPlayer key={`${day}:practice`} ref={player} src={video} poster={poster} autoPlay loop onPlaybackChange={setRunning} />
+        {/* TEMP: test skip */}<button type="button" className="text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>
+      </div>
       <button type="button" className={primary} onClick={togglePlayback}>{running ? L('Pause', 'Tạm dừng') : L('Fortsetzen', 'Tiếp tục')}</button>
-    </>}
+    </section>}
 
     {(stage === 'done' || stage === 'bonusDone') && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4 text-center">
       <Confetti />
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
         <SessionCoach session={session} moment="done" cheer text={stage==='bonusDone'?L('Deine freiwillige Minute ist geschafft. Gut gemacht!','Xong phút tùy chọn rồi. Giỏi lắm!'):undefined}/>
-        <h2 className="text-3xl font-black text-brand-deep">{L('Gut gemacht!', 'Làm tốt lắm!')}</h2>
       </div>
       <div className="flex flex-col gap-2">
         {stage === 'done' && bonus && <button type="button" className={`${primary} intro-cta`} onClick={()=>setStage('bonusSpin')}>{L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
@@ -255,19 +255,16 @@ export default function WorkoutDetail() {
       {bonusPick && <button type="button" className={`${primary} intro-cta`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
     </section>}
 
-    {stage === 'bonus' && bonusPick && <>
-      <SessionCoach session={session} moment={running?'practice':'pause'} text={running?cheer:coachCopy(session,'pause')} compact />
-      <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="text-center text-6xl font-black tabular-nums text-rust">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</div>
-      {/* TEMP: test skip */}<button type="button" className="self-center text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>
-      <VideoPlayer key={`${day}:bonus`} ref={player} src={video} poster={poster} autoPlay loop onPlaybackChange={setRunning} />
-      <section className="flex flex-col gap-3 rounded-[28px] bg-white p-5 border-2 border-mint shadow-[0_4px_0_#cfe7e5]">
-        <p className="text-xs font-bold tracking-wide text-rust uppercase">Bonus · {categoryLabel(bonusPick.kategorie)}</p>
-        <h2 className="text-xl font-black">{bonusPick.titel}</h2>
-        <p className="text-[15px] leading-6">{bonusPick.anleitung}</p>
-      </section>
-      <Affirmation big />
+    {stage === 'bonus' && bonusPick && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
+      <div className="flex flex-1 flex-col items-center justify-center gap-5">
+        <SessionCoach session={session} moment={running?'practice':'pause'} text={running?cheer:coachCopy(session,'pause')} compact />
+        <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="text-center text-7xl font-black tabular-nums text-rust">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</div>
+        <VideoPlayer key={`${day}:bonus`} ref={player} src={video} poster={poster} autoPlay loop onPlaybackChange={setRunning} />
+        <p className="text-center text-[15px] font-bold leading-6 text-slate-600"><span className="text-xs font-black tracking-wide text-rust uppercase">{bonusPick.titel}</span><br/>{bonusPick.anleitung}</p>
+        {/* TEMP: test skip */}<button type="button" className="text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>
+      </div>
       <button type="button" className={primary} onClick={togglePlayback}>{running ? L('Pause', 'Tạm dừng') : L('Fortsetzen', 'Tiếp tục')}</button>
-    </>}
+    </section>}
 
     {exitOpen && <ExitMinuteDialog stay={()=>setExitOpen(false)} leave={()=>navigate(returnTo,{replace:true})}/>}
   </div>

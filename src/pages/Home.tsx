@@ -33,6 +33,6 @@ export default function Home() {
     })}
     {showTop&&<button type="button" className="map-to-top" aria-label={L('Zum Anfang der Karte','Lên đầu bản đồ')} title={L('Zum Anfang der Karte','Lên đầu bản đồ')} onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M20 5 5 21h9v13h12V21h9Z" fill="#fff0aa" stroke="#8e682b" strokeWidth="2.5" strokeLinejoin="round"/><path d="m12 19 8-8 8 8" fill="none" stroke="#fffbdc" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg></button>}
     {picked!==null&&<DaySheet day={picked} onClose={()=>setPicked(null)}/>}
-    {hint&&<div className="game-toast" role="status"><p>{hint}</p><button aria-label={L('Schließen','Đóng')} onClick={()=>setHint('')}><X size={18}/></button></div>}
+    {hint&&<div className="game-toast" role="status"><img src="/vestibu/sticker-guide.webp" alt="" draggable={false}/><p>{hint}</p><button aria-label={L('Schließen','Đóng')} onClick={()=>setHint('')}><X size={18}/></button></div>}
   </div>
 }

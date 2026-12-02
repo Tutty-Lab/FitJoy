@@ -24,11 +24,8 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
     <div className="day-sheet" role="dialog" aria-label={L(`Tag ${day}`, `Ngày ${day}`)} onClick={e => e.stopPropagation()}>
       <div className="day-sheet-grip" />
       <header className="flex items-start gap-3">
-        <div className="flex-1">
-          <p className="text-sm font-bold text-brand-deep">{L(`Tag ${day}`, `Ngày ${day}`)}</p>
-          <h2 className="text-2xl font-black leading-8">{L(dayTitle(day).de, dayTitle(day).vi)}</h2>
-        </div>
-        <button type="button" aria-label={L('Schließen', 'Đóng')} onClick={close} className="grid size-11 place-items-center rounded-full text-slate-500"><X size={26} strokeWidth={2.6} /></button>
+        <h2 className="flex-1 text-2xl font-black leading-8">{L(dayTitle(day).de, dayTitle(day).vi)}</h2>
+        <button type="button" aria-label={L('Schließen', 'Đóng')} onClick={close} className="grid size-11 shrink-0 place-items-center rounded-full text-slate-500"><X size={26} strokeWidth={2.6} /></button>
       </header>
 
       <div className="day-path">
@@ -44,14 +41,14 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
         })}
       </div>
 
+      <p className="day-path-hint" role="status">{done >= SESSIONS_PER_DAY
+        ? L('Alle Minuten geschafft – tippe eine Runde, um sie zu wiederholen.', 'Xong cả ba lượt – chạm vào một lượt để tập lại.')
+        : L(`Tippe auf Mal ${next}, um weiterzumachen.`, `Chạm vào lượt ${next} để tiếp tục.`)}</p>
+
       <div className="day-coach">
         <VestibuSticker moment="guide" className="w-20 shrink-0" />
         <p className="game-speech font-bold leading-6" role="status">{L(storyBeat(day, 1).de, storyBeat(day, 1).vi)}</p>
       </div>
-
-      {done < SESSIONS_PER_DAY
-        ? <button type="button" className="game-primary mt-2 w-full" onClick={() => go(next)}>{L(`Mal ${next} starten`, `Bắt đầu lượt ${next}`)}</button>
-        : <button type="button" className="game-primary mt-2 w-full" onClick={() => go(1)}>{L('Tag nochmal üben', 'Tập lại ngày này')}</button>}
     </div>
   </div>
 }
