@@ -18,7 +18,7 @@ import poster from '../../assets/home/vestibu-welcome.png'
 import { L, lang } from '../../lib/i18n'
 import { clayPrimary, claySecondary } from '../../components/clay'
 
-type Stage = 'instructions' | 'practice' | 'done' | 'bonusOffer' | 'story' | 'bonusSpin' | 'bonus' | 'bonusDone'
+type Stage = 'instructions' | 'practice' | 'done' | 'bonusSpin' | 'bonus' | 'bonusDone'
 
 // 05a instructions → 05b 60-second practice → 05c congratulations + bonus question → 06 bonus.
 const XP_SESSION = 10
@@ -176,13 +176,15 @@ export default function WorkoutDetail() {
   )
   const back = () => {
     if (stage === 'practice' || stage === 'bonus') { player.current?.pause(); setRunning(false); setExitOpen(true); return }
-    if (stage === 'bonusSpin') { setStage('story'); return }
+    if (stage === 'bonusSpin') { setStage('done'); return }
     if (stage === 'instructions' && intro_ > 0) { setIntro(intro_ - 1); return }
     navigate(returnTo, { replace: true })
   }
   const done = sessionsDone(day)
   const nextRoute = finished && day===90 && done>=SESSIONS_PER_DAY ? (loadProfile()?.checks?.end ? '/compare' : '/check/end') : done<SESSIONS_PER_DAY && day===current ? `/workouts/${day}?session=${done+1}` : '/'
   const nextLabel = finished && day===90 && done>=SESSIONS_PER_DAY ? L('Zum abschließenden Selbsttest', 'Đến tự kiểm tra cuối hành trình') : done<SESSIONS_PER_DAY && day===current ? L(`Weiter zu Mal ${done+1}`, `Tập lần ${done+1}`) : L('Zurück zu Heute', 'Về Hôm nay')
+  // First session today detours through the streak screen, which then forwards to nextRoute.
+  const continueTo = streakUp ? `/streak?up=1&next=${encodeURIComponent(nextRoute)}` : nextRoute
 
   const xp = loadProfile()?.xp ?? 0
   const practising = stage === 'practice' || stage === 'bonus'
@@ -243,30 +245,22 @@ export default function WorkoutDetail() {
 
     {(stage === 'done' || stage === 'bonusDone') && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4 text-center">
       <Confetti />
-      <div className="flex flex-1 flex-col items-center justify-center gap-4">
+      <div className="flex flex-1 flex-col items-center justify-center gap-3">
         <SessionCoach session={session} moment="done" cheer text={stage==='bonusDone'?L('Deine freiwillige Minute ist geschafft. Gut gemacht!','Xong phút tùy chọn rồi. Giỏi lắm!'):undefined}/>
         <h2 className="text-3xl font-black text-brand-deep">{L('Gut gemacht!', 'Làm tốt lắm!')}</h2>
         <p className="font-bold">+{earned} {L('Punkte','điểm')} · {L('Gesamt','Tổng')} {xp}</p>
+        {stage === 'done' && <StoryBeat day={day} session={session}/>}
       </div>
-      <button className={`${primary} intro-cta`} onClick={()=>setStage(stage==='done'&&bonus?'bonusOffer':'story')}>{L('Weiter','Tiếp tục')}</button>
-    </section>}
-
-    {stage === 'bonusOffer' && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col items-center gap-4 text-center">
-      <SessionCoach session={session} moment="bonus" cheer text={L('Lust auf eine Extra-Übung? Dreh und schau, welche du bekommst!','Thử thêm một bài tập nhé? Quay xem bạn nhận bài nào!')}/>
-      <h2 className="text-2xl font-black">{L('Bonus-Übung','Bài tập bonus')}</h2>
-      <button className={`${primary} intro-cta`} onClick={()=>setStage('bonusSpin')}>{L('Übung erdrehen','Quay ra bài tập')}</button>
-      <button className={secondary} onClick={()=>setStage('story')}>{L('Heute nicht','Hôm nay thôi')}</button>
+      <div className="flex flex-col gap-2">
+        <Link className={`${primary} intro-cta`} to={continueTo} replace>{streakUp ? L('Weiter','Tiếp tục') : nextLabel}</Link>
+        {stage === 'done' && bonus && <button type="button" className={secondary} onClick={()=>setStage('bonusSpin')}>{L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
+      </div>
     </section>}
 
     {stage === 'bonusSpin' && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col items-center gap-4 text-center">
       <SessionCoach session={session} moment="bonus" cheer text={bonusPick?L('Diese Bonus-Übung hast du erdreht. Los geht es!','Bạn quay trúng bài này. Bắt đầu nào!'):L('Gleich siehst du, welche Bonus-Übung du bekommst.','Chờ xem bạn nhận bài bonus nào nhé.')}/>
       <BonusSpinner pool={bonusPool} picked={bonusPick} onPick={setBonusPick}/>
       {bonusPick && <button type="button" className={`${primary} intro-cta`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
-    </section>}
-
-    {stage === 'story' && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
-      <StoryBeat day={day} session={session}/>
-      {streakUp?<Link className={`${primary} intro-cta`} to={`/streak?up=1&next=${encodeURIComponent(nextRoute)}`} replace>{L('Weiter','Tiếp tục')}</Link>:<Link className={`${primary} intro-cta`} to={nextRoute} replace>{nextLabel}</Link>}
     </section>}
 
     {stage === 'bonus' && bonusPick && <>
