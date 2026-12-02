@@ -44,40 +44,29 @@ function Done({ title, xp, streak, earned, children }: { title: string; xp: numb
   </section>
 }
 
-// Spin to draw a random bonus exercise from the days unlocked so far.
-function BonusSpinner({ pool, picked, onPick }: { pool: BonusExercise[]; picked: BonusExercise | null; onPick: (b: BonusExercise) => void }) {
-  const [i, setI] = useState(0)
-  const [spinning, setSpinning] = useState(false)
+// A surprise box: tap to open it and reveal one random bonus exercise from the days unlocked so far.
+function BonusBox({ pool, picked, onPick }: { pool: BonusExercise[]; picked: BonusExercise | null; onPick: (b: BonusExercise) => void }) {
+  const [opening, setOpening] = useState(false)
   const chime = (k: 'tap' | 'success') => { if (loadProfile()?.chime ?? true) playGameSound(k) }
-  const run = () => {
-    if (spinning || picked || !pool.length) return
-    setSpinning(true); chime('tap')
+  const open = () => {
+    if (opening || picked || !pool.length) return
+    setOpening(true); chime('tap')
     const target = Math.floor(Math.random() * pool.length)
-    const total = pool.length * 3 + target
-    let t = 0
-    const tick = () => {
-      t += 1; setI(t % pool.length)
-      if (t >= total) { setSpinning(false); chime('success'); onPick(pool[target]); return }
-      setTimeout(tick, 70 + Math.pow(t / total, 3) * 280)
-    }
-    setTimeout(tick, 70)
+    setTimeout(() => { setOpening(false); chime('success'); onPick(pool[target]) }, 650)
   }
-  const show = picked ?? (spinning ? pool[i] : null)
-  return <div className="bonus-spinner">
-    <div className={`bonus-card ${picked ? 'landed' : spinning ? 'spin' : 'mystery'}`}>
-      {show
-        ? <>
-            <span className="text-xs font-bold tracking-wide text-rust uppercase">Bonus · {categoryLabel(show.kategorie)}</span>
-            <b className="text-xl font-black leading-6">{show.titel}</b>
-            {picked && <p className="text-[15px] leading-6 text-slate-600">{picked.anleitung}</p>}
-          </>
-        : <>
-            <span className="bonus-qmark" aria-hidden>?</span>
-            <b className="text-lg font-black leading-6">{L('Geheime Bonus-Übung', 'Bài bonus bí ẩn')}</b>
-            <span className="text-sm font-bold text-slate-500">{L('Dreh und sieh, was kommt', 'Quay để mở điều bất ngờ')}</span>
-          </>}
+  if (picked) return <div className="bonus-box">
+    <div className="bonus-card landed">
+      <span className="text-xs font-bold tracking-wide text-rust uppercase">Bonus · {categoryLabel(picked.kategorie)}</span>
+      <b className="text-xl font-black leading-6">{picked.titel}</b>
+      <p className="text-[15px] leading-6 text-slate-600">{picked.anleitung}</p>
     </div>
-    {!picked && <button type="button" className="bonus-spin-btn" onClick={run} disabled={spinning}>{spinning ? '…' : L('Drehen', 'Quay')}</button>}
+  </div>
+  return <div className="bonus-box">
+    <button type="button" className={`bonus-chest ${opening ? 'opening' : ''}`} onClick={open} disabled={opening} aria-label={L('Überraschungsbox öffnen', 'Mở hộp bí ẩn')}>
+      <img src={`${import.meta.env.BASE_URL}rewards/chest-${opening ? 'open' : 'closed'}.webp`} alt="" draggable={false} />
+      {!opening && <span className="bonus-chest-q" aria-hidden>?</span>}
+    </button>
+    <button type="button" className="bonus-spin-btn" onClick={open} disabled={opening}>{opening ? '…' : L('Öffnen', 'Mở hộp')}</button>
   </div>
 }
 
@@ -241,11 +230,10 @@ export default function WorkoutDetail() {
     </section>}
 
     {stage === 'practice' && <>
-      <SessionCoach session={session} moment={running?'practice':'pause'} text={running?cheer:coachCopy(session,'pause')} compact />
+      <SessionCoach session={session} moment={running?'practice':'pause'} text={`„${affirmation}“`} compact />
       <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="text-center text-6xl font-black tabular-nums text-brand-deep">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</div>
       {/* TEMP: test skip */}<button type="button" className="self-center text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>
       <VideoPlayer key={`${day}:practice`} ref={player} src={video} poster={poster} autoPlay loop onPlaybackChange={setRunning} />
-      <Affirmation big />
       <button type="button" className={primary} onClick={togglePlayback}>{running ? L('Pause', 'Tạm dừng') : L('Fortsetzen', 'Tiếp tục')}</button>
     </>}
 
@@ -262,8 +250,8 @@ export default function WorkoutDetail() {
     </section>}
 
     {stage === 'bonusSpin' && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col items-center gap-4 text-center">
-      <SessionCoach session={session} moment="bonus" cheer text={bonusPick?L('Diese Bonus-Übung hast du erdreht. Los geht es!','Bạn quay trúng bài này. Bắt đầu nào!'):L('Gleich siehst du, welche Bonus-Übung du bekommst.','Chờ xem bạn nhận bài bonus nào nhé.')}/>
-      <BonusSpinner pool={bonusPool} picked={bonusPick} onPick={setBonusPick}/>
+      <SessionCoach session={session} moment="bonus" cheer text={bonusPick?L('Diese Bonus-Übung war in der Box. Los geht es!','Hộp mở ra bài này. Bắt đầu nào!'):L('Öffne die Box und sieh, welche Bonus-Übung drin ist.','Mở hộp xem bạn nhận bài bonus nào nhé.')}/>
+      <BonusBox pool={bonusPool} picked={bonusPick} onPick={setBonusPick}/>
       {bonusPick && <button type="button" className={`${primary} intro-cta`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
     </section>}
 

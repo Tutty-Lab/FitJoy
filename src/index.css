@@ -788,9 +788,15 @@ body {
 .bonus-card{width:100%;min-height:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;border-radius:24px;background:#fff;border:2px solid #cfe7e5;box-shadow:0 4px 0 #cfe7e5;text-align:center;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
 .bonus-card.spin{animation:bonus-flick .12s steps(1) infinite}
 .bonus-card.landed{border-color:#9ddcc9;box-shadow:0 6px 0 #9ddcc9;transform:scale(1.02)}
-.bonus-card.mystery{border-style:dashed;border-color:#f5b82e;background:linear-gradient(160deg,#fffdf5,#fff3d1);box-shadow:0 4px 0 #e8c468}
-.bonus-qmark{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(#ffd24a,#f5b82e);color:#5a3d00;font-size:34px;font-weight:900;box-shadow:0 4px 0 #d99a1c;animation:bonus-bob 1.8s ease-in-out infinite}
+.bonus-box{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+.bonus-chest{position:relative;border:0;background:none;padding:0;cursor:pointer;animation:bonus-bob 2s ease-in-out infinite}
+.bonus-chest img{width:150px;height:auto;filter:drop-shadow(0 8px 14px rgba(11,74,84,.22))}
+.bonus-chest-q{position:absolute;top:-4px;right:6px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(#ffd24a,#f5b82e);color:#5a3d00;font-size:23px;font-weight:900;box-shadow:0 3px 0 #d99a1c}
+.bonus-chest.opening{animation:bonus-shake .6s ease}
+.bonus-chest:disabled{cursor:default}
 @keyframes bonus-bob{50%{transform:translateY(-5px)}}
+@keyframes bonus-shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.bonus-chest,.bonus-chest.opening{animation:none}}
 @keyframes bonus-flick{50%{opacity:.55}}
 .bonus-spin-btn{min-width:150px;padding:14px 28px;border:0;border-radius:999px;background:linear-gradient(#ffd24a,#f5b82e);color:#5a3d00;font-weight:900;font-size:17px;box-shadow:0 5px 0 #d99a1c;cursor:pointer}
 .bonus-spin-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d99a1c}
