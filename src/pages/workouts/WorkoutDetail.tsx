@@ -2,7 +2,6 @@ import SessionCoach, { coachCopy } from '../../components/SessionCoach'
 import VestibuSticker from '../../components/VestibuSticker'
 import BackArrow from '../../components/BackArrow'
 import ExitMinuteDialog from '../../components/ExitMinuteDialog'
-import { StoryBeat } from '../../components/StoryReward'
 import { Confetti } from '../../components/GameEffects'
 import { playGameSound, unlockGameAudio } from '../../lib/gameAudio'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -63,12 +62,20 @@ function BonusSpinner({ pool, picked, onPick }: { pool: BonusExercise[]; picked:
     }
     setTimeout(tick, 70)
   }
-  const show = picked ?? pool[i]
+  const show = picked ?? (spinning ? pool[i] : null)
   return <div className="bonus-spinner">
-    <div className={`bonus-card ${picked ? 'landed' : spinning ? 'spin' : ''}`}>
-      <span className="text-xs font-bold tracking-wide text-rust uppercase">{show ? `Bonus · ${categoryLabel(show.kategorie)}` : ''}</span>
-      <b className="text-xl font-black leading-6">{show?.titel ?? '—'}</b>
-      {picked && <p className="text-[15px] leading-6 text-slate-600">{picked.anleitung}</p>}
+    <div className={`bonus-card ${picked ? 'landed' : spinning ? 'spin' : 'mystery'}`}>
+      {show
+        ? <>
+            <span className="text-xs font-bold tracking-wide text-rust uppercase">Bonus · {categoryLabel(show.kategorie)}</span>
+            <b className="text-xl font-black leading-6">{show.titel}</b>
+            {picked && <p className="text-[15px] leading-6 text-slate-600">{picked.anleitung}</p>}
+          </>
+        : <>
+            <span className="bonus-qmark" aria-hidden>?</span>
+            <b className="text-lg font-black leading-6">{L('Geheime Bonus-Übung', 'Bài bonus bí ẩn')}</b>
+            <span className="text-sm font-bold text-slate-500">{L('Dreh und sieh, was kommt', 'Quay để mở điều bất ngờ')}</span>
+          </>}
     </div>
     {!picked && <button type="button" className="bonus-spin-btn" onClick={run} disabled={spinning}>{spinning ? '…' : L('Drehen', 'Quay')}</button>}
   </div>
@@ -80,7 +87,7 @@ export default function WorkoutDetail() {
   const navigate = useNavigate()
   const { statusOf, completed, finished, current, streak, doneToday } = useCompleted()
   const [streakUp, setStreakUp] = useState(false)
-  const [earned, setEarned] = useState(0)
+  const [, setEarned] = useState(0)
   // The pre-session part is split into three short screens: story -> how to -> affirmation.
   const [intro_, setIntro] = useState(0)
   const [said, setSaid] = useState(1)
@@ -186,7 +193,6 @@ export default function WorkoutDetail() {
   // First session today detours through the streak screen, which then forwards to nextRoute.
   const continueTo = streakUp ? `/streak?up=1&next=${encodeURIComponent(nextRoute)}` : nextRoute
 
-  const xp = loadProfile()?.xp ?? 0
   const practising = stage === 'practice' || stage === 'bonus'
   // Intro steps fill the first quarter of the bar (visibly advancing per "Weiter"), practice fills the rest.
   const introSteps = guided ? 3 : 2
@@ -248,12 +254,10 @@ export default function WorkoutDetail() {
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
         <SessionCoach session={session} moment="done" cheer text={stage==='bonusDone'?L('Deine freiwillige Minute ist geschafft. Gut gemacht!','Xong phút tùy chọn rồi. Giỏi lắm!'):undefined}/>
         <h2 className="text-3xl font-black text-brand-deep">{L('Gut gemacht!', 'Làm tốt lắm!')}</h2>
-        <p className="font-bold">+{earned} {L('Punkte','điểm')} · {L('Gesamt','Tổng')} {xp}</p>
-        {stage === 'done' && <StoryBeat day={day} session={session}/>}
       </div>
       <div className="flex flex-col gap-2">
-        <Link className={`${primary} intro-cta`} to={continueTo} replace>{streakUp ? L('Weiter','Tiếp tục') : nextLabel}</Link>
-        {stage === 'done' && bonus && <button type="button" className={secondary} onClick={()=>setStage('bonusSpin')}>{L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
+        {stage === 'done' && bonus && <button type="button" className={`${primary} intro-cta`} onClick={()=>setStage('bonusSpin')}>{L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
+        <Link className={stage === 'done' && bonus ? secondary : `${primary} intro-cta`} to={continueTo} replace>{streakUp ? L('Weiter','Tiếp tục') : nextLabel}</Link>
       </div>
     </section>}
 
