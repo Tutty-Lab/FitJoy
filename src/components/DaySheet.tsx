@@ -1,17 +1,16 @@
-import SessionCoach from './SessionCoach'
-import { useEffect, useState } from 'react'
+import VestibuSticker from './VestibuSticker'
+import { Fragment, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, Lock, Play, RotateCcw, X } from 'lucide-react'
+import { Check, Lock, Play, X } from 'lucide-react'
 import { dayTitle, storyBeat } from '../data/story'
 import { SESSIONS_PER_DAY } from '../data/program'
 import { sessionsDone } from '../lib/progress'
 import { L } from '../lib/i18n'
 
-// Bottom sheet for a map stop: the day's story so far and its three sessions (replay done ones, start the next).
+// Bottom sheet for a map stop: a connected three-step path, one Vestibu sticker with the day's story, and a single start button.
 export default function DaySheet({ day, onClose }: { day: number; onClose: () => void }) {
   const navigate = useNavigate()
   const [closing, setClosing] = useState(false)
-  const [open, setOpen] = useState<number | null>(null)
   const done = sessionsDone(day), next = Math.min(SESSIONS_PER_DAY, done + 1)
   const close = () => { setClosing(true); setTimeout(onClose, 260) }
   const go = (session: number) => navigate(`/workouts/${day}?session=${session}`)
@@ -20,6 +19,7 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const steps = Array.from({ length: SESSIONS_PER_DAY }, (_, i) => i + 1)
   return <div className={`day-sheet-backdrop ${closing ? 'closing' : ''}`} onClick={close}>
     <div className="day-sheet" role="dialog" aria-label={L(`Tag ${day}`, `Ngày ${day}`)} onClick={e => e.stopPropagation()}>
       <div className="day-sheet-grip" />
@@ -30,27 +30,28 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
         </div>
         <button type="button" aria-label={L('Schließen', 'Đóng')} onClick={close} className="grid size-11 place-items-center rounded-full text-slate-500"><X size={26} strokeWidth={2.6} /></button>
       </header>
-      <p className="day-story">{L(storyBeat(day, 1).de, storyBeat(day, 1).vi)}</p>
-      <ol className="mt-3 flex flex-col gap-2">
-        {Array.from({ length: SESSIONS_PER_DAY }, (_, i) => {
-          const k = i + 1, isDone = k <= done, isNext = !isDone && k === next
-          return <li key={k} className={`day-session ${isDone ? 'is-done' : isNext ? 'is-next' : 'is-locked'}`}>
-            <button type="button" className="day-session-row" disabled={!isDone && !isNext} onClick={() => setOpen(open === k ? null : k)}>
-              <span className="day-session-dot">{isDone ? <Check size={20} strokeWidth={3} /> : isNext ? <Play size={18} fill="currentColor" /> : <Lock size={18} />}</span>
-              <span className="flex-1 text-left">
-                <b className="block text-lg">{L(`Mal ${k}`, `Lượt ${k}`)}</b>
-              </span>
+
+      <div className="day-path">
+        {steps.map((k, i) => {
+          const isDone = k <= done, isNext = !isDone && k === next
+          return <Fragment key={k}>
+            {i > 0 && <span className="day-path-link" data-done={k <= done} />}
+            <button type="button" className={`day-path-node ${isDone ? 'is-done' : isNext ? 'is-next' : 'is-locked'}`} disabled={!isDone && !isNext} onClick={() => go(k)}>
+              <span className="day-path-dot">{isDone ? <Check size={24} strokeWidth={3} /> : isNext ? <Play size={20} fill="currentColor" /> : <Lock size={18} />}</span>
+              <span className="day-path-label">{L(`Mal ${k}`, `Lượt ${k}`)}</span>
             </button>
-            {open === k && <div className="day-session-story">
-              <SessionCoach session={k} moment={isDone?'done':'ready'} text={L(storyBeat(day,k).de, storyBeat(day,k).vi)} compact />
-              <button type="button" className="game-secondary mt-2 inline-flex items-center gap-2" onClick={() => go(k)}><RotateCcw size={18} />{isDone?L('Nochmal üben', 'Tập lại lượt này'):L('Diese Runde starten','Bắt đầu lượt này')}</button>
-            </div>}
-          </li>
+          </Fragment>
         })}
-      </ol>
+      </div>
+
+      <div className="day-coach">
+        <VestibuSticker moment="guide" className="w-20 shrink-0" />
+        <p className="game-speech font-bold leading-6" role="status">{L(storyBeat(day, 1).de, storyBeat(day, 1).vi)}</p>
+      </div>
+
       {done < SESSIONS_PER_DAY
-        ? <button type="button" className="game-primary mt-4 w-full" onClick={() => go(next)}>{L(`Mal ${next} starten`, `Bắt đầu lượt ${next}`)}</button>
-        : <button type="button" className="game-primary mt-4 w-full" onClick={() => go(1)}>{L('Tag nochmal üben', 'Tập lại ngày này')}</button>}
+        ? <button type="button" className="game-primary mt-2 w-full" onClick={() => go(next)}>{L(`Mal ${next} starten`, `Bắt đầu lượt ${next}`)}</button>
+        : <button type="button" className="game-primary mt-2 w-full" onClick={() => go(1)}>{L('Tag nochmal üben', 'Tập lại ngày này')}</button>}
     </div>
   </div>
 }

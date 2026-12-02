@@ -1,8 +1,8 @@
 import SessionCoach, { coachCopy } from '../../components/SessionCoach'
+import VestibuSticker from '../../components/VestibuSticker'
 import BackArrow from '../../components/BackArrow'
 import ExitMinuteDialog from '../../components/ExitMinuteDialog'
 import { StoryBeat } from '../../components/StoryReward'
-import Vestibu from '../../components/Vestibu'
 import { Confetti } from '../../components/GameEffects'
 import { playGameSound, unlockGameAudio } from '../../lib/gameAudio'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -13,7 +13,7 @@ import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlaye
 import { loadProfile, saveProfile } from '../../lib/profile'
 import { dayTitle, episodeFor, regionFor, storyBeat } from '../../data/story'
 import { type Who } from '../../data/storyDialog'
-import { Flame, Gem, ChevronDown } from 'lucide-react'
+import { Flame, Gem } from 'lucide-react'
 import poster from '../../assets/home/vestibu-welcome.png'
 import { L, lang } from '../../lib/i18n'
 import { clayPrimary, claySecondary } from '../../components/clay'
@@ -28,13 +28,13 @@ const STORY_SCENES = 90
 // Highest day that also has per-session scenes /story/day{n}_s2.webp & _s3.webp (session 1 reuses day{n}.webp).
 const STORY_SESSION_SCENES = 90
 
-function Talk({ text, mood }: { text: string; mood: 'wave' | 'encourage' | 'celebrate' }) {
-  return <div className="flex items-end gap-3"><Vestibu mood={mood} className="w-24 shrink-0" /><p className="game-speech flex-1 font-bold leading-6">{text}</p></div>
+function Talk({ text, moment = 'guide' }: { text: string; moment?: 'ready' | 'guide' | 'done' }) {
+  return <div className="flex items-end gap-3"><VestibuSticker moment={moment} className="w-24 shrink-0" /><p className="game-speech flex-1 font-bold leading-6">{text}</p></div>
 }
 
 function Done({ title, xp, streak, earned, children }: { title: string; xp: number; streak: number; earned: number; children?: ReactNode }) {
   return <section className="flex flex-col items-center gap-4 text-center">
-    <Confetti /><Vestibu mood="celebrate" className="size-36" />
+    <Confetti /><VestibuSticker moment="done" className="size-36" />
     <h2 className="text-3xl font-black text-brand-deep">{title}</h2>
     <div className="grid w-full grid-cols-3 gap-2">
       <div className="duo-stat border-amber-300 text-amber-600"><span>{L('Punkte', 'Điểm')}</span><b className="xp-pop">+{earned}</b></div>
@@ -98,7 +98,6 @@ export default function WorkoutDetail() {
   const [bonusPick, setBonusPick] = useState<BonusExercise | null>(null)
   const [stage, setStage] = useState<Stage>('instructions')
   const [skipBonus, setSkipBonus] = useState(false)
-  const [showSteps, setShowSteps] = useState(false)
   // Smart tutorial: full step-by-step for the first ~3 days, a compact reminder with an optional expander afterwards.
   const guided = (loadProfile()?.lessonCompletions ?? []).length < 9
   const [remaining, setRemaining] = useState(PRACTICE_SECONDS)
@@ -215,30 +214,17 @@ export default function WorkoutDetail() {
         <div className="story-scene" style={{ backgroundImage: `url(${sceneUrl})` }}>
           <span className="story-scene-title">{L(dayTitle(day).de, dayTitle(day).vi)}</span>
         </div>
-        <div className="flex items-start gap-2"><Vestibu mood="wave" className="w-16 shrink-0" /><div className="chat flex-1" aria-live="polite" ref={chatEnd}>
+        <div className="flex items-start gap-2"><VestibuSticker moment="ready" className="w-20 shrink-0" /><div className="chat flex-1" aria-live="polite" ref={chatEnd}>
           {chat.map((m, i) => <p key={i} style={{ animationDelay: `${i * 0.35}s` }} className={`chat-line ${m.me ? 'me' : ''} ${m.who === 'p' ? 'pip' : ''}`}>{m.who === 'p' && <img src="/map/seagull.webp" alt="Pip" className="chat-pip" />}{m.text}</p>)}
         </div></div>
       </>}
-      {intro_ === 1 && !guided && <>
+      {intro_ === 1 && <>
         <SessionCoach session={session} moment="guide" compact />
-        <div className="reminder-card">
-        <span className="reminder-eyebrow">{L('Deine Übung', 'Bài tập')}</span>
-        <b className="reminder-title">{baseText.title}</b>
-        {!showSteps && <p className="reminder-lead">{baseText.steps[0]}</p>}
-        <button type="button" className="reminder-toggle" aria-expanded={showSteps} onClick={() => setShowSteps(v => !v)}>
-          <span>{showSteps ? L('Anleitung ausblenden', 'Ẩn hướng dẫn') : L('Ganze Anleitung ansehen', 'Xem đầy đủ hướng dẫn')}</span>
-          <ChevronDown size={18} className={`reminder-chev ${showSteps ? 'open' : ''}`} />
-        </button>
-        {showSteps && <ol className="reminder-steps">{baseText.steps.map((s, i) => <li key={i} className="duo-step"><b>{i + 1}</b><span>{s}</span></li>)}</ol>}
-        </div>
-      </>}
-      {intro_ === 1 && guided && <>
-        <SessionCoach session={session} moment="guide" />
-        <h2 className="text-2xl font-black">{L('So geht die Übung', 'Cách tập')}</h2>
+        <h2 className="text-2xl font-black">{baseText.title}</h2>
         <ol className="flex flex-col gap-2">{baseText.steps.map((s, i) => <li key={i} className="duo-step"><b>{i + 1}</b><span>{s}</span></li>)}</ol>
       </>}
       {intro_ === 2 && guided && <>
-        <Talk text={L('Sprich diesen Satz laut, während du die Position hältst.', 'Hãy đọc to câu này khi giữ tư thế nhé.')} mood="encourage" />
+        <Talk text={L('Sprich diesen Satz laut, während du die Position hältst.', 'Hãy đọc to câu này khi giữ tư thế nhé.')} moment="guide" />
         <Affirmation big />
       </>}
       {intro_ < (guided ? 2 : 1)

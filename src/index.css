@@ -625,6 +625,30 @@ body {
 
 .day-story{margin-top:10px;padding:12px 14px;border-radius:18px;background:#fff6e5;font-size:17px;line-height:1.55}
 
+/* Vestibu static sticker (hand-drawn pose set) */
+.vestibu-sticker{height:auto;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(11,74,84,.14))}
+
+/* Day sheet: connected three-step path + coach bubble */
+.day-path{display:flex;align-items:flex-start;justify-content:center;margin:14px 0 4px}
+.day-path-node{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0;cursor:pointer}
+.day-path-node:disabled{cursor:default}
+.day-path-dot{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#e2ecec;color:#7c9195;border-bottom:4px solid #cbd8d8;transition:transform .12s}
+.day-path-node:not(:disabled):active .day-path-dot{transform:translateY(3px);border-bottom-width:1px}
+.day-path-node.is-done .day-path-dot{background:#32b49a;color:#fff;border-bottom-color:#279a83}
+.day-path-node.is-next .day-path-dot{background:#13707e;color:#fff;border-bottom-color:#0b4a54;box-shadow:0 0 0 4px #13707e22}
+.day-path-label{font-size:13px;font-weight:800;color:#52676a}
+.day-path-node.is-locked .day-path-label{color:#9aa}
+.day-path-link{flex:1;height:5px;border-radius:9px;background:#e2ecec;margin-top:24px;max-width:60px}
+.day-path-link[data-done=true]{background:#32b49a}
+.day-coach{display:flex;align-items:flex-start;gap:10px;margin-top:14px}
+.day-coach .game-speech{flex:1;background:#fff6e5;border-color:#f1e2bf;font-size:16px}
+.day-coach .game-speech:before{background:#fff6e5;border-color:#f1e2bf}
+
+.dark .day-path-dot{background:#2a3f46;color:#9fb6ba;border-bottom-color:#1e2f35}
+.dark .day-path-label{color:#b5cbd0}
+.dark .day-path-link{background:#2a3f46}
+.dark .day-coach .game-speech,.dark .day-coach .game-speech:before{background:#2a2016;border-color:#5a4a2a;color:#f3e7cf}
+
 /* 7-day reward ladder */
 .ladder-sheet{padding:0 0 calc(env(safe-area-inset-bottom) + 12px);overflow-x:hidden}
 .ladder-sheet .reward-close{color:#fff}
