@@ -41,10 +41,6 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
         })}
       </div>
 
-      <p className="day-path-hint" role="status">{done >= SESSIONS_PER_DAY
-        ? L('Alle Minuten geschafft – tippe eine Runde, um sie zu wiederholen.', 'Xong cả ba lượt – chạm vào một lượt để tập lại.')
-        : L(`Tippe auf Mal ${next}, um weiterzumachen.`, `Chạm vào lượt ${next} để tiếp tục.`)}</p>
-
       <div className="day-coach">
         <VestibuSticker moment="guide" className="w-20 shrink-0" />
         <p className="game-speech font-bold leading-6" role="status">{L(storyBeat(day, 1).de, storyBeat(day, 1).vi)}</p>

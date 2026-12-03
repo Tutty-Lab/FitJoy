@@ -50,7 +50,7 @@ function BonusBox({ pool, picked, onPick }: { pool: BonusExercise[]; picked: Bon
   const chime = (k: 'tap' | 'success') => { if (loadProfile()?.chime ?? true) playGameSound(k) }
   const open = () => {
     if (opening || picked || !pool.length) return
-    setOpening(true); chime('tap')
+    setOpening(true)
     const target = Math.floor(Math.random() * pool.length)
     setTimeout(() => { setOpening(false); chime('success'); onPick(pool[target]) }, 650)
   }

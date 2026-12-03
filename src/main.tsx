@@ -11,9 +11,9 @@ import { applyTheme } from './lib/theme'
 import { apiEnabled } from './lib/api'
 import { pullCatalog, pullUser } from './services/remote'
 
-// Soft tap sound on the main game buttons, map stops and tab icons (respects the sound setting).
+// Soft tap sound on every enabled button, link and tappable control (respects the sound setting).
 document.addEventListener('click', e => {
-  if ((e.target as Element | null)?.closest?.('.game-primary, .game-secondary, .adventure-node, nav a, button.bg-brand-deep, a.bg-brand-deep, .rounded-2xl.border-mint')) playGameSound('tap')
+  if ((e.target as Element | null)?.closest?.('button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])')) playGameSound('tap')
 }, { capture: true })
 
 async function boot() {
