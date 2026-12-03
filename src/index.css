@@ -646,10 +646,12 @@ body {
 .day-expand{position:fixed;display:flex;flex-direction:column;gap:12px}
 .day-expand.right{align-items:flex-start;transform:translateY(-50%)}
 .day-expand.left{align-items:flex-end;transform:translate(-100%,-50%)}
-.day-expand-coach{display:flex;align-items:center;gap:7px;max-width:220px;margin-bottom:2px;background:#fff;border-radius:16px;padding:6px 12px 6px 6px;box-shadow:0 10px 22px rgba(11,74,84,.2);animation:de-pop .28s cubic-bezier(.2,.9,.3,1) both}
-.day-expand-coach .game-speech{font-size:13px;font-weight:800;line-height:1.25;color:#153b40}
-.dark .day-expand-coach{background:#16242a}
-.dark .day-expand-coach .game-speech{color:#e5f0f0}
+.day-expand-coach{display:flex;align-items:center;gap:6px;max-width:220px;margin-bottom:2px;animation:de-pop .28s cubic-bezier(.2,.9,.3,1) both}
+.day-expand-coach .game-speech{font-size:14px;font-weight:900;line-height:1.2;color:#123}
+.day-expand.right .game-speech{text-align:left}
+.day-expand.left .game-speech{text-align:right}
+.day-expand-coach .game-speech{text-shadow:0 1px 2px rgba(255,255,255,.95),0 0 10px rgba(255,255,255,.9)}
+.dark .day-expand-coach .game-speech{color:#f2f8f8;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .day-step{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:2px solid #fff;border-bottom-width:4px;font-size:20px;font-weight:900;background:#e2ecec;color:#7c9195;border-bottom-color:#cbd8d8;box-shadow:0 8px 18px rgba(11,74,84,.22);cursor:pointer;transition:transform .12s;animation:de-pop .3s cubic-bezier(.2,.9,.3,1) both}
 .day-step:not(:disabled):active{transform:translateY(3px)}
 .day-step:disabled{cursor:default}
