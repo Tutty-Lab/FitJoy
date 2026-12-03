@@ -641,30 +641,6 @@ body {
 .day-path-link{flex:1;height:5px;border-radius:9px;background:#e2ecec;margin-top:24px;max-width:60px}
 .day-path-link[data-done=true]{background:#32b49a}
 .day-path-hint{margin-top:8px;text-align:center;font-size:13px;font-weight:700;color:#7c9195}
-.day-expand-backdrop{position:fixed;inset:0;z-index:60;background:rgba(11,74,84,.1);backdrop-filter:blur(2.5px);-webkit-backdrop-filter:blur(2.5px);animation:de-fade .2s ease-out both}
-.day-expand-backdrop.closing{animation:de-fade .18s ease-in reverse both}
-.day-expand{position:fixed;display:flex;flex-direction:column;gap:12px}
-.day-expand.right{align-items:flex-start;transform:translateY(-50%)}
-.day-expand.left{align-items:flex-end;transform:translate(-100%,-50%)}
-.day-expand-coach{display:flex;align-items:center;gap:6px;max-width:220px;margin-bottom:2px;animation:de-pop .28s cubic-bezier(.2,.9,.3,1) both}
-.day-expand-coach .game-speech{font-size:14px;font-weight:900;line-height:1.2;color:#123}
-.day-expand.right .game-speech{text-align:left}
-.day-expand.left .game-speech{text-align:right}
-.day-expand-coach .game-speech{text-shadow:0 1px 2px rgba(255,255,255,.95),0 0 10px rgba(255,255,255,.9)}
-.dark .day-expand-coach .game-speech{color:#f2f8f8;text-shadow:0 1px 3px rgba(0,0,0,.85)}
-.day-step{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:2px solid #fff;border-bottom-width:4px;font-size:20px;font-weight:900;background:#e2ecec;color:#7c9195;border-bottom-color:#cbd8d8;box-shadow:0 8px 18px rgba(11,74,84,.22);cursor:pointer;transition:transform .12s;animation:de-pop .3s cubic-bezier(.2,.9,.3,1) both}
-.day-step:not(:disabled):active{transform:translateY(3px)}
-.day-step:disabled{cursor:default}
-.day-step:nth-of-type(1){animation-delay:.03s}.day-step:nth-of-type(2){animation-delay:.09s}.day-step:nth-of-type(3){animation-delay:.15s}
-.day-step.is-done{background:#32b49a;color:#fff;border-bottom-color:#279a83}
-.day-step.is-next{background:rgba(255,206,76,.95);color:#7d5416;border-bottom-color:#dfa329;box-shadow:0 0 0 5px rgba(255,206,76,.25),0 8px 18px rgba(11,74,84,.22)}
-.day-step.is-locked{background:#dfe7e7;color:#9fb0b2;border-bottom-color:#c7d3d3}
-@keyframes de-fade{from{opacity:0}to{opacity:1}}
-@keyframes de-pop{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.day-expand-backdrop,.day-step{animation:none!important}}
-.dark .day-step{background:#2a3f46;color:#9fb6ba;border-color:#16242a;border-bottom-color:#16242a}
-.dark .day-step.is-done{background:#32b49a;color:#fff}
-.dark .day-step.is-locked{background:#243338;color:#6d8488}
 .day-coach{display:flex;align-items:flex-start;gap:10px;margin-top:14px}
 .day-coach .game-speech{flex:1;background:#fff6e5;border-color:#f1e2bf;font-size:16px}
 .day-coach .game-speech:before{background:#fff6e5;border-color:#f1e2bf}
