@@ -14,7 +14,7 @@ const points = adventurePoints
 // Painted backgrounds (public/map/<region>.webp); the road and stops are drawn on top.
 const painted = true
 const land = 'M45 158Q51 102 122 127Q144 82 207 107Q244 58 305 113Q371 115 369 190Q404 229 358 301Q391 353 347 409Q355 464 305 512Q350 553 358 618Q397 683 349 749Q373 795 322 858Q335 918 290 973Q318 1040 274 1110Q241 1175 169 1158Q93 1172 65 1115Q17 1081 42 1013Q7 963 56 897Q26 847 66 782Q24 726 60 664Q14 615 55 551Q20 504 44 442Q12 388 50 329Q14 274 57 222Q22 194 45 158Z'
-export default function AdventureMap({chapter,current,statusOf,onPick,region,restored}:{chapter:number;current:number;statusOf:(day:number)=>string;onPick:(day:number,status:string)=>void;region:Region;restored:number}) {
+export default function AdventureMap({chapter,current,statusOf,onPick,region,restored}:{chapter:number;current:number;statusOf:(day:number)=>string;onPick:(day:number,status:string,rect?:DOMRect)=>void;region:Region;restored:number}) {
   const motionRef=useMapMotion()
   const road=points.reduce((path,[x,y],i)=>i===0?`M${x} ${y}`:`${path} C${points[i-1][0]} ${y-47} ${x} ${points[i-1][1]+47} ${x} ${y}`,'')
   return <section ref={motionRef} data-moving="false" className={`adventure-map detail adventure-${region.id}`} aria-label={L('Dein Inselweg', 'Hành trình trên đảo')}>
@@ -59,7 +59,7 @@ export default function AdventureMap({chapter,current,statusOf,onPick,region,res
         const day=chapter*10+i+1,status=statusOf(day),now=day===current,mins=sessionsDone(day),partial=status==='completed'&&mins>0&&mins<3
         return <div className={`adventure-stop ${now?'is-current':''}`} key={day} style={{left:`${x/width*100}%`,top:`${y/1200*100}%`}}>
           {now && <span className="adventure-here">{mins>0?L(`Weiter · ${mins}/3`,`Tiếp tục · ${mins}/3`):L('Hier starten','Bắt đầu ở đây')}</span>}
-          <button className={`adventure-node ${status} ${now?'now':''}`} aria-label={L(`Tag ${day}: ${status==='locked'?'gesperrt':partial?`${mins} von 3 Mal`:status==='completed'?'abgeschlossen':'starten'}`,`Ngày ${day}: ${status==='locked'?'chưa mở':partial?`${mins}/3 lần`:status==='completed'?'đã xong':'bắt đầu'}`)} onClick={()=>onPick(day,status)}>
+          <button className={`adventure-node ${status} ${now?'now':''}`} aria-label={L(`Tag ${day}: ${status==='locked'?'gesperrt':partial?`${mins} von 3 Mal`:status==='completed'?'abgeschlossen':'starten'}`,`Ngày ${day}: ${status==='locked'?'chưa mở':partial?`${mins}/3 lần`:status==='completed'?'đã xong':'bắt đầu'}`)} onClick={e=>onPick(day,status,e.currentTarget.getBoundingClientRect())}>
             {partial?<span className="text-lg font-black">{mins}/3</span>:status==='completed'?<Check />:i===9?<Trophy />:i===4?<Gift />:now?<Play fill="currentColor" />:<LockKeyhole />}
           </button><span className="adventure-day">{L('Tag','Ngày')} {day}</span>
         </div>
