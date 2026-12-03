@@ -19,10 +19,12 @@ export default function DayExpand({ day, anchor, onClose }: { day: number; ancho
     return () => window.removeEventListener('keydown', esc)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const steps = Array.from({ length: SESSIONS_PER_DAY }, (_, i) => i + 1)
-  const up = anchor.y > window.innerHeight * 0.5
-  const col = Math.min(Math.max(anchor.x, 90), window.innerWidth - 90)
+  // Node on the left half of the map → bloom to its right, and vice-versa; vertically centred on the node.
+  const right = anchor.x < window.innerWidth * 0.5
+  const top = Math.min(Math.max(anchor.y, 150), window.innerHeight - 150)
+  const edge = right ? anchor.x + 34 : anchor.x - 34
   return <div className={`day-expand-backdrop ${closing ? 'closing' : ''}`} onClick={close}>
-    <div className={`day-expand ${up ? 'up' : 'down'}`} style={{ left: col, top: anchor.y }} onClick={e => e.stopPropagation()}>
+    <div className={`day-expand ${right ? 'right' : 'left'}`} style={{ left: edge, top }} onClick={e => e.stopPropagation()}>
       <div className="day-expand-coach">
         <VestibuSticker moment="guide" className="w-12 shrink-0" />
         <p className="game-speech" role="status">{L(dayTitle(day).de, dayTitle(day).vi)}</p>
@@ -30,7 +32,7 @@ export default function DayExpand({ day, anchor, onClose }: { day: number; ancho
       {steps.map((k, i) => {
         const isDone = k <= done, isNext = !isDone && k === next
         const curve = Math.sin((i / (SESSIONS_PER_DAY - 1)) * Math.PI) * 30
-        return <button key={k} type="button" className={`day-step ${isDone ? 'is-done' : isNext ? 'is-next' : 'is-locked'}`} disabled={!isDone && !isNext} onClick={() => go(k)} style={{ marginLeft: curve }} aria-label={L(`Tag ${day}, Mal ${k}`, `Ngày ${day}, lượt ${k}`)}>{k}</button>
+        return <button key={k} type="button" className={`day-step ${isDone ? 'is-done' : isNext ? 'is-next' : 'is-locked'}`} disabled={!isDone && !isNext} onClick={() => go(k)} style={right ? { marginLeft: curve } : { marginRight: curve }} aria-label={L(`Tag ${day}, Mal ${k}`, `Ngày ${day}, lượt ${k}`)}>{k}</button>
       })}
     </div>
   </div>

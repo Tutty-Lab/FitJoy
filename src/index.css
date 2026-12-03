@@ -643,9 +643,9 @@ body {
 .day-path-hint{margin-top:8px;text-align:center;font-size:13px;font-weight:700;color:#7c9195}
 .day-expand-backdrop{position:fixed;inset:0;z-index:60;background:rgba(11,74,84,.1);backdrop-filter:blur(2.5px);-webkit-backdrop-filter:blur(2.5px);animation:de-fade .2s ease-out both}
 .day-expand-backdrop.closing{animation:de-fade .18s ease-in reverse both}
-.day-expand{position:fixed;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.day-expand.down{transform:translate(-50%,16px)}
-.day-expand.up{transform:translate(-50%,calc(-100% - 16px))}
+.day-expand{position:fixed;display:flex;flex-direction:column;gap:12px}
+.day-expand.right{align-items:flex-start;transform:translateY(-50%)}
+.day-expand.left{align-items:flex-end;transform:translate(-100%,-50%)}
 .day-expand-coach{display:flex;align-items:center;gap:7px;max-width:220px;margin-bottom:2px;background:#fff;border-radius:16px;padding:6px 12px 6px 6px;box-shadow:0 10px 22px rgba(11,74,84,.2);animation:de-pop .28s cubic-bezier(.2,.9,.3,1) both}
 .day-expand-coach .game-speech{font-size:13px;font-weight:800;line-height:1.25;color:#153b40}
 .dark .day-expand-coach{background:#16242a}
