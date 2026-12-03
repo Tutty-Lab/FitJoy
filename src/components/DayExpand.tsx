@@ -1,5 +1,7 @@
+import VestibuSticker from './VestibuSticker'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { dayTitle } from '../data/story'
 import { SESSIONS_PER_DAY } from '../data/program'
 import { sessionsDone } from '../lib/progress'
 import { L } from '../lib/i18n'
@@ -21,6 +23,10 @@ export default function DayExpand({ day, anchor, onClose }: { day: number; ancho
   const col = Math.min(Math.max(anchor.x, 90), window.innerWidth - 90)
   return <div className={`day-expand-backdrop ${closing ? 'closing' : ''}`} onClick={close}>
     <div className={`day-expand ${up ? 'up' : 'down'}`} style={{ left: col, top: anchor.y }} onClick={e => e.stopPropagation()}>
+      <div className="day-expand-coach">
+        <VestibuSticker moment="guide" className="w-12 shrink-0" />
+        <p className="game-speech" role="status">{L(dayTitle(day).de, dayTitle(day).vi)}</p>
+      </div>
       {steps.map((k, i) => {
         const isDone = k <= done, isNext = !isDone && k === next
         const curve = Math.sin((i / (SESSIONS_PER_DAY - 1)) * Math.PI) * 30
