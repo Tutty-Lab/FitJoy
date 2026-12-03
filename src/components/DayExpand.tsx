@@ -23,9 +23,10 @@ export default function DayExpand({ day, anchor, onClose }: { day: number; ancho
   const right = anchor.x < window.innerWidth * 0.5
   const top = Math.min(Math.max(anchor.y, 150), window.innerHeight - 150)
   const edge = right ? anchor.x + 34 : anchor.x - 34
+  const coachMax = Math.min(220, Math.max(120, (right ? window.innerWidth - edge : edge) - 12))
   return <div className={`day-expand-backdrop ${closing ? 'closing' : ''}`} onClick={close}>
     <div className={`day-expand ${right ? 'right' : 'left'}`} style={{ left: edge, top }} onClick={e => e.stopPropagation()}>
-      <div className="day-expand-coach">
+      <div className="day-expand-coach" style={{ maxWidth: coachMax }}>
         <VestibuSticker moment="guide" className="w-12 shrink-0" />
         <p className="game-speech" role="status">{L(dayTitle(day).de, dayTitle(day).vi)}</p>
       </div>
