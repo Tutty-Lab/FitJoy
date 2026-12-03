@@ -9,8 +9,12 @@ export function startBgMusic() {
   started = true
   track = new Audio(`${import.meta.env.BASE_URL}audio/ambient.mp3`)
   track.loop = true
-  track.volume = 0.16
-  void track.play().catch(() => { started = false })
+  track.volume = 0.35
+  void track.play().catch(() => { started = false }) // retried on the next gesture
+}
+
+export function bgMusicStarted() {
+  return started
 }
 
 // Pause while the app is in the background, resume when it returns.

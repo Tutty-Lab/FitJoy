@@ -2,7 +2,7 @@ import BackArrow from './BackArrow'
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Flame } from 'lucide-react'
-import { startBgMusic } from '../lib/bgMusic'
+import { startBgMusic, bgMusicStarted } from '../lib/bgMusic'
 import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
 import avatar from '../assets/profile/avatar.png'
@@ -15,8 +15,8 @@ export default function AppLayout() {
   const navigate = useNavigate()
   const { streak, doneToday } = useCompleted()
   useEffect(() => {
-    const start = () => startBgMusic()
-    window.addEventListener('pointerdown', start, { once: true })
+    const start = () => { startBgMusic(); if (bgMusicStarted()) window.removeEventListener('pointerdown', start) }
+    window.addEventListener('pointerdown', start)
     return () => window.removeEventListener('pointerdown', start)
   }, [])
   const training = pathname.startsWith('/workouts/') || pathname.startsWith('/days/')
