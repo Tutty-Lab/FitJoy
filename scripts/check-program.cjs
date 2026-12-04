@@ -8,21 +8,28 @@ const ts = require('typescript')
 function sandbox(lang) {
   let overrides = {}
   const file = path.resolve(__dirname, '../src/data/program.ts')
-  const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  }).outputText
-  const module = { exports: {} }
-  const context = {
-    module, exports: module.exports,
-    localStorage: { getItem: () => JSON.stringify(overrides) },
-    require(name) {
-      if (name === '../lib/i18n') return { lang, L: (de, vi) => lang === 'vi' ? vi : de }
-      if (!name.endsWith('.json')) throw new Error(`Unexpected dependency: ${name}`)
-      return JSON.parse(fs.readFileSync(path.resolve(path.dirname(file), name), 'utf8'))
-    },
+  const cache = new Map()
+  function load(file) {
+    if (cache.has(file)) return cache.get(file).exports
+    const module = { exports: {} }
+    cache.set(file, module)
+    const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+    }).outputText
+    vm.runInNewContext(code, {
+      module, exports: module.exports,
+      localStorage: { getItem: () => JSON.stringify(overrides) },
+      require(name) {
+        if (name === '../lib/i18n') return { lang, L: (de, vi) => lang === 'vi' ? vi : de }
+        if (!name.startsWith('./')) throw new Error(`Unexpected dependency: ${name}`)
+        const resolved = path.resolve(path.dirname(file), name)
+        if (name.endsWith('.json')) return JSON.parse(fs.readFileSync(resolved, 'utf8'))
+        return load(resolved + '.ts')
+      },
+    }, { filename: file })
+    return module.exports
   }
-  vm.runInNewContext(code, context, { filename: file })
-  return { program: module.exports, setOverrides: value => { overrides = value } }
+  return { program: load(file), setOverrides: value => { overrides = value } }
 }
 
 for (const language of ['de', 'vi']) {

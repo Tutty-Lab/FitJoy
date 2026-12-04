@@ -80,7 +80,7 @@ type ViDay = { begruessung: string; bonusImpuls: string; phase: string; affirmat
 const viDays = contentVi.tage as ViDay[]
 
 // Per-day affirmation: German from the companion story, Vietnamese from the vi content file; fall back to a default.
-export const affirmationFor = (day: number) => (lang === 'vi'
+export const affirmationFor = (day: number) => readOverrides()[clampDay(day)]?.affirmation || (lang === 'vi'
   ? viDays[clampDay(day) - 1]?.affirmation || dayContent(day).affirmation
   : dayStory(day)?.affirmation || dayContent(day).affirmation)
   || L('Ich stehe sicher. Mein Gleichgewicht wird jeden Tag stärker.', 'Tôi đứng vững. Sự thăng bằng của tôi mỗi ngày một mạnh hơn.')
