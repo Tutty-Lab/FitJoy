@@ -1,8 +1,6 @@
 import BackArrow from './BackArrow'
-import { useEffect } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Flame } from 'lucide-react'
-import { startBgMusic, bgMusicStarted } from '../lib/bgMusic'
 import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
 import avatar from '../assets/profile/avatar.png'
@@ -13,12 +11,8 @@ export default function AppLayout() {
   const { pathname, search } = useLocation()
   const streakOpen = pathname === '/' && new URLSearchParams(search).get('streak') === '1'
   const navigate = useNavigate()
-  const { streak, doneToday } = useCompleted()
-  useEffect(() => {
-    const start = () => { startBgMusic(); if (bgMusicStarted()) window.removeEventListener('pointerdown', start) }
-    window.addEventListener('pointerdown', start)
-    return () => window.removeEventListener('pointerdown', start)
-  }, [])
+  const { streak } = useCompleted()
+  const alive = streak > 0 // the streak is still running (today may not be done yet)
   const training = pathname.startsWith('/workouts/') || pathname.startsWith('/days/')
   const home = pathname === '/'
   return (
@@ -32,8 +26,8 @@ export default function AppLayout() {
               </button>
             )}
             <div className="flex items-center gap-2">
-              <Link to="/?streak=1" aria-label={L(`${streak} Tage in Folge`, `${streak} ngày liên tiếp`)} className={`flex items-center gap-1 px-2 py-1 text-lg font-black ${doneToday ? 'text-orange-500' : 'text-slate-400'}`}>
-                <Flame size={22} fill={doneToday ? 'currentColor' : 'none'} />{streak}
+              <Link to="/?streak=1" aria-label={L(`${streak} Tage in Folge`, `${streak} ngày liên tiếp`)} className={`flex items-center gap-1 px-2 py-1 text-lg font-black ${alive ? 'text-orange-500' : 'text-slate-400'}`}>
+                <Flame size={22} fill={alive ? 'currentColor' : 'none'} />{streak}
               </Link>
               <Link to="/profile" aria-label={L('Profil', 'Hồ sơ')} className="rounded-full">
                 <img src={avatar} alt="" className="size-9 rounded-full object-cover ring-2 ring-mint" />

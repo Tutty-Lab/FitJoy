@@ -10,7 +10,7 @@ import { L, locale } from '../lib/i18n'
 // up: the streak just grew (first session today). Starts from the old count with an unlit flame,
 // then lights the flame, counts up and ticks today.
 export function StreakSummary({ up = false, from = 0 }: { up?: boolean; from?: number }) {
-  const { streak, doneToday } = useCompleted()
+  const { streak } = useCompleted()
   const [lit, setLit] = useState(!up)
   useEffect(() => {
     if (!up) return
@@ -21,7 +21,7 @@ export function StreakSummary({ up = false, from = 0 }: { up?: boolean; from?: n
   try { dates = JSON.parse(localStorage.getItem('fitjoy.activeDates') ?? '[]') } catch { /* empty history */ }
   const todayKey = dayKey(new Date())
   const shown = up && !lit ? from : streak
-  const flameOn = up ? lit : doneToday
+  const flameOn = up ? lit : streak > 0
   return <>
     <div className={`game-flame mx-auto ${flameOn ? 'lit' : ''} ${up && lit ? 'streak-ignite' : ''}`}><StreakFlame lit={flameOn} /></div>
     <h1 key={shown} className={`text-center text-6xl font-black ${flameOn ? 'text-orange-500' : 'text-slate-400'} ${up && lit ? 'streak-bump' : ''}`}>{shown}</h1>
@@ -72,9 +72,9 @@ export function StreakSheet() {
         <h1 className="text-lg font-black">{L('Tage in Folge', 'Chuỗi ngày tập')}</h1>
         <span className="size-11" />
       </header>
-      <section className={`streak-hero ${doneToday ? 'lit' : ''}`}>
+      <section className={`streak-hero ${streak > 0 ? 'lit' : ''}`}>
         <div><p className="text-7xl font-black leading-none">{streak}</p><p className="mt-1 text-lg font-bold">{L('Tage in Folge!', 'ngày liên tiếp!')}</p></div>
-        <div className={`game-flame ${doneToday ? 'lit' : ''}`}><StreakFlame lit={doneToday} /></div>
+        <div className={`game-flame ${streak > 0 ? 'lit' : ''}`}><StreakFlame lit={streak > 0} /></div>
       </section>
       {!doneToday && <p className="mx-4 mt-3 rounded-2xl bg-orange-50 px-4 py-3 text-base font-semibold text-orange-700">{L('Mach heute eine Minute, damit die Flamme brennt.', 'Tập một phút hôm nay để giữ ngọn lửa nhé.')}</p>}
       <div className="flex items-center justify-between px-4 pt-5">
