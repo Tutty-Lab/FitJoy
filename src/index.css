@@ -803,17 +803,23 @@ body {
 .bonus-spin-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d99a1c}
 .bonus-spin-btn:disabled{opacity:.7;cursor:default}
 
+/* Practice stage: a soft tinted backdrop so the screen isn't flat white. */
+.practice-stage{background:radial-gradient(130% 55% at 50% 8%,#eef9f6,transparent 60%)}
+.practice-stage.rust{background:radial-gradient(130% 55% at 50% 8%,#fdf1e8,transparent 60%)}
+
 /* Practice countdown: a big Duolingo-style progress ring around the timer. */
 .ring-timer{position:relative;width:248px;max-width:74vw;aspect-ratio:1;margin-inline:auto}
-.ring-timer::before{content:'';position:absolute;inset:11%;border-radius:50%;background:radial-gradient(circle,rgba(72,197,173,.18),transparent 70%)}
+.ring-timer::before{content:'';position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle,rgba(72,197,173,.22),transparent 68%);animation:ring-breathe 4s ease-in-out infinite}
+.ring-timer.rust-aura::before{background:radial-gradient(circle,rgba(194,65,12,.16),transparent 68%)}
 .ring-timer-svg{width:100%;height:100%;display:block;transform-origin:center}
 .ring-timer-track{stroke:#e3efed}
 .ring-timer-arc{transition:stroke-dashoffset .3s linear,stroke .45s ease}
-.ring-timer-svg.is-low{animation:ring-pulse .9s ease-in-out infinite}
+.ring-timer.is-low .ring-timer-svg{animation:ring-pulse .9s ease-in-out infinite}
 .ring-timer-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.ring-timer-face .t{font-size:3.4rem;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;transition:color .45s ease}
-.ring-timer-face .u{font-size:.72rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#8a9a95}
+.ring-timer-face .t{font-size:3.6rem;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;transition:color .45s ease;animation:tick-pop .3s ease-out}
+@keyframes tick-pop{0%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes ring-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes ring-breathe{0%,100%{transform:scale(.9);opacity:.55}50%{transform:scale(1.06);opacity:1}}
 .practice-cheer{text-align:center;font-weight:800;font-size:1.05rem;color:#5b6b63;min-height:1.5em;animation:cheer-in .35s ease-out}
 @keyframes cheer-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.ring-timer-svg.is-low{animation:none}.practice-cheer{animation:none}}
+@media(prefers-reduced-motion:reduce){.ring-timer.is-low .ring-timer-svg,.ring-timer::before,.ring-timer-face .t,.practice-cheer{animation:none}}

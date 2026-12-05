@@ -37,15 +37,30 @@ function RingTimer({ remaining, total, tone = 'brand' }: { remaining: number; to
   const frac = Math.max(0, Math.min(1, remaining / total))
   const low = remaining <= 5, mid = remaining <= 20
   const color = tone === 'rust' ? (low ? '#e11d48' : '#c2410c') : low ? '#e11d48' : mid ? '#f59e0b' : '#13707e'
+  const light = tone === 'rust' ? '#f0a885' : low ? '#fb7185' : mid ? '#fcd34d' : '#5fd3bb'
   const mm = Math.floor(remaining / 60), ss = String(remaining % 60).padStart(2, '0')
+  // Glowing dot that rides the end of the arc as it empties.
+  const ang = (-90 + 360 * frac) * Math.PI / 180
+  const tx = 120 + r * Math.cos(ang), ty = 120 + r * Math.sin(ang)
+  const gid = `ring-${tone}`
   return (
-    <div className="ring-timer">
-      <svg viewBox="0 0 240 240" className={`ring-timer-svg ${low && remaining > 0 ? 'is-low' : ''}`} aria-hidden="true">
+    <div className={`ring-timer ${low && remaining > 0 ? 'is-low' : ''} ${tone === 'rust' ? 'rust-aura' : ''}`}>
+      <svg viewBox="0 0 240 240" className="ring-timer-svg" aria-hidden="true">
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={light} />
+            <stop offset="100%" stopColor={color} />
+          </linearGradient>
+          <filter id={`${gid}-glow`} x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
         <circle className="ring-timer-track" cx="120" cy="120" r={r} fill="none" strokeWidth="16" />
-        <circle className="ring-timer-arc" cx="120" cy="120" r={r} fill="none" stroke={color} strokeWidth="16" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} transform="rotate(-90 120 120)" />
+        <circle className="ring-timer-arc" cx="120" cy="120" r={r} fill="none" stroke={`url(#${gid})`} strokeWidth="16" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} transform="rotate(-90 120 120)" />
+        {frac > 0 && <circle cx={tx} cy={ty} r="9" fill={color} filter={`url(#${gid}-glow)`} />}
       </svg>
       <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="ring-timer-face">
-        <span className="t" style={{ color }}>{mm}:{ss}</span>
+        <span key={ss} className="t" style={{ color }}>{mm}:{ss}</span>
       </div>
     </div>
   )
@@ -247,7 +262,7 @@ export default function WorkoutDetail() {
         : <button type="button" className={`${primary} intro-cta`} onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>}
     </section>}
 
-    {stage === 'practice' && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
+    {stage === 'practice' && <section className="practice-stage intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
         <SessionCoach session={session} moment={running?'practice':'pause'} text={`„${affirmation}“`} compact />
         <RingTimer remaining={remaining} total={PRACTICE_SECONDS} />
@@ -275,7 +290,7 @@ export default function WorkoutDetail() {
       {bonusPick && <button type="button" className={`${primary} intro-cta`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
     </section>}
 
-    {stage === 'bonus' && bonusPick && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
+    {stage === 'bonus' && bonusPick && <section className="practice-stage rust intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
       <div className="flex flex-1 flex-col items-center justify-center gap-5">
         <SessionCoach session={session} moment={running?'practice':'pause'} text={running?cheer:coachCopy(session,'pause')} compact />
         <RingTimer remaining={remaining} total={PRACTICE_SECONDS} tone="rust" />
