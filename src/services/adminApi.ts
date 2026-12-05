@@ -9,7 +9,6 @@ export type Member = {
   id: string
   name: string
   email: string
-  goal: 'fat' | 'posture' | 'energy' | 'strength'
   joined: string // YYYY-MM-DD
   lastActive: string // YYYY-MM-DD
   completed: number // program days with at least one session, 0–90
@@ -18,16 +17,8 @@ export type Member = {
   demo: boolean
 }
 
-export const GOAL_LABEL: Record<Member['goal'], string> = {
-  fat: 'Burn fat',
-  posture: 'Fix posture',
-  energy: 'Boost energy',
-  strength: 'Build strength',
-}
-
 const FIRST = ['Minh Anh', 'Bảo Ngọc', 'Quốc Huy', 'Thu Trang', 'Gia Hân', 'Đức Anh', 'Lan Chi', 'Hoàng Nam', 'Khánh Linh', 'Tuấn Kiệt', 'Mai Phương', 'Thành Đạt', 'Ngọc Hà', 'Phúc An', 'Yến Nhi', 'Minh Khoa']
 const LAST = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi']
-const GOALS: Member['goal'][] = ['fat', 'posture', 'energy', 'strength']
 
 // Small deterministic PRNG so demo data is stable across reloads.
 function rng(seed: number) {
@@ -57,7 +48,6 @@ const demoMembers: Member[] = (() => {
       id: `demo-${i + 1}`,
       name: `${last} ${first}`,
       email: `${first.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/\s+/g, '.')}${i + 1}@example.com`,
-      goal: GOALS[Math.floor(r() * GOALS.length)],
       joined: daysAgo(joinedAgo),
       lastActive: daysAgo(Math.min(idle, joinedAgo)),
       completed,
@@ -83,7 +73,6 @@ function deviceMember(): Member | null {
     id: 'device',
     name: p.name || p.username || p.email,
     email: p.username || p.email,
-    goal: (p.goal as Member['goal']) ?? 'fat',
     joined: p.history?.[0]?.date ?? sorted[0] ?? iso(new Date()),
     lastActive: sorted[sorted.length - 1] ?? iso(new Date()),
     completed: completed.length,
@@ -94,7 +83,7 @@ function deviceMember(): Member | null {
 
 // Real members from the API (admin-only endpoint).
 async function remoteMembers(): Promise<Member[]> {
-  const rows = await api<{ id: string; email: string; name: string; goal: Member['goal'] | null; joined: string; completed: number; sessions?: number; dates: string[] }[]>('admin/members')
+  const rows = await api<{ id: string; email: string; name: string; joined: string; completed: number; sessions?: number; dates: string[] }[]>('admin/members')
   return rows.map(r => {
     const set = new Set(r.dates)
     const d = new Date()
@@ -108,7 +97,6 @@ async function remoteMembers(): Promise<Member[]> {
       id: r.id,
       name: r.name || r.email,
       email: r.email,
-      goal: r.goal ?? 'fat',
       joined: r.joined,
       lastActive: r.dates[r.dates.length - 1] ?? r.joined,
       completed: r.completed,

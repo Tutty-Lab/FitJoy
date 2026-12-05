@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { adminSignIn, isAdmin } from '../../services/adminApi'
 import { apiEnabled } from '../../lib/api'
+import { L } from '../../lib/i18n'
 import mascot from '../../assets/home/mascot.png'
 
 const field = 'h-12 rounded-2xl bg-[#f3f6f5] px-4 text-base outline-none focus:ring-2 focus:ring-brand'
@@ -30,18 +31,18 @@ export default function AdminLogin() {
           <img src={mascot} alt="" className="size-12" />
           <div>
             <h1 className="text-xl leading-7 font-black">FitJoy Admin</h1>
-            <p className="text-sm text-[#6f7472]">Sign in to manage the program</p>
+            <p className="text-sm text-[#6f7472]">{L('Anmelden, um das Programm zu verwalten', 'Đăng nhập để quản lý chương trình')}</p>
           </div>
         </div>
         {apiEnabled && (
-          <input type="email" required autoComplete="email" aria-label="Email" placeholder="Admin email" value={email} onChange={e => setEmail(e.target.value)} className={field} />
+          <input type="email" required autoComplete="email" aria-label="Email" placeholder={L('Admin-E-Mail', 'Email admin')} value={email} onChange={e => setEmail(e.target.value)} className={field} />
         )}
         <input
           type="password"
           required
           autoFocus={!apiEnabled}
-          aria-label={apiEnabled ? 'Password' : 'Admin passcode'}
-          placeholder={apiEnabled ? 'Password' : 'Admin passcode'}
+          aria-label={apiEnabled ? L('Passwort', 'Mật khẩu') : L('Admin-Passcode', 'Mã admin')}
+          placeholder={apiEnabled ? L('Passwort', 'Mật khẩu') : L('Admin-Passcode', 'Mã admin')}
           value={secret}
           onChange={e => {
             setSecret(e.target.value)
@@ -50,7 +51,7 @@ export default function AdminLogin() {
           className={field}
         />
         {error && <p role="alert" className="-mt-2 text-sm text-[#ba1a1a]">{error}</p>}
-        <button disabled={busy} className="h-12 rounded-full bg-brand font-bold text-white disabled:opacity-60">Sign in</button>
+        <button disabled={busy} className="h-12 rounded-full bg-brand font-bold text-white disabled:opacity-60">{busy ? L('Anmelden…', 'Đang đăng nhập…') : L('Anmelden', 'Đăng nhập')}</button>
       </form>
     </div>
   )
