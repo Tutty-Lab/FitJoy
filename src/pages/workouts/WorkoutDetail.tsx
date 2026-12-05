@@ -1,7 +1,6 @@
 import SessionCoach, { coachCopy } from '../../components/SessionCoach'
 import VestibuSticker from '../../components/VestibuSticker'
 import BackArrow from '../../components/BackArrow'
-import ExitMinuteDialog from '../../components/ExitMinuteDialog'
 import { Confetti } from '../../components/GameEffects'
 import { playGameSound, unlockGameAudio } from '../../lib/gameAudio'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -47,7 +46,6 @@ function RingTimer({ remaining, total, tone = 'brand' }: { remaining: number; to
       </svg>
       <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="ring-timer-face">
         <span className="t" style={{ color }}>{mm}:{ss}</span>
-        <span className="u">{L('Sekunden', 'giây')}</span>
       </div>
     </div>
   )
@@ -120,7 +118,6 @@ export default function WorkoutDetail() {
   const guided = (loadProfile()?.lessonCompletions ?? []).length < 9
   const [remaining, setRemaining] = useState(PRACTICE_SECONDS)
   const [running, setRunning] = useState(false)
-  const [exitOpen, setExitOpen] = useState(false)
   const [newDiscovery, setNewDiscovery] = useState(false)
   const wasCompleted = useRef(completed.includes(day))
   const player = useRef<VideoPlayerHandle>(null)
@@ -128,7 +125,7 @@ export default function WorkoutDetail() {
   // Leaving a session always goes straight back to the map.
   const returnTo = '/'
 
-  useEffect(() => { setIntro(0); setSaid(1); setStage('instructions'); setRemaining(PRACTICE_SECONDS); remainingMs.current = PRACTICE_SECONDS * 1000; setRunning(false); setExitOpen(false); setNewDiscovery(false); setSkipBonus(false); setBonusPick(null); wasCompleted.current=completed.includes(day) }, [day, session])
+  useEffect(() => { setIntro(0); setSaid(1); setStage('instructions'); setRemaining(PRACTICE_SECONDS); remainingMs.current = PRACTICE_SECONDS * 1000; setRunning(false); setNewDiscovery(false); setSkipBonus(false); setBonusPick(null); wasCompleted.current=completed.includes(day) }, [day, session])
   useEffect(() => {
     const pause=()=>{ if(document.hidden){player.current?.pause();setRunning(false)} }
     document.addEventListener('visibilitychange',pause)
@@ -193,7 +190,7 @@ export default function WorkoutDetail() {
     </blockquote>
   )
   const back = () => {
-    if (stage === 'practice' || stage === 'bonus') { player.current?.pause(); setRunning(false); setExitOpen(true); return }
+    if (stage === 'practice' || stage === 'bonus') { player.current?.pause(); setRunning(false); navigate(returnTo, { replace: true }); return }
     if (stage === 'bonusSpin') { setStage('done'); return }
     if (stage === 'instructions' && intro_ > 0) { setIntro(intro_ - 1); return }
     navigate(returnTo, { replace: true })
@@ -289,6 +286,5 @@ export default function WorkoutDetail() {
       <button type="button" className={primary} onClick={togglePlayback}>{running ? L('Pause', 'Tạm dừng') : L('Fortsetzen', 'Tiếp tục')}</button>
     </section>}
 
-    {exitOpen && <ExitMinuteDialog stay={()=>setExitOpen(false)} leave={()=>navigate(returnTo,{replace:true})}/>}
   </div>
 }
