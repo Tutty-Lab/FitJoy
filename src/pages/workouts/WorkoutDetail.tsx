@@ -31,6 +31,28 @@ function Talk({ text, moment = 'guide' }: { text: string; moment?: 'ready' | 'gu
   return <div className="flex items-end gap-3"><VestibuSticker moment={moment} className="w-24 shrink-0" /><p className="game-speech flex-1 font-bold leading-6">{text}</p></div>
 }
 
+// Big circular countdown around the timer: the arc empties as time runs out and shifts
+// teal → amber → red, with a gentle pulse in the final seconds. Gives the practice screen energy.
+function RingTimer({ remaining, total, tone = 'brand' }: { remaining: number; total: number; tone?: 'brand' | 'rust' }) {
+  const r = 104, c = 2 * Math.PI * r
+  const frac = Math.max(0, Math.min(1, remaining / total))
+  const low = remaining <= 5, mid = remaining <= 20
+  const color = tone === 'rust' ? (low ? '#e11d48' : '#c2410c') : low ? '#e11d48' : mid ? '#f59e0b' : '#13707e'
+  const mm = Math.floor(remaining / 60), ss = String(remaining % 60).padStart(2, '0')
+  return (
+    <div className="ring-timer">
+      <svg viewBox="0 0 240 240" className={`ring-timer-svg ${low && remaining > 0 ? 'is-low' : ''}`} aria-hidden="true">
+        <circle className="ring-timer-track" cx="120" cy="120" r={r} fill="none" strokeWidth="16" />
+        <circle className="ring-timer-arc" cx="120" cy="120" r={r} fill="none" stroke={color} strokeWidth="16" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} transform="rotate(-90 120 120)" />
+      </svg>
+      <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="ring-timer-face">
+        <span className="t" style={{ color }}>{mm}:{ss}</span>
+        <span className="u">{L('Sekunden', 'giây')}</span>
+      </div>
+    </div>
+  )
+}
+
 function Done({ title, xp, streak, earned, children }: { title: string; xp: number; streak: number; earned: number; children?: ReactNode }) {
   return <section className="flex flex-col items-center gap-4 text-center">
     <Confetti /><VestibuSticker moment="done" className="size-36" />
@@ -229,9 +251,10 @@ export default function WorkoutDetail() {
     </section>}
 
     {stage === 'practice' && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
-      <div className="flex flex-1 flex-col items-center justify-center gap-5">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4">
         <SessionCoach session={session} moment={running?'practice':'pause'} text={`„${affirmation}“`} compact />
-        <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="text-center text-7xl font-black tabular-nums text-brand-deep">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</div>
+        <RingTimer remaining={remaining} total={PRACTICE_SECONDS} />
+        <p key={running ? cheer : 'paused'} className="practice-cheer">{running ? cheer : L('Pausiert – tippe auf Fortsetzen.', 'Đang tạm dừng – nhấn Tiếp tục.')}</p>
         <VideoPlayer key={`${day}:practice`} ref={player} src={video} poster={poster} autoPlay loop onPlaybackChange={setRunning} />
         {import.meta.env.DEV && <button type="button" className="text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>}
       </div>
@@ -258,7 +281,7 @@ export default function WorkoutDetail() {
     {stage === 'bonus' && bonusPick && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
       <div className="flex flex-1 flex-col items-center justify-center gap-5">
         <SessionCoach session={session} moment={running?'practice':'pause'} text={running?cheer:coachCopy(session,'pause')} compact />
-        <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="text-center text-7xl font-black tabular-nums text-rust">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}</div>
+        <RingTimer remaining={remaining} total={PRACTICE_SECONDS} tone="rust" />
         <VideoPlayer key={`${day}:bonus`} ref={player} src={video} poster={poster} autoPlay loop onPlaybackChange={setRunning} />
         <p className="text-center text-[15px] font-bold leading-6 text-slate-600"><span className="text-xs font-black tracking-wide text-rust uppercase">{bonusPick.titel}</span><br/>{bonusPick.anleitung}</p>
         {import.meta.env.DEV && <button type="button" className="text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>}

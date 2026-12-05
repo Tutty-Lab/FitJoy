@@ -802,3 +802,18 @@ body {
 .bonus-spin-btn{min-width:150px;padding:14px 28px;border:0;border-radius:999px;background:linear-gradient(#ffd24a,#f5b82e);color:#5a3d00;font-weight:900;font-size:17px;box-shadow:0 5px 0 #d99a1c;cursor:pointer}
 .bonus-spin-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d99a1c}
 .bonus-spin-btn:disabled{opacity:.7;cursor:default}
+
+/* Practice countdown: a big Duolingo-style progress ring around the timer. */
+.ring-timer{position:relative;width:248px;max-width:74vw;aspect-ratio:1;margin-inline:auto}
+.ring-timer::before{content:'';position:absolute;inset:11%;border-radius:50%;background:radial-gradient(circle,rgba(72,197,173,.18),transparent 70%)}
+.ring-timer-svg{width:100%;height:100%;display:block;transform-origin:center}
+.ring-timer-track{stroke:#e3efed}
+.ring-timer-arc{transition:stroke-dashoffset .3s linear,stroke .45s ease}
+.ring-timer-svg.is-low{animation:ring-pulse .9s ease-in-out infinite}
+.ring-timer-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ring-timer-face .t{font-size:3.4rem;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;transition:color .45s ease}
+.ring-timer-face .u{font-size:.72rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#8a9a95}
+@keyframes ring-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.practice-cheer{text-align:center;font-weight:800;font-size:1.05rem;color:#5b6b63;min-height:1.5em;animation:cheer-in .35s ease-out}
+@keyframes cheer-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ring-timer-svg.is-low{animation:none}.practice-cheer{animation:none}}
