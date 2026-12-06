@@ -900,3 +900,33 @@ body {
 .treasure-cta.done{background:linear-gradient(#2aa3b3,#13707e);color:#fff;box-shadow:0 4px 0 #0b4a54}
 .treasure-cta.done:active{box-shadow:0 1px 0 #0b4a54}
 @media(prefers-reduced-motion:reduce){.lucky-fab-wheel,.lucky-wheel{animation:none;transition:none}.treasure-chest2 img,.treasure-tap-dot,.treasure-rays{animation:none}}
+
+/* ===== Puzzle pieces (treasure + collection) ===== */
+.puzzle-frame{position:relative;border-radius:18px;padding:6px;background:linear-gradient(135deg,#2aa3b3,#0b4a54);box-shadow:0 4px 0 #0b4a54;margin:2px 0 18px}
+.puzzle-frame.is-complete{animation:puzzle-shine 1.2s ease-out}
+@keyframes puzzle-shine{0%{box-shadow:0 4px 0 #0b4a54}40%{box-shadow:0 0 0 4px #ffd23f,0 4px 0 #0b4a54}100%{box-shadow:0 4px 0 #0b4a54}}
+.puzzle-board{display:flex;gap:5px;aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden}
+.puzzle-cell{flex:1;border-radius:9px;background-repeat:no-repeat;background-color:#0b4a54;display:grid;place-items:center;position:relative}
+.puzzle-cell.empty{background:repeating-linear-gradient(135deg,#17616b,#17616b 8px,#135059 8px,#135059 16px)}
+.puzzle-q{font-size:1.4rem;opacity:.5}
+.puzzle-cell.filled{box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.puzzle-cell.just-placed{animation:piece-drop .7s cubic-bezier(.2,1.4,.4,1)}
+.puzzle-cell.just-placed::after{content:"";position:absolute;inset:0;border-radius:9px;background:radial-gradient(circle,rgba(255,210,63,.8),transparent 70%);animation:piece-flash .7s ease-out}
+@keyframes piece-drop{0%{transform:translateY(-54px) scale(1.2) rotate(-7deg);opacity:0}60%{transform:translateY(4px) scale(1.04) rotate(2deg);opacity:1}100%{transform:none}}
+@keyframes piece-flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.treasure-piece-kicker{font-weight:900;color:#13707e;font-size:1rem;margin:0 0 10px}
+.treasure-link{display:inline-block;background:none;border:none;color:#13707e;font-weight:800;font-size:.95rem;padding:4px 0 16px;cursor:pointer}
+
+/* ===== Collection page ===== */
+.collection{padding:8px 16px 24px;max-width:440px;margin:0 auto}
+.collection-title{font-size:1.5rem;font-weight:900;color:#0b4a54}
+.collection-intro{color:#64748b;font-weight:600;font-size:.95rem;line-height:1.5;margin-top:4px}
+.collection-count{font-weight:900;color:#13707e;font-size:.9rem;margin:10px 0 16px}
+.collection-card{background:#f4f8f8;border-radius:22px;box-shadow:0 4px 0 #dde8e8;padding:14px;margin-bottom:16px}
+.collection-card.is-done{background:#e2f6f1;box-shadow:0 4px 0 #bfe6dc}
+.collection-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.collection-phase{font-size:.72rem;font-weight:900;color:#2aa3b3;text-transform:uppercase;letter-spacing:.04em}
+.collection-region{font-size:1.15rem;font-weight:900;color:#111c2d}
+.collection-prog{font-weight:900;color:#64748b;background:#fff;border-radius:999px;padding:4px 12px;font-size:.85rem}
+.collection-badge{font-weight:900;color:#0b7a5e;background:#c7f0e4;border-radius:999px;padding:4px 12px;font-size:.82rem}
+@media(prefers-reduced-motion:reduce){.puzzle-cell.just-placed,.puzzle-cell.just-placed::after,.puzzle-frame.is-complete{animation:none}}

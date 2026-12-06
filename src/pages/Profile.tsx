@@ -88,6 +88,12 @@ export default function Profile() {
             iconBg="bg-[rgba(255,227,211,0.3)]"
             title={L('Meine Ergebnisse', 'Kết quả của tôi')}
           />
+          <Row
+            to="/collection"
+            icon={<span className="text-base leading-none">🖼️</span>}
+            iconBg="bg-[rgba(216,243,236,0.6)]"
+            title={L('Meine Bildersammlung', 'Bộ sưu tập tranh')}
+          />
         </Group>
 
         <Group title={L('Benachrichtigungen', 'Thông báo')}>

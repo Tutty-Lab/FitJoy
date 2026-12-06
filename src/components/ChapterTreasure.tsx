@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { chapterFor } from '../data/story'
+import PuzzleBoard, { phaseOf, pieceOf, piecesGot, PIECES_PER_PHASE } from './PuzzleBoard'
 import { loadProfile, saveProfile } from '../lib/profile'
 import { playGameSound } from '../lib/gameAudio'
 import { lang, L } from '../lib/i18n'
@@ -9,6 +11,7 @@ import { lang, L } from '../lib/i18n'
 // Shown when every day of a chapter is complete: Vestibu's treasure chest reveals
 // the chapter's closing scene and the discoveries collected along the way.
 export default function ChapterTreasure({ chapter, onClose }: { chapter: number; onClose: () => void }) {
+  const navigate = useNavigate()
   const info = chapterFor(chapter * 10 + 1)
   const already = (loadProfile()?.treasures ?? []).includes(chapter)
   const [open, setOpen] = useState(already)
@@ -48,14 +51,22 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
             <p className="treasure-hint">{L('Tippe auf die Truhe, um deinen Schatz zu sehen.', 'Chạm vào rương để xem phần thưởng của bạn.')}</p>
             <button type="button" className="treasure-cta" onClick={reveal}>{L('Truhe öffnen', 'Mở rương')}</button>
           </>
-          : <>
-            <p className="treasure-ending">{info.ending[lang]}</p>
-            <p className="treasure-sub">{L('Deine Entdeckungen', 'Những khám phá của bạn')}</p>
-            <div className="treasure-grid">
-              {info.discoveries.map((d, i) => <div key={i} className="treasure-tile"><span className="treasure-check" aria-hidden>✦</span>{d[lang]}</div>)}
-            </div>
-            <button type="button" className="treasure-cta done" onClick={close}>{L('Weiter', 'Tiếp tục')}</button>
-          </>}
+          : (() => {
+            const phase = phaseOf(chapter), piece = pieceOf(chapter)
+            const treasures = loadProfile()?.treasures ?? []
+            const complete = piecesGot(phase, treasures).size >= PIECES_PER_PHASE
+            return <>
+              <p className="treasure-piece-kicker">{complete
+                ? L('Bild vollständig! 🎉', 'Bức tranh hoàn chỉnh! 🎉')
+                : L(`Neues Puzzleteil · ${piece + 1}/${PIECES_PER_PHASE}`, `Mảnh ghép mới · ${piece + 1}/${PIECES_PER_PHASE}`)}</p>
+              <div className={`puzzle-frame ${complete ? 'is-complete' : ''}`}>
+                <PuzzleBoard phase={phase} treasures={treasures} justPlaced={piece} />
+              </div>
+              <p className="treasure-ending">{info.ending[lang]}</p>
+              <button type="button" className="treasure-link" onClick={() => { setClosing(true); setTimeout(() => navigate('/collection'), 260) }}>{L('Alle Bilder ansehen', 'Xem bộ sưu tập')} →</button>
+              <button type="button" className="treasure-cta done" onClick={close}>{L('Weiter', 'Tiếp tục')}</button>
+            </>
+          })()}
       </div>
     </div>
   </div>, document.body)
