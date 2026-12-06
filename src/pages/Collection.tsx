@@ -7,22 +7,20 @@ export default function Collection() {
   const treasures = loadProfile()?.treasures ?? []
   const totalDone = [0, 1, 2].filter(p => piecesGot(p, treasures).size >= PIECES_PER_PHASE).length
   return <div className="collection">
-    <h1 className="collection-title">{L('Meine Bildersammlung', 'Bộ sưu tập tranh')}</h1>
-    <p className="collection-intro">{L('Jedes abgeschlossene Kapitel schenkt dir ein Puzzleteil. Drei Teile ergeben ein Bild.', 'Mỗi chương hoàn thành tặng bạn một mảnh ghép. Đủ ba mảnh là một bức tranh.')}</p>
-    <p className="collection-count">{L(`${totalDone} von 3 Bildern vollständig`, `${totalDone}/3 bức tranh đã hoàn chỉnh`)}</p>
+    <div className="collection-top">
+      <h1 className="collection-title">{L('Bildersammlung', 'Bộ sưu tập tranh')}</h1>
+      <span className="collection-count">{totalDone}/3</span>
+    </div>
 
     {[0, 1, 2].map(phase => {
       const region = regions[phase]
       const got = piecesGot(phase, treasures).size
       const done = got >= PIECES_PER_PHASE
-      return <div key={phase} className={`collection-card ${done ? 'is-done' : ''}`}>
+      return <div key={phase} className="collection-card">
         <div className="collection-head">
-          <div>
-            <p className="collection-phase">{L(`Phase ${phase + 1}`, `Chặng ${phase + 1}`)}</p>
-            <b className="collection-region">{region.name[lang]}</b>
-          </div>
+          <b className="collection-region">{region.name[lang]}</b>
           {done
-            ? <span className="collection-badge">✓ {L('Fertig', 'Hoàn thành')}</span>
+            ? <span className="collection-badge">✓</span>
             : <span className="collection-prog">{got}/{PIECES_PER_PHASE}</span>}
         </div>
         <PuzzleBoard phase={phase} treasures={treasures} />
