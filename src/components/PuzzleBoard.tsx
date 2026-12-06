@@ -4,7 +4,7 @@ import { line, curveBasis } from 'd3-shape'
 // the 30-day phase. Each completed day fills the next piece; finishing all 30 days
 // completes the picture. Piece outlines use d3-shape's curveBasis spline through the
 // classic jigsaw control points, so tabs have the familiar narrow-neck / round-bulb shape.
-const PHASE_DAY = [30, 60, 90] // representative scene for each phase
+export const PHASE_DAY = [30, 60, 90] // representative scene for each phase
 const COLS = 6, ROWS = 5, CELL = 100
 export const PIECES_PER_PHASE = COLS * ROWS // 30
 
