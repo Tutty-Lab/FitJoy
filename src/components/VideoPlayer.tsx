@@ -21,11 +21,16 @@ type Props = {
   autoPlay?: boolean
   loop?: boolean
   onPlaybackChange?: (playing: boolean) => void
+  // Content layered over the video (timer, cheer, pause). Its container ignores
+  // pointer events so taps still reach the video; give interactive children `pointer-events-auto`.
+  overlay?: React.ReactNode
+  // Hide the built-in scrubber/controls and centre play button — the caller drives playback.
+  minimal?: boolean
 }
 
 // Native <video> with FitJoy-styled controls. Native playback keeps it light and works inside
 // the iOS WebView (Capacitor) with inline play and the system fullscreen player.
-export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer({ src, poster, badge, onProgress, onEnded, autoPlay = false, loop = false, onPlaybackChange }, ref) {
+export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer({ src, poster, badge, onProgress, onEnded, autoPlay = false, loop = false, onPlaybackChange, overlay, minimal = false }, ref) {
   const video = useRef<HTMLVideoElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const maxSeen = useRef(0)
@@ -117,7 +122,9 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPl
 
       {badge && <span className="absolute top-3 right-3">{badge}</span>}
 
-      {!playing && (
+      {overlay && <div className="pointer-events-none absolute inset-0">{overlay}</div>}
+
+      {!minimal && !playing && (
         <button
           aria-label={started ? L('Video fortsetzen', 'Tiếp tục video') : L('Video abspielen', 'Phát video')}
           onClick={play}
@@ -138,7 +145,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPl
         </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 bg-gradient-to-t from-black/80 to-transparent px-3 pt-6 pb-3">
+      {!minimal && <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 bg-gradient-to-t from-black/80 to-transparent px-3 pt-6 pb-3">
         <input
           type="range"
           aria-label={L('Position', 'Vị trí')}
@@ -161,7 +168,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPl
             <img src={icFull} alt="" className="size-3" />
           </button>
         </div>
-      </div>
+      </div>}
     </div>
   )
 })

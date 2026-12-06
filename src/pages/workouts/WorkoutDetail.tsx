@@ -11,7 +11,7 @@ import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlaye
 import { loadProfile, saveProfile } from '../../lib/profile'
 import { dayTitle, episodeFor, regionFor, storyBeat } from '../../data/story'
 import { type Who } from '../../data/storyDialog'
-import { Flame, Gem } from 'lucide-react'
+import { Flame, Gem, Pause, Play } from 'lucide-react'
 import poster from '../../assets/home/vestibu-welcome.png'
 import { L, lang } from '../../lib/i18n'
 import { clayPrimary, claySecondary } from '../../components/clay'
@@ -32,7 +32,7 @@ function Talk({ text, moment = 'guide' }: { text: string; moment?: 'ready' | 'gu
 
 // Big circular countdown around the timer: the arc empties as time runs out and shifts
 // teal → amber → red, with a gentle pulse in the final seconds. Gives the practice screen energy.
-function RingTimer({ remaining, total, tone = 'brand' }: { remaining: number; total: number; tone?: 'brand' | 'rust' }) {
+function RingTimer({ remaining, total, tone = 'brand', compact = false }: { remaining: number; total: number; tone?: 'brand' | 'rust'; compact?: boolean }) {
   const r = 104, c = 2 * Math.PI * r
   const frac = Math.max(0, Math.min(1, remaining / total))
   const low = remaining <= 5, mid = remaining <= 20
@@ -44,7 +44,7 @@ function RingTimer({ remaining, total, tone = 'brand' }: { remaining: number; to
   const tx = 120 + r * Math.cos(ang), ty = 120 + r * Math.sin(ang)
   const gid = `ring-${tone}`
   return (
-    <div className={`ring-timer ${low && remaining > 0 ? 'is-low' : ''} ${tone === 'rust' ? 'rust-aura' : ''}`}>
+    <div className={`ring-timer ${compact ? 'compact' : ''} ${low && remaining > 0 ? 'is-low' : ''} ${tone === 'rust' ? 'rust-aura' : ''}`}>
       <svg viewBox="0 0 240 240" className="ring-timer-svg" aria-hidden="true">
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
@@ -64,6 +64,25 @@ function RingTimer({ remaining, total, tone = 'brand' }: { remaining: number; to
       </div>
     </div>
   )
+}
+
+// Everything laid over the practice video: the countdown ring, the affirmation / cheer
+// title, and a clean round pause-play control. Lives inside VideoPlayer's `overlay` slot.
+function PracticeOverlay({ affirmation, cheer, running, remaining, total, tone = 'brand', onToggle }: {
+  affirmation: string; cheer: string; running: boolean; remaining: number; total: number; tone?: 'brand' | 'rust'; onToggle: () => void
+}) {
+  return <>
+    <div className="pv-topband">
+      <RingTimer remaining={remaining} total={total} tone={tone} compact />
+      <div className="pv-words">
+        <p className="pv-affirm">„{affirmation}“</p>
+        <p key={running ? cheer : 'paused'} className="pv-cheer">{running ? cheer : L('Pausiert', 'Đang tạm dừng')}</p>
+      </div>
+    </div>
+    <button type="button" className="pv-pause" onClick={onToggle} aria-label={running ? L('Pause', 'Tạm dừng') : L('Fortsetzen', 'Tiếp tục')}>
+      {running ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
+    </button>
+  </>
 }
 
 function Done({ title, xp, streak, earned, children }: { title: string; xp: number; streak: number; earned: number; children?: ReactNode }) {
@@ -262,15 +281,10 @@ export default function WorkoutDetail() {
         : <button type="button" className={`${primary} intro-cta`} onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>}
     </section>}
 
-    {stage === 'practice' && <section className="practice-stage intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
-      <div className="flex flex-1 flex-col items-center justify-center gap-4">
-        <SessionCoach session={session} moment={running?'practice':'pause'} text={`„${affirmation}“`} compact />
-        <RingTimer remaining={remaining} total={PRACTICE_SECONDS} />
-        <p key={running ? cheer : 'paused'} className="practice-cheer">{running ? cheer : L('Pausiert – tippe auf Fortsetzen.', 'Đang tạm dừng – nhấn Tiếp tục.')}</p>
-        <VideoPlayer key={`${day}:practice`} ref={player} src={video} poster={poster} autoPlay loop onPlaybackChange={setRunning} />
-        {import.meta.env.DEV && <button type="button" className="text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>}
-      </div>
-      <button type="button" className={primary} onClick={togglePlayback}>{running ? L('Pause', 'Tạm dừng') : L('Fortsetzen', 'Tiếp tục')}</button>
+    {stage === 'practice' && <section className="practice-stage intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">
+      <VideoPlayer key={`${day}:practice`} ref={player} src={video} poster={poster} autoPlay loop minimal onPlaybackChange={setRunning}
+        overlay={<PracticeOverlay affirmation={affirmation} cheer={cheer} running={running} remaining={remaining} total={PRACTICE_SECONDS} onToggle={togglePlayback} />} />
+      {import.meta.env.DEV && <button type="button" className="mx-auto text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>}
     </section>}
 
     {(stage === 'done' || stage === 'bonusDone') && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4 text-center">
@@ -290,15 +304,11 @@ export default function WorkoutDetail() {
       {bonusPick && <button type="button" className={`${primary} intro-cta`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
     </section>}
 
-    {stage === 'bonus' && bonusPick && <section className="practice-stage rust intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
-      <div className="flex flex-1 flex-col items-center justify-center gap-5">
-        <SessionCoach session={session} moment={running?'practice':'pause'} text={running?cheer:coachCopy(session,'pause')} compact />
-        <RingTimer remaining={remaining} total={PRACTICE_SECONDS} tone="rust" />
-        <VideoPlayer key={`${day}:bonus`} ref={player} src={video} poster={poster} autoPlay loop onPlaybackChange={setRunning} />
-        <p className="text-center text-[15px] font-bold leading-6 text-slate-600"><span className="text-xs font-black tracking-wide text-rust uppercase">{bonusPick.titel}</span><br/>{bonusPick.anleitung}</p>
-        {import.meta.env.DEV && <button type="button" className="text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>}
-      </div>
-      <button type="button" className={primary} onClick={togglePlayback}>{running ? L('Pause', 'Tạm dừng') : L('Fortsetzen', 'Tiếp tục')}</button>
+    {stage === 'bonus' && bonusPick && <section className="practice-stage rust intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">
+      <VideoPlayer key={`${day}:bonus`} ref={player} src={video} poster={poster} autoPlay loop minimal onPlaybackChange={setRunning}
+        overlay={<PracticeOverlay affirmation={bonusPick.titel} cheer={running ? cheer : coachCopy(session, 'pause')} running={running} remaining={remaining} total={PRACTICE_SECONDS} tone="rust" onToggle={togglePlayback} />} />
+      <p className="text-center text-[15px] font-bold leading-6 text-slate-600">{bonusPick.anleitung}</p>
+      {import.meta.env.DEV && <button type="button" className="mx-auto text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>}
     </section>}
 
   </div>
