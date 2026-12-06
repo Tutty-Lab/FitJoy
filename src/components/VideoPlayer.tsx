@@ -124,7 +124,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPl
 
       {overlay && <div className="pointer-events-none absolute inset-0">{overlay}</div>}
 
-      {!minimal && !playing && (
+      {!playing && (
         <button
           aria-label={started ? L('Video fortsetzen', 'Tiếp tục video') : L('Video abspielen', 'Phát video')}
           onClick={play}
