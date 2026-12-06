@@ -949,7 +949,7 @@ body {
 .coll2-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7ed957,#5cc63d)}
 .coll2-barn{font-weight:900;color:#94a3b8;font-size:.78rem;white-space:nowrap}
 .coll2-lockline{display:flex;align-items:center;gap:5px;color:#9aa8a8;font-weight:800;font-size:.78rem;margin-top:7px}
-.coll2-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:2px;padding:7px 12px;border:2px solid #4fb02a;border-radius:13px;
+.coll2-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:2px;padding:9px 12px;border:none;border-radius:13px;
   background:linear-gradient(#6fd94a,#5cc63d);color:#fff;font-weight:900;font-size:.9rem;box-shadow:0 4px 0 #43a81e;cursor:pointer}
 .coll2-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #43a81e}
 
