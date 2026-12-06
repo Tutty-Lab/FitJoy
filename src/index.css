@@ -927,31 +927,31 @@ body {
 .coll2-step{display:flex;align-items:center}
 .coll2-dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.9rem;background:#e2ecec;color:#9aa8a8;box-shadow:0 3px 0 #cfdcdc}
 .coll2-line{width:38px;height:4px;border-radius:999px;background:#e2ecec;margin:0 2px}
-.coll2-step.is-done .coll2-dot{background:#32b49a;color:#fff;box-shadow:0 3px 0 #27937e}
-.coll2-step.is-done .coll2-line{background:#32b49a}
-.coll2-step.is-active .coll2-dot{background:#fff;color:#13707e;box-shadow:0 0 0 3px #2aa3b3,0 3px 5px rgba(11,74,84,.2)}
+.coll2-step.is-done .coll2-dot{background:#5cc63d;color:#fff;box-shadow:0 3px 0 #43a81e}
+.coll2-step.is-done .coll2-line{background:#5cc63d}
+.coll2-step.is-active .coll2-dot{background:#fff;color:#43a81e;box-shadow:0 0 0 3px #7ed957,0 3px 5px rgba(67,168,30,.25)}
 
 .coll2-card{position:relative;display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:11px;margin-bottom:12px;box-shadow:0 3px 0 #e6edee}
-.coll2-card.is-done{background:#f1faf6;box-shadow:0 0 0 2px #bdecdd,0 3px 0 #cbeee0}
+.coll2-card.is-done{background:#eefbe6;box-shadow:0 0 0 2px #c8eeb0,0 3px 0 #d4f0c2}
 .coll2-thumb{position:relative;width:42%;max-width:160px;flex:none;border-radius:13px;overflow:hidden}
 .coll2-card.is-locked .coll2-thumb{filter:grayscale(.45) opacity(.72)}
 .coll2-lockbadge{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
 .coll2-lockbadge svg{filter:drop-shadow(0 2px 4px rgba(11,74,84,.5))}
 .coll2-info{flex:1;min-width:0;position:relative}
 .coll2-glyph{position:absolute;top:-2px;right:-2px;width:44px;height:30px;fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;color:#0b4a54;opacity:.08}
-.coll2-pill{display:inline-block;font-size:.64rem;font-weight:900;padding:2px 9px;border-radius:999px;background:#e2ecec;color:#64748b;text-transform:uppercase;letter-spacing:.03em}
-.coll2-card.is-done .coll2-pill{background:#c7f0e4;color:#0b7a5e}
+.coll2-pill{display:inline-block;font-size:.72rem;font-weight:900;padding:2px 10px;border-radius:999px;background:#e2ecec;color:#64748b}
+.coll2-card.is-done .coll2-pill{background:#d7f5c5;color:#3d8b1a}
 .coll2-region{display:block;font-size:1.05rem;font-weight:900;color:#111c2d;margin:4px 0 6px}
-.coll2-done{display:flex;align-items:center;gap:5px;color:#27937e;font-weight:900;font-size:.88rem;margin-bottom:9px}
+.coll2-done{display:flex;align-items:center;gap:5px;color:#43a81e;font-weight:900;font-size:.88rem;margin-bottom:9px}
 .coll2-collect{color:#64748b;font-weight:700;font-size:.8rem;margin-bottom:6px}
 .coll2-barrow{display:flex;align-items:center;gap:8px}
 .coll2-bar{flex:1;height:9px;border-radius:999px;background:#e2ecec;overflow:hidden}
-.coll2-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#48c5ad,#32b49a)}
+.coll2-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7ed957,#5cc63d)}
 .coll2-barn{font-weight:900;color:#94a3b8;font-size:.78rem;white-space:nowrap}
 .coll2-lockline{display:flex;align-items:center;gap:5px;color:#9aa8a8;font-weight:800;font-size:.78rem;margin-top:7px}
-.coll2-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:2px;padding:10px;border:none;border-radius:13px;
-  background:linear-gradient(#3ccfab,#32b49a);color:#fff;font-weight:900;font-size:.9rem;box-shadow:0 4px 0 #27937e;cursor:pointer}
-.coll2-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #27937e}
+.coll2-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:2px;padding:7px 12px;border:2px solid #4fb02a;border-radius:13px;
+  background:linear-gradient(#6fd94a,#5cc63d);color:#fff;font-weight:900;font-size:.9rem;box-shadow:0 4px 0 #43a81e;cursor:pointer}
+.coll2-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #43a81e}
 
 .coll2-view{position:fixed;inset:0;z-index:70;background:rgba(11,74,84,.72);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:cheer-in .2s ease-out}
 .coll2-view-x{position:absolute;top:calc(env(safe-area-inset-top)+16px);left:16px;width:42px;height:42px;border:none;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;cursor:pointer}
