@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCompleted } from '../lib/progress'
-import { bonusesUpTo, categoryLabel, type BonusExercise } from '../data/program'
+import { bonusesUpTo, categoryLabel, type BonusCategory, type BonusExercise } from '../data/program'
 import { loadProfile, saveProfile } from '../lib/profile'
 import { playGameSound, unlockGameAudio } from '../lib/gameAudio'
 import { L } from '../lib/i18n'
@@ -17,6 +17,8 @@ export function pendingSpin(current: number, spins: number[] = []): number | nul
 const nextMilestone = (current: number) => { for (let d = current + 1; d <= 90; d++) if (isMilestone(d)) return d; return null }
 
 const SEG = ['#13707e', '#48c5ad', '#f6b73c', '#2a4a9e', '#7a3aa0', '#c2410c']
+// Each bonus category gets a friendly icon on the wheel instead of its name.
+const CAT_ICON: Record<BonusCategory, string> = { Gleichgewicht: '⚖️', Wahrnehmung: '👁️', Entspannung: '🧘', Bewegung: '🏃' }
 
 export default function LuckyWheel() {
   const { current } = useCompleted()
@@ -70,17 +72,15 @@ export default function LuckyWheel() {
   return <div className="lucky-page">
     <header className="lucky-top">
       <Link to="/" className="lucky-close" aria-label={L('Zurück zur Karte', 'Về bản đồ')}>✕</Link>
-      <span className="lucky-pill">🎁 {L(`Tag ${milestone} erreicht`, `Đã đạt mốc ngày ${milestone}`)}</span>
     </header>
     <h1 className="lucky-title">{L('Glücksrad', 'Vòng quay may mắn')}</h1>
-    <p className="lucky-sub">{L('Vestibu schenkt dir eine Bonus-Übung ✨', 'Vestibu tặng bạn một bài tập bonus ✨')}</p>
 
     <div className="lucky-wheel-wrap">
       <div className="lucky-pointer" />
       <div className="lucky-wheel" style={{ background: grad, transform: `rotate(${rot}deg)` }}>
         {wheel.map((b, i) => (
-          <span key={i} className="lucky-label" style={{ transform: `rotate(${i * step + step / 2}deg) translate(92px) rotate(90deg)` }}>
-            {categoryLabel(b.kategorie)}
+          <span key={i} className="lucky-label" style={{ transform: `rotate(${i * step + step / 2}deg) translate(96px) rotate(${-(i * step + step / 2)}deg)` }} title={categoryLabel(b.kategorie)} aria-label={categoryLabel(b.kategorie)}>
+            {CAT_ICON[b.kategorie]}
           </span>
         ))}
       </div>

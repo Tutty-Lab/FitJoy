@@ -1,18 +1,17 @@
 import { line, curveBasis } from 'd3-shape'
 
-// A phase picture assembled from a 3x3 jigsaw. Each chapter in the phase unlocks
-// one row of three interlocking pieces; three chapters complete the picture.
-// Piece outlines are drawn with d3-shape's curveBasis spline through the classic
-// jigsaw control points, so tabs have the familiar narrow-neck / round-bulb shape.
+// A phase picture assembled from a 30-piece jigsaw (6 x 5) — one piece per day of
+// the 30-day phase. Each completed day fills the next piece; finishing all 30 days
+// completes the picture. Piece outlines use d3-shape's curveBasis spline through the
+// classic jigsaw control points, so tabs have the familiar narrow-neck / round-bulb shape.
 const PHASE_DAY = [30, 60, 90] // representative scene for each phase
-const COLS = 3, ROWS = 3, CELL = 100
+const COLS = 6, ROWS = 5, CELL = 100
+export const PIECES_PER_PHASE = COLS * ROWS // 30
 
 export const phaseOf = (chapter: number) => Math.floor(chapter / 3)
-export const pieceOf = (chapter: number) => chapter % 3
-export const PIECES_PER_PHASE = 3
-export function piecesGot(phase: number, treasures: number[] = []): Set<number> {
-  return new Set(treasures.filter(c => phaseOf(c) === phase).map(pieceOf))
-}
+// Completed program days (1..90) that fall inside a phase's 30-day window.
+export const filledForPhase = (phase: number, completed: number[]): number =>
+  completed.filter(d => d > phase * 30 && d <= phase * 30 + 30).length
 
 type Pt = [number, number]
 const spline = line().curve(curveBasis)
@@ -56,23 +55,24 @@ function piecePath(r: number, c: number, s: ReturnType<typeof buildSeams>) {
   return edgeD(top, true) + edgeD(right, false) + edgeD(bottom, false) + edgeD(left, false) + 'Z'
 }
 
-export default function PuzzleBoard({ phase, treasures, justPlaced = null }: { phase: number; treasures: number[]; justPlaced?: number | null }) {
+export default function PuzzleBoard({ phase, filled, justPlaced = 0 }: { phase: number; filled: number; justPlaced?: number }) {
   const img = `${import.meta.env.BASE_URL}story/day${PHASE_DAY[phase]}.webp`
-  const got = piecesGot(phase, treasures)
   const s = buildSeams()
+  const start = filled - justPlaced // first index of the pieces revealed this time
   const pieces = []
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    pieces.push({ r, c, d: piecePath(r, c, s), id: `jig-${phase}-${r}-${c}`, have: got.has(r), placed: justPlaced === r })
+    const i = r * COLS + c
+    pieces.push({ i, d: piecePath(r, c, s), id: `jig-${phase}-${i}`, have: i < filled, placed: i >= start && i < filled })
   }
   return <div className="puzzle-board">
-    <svg viewBox="0 0 300 300" className="jig-svg">
+    <svg viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`} className="jig-svg">
       <defs>{pieces.map(p => <clipPath key={p.id} id={p.id}><path d={p.d} /></clipPath>)}</defs>
       {pieces.map(p => p.have
-        ? <g key={`${p.r}-${p.c}`} className={`jig-piece ${p.placed ? 'just-placed' : ''}`} style={p.placed ? { animationDelay: `${p.c * 0.12}s` } : undefined}>
-            <image href={img} x="0" y="0" width="300" height="300" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${p.id})`} />
+        ? <g key={p.i} className={`jig-piece ${p.placed ? 'just-placed' : ''}`} style={p.placed ? { animationDelay: `${(p.i - start) * 0.05}s` } : undefined}>
+            <image href={img} x="0" y="0" width={COLS * CELL} height={ROWS * CELL} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${p.id})`} />
             <path d={p.d} className="jig-seam" />
           </g>
-        : <path key={`${p.r}-${p.c}`} d={p.d} className="jig-empty" />)}
+        : <path key={p.i} d={p.d} className="jig-empty" />)}
     </svg>
   </div>
 }
