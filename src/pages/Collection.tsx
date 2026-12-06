@@ -70,7 +70,7 @@ export default function Collection() {
                 <div className="coll2-bar"><span style={{ width: `${(filled / PIECES_PER_PHASE) * 100}%` }} /></div>
                 <span className="coll2-barn">{filled} / {PIECES_PER_PHASE}</span>
               </div>
-              {!unlocked && <button type="button" className="coll2-btn locked" disabled><Lock size={16} /> {L('Gesperrt', 'Chưa mở khóa')}</button>}
+              {!unlocked && <p className="coll2-lockline"><Lock size={14} /> {L('Gesperrt', 'Chưa mở khóa')}</p>}
             </>}
         </div>
       </article>
