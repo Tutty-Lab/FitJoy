@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import type { IconType } from 'react-icons'
+import { GiRun, GiBodyBalance, GiEyeball, GiMeditation } from 'react-icons/gi'
 import { useCompleted } from '../lib/progress'
 import { bonusesUpTo, categoryLabel, type BonusCategory, type BonusExercise } from '../data/program'
 import { loadProfile, saveProfile } from '../lib/profile'
@@ -17,8 +19,8 @@ export function pendingSpin(current: number, spins: number[] = []): number | nul
 const nextMilestone = (current: number) => { for (let d = current + 1; d <= 90; d++) if (isMilestone(d)) return d; return null }
 
 const SEG = ['#13707e', '#48c5ad', '#f6b73c', '#2a4a9e', '#7a3aa0', '#c2410c']
-// Each bonus category gets a friendly icon on the wheel instead of its name.
-const CAT_ICON: Record<BonusCategory, string> = { Gleichgewicht: '⚖️', Wahrnehmung: '👁️', Entspannung: '🧘', Bewegung: '🏃' }
+// Each bonus category gets a friendly vector icon on the wheel instead of its name.
+const CAT_ICON: Record<BonusCategory, IconType> = { Gleichgewicht: GiBodyBalance, Wahrnehmung: GiEyeball, Entspannung: GiMeditation, Bewegung: GiRun }
 
 export default function LuckyWheel() {
   const { current } = useCompleted()
@@ -78,11 +80,14 @@ export default function LuckyWheel() {
     <div className="lucky-wheel-wrap">
       <div className="lucky-pointer" />
       <div className="lucky-wheel" style={{ background: grad, transform: `rotate(${rot}deg)` }}>
-        {wheel.map((b, i) => (
-          <span key={i} className="lucky-label" style={{ transform: `rotate(${i * step + step / 2}deg) translate(96px) rotate(${-(i * step + step / 2)}deg)` }} title={categoryLabel(b.kategorie)} aria-label={categoryLabel(b.kategorie)}>
-            {CAT_ICON[b.kategorie]}
-          </span>
-        ))}
+        {wheel.map((b, i) => {
+          const Icon = CAT_ICON[b.kategorie]
+          return (
+            <span key={i} className="lucky-label" style={{ transform: `rotate(${i * step + step / 2}deg) translate(96px) rotate(${-(i * step + step / 2)}deg)` }} title={categoryLabel(b.kategorie)} aria-label={categoryLabel(b.kategorie)}>
+              <Icon aria-hidden />
+            </span>
+          )
+        })}
       </div>
       <div className="lucky-cap"><img src={`${import.meta.env.BASE_URL}vestibu/sticker-bonus.webp`} alt="" draggable={false} /></div>
     </div>
