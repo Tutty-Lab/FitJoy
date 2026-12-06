@@ -21,6 +21,7 @@ import iInfo from '../assets/profile/i-info.svg'
 import iTrophy from '../assets/profile/i-trophy.svg'
 import iFlame from '../assets/profile/i-flame.svg'
 import iStar from '../assets/profile/i-star.svg'
+import iGallery from '../assets/profile/i-gallery.svg'
 import { ChevronRight } from 'lucide-react'
 import { L } from '../lib/i18n'
 
@@ -90,7 +91,7 @@ export default function Profile() {
           />
           <Row
             to="/collection"
-            icon={<span className="text-base leading-none">🖼️</span>}
+            icon={<img src={iGallery} alt="" className="size-4" />}
             iconBg="bg-[rgba(216,243,236,0.6)]"
             title={L('Meine Bildersammlung', 'Bộ sưu tập tranh')}
           />
