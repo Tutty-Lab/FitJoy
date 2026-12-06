@@ -19,20 +19,24 @@ function seams() {
 // One edge from (x0,y0) to (x1,y1): a straight line on the border, or a semicircular
 // knob in the middle on an interior seam. Adjacent pieces trace the same seam in
 // opposite directions, so one gets a tab and the other a matching socket.
-function edge(x0: number, y0: number, x1: number, y1: number, bulge: number) {
+// `rev` flips the arc sweep when the edge is traced against its canonical
+// direction (bottom edge runs right->left, left edge runs bottom->top), so the
+// two pieces sharing a seam draw the identical arc — one tab, one socket.
+function edge(x0: number, y0: number, x1: number, y1: number, bulge: number, rev: boolean) {
   if (!bulge) return `L${x1} ${y1} `
   const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len
   const m1x = x0 + ux * (len / 2 - R), m1y = y0 + uy * (len / 2 - R)
   const m2x = x0 + ux * (len / 2 + R), m2y = y0 + uy * (len / 2 + R)
-  return `L${m1x} ${m1y} A${R} ${R} 0 0 ${bulge > 0 ? 1 : 0} ${m2x} ${m2y} L${x1} ${y1} `
+  const sweep = (bulge > 0) !== rev ? 1 : 0
+  return `L${m1x} ${m1y} A${R} ${R} 0 0 ${sweep} ${m2x} ${m2y} L${x1} ${y1} `
 }
 function piecePath(r: number, c: number, s: ReturnType<typeof seams>) {
   const x = c * CELL, y = r * CELL
   let p = `M${x} ${y} `
-  p += edge(x, y, x + CELL, y, r > 0 ? s.h[r - 1][c] : 0)                    // top
-  p += edge(x + CELL, y, x + CELL, y + CELL, c < COLS - 1 ? s.v[r][c] : 0)   // right
-  p += edge(x + CELL, y + CELL, x, y + CELL, r < ROWS - 1 ? s.h[r][c] : 0)   // bottom
-  p += edge(x, y + CELL, x, y, c > 0 ? s.v[r][c - 1] : 0)                    // left
+  p += edge(x, y, x + CELL, y, r > 0 ? s.h[r - 1][c] : 0, false)                   // top (L->R)
+  p += edge(x + CELL, y, x + CELL, y + CELL, c < COLS - 1 ? s.v[r][c] : 0, false)  // right (T->B)
+  p += edge(x + CELL, y + CELL, x, y + CELL, r < ROWS - 1 ? s.h[r][c] : 0, true)   // bottom (R->L)
+  p += edge(x, y + CELL, x, y, c > 0 ? s.v[r][c - 1] : 0, true)                    // left (B->T)
   return p + 'Z'
 }
 
