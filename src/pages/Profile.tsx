@@ -86,28 +86,28 @@ export default function Profile() {
           <Row
             to="/compare"
             icon={<img src={iGoal} alt="" style={{ width: 12.5, height: 14.167 }} />}
-            iconBg="bg-[rgba(255,227,211,0.3)]"
+            iconBg="bg-[#e2f6f1]"
             title={L('Meine Ergebnisse', 'Kết quả của tôi')}
           />
           <Row
             to="/collection"
             icon={<img src={iGallery} alt="" className="size-4" />}
-            iconBg="bg-[rgba(216,243,236,0.6)]"
+            iconBg="bg-[#e2f6f1]"
             title={L('Meine Bildersammlung', 'Bộ sưu tập tranh')}
           />
         </Group>
 
         <Group title={L('Benachrichtigungen', 'Thông báo')}>
-          <Row to="/reminders" icon={<img src={iPhone} alt="" className="size-4" />} iconBg="bg-mint" title={L('Erinnerungszeiten', 'Giờ nhắc tập')} />
+          <Row to="/reminders" icon={<img src={iPhone} alt="" className="size-4" />} iconBg="bg-[#e2f6f1]" title={L('Erinnerungszeiten', 'Giờ nhắc tập')} />
           <Row
             icon={<img src={iPhone} alt="" style={{ width: 12.5, height: 18.333 }} />}
-            iconBg="bg-[rgba(255,236,225,0.3)]"
+            iconBg="bg-[#e2f6f1]"
             title={L('Erinnerungen bei geöffneter App', 'Nhắc khi ứng dụng đang mở')}
             right={<Switch label={L('Erinnerungen bei geöffneter App', 'Nhắc khi ứng dụng đang mở')} on={p?.pushAlerts ?? true} onChange={() => toggle('pushAlerts', true)} />}
           />
           <Row
             icon={<img src={iSound} alt="" style={{ width: 15, height: 14.583 }} />}
-            iconBg="bg-[rgba(255,236,225,0.3)]"
+            iconBg="bg-[#e2f6f1]"
             title={L('Signalton', 'Âm báo')}
             right={<Switch label={L('Signalton', 'Âm báo')} on={p?.chime ?? true} onChange={() => toggle('chime', true)} />}
           />
@@ -117,14 +117,14 @@ export default function Profile() {
           <div className="p-4"><LanguagePicker /></div>
           <Row
             icon={<img src={iMoon} alt="" className="size-[15px]" />}
-            iconBg="bg-[#e7efee]"
+            iconBg="bg-[#e2f6f1]"
             title={L('Dunkelmodus', 'Chế độ tối')}
             right={<Switch label={L('Dunkelmodus', 'Chế độ tối')} on={p?.darkMode ?? false} onChange={() => toggle('darkMode', false)} />}
           />
         </Group>
 
         <Group title={L('Hilfe & Daten', 'Hỗ trợ & dữ liệu')}>
-          <Row to="/privacy" icon={<img src={iInfo} alt="" className="size-[16.667px]" />} iconBg="bg-[#f3f6f5]" title={L('Datenschutz', 'Chính sách bảo mật')} />
+          <Row to="/privacy" icon={<img src={iInfo} alt="" className="size-[16.667px]" />} iconBg="bg-[#e2f6f1]" title={L('Datenschutz', 'Chính sách bảo mật')} />
         </Group>
       </div>
 
