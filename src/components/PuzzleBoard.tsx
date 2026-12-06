@@ -1,7 +1,11 @@
+import { line, curveBasis } from 'd3-shape'
+
 // A phase picture assembled from a 3x3 jigsaw. Each chapter in the phase unlocks
 // one row of three interlocking pieces; three chapters complete the picture.
+// Piece outlines are drawn with d3-shape's curveBasis spline through the classic
+// jigsaw control points, so tabs have the familiar narrow-neck / round-bulb shape.
 const PHASE_DAY = [30, 60, 90] // representative scene for each phase
-const COLS = 3, ROWS = 3, CELL = 100, R = 16
+const COLS = 3, ROWS = 3, CELL = 100
 
 export const phaseOf = (chapter: number) => Math.floor(chapter / 3)
 export const pieceOf = (chapter: number) => chapter % 3
@@ -10,40 +14,52 @@ export function piecesGot(phase: number, treasures: number[] = []): Set<number> 
   return new Set(treasures.filter(c => phaseOf(c) === phase).map(pieceOf))
 }
 
-// Fixed, interlocking tab signs for every interior seam (alternating for a natural look).
-function seams() {
-  const v = Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS - 1 }, (_, c) => ((r + c) % 2 ? 1 : -1)))
-  const h = Array.from({ length: ROWS - 1 }, (_, r) => Array.from({ length: COLS }, (_, c) => ((r + c) % 2 ? 1 : -1)))
-  return { v, h }
+type Pt = [number, number]
+const spline = line().curve(curveBasis)
+// Classic jigsaw tab control points along a unit edge: u = distance along the
+// edge (0..1), v = perpendicular bulge. The non-monotonic u values form the neck.
+const TAB: Pt[] = [[0, 0], [0.565, -0.05], [0.25, 0.32], [0.75, 0.32], [0.435, -0.05], [1, 0]]
+
+// Absolute points for a seam from A to B with perpendicular unit `perp`, bulge `sign`.
+function seamPoints(ax: number, ay: number, bx: number, by: number, perp: Pt, sign: number): Pt[] {
+  const dx = bx - ax, dy = by - ay
+  return TAB.map(([u, v]) => [ax + dx * u + perp[0] * v * CELL * sign, ay + dy * u + perp[1] * v * CELL * sign] as Pt)
 }
-// One edge from (x0,y0) to (x1,y1): a straight line on the border, or a semicircular
-// knob in the middle on an interior seam. Adjacent pieces trace the same seam in
-// opposite directions, so one gets a tab and the other a matching socket.
-// `rev` flips the arc sweep when the edge is traced against its canonical
-// direction (bottom edge runs right->left, left edge runs bottom->top), so the
-// two pieces sharing a seam draw the identical arc — one tab, one socket.
-function edge(x0: number, y0: number, x1: number, y1: number, bulge: number, rev: boolean) {
-  if (!bulge) return `L${x1} ${y1} `
-  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len
-  const m1x = x0 + ux * (len / 2 - R), m1y = y0 + uy * (len / 2 - R)
-  const m2x = x0 + ux * (len / 2 + R), m2y = y0 + uy * (len / 2 + R)
-  const sweep = (bulge > 0) !== rev ? 1 : 0
-  return `L${m1x} ${m1y} A${R} ${R} 0 0 ${sweep} ${m2x} ${m2y} L${x1} ${y1} `
+// curveBasis does not pass through its endpoints; repeating them clamps the
+// spline to the exact corners so adjacent edges meet cleanly.
+const clamp = (p: Pt[]): Pt[] => [p[0], p[0], ...p, p[p.length - 1], p[p.length - 1]]
+
+function buildSeams() {
+  // Interior seam bulge signs, alternating for a natural interlocking look.
+  const sv = (r: number, c: number) => ((r + c) % 2 ? 1 : -1)
+  const sh = (r: number, c: number) => ((r + c) % 2 ? -1 : 1)
+  // Horizontal seams hSeam[r][c]: between row r and r+1, left->right, perp +y.
+  const hSeam: Pt[][][] = []
+  for (let r = 0; r < ROWS - 1; r++) { hSeam[r] = []; for (let c = 0; c < COLS; c++) hSeam[r][c] = seamPoints(c * CELL, (r + 1) * CELL, (c + 1) * CELL, (r + 1) * CELL, [0, 1], sh(r, c)) }
+  // Vertical seams vSeam[c][r]: between col c and c+1, top->bottom, perp +x.
+  const vSeam: Pt[][][] = []
+  for (let c = 0; c < COLS - 1; c++) { vSeam[c] = []; for (let r = 0; r < ROWS; r++) vSeam[c][r] = seamPoints((c + 1) * CELL, r * CELL, (c + 1) * CELL, (r + 1) * CELL, [1, 0], sv(r, c)) }
+  return { hSeam, vSeam }
 }
-function piecePath(r: number, c: number, s: ReturnType<typeof seams>) {
+
+function edgeD(pts: Pt[], first: boolean) {
+  const d = spline(pts.length > 2 ? clamp(pts) : pts) ?? ''
+  return first ? d : d.replace(/^M[-\d.,\se]+/, '')
+}
+function piecePath(r: number, c: number, s: ReturnType<typeof buildSeams>) {
   const x = c * CELL, y = r * CELL
-  let p = `M${x} ${y} `
-  p += edge(x, y, x + CELL, y, r > 0 ? s.h[r - 1][c] : 0, false)                   // top (L->R)
-  p += edge(x + CELL, y, x + CELL, y + CELL, c < COLS - 1 ? s.v[r][c] : 0, false)  // right (T->B)
-  p += edge(x + CELL, y + CELL, x, y + CELL, r < ROWS - 1 ? s.h[r][c] : 0, true)   // bottom (R->L)
-  p += edge(x, y + CELL, x, y, c > 0 ? s.v[r][c - 1] : 0, true)                    // left (B->T)
-  return p + 'Z'
+  const corners: Record<string, Pt> = { tl: [x, y], tr: [x + CELL, y], br: [x + CELL, y + CELL], bl: [x, y + CELL] }
+  const top: Pt[] = r > 0 ? s.hSeam[r - 1][c] : [corners.tl, corners.tr]
+  const right: Pt[] = c < COLS - 1 ? s.vSeam[c][r] : [corners.tr, corners.br]
+  const bottom: Pt[] = r < ROWS - 1 ? [...s.hSeam[r][c]].reverse() : [corners.br, corners.bl]
+  const left: Pt[] = c > 0 ? [...s.vSeam[c - 1][r]].reverse() : [corners.bl, corners.tl]
+  return edgeD(top, true) + edgeD(right, false) + edgeD(bottom, false) + edgeD(left, false) + 'Z'
 }
 
 export default function PuzzleBoard({ phase, treasures, justPlaced = null }: { phase: number; treasures: number[]; justPlaced?: number | null }) {
   const img = `${import.meta.env.BASE_URL}story/day${PHASE_DAY[phase]}.webp`
   const got = piecesGot(phase, treasures)
-  const s = seams()
+  const s = buildSeams()
   const pieces = []
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     pieces.push({ r, c, d: piecePath(r, c, s), id: `jig-${phase}-${r}-${c}`, have: got.has(r), placed: justPlaced === r })
