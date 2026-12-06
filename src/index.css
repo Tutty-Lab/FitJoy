@@ -905,15 +905,13 @@ body {
 .puzzle-frame{position:relative;border-radius:18px;padding:6px;background:linear-gradient(135deg,#2aa3b3,#0b4a54);box-shadow:0 4px 0 #0b4a54;margin:2px 0 18px}
 .puzzle-frame.is-complete{animation:puzzle-shine 1.2s ease-out}
 @keyframes puzzle-shine{0%{box-shadow:0 4px 0 #0b4a54}40%{box-shadow:0 0 0 4px #ffd23f,0 4px 0 #0b4a54}100%{box-shadow:0 4px 0 #0b4a54}}
-.puzzle-board{display:flex;gap:5px;aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden}
-.puzzle-cell{flex:1;border-radius:9px;background-repeat:no-repeat;background-color:#0b4a54;display:grid;place-items:center;position:relative}
-.puzzle-cell.empty{background:repeating-linear-gradient(135deg,#17616b,#17616b 8px,#135059 8px,#135059 16px)}
-.puzzle-q{font-size:1.4rem;opacity:.5}
-.puzzle-cell.filled{box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-.puzzle-cell.just-placed{animation:piece-drop .7s cubic-bezier(.2,1.4,.4,1)}
-.puzzle-cell.just-placed::after{content:"";position:absolute;inset:0;border-radius:9px;background:radial-gradient(circle,rgba(255,210,63,.8),transparent 70%);animation:piece-flash .7s ease-out}
-@keyframes piece-drop{0%{transform:translateY(-54px) scale(1.2) rotate(-7deg);opacity:0}60%{transform:translateY(4px) scale(1.04) rotate(2deg);opacity:1}100%{transform:none}}
-@keyframes piece-flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.puzzle-board{width:100%;max-width:300px;margin:0 auto}
+.jig-svg{width:100%;aspect-ratio:1;display:block;overflow:visible}
+.jig-seam{fill:none;stroke:#fff;stroke-width:2.5;opacity:.85;stroke-linejoin:round}
+.jig-empty{fill:rgba(11,74,84,.28);stroke:rgba(255,255,255,.55);stroke-width:2;stroke-dasharray:5 5;stroke-linejoin:round}
+.jig-piece{transform-box:fill-box;transform-origin:center}
+.jig-piece.just-placed{animation:jig-drop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes jig-drop{0%{transform:translateY(-46px) scale(1.18) rotate(-6deg);opacity:0}60%{transform:translateY(3px) scale(1.04) rotate(2deg);opacity:1}100%{transform:none;opacity:1}}
 .treasure-piece-kicker{font-weight:900;color:#13707e;font-size:1rem;margin:0 0 10px}
 .treasure-link{display:inline-block;background:none;border:none;color:#13707e;font-weight:800;font-size:.95rem;padding:4px 0 16px;cursor:pointer}
 
@@ -929,4 +927,4 @@ body {
 .collection-region{font-size:1.15rem;font-weight:900;color:#111c2d}
 .collection-prog{font-weight:900;color:#64748b;background:#fff;border-radius:999px;padding:4px 12px;font-size:.85rem}
 .collection-badge{font-weight:900;color:#0b7a5e;background:#c7f0e4;border-radius:999px;padding:4px 12px;font-size:.82rem}
-@media(prefers-reduced-motion:reduce){.puzzle-cell.just-placed,.puzzle-cell.just-placed::after,.puzzle-frame.is-complete{animation:none}}
+@media(prefers-reduced-motion:reduce){.jig-piece.just-placed,.puzzle-frame.is-complete{animation:none}}
