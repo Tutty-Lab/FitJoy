@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { X } from 'lucide-react'
 import { chapterFor } from '../data/story'
 import { loadProfile, saveProfile } from '../lib/profile'
 import { playGameSound } from '../lib/gameAudio'
@@ -16,7 +18,7 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
     els.forEach(e => { e.style.overflow = 'hidden' })
     return () => els.forEach((e, i) => { e.style.overflow = o[i] })
   }, [])
-  const close = () => { setClosing(true); setTimeout(onClose, 260) }
+  const close = () => { setClosing(true); setTimeout(onClose, 300) }
   const reveal = () => {
     if (open) return
     setOpen(true)
@@ -24,30 +26,37 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
     const p = loadProfile()
     saveProfile({ treasures: [...new Set([...(p?.treasures ?? []), chapter])] })
   }
-  return <div className={`treasure-backdrop ${closing ? 'closing' : ''}`} onClick={close}>
-    <div className="treasure-sheet" onClick={e => e.stopPropagation()} role="dialog" aria-label={L('Schatztruhe', 'Rương kho báu')}>
-      <button type="button" className="treasure-x" aria-label={L('Schließen', 'Đóng')} onClick={close}>✕</button>
-      <p className="treasure-ch">{L(`Kapitel ${chapter + 1} · abgeschlossen`, `Chương ${chapter + 1} · đã hoàn thành`)}</p>
-      <h2 className="treasure-title">{info.title[lang]}</h2>
 
-      <button type="button" className={`treasure-chest ${open ? 'is-open' : ''}`} onClick={reveal} disabled={open}
-        aria-label={open ? L('Schatz', 'Kho báu') : L('Truhe öffnen', 'Mở rương')}>
-        <img src={`${import.meta.env.BASE_URL}rewards/chest-${open ? 'open' : 'closed'}.webp`} alt="" draggable={false} />
-        {open && <span className="treasure-glow" aria-hidden />}
-      </button>
+  return createPortal(<div className={`streak-backdrop treasure-v2 ${closing ? 'closing' : ''}`}>
+    <div className="streak-sheet treasure-page" role="dialog" aria-label={L('Schatztruhe', 'Rương kho báu')}>
+      <button type="button" className="ladder-x treasure-xbtn" aria-label={L('Schließen', 'Đóng')} onClick={close}><X size={26} strokeWidth={2.6} /></button>
 
-      {!open
-        ? <button type="button" className="treasure-btn" onClick={reveal}>{L('Truhe öffnen 🎁', 'Mở rương 🎁')}</button>
-        : <>
-          <p className="treasure-ending">{info.ending[lang]}</p>
-          <div className="treasure-list">
-            <p className="treasure-list-head">{L('Deine Entdeckungen', 'Những khám phá của bạn')}</p>
-            <div className="treasure-chips">
-              {info.discoveries.map((d, i) => <span key={i} className="treasure-chip">✦ {d[lang]}</span>)}
+      <div className="treasure-hero">
+        <p className="treasure-eyebrow">{L(`Kapitel ${chapter + 1} · abgeschlossen`, `Chương ${chapter + 1} · đã hoàn thành`)}</p>
+        <h1 className="treasure-heading">{info.title[lang]}</h1>
+        <button type="button" className={`treasure-chest2 ${open ? 'is-open' : 'ready'}`} onClick={reveal} disabled={open}
+          aria-label={open ? L('Schatz', 'Kho báu') : L('Truhe öffnen', 'Mở rương')}>
+          {open && <span className="treasure-rays" aria-hidden />}
+          <img src={`${import.meta.env.BASE_URL}rewards/chest-${open ? 'open' : 'closed'}.webp`} alt="" draggable={false} />
+          {!open && <span className="treasure-tap-dot" aria-hidden>?</span>}
+        </button>
+      </div>
+
+      <div className="treasure-body">
+        {!open
+          ? <>
+            <p className="treasure-hint">{L('Tippe auf die Truhe, um deinen Schatz zu sehen.', 'Chạm vào rương để xem phần thưởng của bạn.')}</p>
+            <button type="button" className="treasure-cta" onClick={reveal}>{L('Truhe öffnen', 'Mở rương')}</button>
+          </>
+          : <>
+            <p className="treasure-ending">{info.ending[lang]}</p>
+            <p className="treasure-sub">{L('Deine Entdeckungen', 'Những khám phá của bạn')}</p>
+            <div className="treasure-grid">
+              {info.discoveries.map((d, i) => <div key={i} className="treasure-tile"><span className="treasure-check" aria-hidden>✦</span>{d[lang]}</div>)}
             </div>
-          </div>
-          <button type="button" className="treasure-btn done" onClick={close}>{L('Weiter', 'Tiếp tục')}</button>
-        </>}
+            <button type="button" className="treasure-cta done" onClick={close}>{L('Weiter', 'Tiếp tục')}</button>
+          </>}
+      </div>
     </div>
-  </div>
+  </div>, document.body)
 }
