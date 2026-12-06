@@ -820,3 +820,70 @@ body {
 .practice-cheer{text-align:center;font-weight:800;font-size:1.05rem;color:#5b6b63;min-height:1.5em;animation:cheer-in .35s ease-out}
 @keyframes cheer-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.ring-timer.is-low .ring-timer-svg,.ring-timer-face .t,.practice-cheer{animation:none}}
+
+/* ===== Lucky Wheel game ===== */
+.lucky-fab{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:40;
+  display:flex;align-items:center;gap:8px;padding:11px 18px 11px 14px;border-radius:999px;
+  background:linear-gradient(135deg,#f6b73c,#f59e0b);color:#5a3c08;font-weight:900;text-decoration:none;
+  box-shadow:0 10px 22px -6px rgba(217,148,19,.7),0 0 0 4px #fff;animation:fab-pop .4s ease-out}
+.lucky-fab-wheel{font-size:1.4rem;animation:fab-spin 5s linear infinite;display:inline-block}
+.lucky-fab-text{font-size:1rem}
+@keyframes fab-pop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes fab-spin{to{transform:rotate(360deg)}}
+
+.lucky-page{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:0 22px 40px;text-align:center;
+  background:radial-gradient(120% 50% at 50% 0%,#fdeedd,transparent 55%),radial-gradient(120% 50% at 50% 100%,#e7f6f2,transparent 55%),#fbf8f3}
+.lucky-top{width:100%;display:flex;align-items:center;justify-content:space-between;padding-top:calc(env(safe-area-inset-top)+16px);min-height:40px}
+.lucky-close{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#6f7a76;font-weight:900;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.lucky-pill{background:var(--color-mint,#d8f3ec);color:#0c5660;font-weight:800;font-size:.78rem;padding:6px 14px;border-radius:999px}
+.lucky-title{margin-top:10px;font-size:1.7rem;font-weight:900;color:#0c5660}
+.lucky-sub{color:#6f7a76;font-weight:700;margin-top:4px}
+.lucky-wheel-wrap{position:relative;width:300px;max-width:82vw;aspect-ratio:1;margin:22px auto 8px}
+.lucky-pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:10;width:0;height:0;
+  border-left:17px solid transparent;border-right:17px solid transparent;border-top:30px solid #c2410c;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.lucky-wheel{width:100%;height:100%;border-radius:50%;position:relative;transition:transform 4.6s cubic-bezier(.17,.67,.14,1);
+  box-shadow:0 14px 30px -10px rgba(12,86,96,.5),inset 0 0 0 12px #fff}
+.lucky-label{position:absolute;top:50%;left:50%;transform-origin:0 0;color:#fff;font-weight:900;font-size:.82rem;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.lucky-cap{position:absolute;top:50%;left:50%;width:74px;height:74px;transform:translate(-50%,-50%);background:#fff;border-radius:50%;
+  display:grid;place-items:center;box-shadow:0 5px 12px rgba(0,0,0,.2);z-index:6}
+.lucky-cap img{width:52px}
+.lucky-spin{margin-top:18px;width:100%;max-width:340px;padding:17px;border:none;border-radius:22px;background:#f6b73c;color:#5a3c08;
+  font-weight:900;font-size:1.15rem;box-shadow:0 8px 0 #d99413;cursor:pointer;transition:.1s}
+.lucky-spin:active{transform:translateY(5px);box-shadow:0 3px 0 #d99413}
+.lucky-spin:disabled{filter:grayscale(.4) opacity(.65);cursor:default}
+.lucky-spin.as-link{background:#13707e;color:#fff;box-shadow:0 8px 0 #0c5660;text-decoration:none;display:block;text-align:center}
+.lucky-lock-mascot{width:130px;margin:26px auto 4px}
+.lucky-locked-text{max-width:300px;margin-top:8px;line-height:1.5}
+.lucky-reward-ov{position:fixed;inset:0;z-index:60;background:rgba(12,86,96,.45);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px;animation:cheer-in .25s ease-out}
+.lucky-reward-card{width:100%;max-width:330px;background:#fff;border-radius:30px;padding:24px 22px 22px;text-align:center;animation:reward-pop .4s cubic-bezier(.2,1.3,.5,1)}
+@keyframes reward-pop{from{transform:scale(.8);opacity:.4}to{transform:scale(1);opacity:1}}
+.lucky-reward-card .chest{width:130px;margin:-80px auto 2px;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.2))}
+.lucky-reward-card .kicker{color:#f59e0b;font-weight:900;font-size:.85rem}
+.lucky-reward-card .cat{display:inline-block;margin:6px 0;font-size:.72rem;font-weight:800;color:#0c5660;background:#d8f3ec;padding:3px 11px;border-radius:999px;text-transform:uppercase}
+.lucky-reward-card h2{font-size:1.35rem;font-weight:900;color:#0c5660}
+.lucky-reward-card .anl{color:#4a5752;font-weight:600;font-size:.92rem;line-height:1.5;margin-top:6px}
+.lucky-reward-card .lucky-go{display:block;margin-top:16px;padding:14px;border-radius:18px;background:#13707e;color:#fff;font-weight:900;font-size:1.05rem;text-decoration:none}
+
+/* ===== Chapter treasure ===== */
+.treasure-backdrop{position:fixed;inset:0;z-index:60;background:rgba(12,86,96,.45);backdrop-filter:blur(3px);display:flex;align-items:flex-end;animation:cheer-in .25s ease-out}
+.treasure-backdrop.closing{animation:fade-out .25s ease-in forwards}
+@keyframes fade-out{to{opacity:0}}
+.treasure-sheet{width:100%;max-width:440px;margin:0 auto;background:#fff;border-radius:28px 28px 0 0;padding:14px 22px calc(env(safe-area-inset-bottom)+22px);text-align:center;position:relative;animation:sheet-up .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+.treasure-x{position:absolute;top:14px;right:16px;width:36px;height:36px;border:none;border-radius:50%;background:#f3f6f5;color:#6f7a76;font-weight:900;cursor:pointer}
+.treasure-ch{color:#f59e0b;font-weight:900;font-size:.8rem;margin-top:8px}
+.treasure-title{font-size:1.35rem;font-weight:900;color:#0c5660;margin-top:2px}
+.treasure-chest{border:none;background:none;cursor:pointer;margin:10px auto 2px;position:relative;width:170px;display:block}
+.treasure-chest img{width:100%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.18));transition:transform .3s}
+.treasure-chest.is-open img{animation:chest-bump .5s ease-out}
+.treasure-chest:disabled{cursor:default}
+@keyframes chest-bump{0%{transform:scale(.8)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+.treasure-glow{position:absolute;inset:-10% 10% 30%;background:radial-gradient(circle,rgba(246,183,60,.6),transparent 65%);z-index:-1;animation:cheer-in .4s ease-out}
+.treasure-btn{width:100%;max-width:360px;margin:8px auto 0;display:block;padding:16px;border:none;border-radius:20px;background:#f6b73c;color:#5a3c08;font-weight:900;font-size:1.1rem;box-shadow:0 7px 0 #d99413;cursor:pointer}
+.treasure-btn:active{transform:translateY(4px);box-shadow:0 3px 0 #d99413}
+.treasure-btn.done{background:#13707e;color:#fff;box-shadow:0 7px 0 #0c5660}
+.treasure-ending{color:#4a5752;font-weight:600;font-size:.95rem;line-height:1.55;margin:4px 6px 10px}
+.treasure-list-head{font-weight:900;color:#0c5660;font-size:.82rem;text-align:left;margin:2px 2px 8px}
+.treasure-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.treasure-chip{font-size:.74rem;font-weight:700;color:#0c5660;background:#eef7f3;border:1px solid #d8f3ec;padding:5px 10px;border-radius:999px}
+@media(prefers-reduced-motion:reduce){.lucky-fab-wheel,.lucky-wheel{animation:none;transition:none}.treasure-chest.is-open img,.treasure-glow{animation:none}}

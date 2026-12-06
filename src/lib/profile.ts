@@ -17,6 +17,10 @@ export type Profile = {
   /** User chose "Später fortsetzen" before finishing the first self-test. */
   checkPostponed?: boolean
   lessonCompletions?: string[]
+  /** Milestone days whose lucky-wheel spin has been claimed. */
+  spins?: number[]
+  /** Chapter indices (0-8) whose treasure chest has been opened. */
+  treasures?: number[]
   // Date (YYYY-MM-DD) each day was first completed; drives the advent-calendar unlock.
   dayDates?: Record<number, string>
   name: string

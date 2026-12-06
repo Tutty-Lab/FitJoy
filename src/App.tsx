@@ -14,6 +14,7 @@ import DayReview from './pages/workouts/DayReview'
 import WorkoutDetail from './pages/workouts/WorkoutDetail'
 import Celebration from './pages/workouts/Celebration'
 import Profile from './pages/Profile'
+import LuckyWheel from './pages/LuckyWheel'
 import Reminders from './pages/Reminders'
 import Privacy from './pages/Privacy'
 import Activate from './pages/Activate'
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="/workouts/:day" element={<WorkoutDetail />} />
         </Route>
         <Route path="/celebrate/:day" element={<Celebration />} />
+        <Route path="/lucky" element={<LuckyWheel />} />
         <Route element={<AppLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/days/:day" element={<DayReview />} />
