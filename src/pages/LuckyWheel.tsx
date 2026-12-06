@@ -82,8 +82,10 @@ export default function LuckyWheel() {
       <div className="lucky-wheel" style={{ background: grad, transform: `rotate(${rot}deg)` }}>
         {wheel.map((b, i) => {
           const Icon = CAT_ICON[b.kategorie]
+          // conic-gradient measures angle from the top; CSS translate from the east. Offset 90° so each icon sits in its segment's centre.
+          const a = i * step + step / 2 - 90
           return (
-            <span key={i} className="lucky-label" style={{ transform: `rotate(${i * step + step / 2}deg) translate(96px) rotate(${-(i * step + step / 2)}deg)` }} title={categoryLabel(b.kategorie)} aria-label={categoryLabel(b.kategorie)}>
+            <span key={i} className="lucky-label" style={{ transform: `rotate(${a}deg) translate(96px) rotate(${-a}deg)` }} title={categoryLabel(b.kategorie)} aria-label={categoryLabel(b.kategorie)}>
               <Icon aria-hidden />
             </span>
           )
