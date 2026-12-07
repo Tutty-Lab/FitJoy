@@ -146,7 +146,13 @@ export default function WorkoutDetail() {
   // Leaving a session always goes straight back to the map.
   const returnTo = '/'
 
-  useEffect(() => { setIntro(0); setSaid(1); setStage('instructions'); setRemaining(PRACTICE_SECONDS); remainingMs.current = PRACTICE_SECONDS * 1000; setRunning(false); setNewDiscovery(false); setSkipBonus(false); setBonusPick(null); wasCompleted.current=completed.includes(day) }, [day, session])
+  // Arriving from the lucky wheel with a won bonus: jump straight into its 60-second practice.
+  const injectedBonus = (location.state as { bonus?: BonusExercise } | null)?.bonus ?? null
+  useEffect(() => {
+    setIntro(0); setSaid(1); setRemaining(PRACTICE_SECONDS); remainingMs.current = PRACTICE_SECONDS * 1000; setRunning(false); setNewDiscovery(false); setSkipBonus(false); wasCompleted.current = completed.includes(day)
+    if (injectedBonus) { setBonusPick(injectedBonus); setStage('bonus') }
+    else { setStage('instructions'); setBonusPick(null) }
+  }, [day, session]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const pause=()=>{ if(document.hidden){player.current?.pause();setRunning(false)} }
     document.addEventListener('visibilitychange',pause)

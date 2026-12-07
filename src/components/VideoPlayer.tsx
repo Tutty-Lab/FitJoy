@@ -124,11 +124,11 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPl
 
       {overlay && <div className="pointer-events-none absolute inset-0">{overlay}</div>}
 
-      {!playing && (
+      {!minimal && !playing && (
         <button
           aria-label={started ? L('Video fortsetzen', 'Tiếp tục video') : L('Video abspielen', 'Phát video')}
           onClick={play}
-          className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/60 via-black/10 to-transparent"
+          className="absolute inset-0 flex items-center justify-center"
         >
           <span className="pulse-ring flex size-16 items-center justify-center rounded-full bg-brand">
             <span className="flex size-14 items-center justify-center rounded-full bg-[#ffe3d3] pr-2.5 pl-3.5 shadow-inner">

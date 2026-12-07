@@ -866,9 +866,10 @@ body {
 .lucky-reward-card .chest{width:130px;margin:-80px auto 2px;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.2))}
 .lucky-reward-card .kicker{color:#f59e0b;font-weight:900;font-size:.85rem}
 .lucky-reward-card .cat{display:inline-block;margin:6px 0;font-size:.72rem;font-weight:800;color:#0c5660;background:#d8f3ec;padding:3px 11px;border-radius:999px;text-transform:uppercase}
-.lucky-reward-card h2{font-size:1.35rem;font-weight:900;color:#0c5660}
+.lucky-reward-card h2{font-size:1.8rem;font-weight:900;color:#0c5660;margin-top:4px;line-height:1.2}
 .lucky-reward-card .anl{color:#4a5752;font-weight:600;font-size:.92rem;line-height:1.5;margin-top:6px}
-.lucky-reward-card .lucky-go{display:block;margin-top:16px;padding:14px;border-radius:18px;background:#13707e;color:#fff;font-weight:900;font-size:1.05rem;text-decoration:none}
+.lucky-reward-card .lucky-go{display:block;width:100%;margin-top:16px;padding:14px;border:none;border-radius:18px;background:#13707e;color:#fff;font-weight:900;font-size:1.05rem;text-decoration:none;cursor:pointer}
+.lucky-reward-card .lucky-later{display:block;margin-top:10px;color:#6f7472;font-weight:700;font-size:.9rem;text-decoration:none}
 
 /* ===== Chapter treasure (full-screen reward) ===== */
 .treasure-page{display:flex;flex-direction:column;text-align:center}

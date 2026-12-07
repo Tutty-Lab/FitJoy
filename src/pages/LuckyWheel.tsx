@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { IconType } from 'react-icons'
 import { GiRun, GiBodyBalance, GiEyeball, GiMeditation } from 'react-icons/gi'
 import { useCompleted } from '../lib/progress'
-import { bonusesUpTo, categoryLabel, type BonusCategory, type BonusExercise } from '../data/program'
+import { bonusesUpTo, categoryLabel, PRACTICE_SECONDS, type BonusCategory, type BonusExercise } from '../data/program'
 import { loadProfile, saveProfile } from '../lib/profile'
 import { playGameSound, unlockGameAudio } from '../lib/gameAudio'
 import { L } from '../lib/i18n'
@@ -23,6 +23,7 @@ const SEG = ['#13707e', '#48c5ad', '#f6b73c', '#2a4a9e', '#7a3aa0', '#c2410c']
 const CAT_ICON: Record<BonusCategory, IconType> = { Gleichgewicht: GiBodyBalance, Wahrnehmung: GiEyeball, Entspannung: GiMeditation, Bewegung: GiRun }
 
 export default function LuckyWheel() {
+  const navigate = useNavigate()
   const { current } = useCompleted()
   const spins = loadProfile()?.spins ?? []
   const milestone = pendingSpin(current, spins)
@@ -42,11 +43,12 @@ export default function LuckyWheel() {
   if (won) return <div className="lucky-reward-ov">
     <div className="lucky-reward-card">
       <img className="chest" src={`${import.meta.env.BASE_URL}rewards/chest-open.webp`} alt="" draggable={false} />
-      <p className="kicker">🎉 {L('Du hast erhalten', 'Bạn nhận được')} · +{XP_SPIN}⭐</p>
-      <span className="cat">Bonus · {categoryLabel(won.kategorie)}</span>
       <h2>{won.titel}</h2>
       <p className="anl">{won.anleitung}</p>
-      <Link to="/" className="lucky-go">{L('Fertig', 'Xong')}</Link>
+      <button type="button" className="lucky-go" onClick={() => current >= 1 ? navigate(`/workouts/${current}`, { state: { bonus: won } }) : navigate('/')}>
+        {L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}
+      </button>
+      <Link to="/" className="lucky-later">{L('Später', 'Để sau')}</Link>
     </div>
   </div>
 
