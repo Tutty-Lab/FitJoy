@@ -5,7 +5,7 @@ import { clay } from './ClayMaterial'
 // Calm stylized ocean: a matte turquoise plane with a gentle animated ripple, a lighter shallow-water
 // disc hugging the island, and a soft pale shoreline foam ring. Returns an update(t) for the ripple.
 export function createWater(scene: THREE.Scene, reducedMotion: boolean) {
-  const seaGeo = new THREE.PlaneGeometry(150, 150, 48, 48); seaGeo.rotateX(-Math.PI / 2)
+  const seaGeo = new THREE.PlaneGeometry(150, 150, 36, 36); seaGeo.rotateX(-Math.PI / 2)
   const sea = new THREE.Mesh(seaGeo, clay(PAL.ocean, 0.65)); sea.position.y = -0.18; sea.receiveShadow = true; scene.add(sea)
   const seaPos = seaGeo.attributes.position as THREE.BufferAttribute
   const seaBase = Float32Array.from({ length: seaPos.count }, (_, i) => seaPos.getY(i))

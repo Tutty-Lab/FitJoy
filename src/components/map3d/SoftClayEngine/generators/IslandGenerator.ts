@@ -24,7 +24,7 @@ export function heightAt(x: number, z: number) {
 
 // Build the terrain mesh (smooth rolling land with a sand beach) and add it to the scene.
 export function createTerrain(scene: THREE.Scene) {
-  const G = 140
+  const G = 112 // dense enough that the gentle heightfield shows no faceting, lighter than 140²
   const geo = new THREE.PlaneGeometry(S + 6, S + 6, G, G); geo.rotateX(-Math.PI / 2)
   const pos = geo.attributes.position as THREE.BufferAttribute
   const col: number[] = []

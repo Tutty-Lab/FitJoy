@@ -10,7 +10,7 @@ import { createWater } from '../materials/WaterMaterial'
 import { coastAt, createTerrain, heightAt, wx, wz } from '../generators/IslandGenerator'
 import { cottage } from '../generators/HouseGenerator'
 import { lighthouse } from '../generators/LighthouseGenerator'
-import { tree } from '../generators/TreeGenerator'
+import { buildForest } from '../generators/TreeGenerator'
 import { bush, rock } from '../generators/VegetationGenerator'
 import { createPaths } from '../generators/PathGenerator'
 
@@ -36,14 +36,10 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
 
   // ---- decor: place generated objects on the terrain, each with a soft contact shadow ----
   const decor = new THREE.Group(); scene.add(decor)
-  const shadowTex = contactShadowTexture()
-  const blobGeo = new THREE.PlaneGeometry(2, 2)
-  const blobMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
-  const contactShadow = (px: number, py: number, radius: number) => {
-    const b = new THREE.Mesh(blobGeo, blobMat); b.scale.setScalar(radius)
-    b.rotation.x = -Math.PI / 2; b.position.set(wx(px), heightAt(wx(px), wz(py)) + 0.03, wz(py)); b.renderOrder = 1
-    decor.add(b)
-  }
+  // Contact shadows are collected and drawn as a single InstancedMesh (one draw call for all).
+  const shadowTf: { x: number; y: number; z: number; r: number }[] = []
+  const contactShadow = (px: number, py: number, radius: number) =>
+    shadowTf.push({ x: wx(px), y: heightAt(wx(px), wz(py)) + 0.03, z: wz(py), r: radius })
   const place = (obj: THREE.Object3D, px: number, py: number, rotY = 0) => {
     obj.position.set(wx(px), heightAt(wx(px), wz(py)), wz(py)); obj.rotation.y = rotY
     obj.traverse(o => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true } }); decor.add(obj)
@@ -55,8 +51,11 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   place(lighthouse(), LIGHTHOUSE.px, LIGHTHOUSE.py, LIGHTHOUSE.rot)
   for (const c of COTTAGES) place(cottage(c.wall, c.roof, c.w, c.h, c.d), c.px, c.py, c.rot)
   for (const [px, py, s] of BUSHES) place(bush(s), px, py, Math.random() * Math.PI)
-  for (const [px, py, s] of GROVES) if (onLand(px, py)) place(tree(s), px, py, Math.random() * Math.PI * 2)
   for (const [px, py, s] of ROCKS) place(rock(s), px, py)
+  // forest as two instanced draw calls (trunks + canopies)
+  const treeTf = GROVES.filter(([px, py]) => onLand(px, py)).map(([px, py, s]) => ({ x: wx(px), y: heightAt(wx(px), wz(py)), z: wz(py), s, rot: Math.random() * Math.PI * 2 }))
+  decor.add(buildForest(treeTf))
+  for (const t of treeTf) shadowTf.push({ x: t.x, y: t.y + 0.03, z: t.z, r: 0.8 * t.s })
   createPaths(scene)
 
   // ---- Vestibu (existing character) stands on the terrain near the village ----
@@ -69,10 +68,21 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     vestibu.scale.set(2.5, 2.5, 1); vestibu.position.set(vPos.x, vPos.y + 2.2, vPos.z); scene.add(vestibu)
   })
 
+  // all contact shadows as one InstancedMesh (single draw call)
+  const shadowGeo = new THREE.PlaneGeometry(2, 2)
+  const shadowMat = new THREE.MeshBasicMaterial({ map: contactShadowTexture(), transparent: true, depthWrite: false })
+  const shadows = new THREE.InstancedMesh(shadowGeo, shadowMat, shadowTf.length); shadows.renderOrder = 1
+  const sm = new THREE.Matrix4(), sq = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), sv = new THREE.Vector3(), ss = new THREE.Vector3()
+  shadowTf.forEach((s, i) => { sm.compose(sv.set(s.x, s.y, s.z), sq, ss.set(s.r, s.r, s.r)); shadows.setMatrixAt(i, sm) })
+  shadows.instanceMatrix.needsUpdate = true; decor.add(shadows)
+
   // ---- controls, resize, loop ----
   const controls = createControls(camera, renderer.domElement)
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); fitFrustum(camera, w, h) }
   resize(); const ro = new ResizeObserver(resize); ro.observe(host)
+
+  // day pins are hidden while the map is being built — hide the DOM number labels once (they don't move)
+  opts.onProject(opts.stops.map(() => ({ x: 0, y: 0, scale: 1, visible: false })))
 
   let raf = 0, running = true
   const tick = () => {
@@ -81,8 +91,6 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     const t = performance.now() / 1000
     updateWater(t)
     if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 2.2 + Math.sin(t * 1.5) * 0.1
-    // day pins are hidden while the map is being built — keep the DOM number labels off-screen
-    opts.onProject(opts.stops.map(() => ({ x: 0, y: 0, scale: 1, visible: false })))
     renderer.render(scene, camera)
   }
   tick()
