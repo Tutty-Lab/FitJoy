@@ -99,7 +99,9 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
 
   // ---- controls, resize, loop ----
   const controls = createControls(camera, renderer.domElement)
-  const focusZ = vPos.z * .29
+  // Frame the whole island (centred on the landmass), not the current day — the manual
+  // zoom/recentre controls were removed, so the default view shows everything.
+  const focusZ = 2.0
   const focus = () => { controls.target.set(0,0,focusZ); camera.position.set(4,20,25+focusZ); controls.update() }
   focus()
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); fitFrustum(camera, w, h) }
