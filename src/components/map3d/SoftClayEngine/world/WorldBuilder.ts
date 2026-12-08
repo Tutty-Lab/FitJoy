@@ -1,6 +1,5 @@
 import * as THREE from 'three'
-import type { Stop } from './WorldConfig'
-import { BUSHES, COTTAGES, GROVES, LIGHTHOUSE, ROCKS, VESTIBU } from './WorldConfig'
+import { BUSHES, COTTAGES, GROVES, LIGHTHOUSE, ROCKS, STORY_TRAIL } from './WorldConfig'
 import { createRenderer } from '../core/Renderer'
 import { createCamera, createControls, fitFrustum } from '../core/Camera'
 import { addLighting } from '../core/Lighting'
@@ -9,17 +8,19 @@ import { contactShadowTexture } from '../materials/ClayMaterial'
 import { coastAt, createIsland, heightAt, wx, wz } from '../generators/IslandGenerator'
 import { cottage } from '../generators/HouseGenerator'
 import { lighthouse } from '../generators/LighthouseGenerator'
-import { tower } from '../generators/TowerGenerator'
+import { createHarbor } from '../generators/HarborGenerator'
+import { townDetails } from '../generators/TownDetails'
+import { addKenneyScenery } from '../generators/KenneyScenery'
+import { addKenneyExtra } from '../generators/KenneyExtra'
+
 import { buildForest } from '../generators/TreeGenerator'
 import { bush, rock } from '../generators/VegetationGenerator'
-import { buildScatter } from '../generators/DetailGenerator'
 import { createPaths } from '../generators/PathGenerator'
 
 export type BuildOpts = {
-  stops: Stop[]
+  current: number
   vestibuUrl: string
   reducedMotion: boolean
-  onProject: (screen: { x: number; y: number; scale: number; visible: boolean }[]) => void
 }
 
 const onLand = (px: number, py: number, margin = 0.6) =>
@@ -49,26 +50,43 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
 
   // deliberate composition, driven by WorldConfig
   place(lighthouse(), LIGHTHOUSE.px, LIGHTHOUSE.py, LIGHTHOUSE.rot)
-  place(tower(), 58, 15, 0.2)
-  for (const c of COTTAGES) place(cottage(c.wall, c.roof, c.w, c.h, c.d), c.px, c.py, c.rot)
+  createHarbor(scene)
+  const releaseScenery = addKenneyScenery(scene)
+  const releaseExtra = addKenneyExtra(scene)
+  townDetails(scene)
+  // Waterfront, market street, and the two cottages at the forest edge.
+  const homes = [
+    [-2.7, 8.1, .45], [3.65, 5.1, -.65], [-4.1, 5.45, .8],
+    [-.9, 5.05, .25], [4.5, 8.4, -.75], [.9, 9.45, -.2],
+    [-4.5, 2.85, .9], [-1.85, 2.6, .35], [3.45, 2.65, -.85],
+    [4.5, -4.2, -.7], [-3.35, -7.05, .65], [-1.1, -11.3, .35],
+  ]
+  homes.forEach(([x, z, facing], index) => {
+    const c = COTTAGES[index]
+    const house = cottage(c.wall, c.roof, c.w, c.h, c.d)
+    house.scale.setScalar(index < 3 ? 1 : .84)
+    place(house, 50 + x * 100 / 24, 50 + z * 100 / 24, facing)
+  })
   for (const [px, py, s] of BUSHES) place(bush(s), px, py, Math.random() * Math.PI)
   for (const [px, py, s] of ROCKS) place(rock(s), px, py)
   // forest as two instanced draw calls (trunks + canopies) — chunky cube trees, a touch larger
-  const treeTf = GROVES.filter(([px, py]) => onLand(px, py)).map(([px, py, s]) => ({ x: wx(px), y: heightAt(wx(px), wz(py)), z: wz(py), s: s * 1.25, rot: Math.random() * Math.PI * 2 }))
+  const treeTf = GROVES.filter(([px, py]) => onLand(px, py) && homes.every(([x,z]) => Math.hypot(wx(px)-x,wz(py)-z) > 1.8)).map(([px, py, s]) => ({ x: wx(px), y: heightAt(wx(px), wz(py)), z: wz(py), s: s * .9, rot: Math.random() * Math.PI * 2 }))
   decor.add(buildForest(treeTf))
   for (const t of treeTf) shadowTf.push({ x: t.x, y: t.y + 0.03, z: t.z, r: t.s })
   createPaths(scene)
   // flowers + pebbles scattered on the grass (two instanced draw calls)
-  decor.add(buildScatter())
+  // Keep the town streets and square clear of random scatter.
 
   // ---- Vestibu (existing character) stands on the terrain near the village ----
   let vestibu: THREE.Sprite | null = null
-  const vPos = new THREE.Vector3(wx(VESTIBU.px), heightAt(wx(VESTIBU.px), wz(VESTIBU.py)), wz(VESTIBU.py))
-  contactShadow(VESTIBU.px, VESTIBU.py, 0.95)
+  const day = opts.current
+  const journey = new THREE.CatmullRomCurve3(STORY_TRAIL.map(([x,z]) => new THREE.Vector3(wx(x), .55, wz(z))))
+  const vPos = journey.getPointAt((day - 1) / 89)
+  shadowTf.push({x:vPos.x, y:vPos.y+.03, z:vPos.z, r:.65})
   new THREE.TextureLoader().load(opts.vestibuUrl, t => {
     t.colorSpace = THREE.SRGBColorSpace
     vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }))
-    vestibu.scale.set(2.5, 2.5, 1); vestibu.position.set(vPos.x, vPos.y + 2.2, vPos.z); scene.add(vestibu)
+    vestibu.scale.set(2.5, 2.5, 1); vestibu.position.set(vPos.x, vPos.y + 1.1, vPos.z); scene.add(vestibu)
   })
 
   // all contact shadows as one InstancedMesh (single draw call)
@@ -81,19 +99,27 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
 
   // ---- controls, resize, loop ----
   const controls = createControls(camera, renderer.domElement)
+  const focusZ = vPos.z * .29
+  const focus = () => { controls.target.set(0,0,focusZ); camera.position.set(4,20,25+focusZ); controls.update() }
+  focus()
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); fitFrustum(camera, w, h) }
+  const onCamera=(event:Event)=>{
+    const action=(event as CustomEvent<string>).detail
+    if(action==='reset'){camera.zoom=1;focus()}
+    else camera.zoom=THREE.MathUtils.clamp(camera.zoom*(action==='in'?1.3:1/1.3),.7,2.8)
+    camera.updateProjectionMatrix();controls.update()
+  }
+  window.addEventListener('fitjoy:map-camera',onCamera)
   resize(); const ro = new ResizeObserver(resize); ro.observe(host)
-
-  // day pins are hidden while the map is being built — hide the DOM number labels once (they don't move)
-  opts.onProject(opts.stops.map(() => ({ x: 0, y: 0, scale: 1, visible: false })))
 
   let raf = 0, running = true
   const tick = () => {
     if (!running) return
     raf = requestAnimationFrame(tick); controls.update()
     const t = performance.now() / 1000
-    if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 2.2 + Math.sin(t * 1.5) * 0.1
+    if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 1.1 + Math.sin(t * 1.5) * 0.1
     renderer.render(scene, camera)
+
   }
   tick()
   const onVis = () => { if (document.hidden) { running = false; cancelAnimationFrame(raf) } else if (!running) { running = true; tick() } }
@@ -101,6 +127,9 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
 
   return () => {
     running = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis)
+    window.removeEventListener('fitjoy:map-camera',onCamera)
+    releaseScenery()
+    releaseExtra()
     ro.disconnect(); controls.dispose()
     scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mm = m.material as THREE.Material | THREE.Material[] | undefined; if (Array.isArray(mm)) mm.forEach(x => x.dispose()); else mm?.dispose() })
     renderer.dispose(); host.removeChild(renderer.domElement)
