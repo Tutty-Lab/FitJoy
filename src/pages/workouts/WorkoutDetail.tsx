@@ -11,10 +11,22 @@ import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlaye
 import { loadProfile, saveProfile } from '../../lib/profile'
 import { dayTitle, episodeFor, regionFor, storyBeat } from '../../data/story'
 import { type Who } from '../../data/storyDialog'
-import { Flame, Gem } from 'lucide-react'
+import { Flame, Gem, Book, Pause, Play, FastForward, Gift, Home as HomeIcon } from 'lucide-react'
 import poster from '../../assets/home/vestibu-welcome.png'
-import { L, lang } from '../../lib/i18n'
+import { L, lang, locale } from '../../lib/i18n'
 import { clayPrimary, claySecondary } from '../../components/clay'
+import { SHOW_STREAK } from '../../lib/flags'
+import { heartsOnDay } from '../../lib/progress'
+import { Heart, MinuteMilestones, PracticeClock } from '../../components/game'
+
+// Simulated Move / Hold / Switch phases over the 60s session (demo timing, not clinical).
+type Phase = 'move' | 'hold' | 'switch'
+const phaseOf = (elapsed: number): Phase => (elapsed < 20 ? 'move' : elapsed < 40 ? 'hold' : 'switch')
+const phaseLabel = (p: Phase) => (p === 'move' ? L('Bewegen', 'Di chuyển') : p === 'hold' ? L('Halten', 'Giữ') : L('Wechseln', 'Đổi bên'))
+const phaseHint = (p: Phase) =>
+  p === 'move' ? L('Hebe Knie und Kopf langsam an.', 'Nâng gối và đầu lên từ từ.')
+  : p === 'hold' ? L('Halte die Position und sprich deine Affirmation.', 'Giữ tư thế và đọc câu khẳng định.')
+  : L('Kehre zurück und wechsle die Seite.', 'Trở về và đổi sang bên kia.')
 
 type Stage = 'instructions' | 'practice' | 'done' | 'bonusSpin' | 'bonus' | 'bonusDone'
 
@@ -143,13 +155,15 @@ export default function WorkoutDetail() {
   const wasCompleted = useRef(completed.includes(day))
   const player = useRef<VideoPlayerHandle>(null)
   const remainingMs = useRef(PRACTICE_SECONDS * 1000)
-  // Leaving a session always goes straight back to the map.
+  const [guideOpen, setGuideOpen] = useState(false)
+  const spokeHold = useRef(false)
+  // Leaving a session always goes straight back to Home (Daily Story).
   const returnTo = '/'
 
   // Arriving from the lucky wheel with a won bonus: jump straight into its 60-second practice.
   const injectedBonus = (location.state as { bonus?: BonusExercise } | null)?.bonus ?? null
   useEffect(() => {
-    setIntro(0); setSaid(1); setRemaining(PRACTICE_SECONDS); remainingMs.current = PRACTICE_SECONDS * 1000; setRunning(false); setNewDiscovery(false); setSkipBonus(false); wasCompleted.current = completed.includes(day)
+    setIntro(0); setSaid(1); setRemaining(PRACTICE_SECONDS); remainingMs.current = PRACTICE_SECONDS * 1000; setRunning(false); setNewDiscovery(false); setSkipBonus(false); spokeHold.current = false; wasCompleted.current = completed.includes(day)
     if (injectedBonus) { setBonusPick(injectedBonus); setStage('bonus') }
     else { setStage('instructions'); setBonusPick(null) }
   }, [day, session]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -171,12 +185,29 @@ export default function WorkoutDetail() {
   useEffect(() => {
     if (running && (stage === 'practice' || stage === 'bonus') && remaining > 0 && remaining <= 3 && (loadProfile()?.chime ?? true)) playGameSound('tap')
   }, [remaining]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Read the day's affirmation aloud once when the Hold phase begins (spec C); never overlaps.
+  useEffect(() => {
+    if (stage !== 'practice' || !running || spokeHold.current) return
+    if (phaseOf(PRACTICE_SECONDS - remaining) !== 'hold') return
+    spokeHold.current = true
+    if (!(loadProfile()?.chime ?? true)) return
+    try {
+      const synth = window.speechSynthesis
+      if (!synth) return
+      synth.cancel()
+      const u = new SpeechSynthesisUtterance(affirmation)
+      u.lang = locale; u.rate = 0.95
+      synth.speak(u)
+    } catch { /* speech unsupported */ }
+  }, [remaining, running, stage]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Stop any speech when the screen unmounts.
+  useEffect(() => () => { try { window.speechSynthesis?.cancel() } catch { /* noop */ } }, [])
   useEffect(() => {
     if (stage === 'practice' && remaining === 0) {
       setRunning(false)
       setNewDiscovery(!wasCompleted.current)
-      // First session today raises the streak: celebrate it on the streak screen next.
-      if (!doneToday) { try { sessionStorage.setItem('fitjoy.streakUp', String(streak)) } catch { /* private mode */ } setStreakUp(true) }
+      // First session today raises the streak: celebrate it on the streak screen next (legacy, hidden under HEARTS_ONLY).
+      if (!doneToday && SHOW_STREAK) { try { sessionStorage.setItem('fitjoy.streakUp', String(streak)) } catch { /* private mode */ } setStreakUp(true) }
       completeLesson(day, session)
       // Diamond booster from the shop doubles this session's reward.
       const boost = loadProfile()?.boost ?? 0, gain = boost > 0 ? XP_SESSION * 2 : XP_SESSION
@@ -220,8 +251,11 @@ export default function WorkoutDetail() {
   const done = sessionsDone(day)
   const nextRoute = finished && day===90 && done>=SESSIONS_PER_DAY ? (loadProfile()?.checks?.end ? '/compare' : '/check/end') : done<SESSIONS_PER_DAY && day===current ? `/workouts/${day}?session=${done+1}` : '/'
   const nextLabel = finished && day===90 && done>=SESSIONS_PER_DAY ? L('Zum abschließenden Selbsttest', 'Đến tự kiểm tra cuối hành trình') : done<SESSIONS_PER_DAY && day===current ? L(`Weiter zu Mal ${done+1}`, `Tập lần ${done+1}`) : L('Zurück zu Heute', 'Về Hôm nay')
-  // First session today detours through the streak screen, which then forwards to nextRoute.
+  // First session today detours through the streak screen, which then forwards to nextRoute (legacy, off under HEARTS_ONLY).
   const continueTo = streakUp ? `/streak?up=1&next=${encodeURIComponent(nextRoute)}` : nextRoute
+  // Celebration "home" button goes to Daily Story; day-90 finish still diverts to the closing self-test.
+  const finalCheck90 = finished && day === 90 && done >= SESSIONS_PER_DAY
+  const celebrateHome = finalCheck90 ? nextRoute : returnTo
 
   const practising = stage === 'practice' || stage === 'bonus'
   // Intro steps fill the first quarter of the bar (visibly advancing per "Weiter"), practice fills the rest.
@@ -240,7 +274,9 @@ export default function WorkoutDetail() {
         <BackArrow />
       </button>
       <div className="game-progress flex-1" role="progressbar" aria-label={L('Fortschritt', 'Tiến độ')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%`, transition: 'width .3s linear' }} /></div>
-      <span className="flex items-center gap-1 font-black text-orange-500"><Flame size={20} fill="currentColor" />{streak}</span>
+      {SHOW_STREAK
+        ? <span className="flex items-center gap-1 font-black text-orange-500"><Flame size={20} fill="currentColor" />{streak}</span>
+        : <span className="flex items-center gap-1 font-black text-[#c0393d]"><Heart size={20} />{heartsOnDay(day)}</span>}
     </header>
 
     {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
@@ -265,20 +301,54 @@ export default function WorkoutDetail() {
         : <button type="button" className={`${primary} intro-cta`} onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>}
     </section>}
 
-    {stage === 'practice' && <section className="practice-stage intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">
-      <VideoPlayer key={`${day}:practice`} ref={player} src={video} poster={poster} autoPlay loop minimal onPlaybackChange={setRunning}
-        overlay={<PracticeOverlay remaining={remaining} total={PRACTICE_SECONDS} />} />
-      {import.meta.env.DEV && <button type="button" className="mx-auto text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>}
-    </section>}
+    {stage === 'practice' && (() => {
+      const phase = phaseOf(PRACTICE_SECONDS - remaining)
+      const togglePlay = () => { if (running) { player.current?.pause(); try { window.speechSynthesis?.cancel() } catch { /* noop */ } } else player.current?.play() }
+      const openGuide = () => { player.current?.pause(); try { window.speechSynthesis?.cancel() } catch { /* noop */ } setGuideOpen(true) }
+      return <section className="practice-stage intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">
+        {/* Video waits for Play; a gold brass clock sits in the top-right corner of the video. */}
+        <VideoPlayer key={`${day}:practice`} ref={player} src={video} poster={poster} loop minimal onPlaybackChange={setRunning}
+          overlay={<div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={L(`${remaining}s`, `${remaining}s`)} /></div>} />
+
+        {/* Move / Hold / Switch — affirmation is read and shown only during Hold. */}
+        <div className="text-center">
+          <span className="inline-block rounded-full bg-[#13707e] px-4 py-1 text-sm font-black tracking-wide text-white uppercase">{phaseLabel(phase)}</span>
+          <p className="mt-2 text-[15px] font-bold leading-6 text-slate-600">{phaseHint(phase)}</p>
+        </div>
+        {phase === 'hold' && <Affirmation />}
+
+        {/* Game controls: guide book · gold Play/Pause · teal fast-forward (demo only). No Stop button. */}
+        <div className="mt-1 flex items-center justify-center gap-6">
+          <button type="button" onClick={openGuide} aria-label={L('Anleitung', 'Hướng dẫn')} className="grid size-14 place-items-center rounded-2xl bg-[#fbf4e4] text-[#8e682b] shadow-[0_4px_0_#d8c39a] active:translate-y-[3px] active:shadow-[0_1px_0_#d8c39a]"><Book size={26} /></button>
+          <button type="button" onClick={togglePlay} aria-label={running ? L('Pause', 'Tạm dừng') : L('Abspielen', 'Phát')} className="grid size-20 place-items-center rounded-full bg-gradient-to-b from-[#ffe27a] to-[#ffd23f] text-[#5a3d00] shadow-[0_6px_0_#e0a000] active:translate-y-[4px] active:shadow-[0_2px_0_#e0a000]">{running ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>
+          {import.meta.env.DEV
+            ? <button type="button" onClick={() => { remainingMs.current = 0; setRemaining(0) }} aria-label={L('Vorspulen (Demo)', 'Tua nhanh (demo)')} className="grid size-14 place-items-center rounded-2xl bg-[#2aa3b3] text-white shadow-[0_4px_0_#0b4a54] active:translate-y-[3px] active:shadow-[0_1px_0_#0b4a54]"><FastForward size={24} fill="currentColor" /></button>
+            : <span className="size-14" aria-hidden />}
+        </div>
+
+        {guideOpen && <div className="fixed inset-0 z-50 flex items-end bg-black/40" onClick={() => setGuideOpen(false)}>
+          <div className="mx-auto w-full max-w-[440px] rounded-t-[28px] bg-white p-5 pb-8" onClick={e => e.stopPropagation()}>
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-200" />
+            <h2 className="mb-3 text-xl font-black">{L('Anleitung', 'Hướng dẫn')}</h2>
+            <ol className="flex flex-col gap-2">{baseText.steps.map((s, i) => <li key={i} className="duo-step"><b>{i + 1}</b><span>{s}</span></li>)}</ol>
+            <button type="button" className="g-btn g-btn--gold g-btn--block mt-4" onClick={() => setGuideOpen(false)}>{L('Schließen', 'Đóng')}</button>
+          </div>
+        </div>}
+      </section>
+    })()}
 
     {(stage === 'done' || stage === 'bonusDone') && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4 text-center">
-      <Confetti />
+      {SHOW_STREAK && <Confetti />}
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
-        <SessionCoach session={session} moment="done" cheer text={stage==='bonusDone'?L('Deine freiwillige Minute ist geschafft. Gut gemacht!','Xong phút tùy chọn rồi. Giỏi lắm!'):undefined}/>
+        <SessionCoach session={session} moment="done" cheer text={stage==='bonusDone'?L('Deine freiwillige Minute ist geschafft. Gut gemacht!','Xong phút tùy chọn rồi. Giỏi lắm!'):L('Gut gemacht! Eine Minute geschafft.','Giỏi lắm! Hoàn thành một phút.')}/>
+        {stage==='done' && <>
+          <MinuteMilestones done={done} />
+          <span className="inline-flex items-center gap-1 text-lg font-black text-[#c0393d]"><Heart size={22}/> +1</span>
+        </>}
       </div>
       <div className="flex flex-col gap-2">
-        {stage === 'done' && bonus && <button type="button" className={`${primary} intro-cta`} onClick={()=>setStage('bonusSpin')}>{L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
-        <Link className={stage === 'done' && bonus ? secondary : `${primary} intro-cta`} to={continueTo} replace>{streakUp ? L('Weiter','Tiếp tục') : nextLabel}</Link>
+        {stage === 'done' && bonus && <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={()=>setStage('bonusSpin')}><Gift size={22}/> {L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
+        <Link className="g-btn g-btn--teal g-btn--block" to={celebrateHome} replace><HomeIcon size={22}/> {finalCheck90 ? nextLabel : L('Zur Startseite','Về màn chính')}</Link>
       </div>
     </section>}
 
