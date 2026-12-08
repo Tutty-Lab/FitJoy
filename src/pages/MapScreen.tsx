@@ -20,9 +20,9 @@ const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(p
 // Coordinates are percentages of the square island box; day stops are interpolated along this
 // smooth path by arc length.
 const TRAIL: [number, number][] = [
-  [50, 84], [47, 78], [44, 72], [41, 67], [44, 62], [50, 60], [57, 57],
-  [55, 51], [48, 49], [42, 45], [46, 40], [53, 38], [52, 32], [45, 29],
-  [40, 25], [39, 22], [47, 20], [56, 19], [64, 21],
+  [52, 91], [47, 85], [43, 80], [42, 75], [40, 71], [38, 66], [37, 62],
+  [40, 57], [43, 52], [45, 48], [52, 46], [57, 43], [58, 38], [57, 33],
+  [55, 29], [53, 25], [58, 22], [64, 17],
 ]
 
 // Catmull-Rom spline through TRAIL, resampled to TOTAL_DAYS evenly spaced points.
