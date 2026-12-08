@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { COTTAGES, STORY_TRAIL } from '../world/WorldConfig'
+import { COTTAGES, STORY_TRAIL, LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
 import { coastAt, heightAt, wx, wz } from '../generators/IslandGenerator'
 import { cottage } from '../generators/HouseGenerator'
 import { bush } from '../generators/VegetationGenerator'
@@ -28,7 +28,7 @@ const HOMES: [number, number][] = [
   [-2.7, 8.1], [3.65, 5.1], [-4.1, 5.45], [-.9, 5.05], [4.5, 8.4], [.9, 9.45],
   [-4.5, 2.85], [-1.85, 2.6], [3.45, 2.65], [4.5, -4.2], [-3.35, -7.05], [-1.1, -11.3],
 ]
-const TRAIL = STORY_TRAIL.map(([px, py]) => [wx(px), wz(py)] as [number, number])
+const TRAIL = STORY_TRAIL.map(([px, py]) => [wx(px) / LAND_WIDTH_SCALE, wz(py) / LAND_LENGTH_SCALE] as [number, number])
 
 // Extra cottages that expand the town over the sparse southern half (z < ~2), using the SAME
 // clay cottage() generator and palette as the existing village. [x, z, rotation].
@@ -71,7 +71,7 @@ export function addKenneyExtra(scene: THREE.Scene) {
       const g = proto.clone()
       const j = jitterScale ? 1 + (rng() - 0.5) * jitterScale : 1
       g.scale.multiplyScalar(j)
-      g.position.set(x, GROUND, z); g.rotation.y = rot
+      g.position.set(x * LAND_WIDTH_SCALE, GROUND, z * LAND_LENGTH_SCALE); g.rotation.y = rot
       group.add(g)
     }
   }
@@ -83,14 +83,14 @@ export function addKenneyExtra(scene: THREE.Scene) {
     const house = cottage(c.wall, c.roof, c.w, c.h, c.d)
     house.scale.setScalar(0.84)
     house.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
-    house.position.set(x, GROUND, z); house.rotation.y = rot
+    house.position.set(x * LAND_WIDTH_SCALE, GROUND, z * LAND_LENGTH_SCALE); house.rotation.y = rot
     group.add(house)
     allHomes.push([x, z])
     // a couple of bushes nestled by each new house
     if (i % 2 === 0) {
       const b = bush(0.55 + (i % 3) * 0.08)
       b.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
-      b.position.set(x + 1.1, GROUND, z + 0.7); b.rotation.y = i
+      b.position.set(x * LAND_WIDTH_SCALE + 1.1, GROUND, z * LAND_LENGTH_SCALE + 0.7); b.rotation.y = i
       group.add(b)
     }
   })
@@ -143,7 +143,7 @@ export function addKenneyExtra(scene: THREE.Scene) {
         // boat floats on the water, slightly below island top
         const y = p.file === 'boat-ship' ? 0.05 : GROUND
         p.spots.forEach(([x, z, rot = 0], k) => {
-          const g = proto.clone(); g.position.set(x, y, z); g.rotation.y = rot; group.add(g)
+          const g = proto.clone(); g.position.set(x * LAND_WIDTH_SCALE, y, z * LAND_LENGTH_SCALE); g.rotation.y = rot; group.add(g)
           if (p.file === 'boat-ship') boats.push({ obj: g, baseY: y, phase: k * 2.1 })
         })
       }),

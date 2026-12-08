@@ -11,15 +11,65 @@ export function cottage(wallC: number, roofC: number, w = 1.7, h = 1.25, d = 1.5
 
   const roof = new THREE.Mesh(gableRoofGeometry(w * 0.62, d * 1.04, h * 0.72), clay(roofC)); roof.position.y = h; g.add(roof)
 
-  const door = new THREE.Mesh(roundedBox(w * 0.3, h * 0.52, 0.12, 0.05, 3), clay(PAL.door))
-  door.position.set(0, h * 0.26, d / 2 + 0.02); g.add(door)
-
-  for (const sx of [-1, 1]) {
-    const win = new THREE.Mesh(roundedBox(w * 0.24, h * 0.26, 0.1, 0.05, 3), clay(0xdff0ea))
-    win.position.set(sx * w * 0.28, h * 0.62, d / 2 + 0.02); g.add(win)
+  // Soft arched openings, recessed in a warm stone surround.
+  const arch = (width:number,height:number,depth:number) => {
+    const sh=new THREE.Shape(), r=width/2
+    sh.moveTo(-r,0);sh.lineTo(r,0);sh.lineTo(r,height-r)
+    sh.absarc(0,height-r,r,0,Math.PI,false);sh.lineTo(-r,0)
+    return new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:3,steps:1})
   }
+  const surround=new THREE.Mesh(arch(w*.34,h*.65,.06),clay(0xe4d0a8))
+  surround.position.set(0,.02,d/2+.015);g.add(surround)
+  const door=new THREE.Mesh(arch(w*.27,h*.59,.045),clay(0x3f9290))
+  door.position.set(0,.025,d/2+.085);g.add(door)
+  for(const sx of [-1,1]){
+    const frame=new THREE.Mesh(arch(w*.25,h*.34,.06),clay(0xfbf0d2))
+    frame.position.set(sx*w*.3,h*.44,d/2+.025);g.add(frame)
+    const glass=new THREE.Mesh(arch(w*.19,h*.28,.025),new THREE.MeshStandardMaterial({color:0xffd485,emissive:0xffaa39,emissiveIntensity:.3,roughness:.65}))
+    glass.position.set(sx*w*.3,h*.47,d/2+.1);g.add(glass)
+  }
+  // Each roof repeats one tile shape; upload it once and vary only the transforms.
+  const half = w * .62, rise = h * .72, slope = Math.atan2(rise, half)
+  const rows = 5, columns = Math.ceil(d / .23)
+  const tile = roundedBox(Math.hypot(half, rise) / rows + .07, .075, d / columns + .025, .035, 1)
+  const tiles = new THREE.InstancedMesh(tile, clay(roofC), 2 * rows * columns)
+  const transform = new THREE.Matrix4()
+  let index = 0
+  for (const side of [-1, 1]) {
+    for (let row = 0; row < rows; row++) {
+      const t = (row + .45) / rows
+      transform.makeRotationZ(-side * slope)
+      for (let column = 0; column < columns; column++) {
+        transform.setPosition(side * half * t, h + rise * (1 - t) + .085, -d / 2 + (column + .5) * d / columns)
+        tiles.setMatrixAt(index++, transform)
+      }
+    }
+  }
+  tiles.instanceMatrix.needsUpdate = true
+  g.add(tiles)
 
   const chim = new THREE.Mesh(roundedBox(0.26, 0.5, 0.26, 0.07, 3), clay(roofC))
   chim.position.set(w * 0.26, h + h * 0.55, -d * 0.1); g.add(chim)
+  const detail=(ww:number,hh:number,dd:number,x:number,y:number,z:number,c:number)=>{
+    const m=new THREE.Mesh(roundedBox(ww,hh,dd,.02,2),clay(c));m.position.set(x,y,z);g.add(m)
+  }
+  // Doorstep, tiny brass knob, window frames and crossbars.
+  detail(w*.45,.08,.32,0,.04,d/2+.13,0xe1ccaa)
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),clay(0xf3c979));knob.position.set(w*.09,h*.28,d/2+.1);g.add(knob)
+  for(const sx of [-1,1]){
+    const x=sx*w*.28,y=h*.62,z=d/2+.08
+    detail(.025,h*.27,.035,x,y,z,0xfff5db)
+    detail(w*.25,.025,.035,x,y,z,0xfff5db)
+    detail(w*.31,.05,.18,x,y-h*.16,z,0xc7946c)
+    for(const side of [-1,1])detail(.06,h*.3,.055,x+side*w*.15,y,z,0x81b5a4)
+    for(let i=0;i<3;i++){
+      const flower=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),clay(i%2?0xffd576:0xf1a18d));flower.position.set(x+(i-1)*w*.085,y-h*.1,z+.04);g.add(flower)
+    }
+  }
+  // Side-facing windows keep the isometric view from showing blank walls.
+  for(const sx of [-1,1])for(const z of [-d*.23,d*.23]){
+    detail(.08,h*.28,w*.24,sx*(w/2+.025),h*.58,z,0xd4e9df)
+    detail(.1,.025,w*.25,sx*(w/2+.035),h*.58,z,0xfff3da)
+  }
   return g
 }

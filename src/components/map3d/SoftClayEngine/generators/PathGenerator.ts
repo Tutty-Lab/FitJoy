@@ -8,9 +8,9 @@ import { heightAt, wx, wz } from './IslandGenerator'
 export function createPaths(scene: THREE.Scene) {
   const mat = clay(0xe7d7b0, 1)
   for (const pts of PATHS) {
-    const v = pts.map(([px, py]) => new THREE.Vector3(wx(px), heightAt(wx(px), wz(py)) + 0.05, wz(py)))
+    const v = pts.map(([px, py]) => new THREE.Vector3(wx(px), 0, wz(py)))
     const curve = new THREE.CatmullRomCurve3(v, false, 'catmullrom', 0.5)
     const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 90, 0.62, 10, false), mat)
-    m.scale.y = 0.1; m.receiveShadow = true; scene.add(m)
+    m.scale.y = 0.1; m.position.y = heightAt(0,0)+0.035; m.receiveShadow = true; scene.add(m)
   }
 }

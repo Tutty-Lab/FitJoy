@@ -1,3 +1,4 @@
+import StandingTask from './StandingTask'
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { groupLabel, groupOf, groups, obsLabel, observations, taskText, tasks, PROGRAM_DAYS } from '../../data/balanceCheck'
@@ -40,7 +41,7 @@ export default function BalanceCheck() {
     setRemindAt(time); setPicking(false)
   }
   const [page, setPage] = useState(() => {
-    const firstMissing=tasks.findIndex(t=>{const e=entries[t.id];return !e || e.value.trim()==='' || !Number.isFinite(Number(e.value.replace(',','.'))) || Number(e.value.replace(',','.'))<0 || e.safety===null})
+    const firstMissing=tasks.findIndex(t=>{const e=entries[t.id];if(e?.adventureSaved)return false;return !e || e.value.trim()==='' || !Number.isFinite(Number(e.value.replace(',','.'))) || Number(e.value.replace(',','.'))<0 || e.safety===null})
     return firstMissing<0 ? tasks.length-1 : firstMissing
   })
   if (phase !== 'start' && phase !== 'end') return <Navigate to="/" replace />
@@ -49,7 +50,7 @@ export default function BalanceCheck() {
   const pageSize = 1
   const pageCount = Math.ceil(tasks.length / pageSize)
   const visibleTasks = tasks.slice(page * pageSize, (page + 1) * pageSize)
-  const valid = (id: string) => { const e = entries[id]; return !!e && e.value.trim() !== '' && Number.isFinite(Number(e.value.replace(',', '.'))) && Number(e.value.replace(',', '.')) >= 0 && e.safety !== null }
+  const valid = (id: string) => { const e = entries[id]; return !!e?.adventureSaved || !!e && e.value.trim() !== '' && Number.isFinite(Number(e.value.replace(',', '.'))) && Number(e.value.replace(',', '.')) >= 0 && e.safety !== null }
   const pageValid = visibleTasks.every(t => valid(t.id))
   const missing = (id: string) => { const e = entries[id]; const v = e?.value.trim() ?? ''; return { value: v === '' || !Number.isFinite(Number(v.replace(',', '.'))) || Number(v.replace(',', '.')) < 0, safety: e?.safety == null } }
   const leave = () => { if (!loadProfile()?.checks?.start) saveProfile({ checkPostponed: true }); navigate('/', { replace: true }) }
@@ -149,6 +150,8 @@ export default function BalanceCheck() {
     <button className={btnPrimary} onClick={() => navigate('/', { replace: true })}>{L('Meine heutige Übung ansehen', 'Xem bài tập hôm nay')}</button>
   </main>
 
+  if (page < 3) return <StandingTask key={page} index={page} entry={entries[tasks[page].id] ?? emptyEntry()}
+    update={patch => update(tasks[page].id,patch)} leave={leave} next={() => setPage(page+1)} />
   return (
     <div className="mx-auto min-h-dvh max-w-[440px] bg-cream px-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-10">
       <header className="pb-2 text-center">

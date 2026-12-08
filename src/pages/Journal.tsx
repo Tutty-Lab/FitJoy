@@ -1,24 +1,23 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import CartoonNavIcon from '../components/CartoonNavIcon'
 import './journal.css'
-import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
-import { Heart, HeartWallet, MinuteBadge } from '../components/game'
-import BackArrow from '../components/BackArrow'
+import { ChevronLeft, ChevronRight, ChevronDown, X, MountainSnow, Waves, Feather, BookOpen } from 'lucide-react'
 import { dayTitle } from '../data/story'
-import { regionFor } from '../data/story'
-import { affirmationFor } from '../data/program'
-import { heartsOnDay, reflectionOf, sessionsDone, setComparison, setMood, useCompleted } from '../lib/progress'
+import { regionFor, regions } from '../data/story'
+import { dayStory } from '../data/storyDays'
+import { companionStory } from '../data/companionStory'
+import { reflectionOf, setComparison, setMood, useCompleted } from '../lib/progress'
+import { loadProfile } from '../lib/profile'
 import type { Comparison, Mood } from '../lib/profile'
 import { L } from '../lib/i18n'
 
-// Five Vestibu expressions for the mood question. Placeholder poses reuse existing clip
-// posters; the dedicated five-expression mascot set should be generated (see asset manifest).
-const MOODS: { key: Mood; img: string; de: string; vi: string }[] = [
-  { key: 'uncomfortable', img: 'sad', de: 'Unwohl', vi: 'Khó chịu' },
-  { key: 'tired', img: 'stretch', de: 'Etwas müde', vi: 'Hơi mệt' },
-  { key: 'neutral', img: 'wave', de: 'Normal', vi: 'Bình thường' },
-  { key: 'okay', img: 'thumbs', de: 'Ganz gut', vi: 'Khá ổn' },
-  { key: 'great', img: 'clap', de: 'Sehr gut', vi: 'Rất tốt' },
+const MOODS: { key: Mood; de: string; vi: string }[] = [
+  { key: 'uncomfortable', de: 'Unwohl', vi: 'Khó chịu' },
+  { key: 'tired', de: 'Etwas müde', vi: 'Hơi mệt' },
+  { key: 'neutral', de: 'Normal', vi: 'Bình thường' },
+  { key: 'okay', de: 'Ganz gut', vi: 'Khá ổn' },
+  { key: 'great', de: 'Sehr gut', vi: 'Rất tốt' },
 ]
 const COMPARE: { key: Comparison; de: string; vi: string }[] = [
   { key: 'harder', de: 'Schwerer', vi: 'Khó hơn' },
@@ -40,19 +39,21 @@ export default function Journal() {
   const [dir, setDir] = useState<'next' | 'prev'>('next')
   const touch = useRef<{ x: number; y: number } | null>(null)
 
+  const picker = useRef<HTMLDialogElement>(null)
+  const [range, setRange] = useState(0)
   const header = <header className="jtop">
-    <button className="jbutton jback" onClick={() => navigate('/')} aria-label={L('Zur Startseite','Về màn chính')}><BackArrow /></button>
-    <h1 className="jbutton jtitle">{L('Reisetagebuch','Nhật ký hành trình')}</h1>
-    <div className="jbutton jheart"><HeartWallet /></div>
+    <button className="jback g-btn g-btn--cream" onClick={() => navigate('/')} aria-label={L('Zur Startseite','Về màn chính')}><ChevronLeft size={24} strokeWidth={3}/></button>
+    <h1 className="jtitle"><CartoonNavIcon kind="journal"/>{L('Reisetagebuch','Nhật ký hành trình')}</h1>
+
   </header>
   if (!pages.length || day === undefined) return (
     <main id="journal" className="journal-opening">{header}
       <div className="book"><article className="page opening-page">
         <span className="date">{L('Tag 01','Ngày 01')} · {L(regionFor(1).name.de, regionFor(1).name.vi)}</span>
         <h2>{L(dayTitle(1).de, dayTitle(1).vi)}</h2>
-        <figure className="photo"><img src={import.meta.env.BASE_URL + 'story/day1.webp'} alt="" /></figure>
+        <figure className="diary-photo"><img src={import.meta.env.BASE_URL + 'story/day1.webp'} alt="" /></figure>
         <p>{L('Nach deiner ersten Übungsminute kannst du hier festhalten, wie du dich gefühlt hast.', 'Sau phút tập đầu tiên, bạn có thể ghi lại cảm nhận của mình tại đây.')}</p>
-        <Link className="opening-action" to="/workouts/1?session=1">{L('Erste Minute starten','Bắt đầu phút tập đầu tiên')}</Link>
+        <Link className="opening-action g-btn g-btn--teal" to="/workouts/1?session=1">{L('Erste Minute starten','Bắt đầu phút tập đầu tiên')}</Link>
       </article></div>
     </main>
   )
@@ -62,8 +63,11 @@ export default function Journal() {
 
   const refl = reflectionOf(day)
   const region = regionFor(day)
+  const story = L(dayStory(day)?.story ?? '', companionStory[day]?.beats.map(beat => beat.vi).join(' ') ?? '')
+  const comparisonIcons = { harder: MountainSnow, same: Waves, easier: Feather }
+
   const title = dayTitle(day)
-  const done = sessionsDone(day)
+
 
   const onDown = (e: React.PointerEvent) => { touch.current = { x: e.clientX, y: e.clientY } }
   const onUp = (e: React.PointerEvent) => {
@@ -74,35 +78,54 @@ export default function Journal() {
   }
 
   const dayLabel = L('Tag', 'Ngày') + ' ' + String(day).padStart(2, '0')
+  const recordedDate = loadProfile()?.dayDates?.[day]
+  const date = recordedDate ? new Date(recordedDate + 'T12:00:00') : undefined
+  const dateline = date && Number.isFinite(date.getTime())
+    ? date.toLocaleDateString(L('de-DE', 'vi-VN'), { day: 'numeric', month: 'long', year: 'numeric' })
+    : dayLabel
   return (
     <main id="journal">{header}
+
+      <dialog ref={picker} className="day-dialog" aria-labelledby="picker-title" onClick={e => { if (e.target === e.currentTarget) picker.current?.close() }}>
+        <section>
+          <header><BookOpen aria-hidden size={24}/><h2 id="picker-title">{L('Tag wählen','Chọn ngày')}</h2><button aria-label={L('Schließen','Đóng')} onClick={() => picker.current?.close()}><X/></button></header>
+          <div className="chapter-choices">{regions.map((r,i) => <button key={r.id} aria-pressed={range === i} onClick={() => setRange(i)}><strong>{r.start}–{r.end}</strong><small>{L(r.name.de,r.name.vi)}</small></button>)}</div>
+          <h3>{L(regions[range].name.de,regions[range].name.vi)}</h3>
+          <div className="day-grid">{Array.from({length:regions[range].end-regions[range].start+1},(_,i) => regions[range].start+i).map(d => <button key={d}
+            aria-label={L('Tag','Ngày')+' '+d} aria-current={day===d?'date':undefined} disabled={!pages.includes(d)}
+            onClick={() => {go(pages.indexOf(d)); picker.current?.close()}}>{d}</button>)}</div>
+        </section>
+      </dialog>
       <div className="book">
         
         <article key={day} className={'page ' + (dir === 'next' ? 'g-page-next' : 'g-page-prev')} onPointerDown={onDown} onPointerUp={onUp}>
           
-          <div className="entrytop"><span className="date">{dayLabel}</span>
-            <span className="location"><MapPin size={14}/>{L(region.name.de,region.name.vi)}</span></div>
-          <h2>{L(title.de,title.vi)}</h2>
-          <figure className="photo"><img src={import.meta.env.BASE_URL + 'story/day' + day + '.webp'} alt={L(title.de,title.vi)}
-            onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = import.meta.env.BASE_URL + 'map/island.webp' }} /></figure>
-          <p className="quote">{affirmationFor(day)}</p><div className="line"/>
-          <div className="sectionlabel">{L('Dein Übungsweg','Hành trình luyện tập')}</div>
-          <div className="steps">{[1,2,3].map(slot => <div key={slot} className={'step ' + (slot <= done ? 'done' : '')}>
-            <MinuteBadge state={slot <= done ? 'done' : 'upcoming'} size={40}/><span className="minlabel">{L('Minute','Phút')} {slot}</span>
-          </div>)}</div>
-          <div className="rewards"><span className="reward"><Heart size={20}/>+{heartsOnDay(day)} {L('Herzen','tim')}</span></div>
+          <header className="entry-heading">
+            <div className="entry-tools"><time dateTime={recordedDate}>{dateline}</time>      <nav className="journey-picker" aria-label={L('Trainingstage','Ngày đã tập')}>
+        <button disabled={idx === 0} onClick={() => go(idx-1)} aria-label={L('Vorheriger Tag','Ngày trước')}><ChevronLeft/></button>
+        <button className="picker-trigger g-btn" aria-haspopup="dialog" onClick={() => {
+          setRange(regions.findIndex(r => r.id === region.id))
+          picker.current?.showModal()
+        }}>{dayLabel} / 90 <ChevronDown size={16}/></button>
+        <button disabled={idx === pages.length-1} onClick={() => go(idx+1)} aria-label={L('Nächster Tag','Ngày sau')}><ChevronRight/></button>
+      </nav></div>
+            <h2>{L(title.de,title.vi)}</h2>
+          </header>
+          <figure className="diary-photo">
+            <img src={import.meta.env.BASE_URL + 'story/day' + day + '.webp'} alt=""
+              onError={e => { if (!e.currentTarget.src.endsWith('/map/island.webp')) e.currentTarget.src = import.meta.env.BASE_URL + 'map/island.webp' }} />
+          </figure>
+          <p className="journal-story">{story}</p>
           <section className="reflection">
             <div className="ask"><img src={import.meta.env.BASE_URL + 'vestibu/sticker-guide.webp'} alt="Vestibu"/><p className="bubble">{L('Wie fühlst du dich heute?', 'Hôm nay bạn cảm thấy thế nào?')}</p></div>
-            <div className="choices">{MOODS.map(m => <button className="choice" key={m.key} aria-pressed={refl.mood === m.key} onClick={() => setMood(day,m.key)}>
-              <img src={import.meta.env.BASE_URL + 'vestibu/' + m.img + '.jpg'} alt=""/>{L(m.de,m.vi)}</button>)}</div>
+            <div className="choices mood-scale">{MOODS.map(m => <button className="choice" key={m.key} aria-pressed={refl.mood === m.key} onClick={() => setMood(day,m.key)}>
+              <img src={import.meta.env.BASE_URL + 'journal/' + m.key + '.svg'} alt=""/>{L(m.de,m.vi)}</button>)}</div>
             {hasPrevDay && <><p className="bubble">{L('Wie war die Übung im Vergleich?', 'So với lần trước, bài tập hôm nay thế nào?')}</p>
-              <div className="choices compare">{COMPARE.map(c => <button key={c.key} className="choice" aria-pressed={refl.comparison === c.key} onClick={() => setComparison(day,c.key)}>{L(c.de,c.vi)}</button>)}</div></>}
-            <p className="saved" role="status">{refl.mood || refl.comparison ? L('Im Tagebuch gespeichert','Đã lưu vào nhật ký') : L('Du kannst das überspringen.','Bạn có thể bỏ qua.')}</p>
+              <div className="choices compare">{COMPARE.map(c => { const Icon = comparisonIcons[c.key]; return <button key={c.key} className="choice" aria-pressed={refl.comparison === c.key} onClick={() => setComparison(day,c.key)}><Icon aria-hidden size={25} strokeWidth={2.3}/>{L(c.de,c.vi)}</button>})}</div></>}
           </section>
         </article>
       </div>
-      <nav className="pagebuttons"><button className="jbutton arrow" disabled={idx === 0} onClick={() => go(idx-1)} aria-label={L('Vorherige Seite','Trang trước')}><ChevronLeft/></button>
-        <span className="pagenum">{dayLabel}</span><button className="jbutton arrow" disabled={idx === pages.length-1} onClick={() => go(idx+1)} aria-label={L('Nächste Seite','Trang sau')}><ChevronRight/></button></nav>
+
     </main>
   )
 }

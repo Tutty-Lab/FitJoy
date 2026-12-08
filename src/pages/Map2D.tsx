@@ -5,7 +5,6 @@ import DaySheet from '../components/DaySheet'
 import ChapterTreasure from '../components/ChapterTreasure'
 import BackArrow from '../components/BackArrow'
 import CartoonNavIcon from '../components/CartoonNavIcon'
-import { HeartWallet } from '../components/game'
 import { regions } from '../data/story'
 import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
@@ -186,11 +185,9 @@ export default function Map2D() {
       </button>
       <div className="absolute top-[calc(env(safe-area-inset-top)+8px)] right-3 z-[20] flex items-center gap-2">
         <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><CartoonNavIcon kind="journal" /></Link>
-        <span className="rounded-full bg-white/90 px-3 py-1.5 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><HeartWallet /></span>
       </div>
 
       <div className="fj-map-title">
-        <div className="eyebrow">{L('Weltkarte', 'Bản đồ thế giới')}</div>
         <h1>{L('Vestibu-Insel', 'Đảo Vestibu')}</h1>
         <p>{L(`Tag ${current} / ${TOTAL_DAYS}`, `Ngày ${current} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
       </div>

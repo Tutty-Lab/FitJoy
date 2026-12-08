@@ -1,0 +1,56 @@
+.fj-welcome { max-width:480px; min-height:100dvh; margin:auto; padding:calc(16px + env(safe-area-inset-top)) clamp(20px,6vw,34px) calc(22px + env(safe-area-inset-bottom)); display:flex;flex-direction:column;color:#104b52;background:linear-gradient(165deg,#e8f8eb,#fffaf0 65%); }
+.fj-welcome header,.fj-welcome header button,.fj-welcome li,.fj-options button{display:flex;align-items:center;gap:12px}
+.fj-welcome header b{font-size:1.75rem;font-weight:950;letter-spacing:-.065em}.fj-welcome header b span{color:#bd7800}
+.fj-welcome header button{min-height:44px}.fj-language{margin-left:auto;font-weight:800}
+.fj-stage{margin:auto 0;padding:14px 0 22px}
+.fj-scenery{position:relative;isolation:isolate;display:grid;place-items:end center;height:clamp(130px,24dvh,240px);overflow:hidden;border-radius:45% 55% 22% 18% / 65% 64% 25% 30%;background:radial-gradient(circle at 75% 23%,#ffe69a 0 9%,transparent 9.5%),linear-gradient(#b6e9e7,#e0f3d1)}
+.fj-scenery i{position:absolute;inset:64% -16% -50% 20%;border-radius:50%;background:#a8d6a2;z-index:-1}.fj-scenery i+i{inset:78% 12% -38% -10%;background:#7cbca4}
+.fj-scenery img{height:95%;max-height:100%;max-width:85%;object-fit:contain;position:absolute;bottom:0;justify-self:center}
+.fj-stage h1{font-size:clamp(1.8rem,7vw,2.5rem);line-height:1.13;font-weight:900;letter-spacing:-.04em;margin:22px 0 16px}
+.fj-stage p{font-size:1.05rem;line-height:1.55}.fj-stage ul{display:grid;gap:10px;margin:10px 0 14px}.fj-stage li{font-weight:700}
+.fj-options{display:grid;gap:9px}.fj-options button{min-height:54px;border-radius:16px;background:white;border:2px solid #d9e5d7;padding:8px 14px;font-weight:800}
+.fj-options button[aria-pressed=true]{background:#e0f4e8;border-color:#328c81}.fj-options small{background:#f5efdb;color:#68512c;border-radius:9px;padding:5px 8px}.fj-options svg{margin-left:auto}
+.fj-progress{display:flex;gap:5px;margin-top:20px}.fj-progress i{height:5px;width:27px;border-radius:4px;background:#d7e3d7}.fj-progress [data-active=true]{background:#268c82}
+.fj-welcome footer{display:grid;gap:10px}.fj-later{min-height:44px;font-weight:700}
+.fj-welcome .kit-item,.fj-check-track,.fj-check-art {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fj-welcome .kit-item{width:100%;background:#fffdf2;border:2px solid #dce5ce;padding:12px;border-radius:15px;text-align:left}
+.kit-item span{margin-left:auto}.fj-welcome .kit-item[aria-pressed=true],.fj-check button[aria-pressed=true]{background:#d3efde;border-color:#378e80}
+.fj-scenery.is-island{background:#b5e8df url('/map/island.webp') center/cover}.fj-scenery.is-island i{display:none}
+.fj-check header small{margin-left:auto;font-weight:800}.fj-check-track progress{accent-color:#278778;width:45%}
+.fj-check-art{background:#dbf1dd;border-radius:24px;padding:16px 24px;margin-bottom:16px}.fj-check-art img{width:40%;height:125px;object-fit:contain}.fj-check-art strong,.fj-number input{font-size:2.6rem;font-weight:900}.fj-check-art small{font-size:1rem}
+.fj-check .fj-safe{font-size:.92rem;margin-top:12px}.fj-number input{width:3ch;text-align:center;background:white;border-bottom:3px solid #328c81}
+.fj-ratings{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.fj-observations{display:flex;flex-wrap:wrap;gap:8px}.fj-ratings button,.fj-observations button{min-height:44px;border-radius:12px;padding:8px 12px;background:white;border:2px solid #dce5ce}.fj-check textarea{width:100%;margin-top:12px;background:white;padding:10px}.fj-check button:disabled{opacity:.5}
+.fj-welcome {
+  --ink: #423129;
+  --clay: #aa4928;
+  --sand: #fff3dc;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 94% 0%, #ffd1a6, transparent 45%), linear-gradient(150deg,#fff1db,#fffaf2 58%,#ffe6cb);
+}
+.fj-welcome header b {font-size:1.04rem;letter-spacing:-.035em}
+.fj-welcome header b span {color:var(--clay)}
+.fj-welcome .fj-progress [data-active=true] {background:#bd5b35}
+.fj-welcome .fj-stage {animation:fj-arrive .38s ease-out both}
+.fj-scenery:not(.is-island) {background:radial-gradient(circle at 76% 23%,#fff1ab 0 10%,transparent 10.5%),linear-gradient(#ffcc9a,#ffebc4)}
+.fj-scenery:not(.is-island) i{background:#edaa75}.fj-scenery:not(.is-island) i+i{background:#d98558}
+.fj-scenery img {animation:fj-greeting 1.1s ease-out both;transform-origin:50% 90%}
+.fj-welcome .fj-options button[aria-pressed=true],.fj-welcome .kit-item[aria-pressed=true],.fj-check button[aria-pressed=true]{background:#ffe4bc;border-color:#ac5c39}
+.fj-check .fj-stage {margin:auto 0;padding-block:24px}
+.fj-check-track {font-size:.85rem;font-weight:800;color:#794d38}
+.fj-check-track progress {appearance:none;height:8px;background:#efd3b5;border-radius:8px;overflow:hidden}
+.fj-check-track progress::-webkit-progress-bar {background:#efd3b5}.fj-check-track progress::-webkit-progress-value{background:#c46038;border-radius:8px}.fj-check-track progress::-moz-progress-bar{background:#c46038}
+.fj-check-art {position:relative;isolation:isolate;overflow:hidden;min-height:170px;padding:18px 8%;border-radius:55px 24px 26px 24px;background:radial-gradient(circle at 23% 22%,#fff4b9 0 12%,transparent 12.5%),linear-gradient(160deg,#ffcb96,#ffdfae);box-shadow:0 4px 0 #e6bb91}
+.fj-check-art::before {content:"";position:absolute;z-index:-1;inset:63% -10% -40%;border-radius:50%;background:#edac78;transform:rotate(-7deg)}
+.fj-check-art img {height:140px;animation:fj-greeting 1.1s ease-out both;transform-origin:50% 90%}
+.fj-dial {position:relative;display:grid;place-items:center;width:clamp(94px,25vw,122px);aspect-ratio:1;border-radius:50%;background:#fff8df;box-shadow:0 4px 0 #be8453}
+.fj-dial svg {position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.fj-dial circle {fill:none;stroke:#f4ddb7;stroke-width:6}
+.fj-dial circle+circle {stroke:#b64f2c;transition:stroke-dasharray .25s linear}
+.fj-dial strong {display:grid;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.fj-dial strong small {font-size:.78rem;margin-top:4px;color:#79553c}
+.fj-check .fj-safe {border-left:3px solid #cd7045;padding-left:10px;color:#654634}
+.fj-welcome footer .g-btn {--g-face:#ffae57;--g-face-top:#ffd385;--g-edge:#bb6a25;--g-ink:#492c18}
+.fj-welcome footer .fj-later {border:1px solid #d3ad8e;border-bottom-width:3px;background:#fffaf0;border-radius:14px;padding:9px 12px;color:#67432f}
+@keyframes fj-arrive {from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fj-greeting {0%{transform:translateY(12px) rotate(-5deg)}55%{transform:translateY(-4px) rotate(3deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.fj-welcome .fj-stage,.fj-scenery img,.fj-check-art img{animation:none}.fj-dial circle+circle{transition:none}}

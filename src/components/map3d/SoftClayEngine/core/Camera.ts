@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { CAMERA_POS, CAMERA_TARGET, FIT, S } from '../world/WorldConfig'
+import { CAMERA_POS, CAMERA_TARGET, FIT, FOREST_EXTENSION, LAND_LENGTH_SCALE, LAND_WIDTH_SCALE } from '../world/WorldConfig'
 
 // Orthographic three-quarter camera for the miniature-diorama look (no perspective distortion).
 export function createCamera() {
@@ -23,16 +23,22 @@ export function fitFrustum(camera: THREE.OrthographicCamera, w: number, h: numbe
 // Locked reference angle: no rotation, only zoom and screen-plane pan clamped to the island.
 export function createControls(camera: THREE.OrthographicCamera, dom: HTMLElement) {
   const controls = new OrbitControls(camera, dom)
-  controls.enableDamping = true; controls.dampingFactor = 0.08
+  controls.enableDamping = false
   controls.enableRotate = false
   controls.enableZoom = true; controls.minZoom = 0.7; controls.maxZoom = 2.2
-  controls.enablePan = true; controls.touches.ONE = THREE.TOUCH.PAN; controls.screenSpacePanning = false; controls.panSpeed = 0.8
+  controls.enablePan = true; controls.touches.ONE = THREE.TOUCH.PAN; controls.screenSpacePanning = false; controls.panSpeed = 1.65
   controls.mouseButtons.LEFT = THREE.MOUSE.PAN // drag with the mouse to roam the map (was locked)
   controls.target.set(...CAMERA_TARGET)
-  const PAN = S / 2
+  const islandHalfWidth = 6.7 * LAND_WIDTH_SCALE
+  const islandHalfLength = 15 * LAND_LENGTH_SCALE
   controls.addEventListener('change', () => {
     const t = controls.target
-    const cx = THREE.MathUtils.clamp(t.x, -PAN, PAN), cz = THREE.MathUtils.clamp(t.z, -PAN, PAN)
+    const halfWidth = (camera.right - camera.left) / (2 * camera.zoom)
+    const halfHeight = (camera.top - camera.bottom) / (2 * camera.zoom)
+    const horizontalLimit = Math.max(0, islandHalfWidth + FOREST_EXTENSION * Math.max(0, 1 - ((t.z + 4) / 14) ** 2) - halfWidth * .65)
+    const verticalLimit = Math.max(0, islandHalfLength - halfHeight * 1.3)
+    const cx = THREE.MathUtils.clamp(t.x, -horizontalLimit, horizontalLimit)
+    const cz = THREE.MathUtils.clamp(t.z, -verticalLimit, verticalLimit)
     camera.position.x += cx - t.x; camera.position.z += cz - t.z
     t.x = cx; t.z = cz
   })

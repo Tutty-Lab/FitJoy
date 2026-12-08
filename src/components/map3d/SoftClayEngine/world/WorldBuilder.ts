@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { BUSHES, COTTAGES, GROVES, LIGHTHOUSE, ROCKS, STORY_TRAIL } from './WorldConfig'
+import { LAND_WIDTH_SCALE, LAND_LENGTH_SCALE, BUSHES, COTTAGES, GROVES, LIGHTHOUSE, ROCKS, STORY_TRAIL } from './WorldConfig'
 import { createRenderer } from '../core/Renderer'
 import { createCamera, createControls, fitFrustum } from '../core/Camera'
 import { addLighting } from '../core/Lighting'
@@ -70,7 +70,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   for (const [px, py, s] of BUSHES) place(bush(s), px, py, Math.random() * Math.PI)
   for (const [px, py, s] of ROCKS) place(rock(s), px, py)
   // forest as two instanced draw calls (trunks + canopies) — chunky cube trees, a touch larger
-  const treeTf = GROVES.filter(([px, py]) => onLand(px, py) && homes.every(([x,z]) => Math.hypot(wx(px)-x,wz(py)-z) > 1.8)).map(([px, py, s]) => ({ x: wx(px), y: heightAt(wx(px), wz(py)), z: wz(py), s: s * .9, rot: Math.random() * Math.PI * 2 }))
+  const treeTf = GROVES.filter(([px, py]) => onLand(px, py) && homes.every(([x,z]) => Math.hypot(wx(px)-x*LAND_WIDTH_SCALE,wz(py)-z*LAND_LENGTH_SCALE) > 1.8)).map(([px, py, s]) => ({ x: wx(px), y: heightAt(wx(px), wz(py)), z: wz(py), s: s * .9, rot: Math.random() * Math.PI * 2 }))
   decor.add(buildForest(treeTf))
   for (const t of treeTf) shadowTf.push({ x: t.x, y: t.y + 0.03, z: t.z, r: t.s })
   createPaths(scene)
@@ -101,7 +101,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const controls = createControls(camera, renderer.domElement)
   // Frame the whole island (centred on the landmass), not the current day — the manual
   // zoom/recentre controls were removed, so the default view shows everything.
-  const focusZ = 2.0
+  const focusZ = vPos.z * .45
   const focus = () => { controls.target.set(0,0,focusZ); camera.position.set(4,20,25+focusZ); controls.update() }
   focus()
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); fitFrustum(camera, w, h) }

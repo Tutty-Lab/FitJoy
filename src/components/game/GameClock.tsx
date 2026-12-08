@@ -31,9 +31,12 @@ export function MinuteBadge({ state, size = 44 }: { state: 'done' | 'current' | 
 // The day's three fixed minute milestones (spec A). `done` = minutes recorded so far.
 export function MinuteMilestones({ done, className }: { done: number; className?: string }) {
   return (
-    <div className={`flex items-center gap-2 ${className ?? ''}`} role="img" aria-label={L(`Minute ${Math.min(done, 3)} von 3`, `Phút ${Math.min(done, 3)}/3`)}>
+    <div className={`flex items-center ${className ?? ''}`} role="img" aria-label={L(`Minute ${Math.min(done, 3)} von 3`, `Phút ${Math.min(done, 3)}/3`)}>
       {[1, 2, 3].map(slot => (
-        <MinuteBadge key={slot} state={slot <= done ? 'done' : slot === done + 1 ? 'current' : 'upcoming'} />
+        <span key={slot} className="inline-flex items-center">
+          {slot > 1 && <span aria-hidden className={`-mx-0.5 h-1 w-4 ${done >= slot ? 'bg-[#299f89]' : 'bg-[#d9cdaa]'}`} />}
+          <MinuteBadge state={slot <= done ? 'done' : slot === done + 1 ? 'current' : 'upcoming'} />
+        </span>
       ))}
     </div>
   )

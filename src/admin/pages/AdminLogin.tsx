@@ -30,7 +30,7 @@ export default function AdminLogin() {
         <div className="flex items-center gap-3">
           <img src={mascot} alt="" className="size-12" />
           <div>
-            <h1 className="text-xl leading-7 font-black">FitJoy Admin</h1>
+            <h1 className="text-base leading-6 font-black">The Balance Code Admin</h1>
             <p className="text-sm text-[#6f7472]">{L('Anmelden, um das Programm zu verwalten', 'Đăng nhập để quản lý chương trình')}</p>
           </div>
         </div>

@@ -30,7 +30,7 @@ export default function AdminLayout() {
         <div className="mb-7 flex items-center gap-3 px-2">
           <div className="grid size-11 place-items-center rounded-2xl bg-[#e7f1ef]"><img src={mascot} alt="" className="size-8" /></div>
           <div>
-            <div className="text-lg leading-5 font-black text-[#13707e]">FitJoy</div>
+            <div className="text-sm leading-5 font-black text-[#13707e]">The Balance Code</div>
             <div className="text-xs leading-4 font-semibold text-[#8a908e]">{L('Admin-Konsole', 'Bảng quản trị')}</div>
           </div>
         </div>
@@ -51,7 +51,7 @@ export default function AdminLayout() {
       <div className="min-w-0 flex-1">
         {/* Compact top nav for narrow screens */}
         <header className="sticky top-0 z-20 flex items-center gap-2 overflow-x-auto border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
-          <span className="mr-1 text-base font-black whitespace-nowrap text-[#13707e]">FitJoy</span>
+          <span className="mr-1 text-sm font-black whitespace-nowrap text-[#13707e]">The Balance Code</span>
           {nav.map(n => (
             <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${isActive ? 'bg-[#13707e] text-white' : 'bg-[#eef2f1] text-[#3f4a4b]'}`}>
               {n.label}

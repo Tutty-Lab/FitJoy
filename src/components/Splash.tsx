@@ -16,7 +16,7 @@ export default function Splash() {
   return (
     <div className={`splash ${phase === 'out' ? 'splash-out' : ''}`} onClick={() => setPhase('out')} aria-hidden>
       <img src={mascot} alt="" className="splash-mascot" />
-      <p className="splash-title">FitJoy</p>
+      <p className="splash-title">The Balance Code</p>
       <p className="splash-sub">{L('Der Gleichgewichts-Code', 'Mật mã thăng bằng')}</p>
     </div>
   )

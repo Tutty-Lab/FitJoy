@@ -1,22 +1,24 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+
 import { clay } from '../materials/ClayMaterial'
 import { PAL } from '../world/WorldConfig'
 
-const GREENS = [0x5fa468, 0x6fb173, 0x82bd84]
+const GREENS = [0x83b84e, 0xa1c961, 0x6fa75a]
 
 // A unit tree (scale 1): a short trunk under a chunky rounded-cube canopy (a big cube plus a smaller
 // offset one), the stylized "box tree" look. Built once and reused as instanced geometry.
 const unitTrunk = (() => { const g = new THREE.CylinderGeometry(0.18, 0.24, 0.7, 12); g.translate(0, 0.34, 0); return g })()
 const unitFoliage = (() => {
-  const cubes: [number, number, number, number, number][] = [
-    // [size, y, dx, dz, round]
-    [1.5, 1.6, 0, 0, 0.42], [0.95, 2.45, 0.3, 0.18, 0.3], [0.8, 1.5, -0.55, -0.2, 0.26],
+  const lobes = [
+    [0, 1.75, 0, .88, 1.04, .8],
+    [-.6, 1.52, .08, .65, .73, .66],
+    [.56, 1.72, .12, .64, .78, .66],
+    [.12, 2.4, -.12, .62, .72, .6],
   ]
-  const parts = cubes.map(([sz, y, dx, dz, round]) => {
-    const g = new RoundedBoxGeometry(sz, sz * 1.02, sz, 4, round) as unknown as THREE.BufferGeometry
-    g.applyMatrix4(new THREE.Matrix4().makeTranslation(dx, y, dz))
+  const parts = lobes.map(([x,y,z,sx,sy,sz]) => {
+    const g = new THREE.SphereGeometry(1, 16, 12)
+    g.scale(sx,sy,sz); g.translate(x,y,z)
     return g
   })
   return mergeGeometries(parts, false)!
