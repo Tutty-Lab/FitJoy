@@ -47,15 +47,13 @@ export default function DailyStory() {
 
   return (
     <div className="mx-auto flex max-w-[440px] flex-col gap-4 px-4 pt-2 pb-8">
-      {/* Day + minute objects, two separate game pieces */}
+      {/* Day badge (calendar card) + the minute milestone clocks */}
       <div className="flex items-center justify-between gap-3">
-        <span className="rounded-2xl bg-[#13707e] px-4 py-2 text-lg font-black text-white shadow-[0_4px_0_#0b4a54]">
-          {L('Tag', 'Ngày')} {String(day).padStart(2, '0')}
+        <span className="inline-flex flex-col items-center overflow-hidden rounded-2xl bg-white leading-none shadow-[0_4px_0_#dde8e8]">
+          <span className="w-full bg-[#13707e] px-4 py-1 text-center text-[11px] font-black uppercase tracking-[0.12em] text-white">{L('Tag', 'Ngày')}</span>
+          <span className="px-5 py-1.5 text-2xl font-black text-[#13707e] tabular-nums">{String(day).padStart(2, '0')}</span>
         </span>
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-bold text-[#64748b]">{L('Minute', 'Phút')} {Math.min(done, 3)}/3</span>
-          <MinuteMilestones done={done} />
-        </div>
+        <MinuteMilestones done={done} />
       </div>
 
       {/* Headline + story art */}
