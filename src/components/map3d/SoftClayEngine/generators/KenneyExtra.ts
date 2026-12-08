@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { STORY_TRAIL } from '../world/WorldConfig'
+import { COTTAGES, STORY_TRAIL } from '../world/WorldConfig'
 import { coastAt, heightAt, wx, wz } from '../generators/IslandGenerator'
+import { cottage } from '../generators/HouseGenerator'
+import { bush } from '../generators/VegetationGenerator'
 
 // Extra scenery that thickens the island into a proper little town + forest, built from free CC0
 // Kenney props. The forest reuses the platformer-kit trees (public/map/kenney-platformer) so it
@@ -27,6 +29,14 @@ const HOMES: [number, number][] = [
   [-4.5, 2.85], [-1.85, 2.6], [3.45, 2.65], [4.5, -4.2], [-3.35, -7.05], [-1.1, -11.3],
 ]
 const TRAIL = STORY_TRAIL.map(([px, py]) => [wx(px), wz(py)] as [number, number])
+
+// Extra cottages that expand the town over the sparse southern half (z < ~2), using the SAME
+// clay cottage() generator and palette as the existing village. [x, z, rotation].
+const EXTRA_HOMES: [number, number, number][] = [
+  [2.6, -1.8, -.4], [-2.4, -0.3, .3], [4.3, -1.0, -.8], [0.2, -4.6, -.2],
+  [3.9, -7.3, -.6], [-4.2, -2.6, .7], [-4.4, -9.0, .5], [1.2, -9.4, .1],
+  [-2.4, -9.2, .2], [2.6, -10.8, -.5],
+]
 
 const onLand = (x: number, z: number, margin: number) =>
   Math.hypot(x, z) < coastAt(Math.atan2(z, x)) - margin
@@ -67,17 +77,36 @@ export function addKenneyExtra(scene: THREE.Scene) {
     }
   }
 
-  // ---- forest: rejection-sampled trees spread across the whole long island, clear of homes,
-  // trail and coast. Sampling spans the full z length so the far tip (empty top of frame) fills. ----
+  // ---- extra cottages: expand the town across the sparse southern half, same clay style ----
+  const allHomes: [number, number][] = [...HOMES]
+  EXTRA_HOMES.forEach(([x, z, rot], i) => {
+    const c = COTTAGES[(i + 4) % COTTAGES.length]
+    const house = cottage(c.wall, c.roof, c.w, c.h, c.d)
+    house.scale.setScalar(0.84)
+    house.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
+    house.position.set(x, GROUND, z); house.rotation.y = rot
+    group.add(house)
+    allHomes.push([x, z])
+    // a couple of bushes nestled by each new house
+    if (i % 2 === 0) {
+      const b = bush(0.55 + (i % 3) * 0.08)
+      b.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
+      b.position.set(x + 1.1, GROUND, z + 0.7); b.rotation.y = i
+      group.add(b)
+    }
+  })
+
+  // ---- forest: rejection-sampled trees spread across the whole long island, clear of every
+  // cottage (original + new), trail and coast, so the enlarged town stays readable. ----
   const rng = mulberry32(90125)
   const trees: Spot[] = []
   let tries = 0
-  while (trees.length < 34 && tries < 9000) {
+  while (trees.length < 32 && tries < 9000) {
     tries++
     const x = (rng() * 2 - 1) * 6.6
     const z = (rng() * 2 - 1) * 11.4
     if (!onLand(x, z, 1.1)) continue
-    if (!far(x, z, HOMES, 1.8)) continue
+    if (!far(x, z, allHomes, 1.9)) continue
     if (!far(x, z, TRAIL, 1.35)) continue
     if (!far(x, z, trees.map(t => [t[0], t[1]] as [number, number]), 1.55)) continue
     trees.push([x, z, rng() * Math.PI * 2])
