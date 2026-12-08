@@ -15,14 +15,13 @@ const BASE = import.meta.env.BASE_URL
 const ISLAND = 1500 // fixed island canvas (px) so 90 stops spread out; pan/zoom to explore
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-// Winding trail fitted to the island art's cream roads (public/map/island.webp): from the
-// bottom beach landing, up through the central cottages, ending at the lighthouse/mansion.
-// Coordinates are percentages of the square island box; day stops are interpolated along this
-// smooth path by arc length.
+// Trail fitted to the island art's cream road (public/map/island.webp), verified by rendering
+// the sampled path back onto the image: bottom dock path → up the central road (left of the
+// blue-roof cottage) → curving up to the lighthouse. Coordinates are percentages of the square
+// island box; day stops are interpolated along this smooth path by arc length.
 const TRAIL: [number, number][] = [
-  [52, 91], [47, 85], [43, 80], [42, 75], [40, 71], [38, 66], [37, 62],
-  [40, 57], [43, 52], [45, 48], [52, 46], [57, 43], [58, 38], [57, 33],
-  [55, 29], [53, 25], [58, 22], [64, 17],
+  [46, 79], [45, 72], [44, 66], [44, 60], [44, 55], [42, 51], [40, 46],
+  [38, 41], [39, 36], [36, 32], [33, 28], [30, 24], [29, 21],
 ]
 
 // Catmull-Rom spline through TRAIL, resampled to TOTAL_DAYS evenly spaced points.
