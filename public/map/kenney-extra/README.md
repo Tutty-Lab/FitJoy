@@ -17,6 +17,13 @@ unlike the platformer kit.
 | `campfire.glb` | little camp accent | 42 |
 | `tent.glb` | little camp accent | 21 |
 | `lamp-post.glb` | street / path lamp (Kenney "Lamp Square Floor") | 11 |
+| `barrel-open.glb` | open barrel — harbour/market detail | 23 |
+| `signpost.glb` | wooden signpost for the path | 6 |
+| `fish.glb` | fish — harbour / market stall accent | 24 |
+| `cannon.glb` | cannon for the lighthouse headland | 63 |
+| `pot-stew.glb` | cooking pot (pairs with `campfire`) | 32 |
+| `lounge-chair.glb` | beach chair | 19 |
+| `rock-flat-grass.glb` | grassy flat shore rock | 15 |
 
 ## How to place (same convention as `KenneyScenery.ts`)
 Load by filename from this folder, recentre to base, clone per placement
@@ -35,6 +42,13 @@ const extra: Record<string, Placement[]> = {
   campfire:         [[-2.4, -6.1, 0.4]],
   tent:             [[-3.5, -6.4, 0.9, 0.3]],
   'lamp-post':      [[1.2, 4.9, 0.9], [-1.4, 2.1, 0.9]],
+  'barrel-open':    [[5.6, -8.4, 0.5, 0.4]],       // on the quay by the boat
+  signpost:         [[0.4, 7.2, 0.8, -0.2]],
+  fish:             [[5.9, -8.9, 0.15]],            // catch on the quay
+  cannon:           [[6.0, 1.6, 0.6, -0.9]],        // lighthouse headland
+  'pot-stew':       [[-2.0, -5.7, 0.35]],           // next to the campfire
+  'lounge-chair':   [[4.2, 9.1, 0.4, -0.6]],        // on the beach
+  'rock-flat-grass':[[-6.2, 3.4, 0.4]],
 }
 
 export function addKenneyExtra(scene: THREE.Scene) {
