@@ -116,7 +116,7 @@ export function addKenneyExtra(scene: THREE.Scene) {
 
   // ---- hand-placed props (coords from kenney-extra/README) ----
   const props: { file: string; folder: string; h: number; spots: Spot[] }[] = [
-    { file: 'boat-ship', folder: 'kenney-extra', h: 1.9, spots: [[6.6, -9.8, -0.5]] },
+    { file: 'boat-ship', folder: 'kenney-extra', h: 1.9, spots: [[6.6, -9.8, -0.5], [-6.9, -6.4, 2.3]] },
     { file: 'rock-formation', folder: 'kenney-extra', h: 1.2, spots: [[-7.4, 1.2], [6.9, 5.4, 1.1]] },
     { file: 'rock', folder: 'kenney-extra', h: 0.5, spots: [[7.1, 3.0], [-6.6, -4.2], [5.8, -6.1], [-5.2, -9.4], [4.4, -10.6]] },
     { file: 'rock-flat', folder: 'kenney-extra', h: 0.4, spots: [[5.0, 6.8], [-5.9, 7.6], [-4.6, -11.4]] },
@@ -132,6 +132,9 @@ export function addKenneyExtra(scene: THREE.Scene) {
     { file: 'cannon', folder: 'kenney-extra', h: 0.9, spots: [[6.0, 1.4, -0.9]] },
   ]
 
+  // boats are collected so the sea loop can rock them gently
+  const boats: { obj: THREE.Object3D; baseY: number; phase: number }[] = []
+
   const jobs: Promise<unknown>[] = [
     loadProto(loader, `${BASE}map/kenney-platformer/tree-pine.glb`, 2.1).then(p => alive && scatter(p, pines, 0.4)),
     loadProto(loader, `${BASE}map/kenney-platformer/tree.glb`, 1.9).then(p => alive && scatter(p, leafy, 0.4)),
@@ -140,13 +143,69 @@ export function addKenneyExtra(scene: THREE.Scene) {
         if (!alive) return
         // boat floats on the water, slightly below island top
         const y = p.file === 'boat-ship' ? 0.05 : GROUND
-        for (const [x, z, rot = 0] of p.spots) {
+        p.spots.forEach(([x, z, rot = 0], k) => {
           const g = proto.clone(); g.position.set(x, y, z); g.rotation.y = rot; group.add(g)
-        }
+          if (p.file === 'boat-ship') boats.push({ obj: g, baseY: y, phase: k * 2.1 })
+        })
       }),
     ),
   ]
   Promise.allSettled(jobs)
+
+  // ---- sea: a colour tint, expanding foam waves, bobbing boats and circling seagulls ----
+  // All animation is driven from the tint plane's onBeforeRender, so it needs no engine loop.
+  const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+  // warm the bright cyan floor toward a deeper sea colour (overlay, never touches Codex's water)
+  const tint = new THREE.Mesh(
+    new THREE.PlaneGeometry(150, 150),
+    new THREE.MeshBasicMaterial({ color: 0x2f8fb3, transparent: true, opacity: 0.4, depthWrite: false }),
+  )
+  tint.rotation.x = -Math.PI / 2; tint.position.y = -0.272; tint.renderOrder = -1; group.add(tint)
+
+  // expanding foam rings on the water
+  const ringGeo = new THREE.RingGeometry(0.72, 0.9, 32)
+  const waves = Array.from({ length: 7 }, (_, i) => {
+    const a = i * 2.39996, r = 13 + (i % 4) * 1.4
+    const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xeafff8, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }))
+    m.rotation.x = -Math.PI / 2; m.position.set(Math.cos(a) * r, -0.255, Math.sin(a) * r); m.renderOrder = 2
+    group.add(m)
+    return { m, phase: i * 0.9 }
+  })
+
+  // seagulls: tiny white chevrons circling above the sea
+  const gullGeo = new THREE.BufferGeometry()
+  gullGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+    0.35, 0, 0, -0.25, 0.12, 0.5, -0.1, 0, 0,
+    0.35, 0, 0, -0.1, 0, 0, -0.25, 0.12, -0.5,
+  ], 3))
+  gullGeo.computeVertexNormals()
+  const gullMat = new THREE.MeshBasicMaterial({ color: 0xf7f9fb, side: THREE.DoubleSide })
+  const gulls = Array.from({ length: 5 }, (_, i) => {
+    const g = new THREE.Mesh(gullGeo, gullMat); g.scale.setScalar(0.8 + (i % 3) * 0.2)
+    group.add(g)
+    return { g, cx: (i - 2) * 3.5, cz: -2 + (i % 2) * 5, r: 5.5 + (i % 3) * 2, h: 6 + (i % 3), speed: 0.22 + i * 0.03, phase: i * 1.7 }
+  })
+
+  if (!reduced) {
+    tint.onBeforeRender = () => {
+      const t = performance.now() / 1000
+      for (const b of boats) { b.obj.position.y = b.baseY + Math.sin(t * 0.9 + b.phase) * 0.06; b.obj.rotation.z = Math.sin(t * 0.7 + b.phase) * 0.04 }
+      for (const w of waves) {
+        const u = ((t * 0.25 + w.phase) % 1)
+        w.m.scale.setScalar(0.5 + u * 1.6)
+        ;(w.m.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - u)
+      }
+      for (const s of gulls) {
+        const ang = s.phase + t * s.speed
+        s.g.position.set(s.cx + Math.cos(ang) * s.r, s.h + Math.sin(t * 1.3 + s.phase) * 0.5, s.cz + Math.sin(ang) * s.r)
+        s.g.rotation.y = Math.PI / 2 - ang
+      }
+    }
+  } else {
+    // static but present: fade the waves to a calm single state, park the gulls
+    gulls.forEach((s, i) => { const ang = s.phase; s.g.position.set(s.cx + Math.cos(ang) * s.r, s.h, s.cz + Math.sin(ang) * s.r); s.g.rotation.y = Math.PI / 2 - ang; void i })
+  }
 
   // disposer: drop every geometry/material this group created and detach it
   return () => {
