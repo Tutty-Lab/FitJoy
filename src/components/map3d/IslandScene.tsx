@@ -19,7 +19,6 @@ type Props = {
 // warm: gradient sky, hemisphere + warm sun, filmic tone mapping, rounded low-poly houses/trees,
 // a lighthouse, rippling sea, a path and floating day pins. Geography follows the approved art.
 const S = 22
-const COLORS = { done: 0x47b06e, locked: 0xe3d3a6, current: 0x16808c, milestone: 0xf0b924 }
 
 function coastAt(theta: number) {
   return 0.82 + 0.05 * Math.sin(3 * theta + 1) + 0.03 * Math.cos(5 * theta - 0.6)
@@ -45,7 +44,7 @@ function skyTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
 
-export default function IslandScene({ stops, trail, current, vestibuUrl, reducedMotion, onPick, onProject }: Props) {
+export default function IslandScene({ stops, vestibuUrl, reducedMotion, onPick, onProject }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const pickRef = useRef(onPick); pickRef.current = onPick
   const projRef = useRef(onProject); projRef.current = onProject
@@ -77,8 +76,6 @@ export default function IslandScene({ stops, trail, current, vestibuUrl, reduced
     sc.left = -16; sc.right = 16; sc.top = 16; sc.bottom = -16; sc.near = 1; sc.far = 60
     scene.add(sun)
 
-    const mat = (c: number, rough = 0.9) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, flatShading: true })
-    const smooth = (c: number, rough = 0.6) => new THREE.MeshStandardMaterial({ color: c, roughness: rough })
 
     // ---- sea (gentle ripple) ----
     const seaGeo = new THREE.PlaneGeometry(130, 130, 40, 40); seaGeo.rotateX(-Math.PI / 2)
@@ -140,63 +137,67 @@ export default function IslandScene({ stops, trail, current, vestibuUrl, reduced
       }, undefined, rej)
     })
 
+    // Inverted-hull outline for the cartoon edge: a dark back-faced copy of the model, grown a few
+    // percent from the instance's base, so each object reads with a clean comic silhouette.
+    const outlineMat = new THREE.MeshBasicMaterial({ color: 0x24333c, side: THREE.BackSide })
+    const onLand = (px: number, py: number) => Math.hypot(wx(px) / (S / 2), wz(py) / (S / 2)) < coastAt(Math.atan2(wz(py), wx(px))) - 0.05
+
     let disposed = false
     Promise.all([
       load('lighthouse.glb', 4.3), load('house.glb', 1.5), load('tree.glb', 1.7),
       load('tree-large.glb', 2.3), load('foliage-a.glb', 0.7), load('foliage-b.glb', 0.8),
-    ]).then(([lighthouse, house, tree, treeL, folA, folB]) => {
+      load('fence.glb', 0.55), load('bench.glb', 0.7), load('mailbox.glb', 0.85),
+    ]).then(([lighthouse, house, tree, treeL, folA, folB, fence, bench, mailbox]) => {
       if (disposed) return
-      const inst = (tpl: THREE.Group, s = 1) => { const o = tpl.clone(true); o.scale.multiplyScalar(s); return o }
+      // one instance = the toon model + its outline shell, scaled together
+      const inst = (tpl: THREE.Group, s = 1, outline = true) => {
+        const g = new THREE.Group()
+        const o = tpl.clone(true); g.add(o)
+        if (outline) { const ol = tpl.clone(true); ol.traverse(n => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = outlineMat; m.castShadow = false; m.receiveShadow = false } }); ol.scale.multiplyScalar(1.055); g.add(ol) }
+        g.scale.multiplyScalar(s); return g
+      }
+
       place(inst(lighthouse), 27, 22, 0.3)
-      const mansion = inst(house, 1.7); place(mansion, 62, 18, -0.4)
+      place(inst(house, 1.7), 62, 18, -0.4)                     // the manor
       place(inst(house, 1.15), 16, 50, 0.6)
       place(inst(house, 1.05), 47, 63, -0.3)
       place(inst(house, 1.1), 66, 55, 0.3)
       place(inst(house, 0.85), 40, 36, 0.15)
       place(inst(house, 0.8), 36, 75, -0.5)
+
+      // village props clustered by the houses
+      place(inst(mailbox, 1), 44, 36, 0.2)
+      place(inst(bench, 1), 51, 60, -0.3)
+      place(inst(bench, 0.9), 20, 52, 0.5)
+      // a short garden fence run beside the central house (segments laid end-to-end)
+      for (let i = 0; i < 5; i++) { const px = 52 + i * 3.2; if (onLand(px, 68)) place(inst(fence, 1, false), px, 68, Math.PI / 2) }
+
       const forest: [number, number, number][] = [
-        [9, 40, 1.1], [13, 33, 0.9], [8, 55, 1.0], [15, 62, 0.85], [20, 46, 0.8], [11, 48, 0.7],
-        [86, 34, 1.1], [90, 45, 0.9], [82, 28, 0.85], [88, 56, 1.0], [80, 50, 0.8], [84, 40, 0.75],
-        [34, 14, 0.85], [44, 13, 0.8], [52, 16, 0.75], [70, 30, 0.8], [58, 41, 0.7], [20, 28, 0.8],
-        [24, 70, 0.8], [66, 72, 0.85], [74, 66, 0.8], [30, 56, 0.7], [55, 50, 0.65], [50, 28, 0.7],
+        [9, 40, 1.1], [13, 33, 0.9], [8, 55, 1.0], [15, 62, 0.85], [20, 46, 0.8], [11, 48, 0.7], [6, 47, 0.9], [17, 38, 0.75],
+        [86, 34, 1.1], [90, 45, 0.9], [82, 28, 0.85], [88, 56, 1.0], [80, 50, 0.8], [84, 40, 0.75], [92, 38, 0.8], [78, 44, 0.7],
+        [34, 14, 0.85], [44, 13, 0.8], [52, 16, 0.75], [70, 30, 0.8], [58, 41, 0.7], [20, 28, 0.8], [28, 18, 0.8], [64, 24, 0.75],
+        [24, 70, 0.8], [66, 72, 0.85], [74, 66, 0.8], [30, 56, 0.7], [55, 50, 0.65], [50, 28, 0.7], [40, 78, 0.75], [60, 70, 0.8],
       ]
       forest.forEach(([px, py, s], i) => {
-        const r = Math.hypot(wx(px) / (S / 2), wz(py) / (S / 2)); if (r >= coastAt(Math.atan2(wz(py), wx(px))) - 0.05) return
-        const tpl = i % 3 === 0 ? treeL : tree
-        place(inst(tpl, s), px, py, Math.random() * Math.PI * 2)
+        if (!onLand(px, py)) return
+        place(inst(i % 3 === 0 ? treeL : tree, s), px, py, Math.random() * Math.PI * 2)
       })
-      // a few low shrubs to fill the ground near the village
-      for (const [px, py, s, f] of [[33, 44, 1.1, folA], [52, 58, 1.0, folB], [22, 58, 0.9, folA], [70, 48, 1.0, folB], [44, 70, 0.9, folA]] as [number, number, number, THREE.Group][]) {
-        const r = Math.hypot(wx(px) / (S / 2), wz(py) / (S / 2)); if (r < coastAt(Math.atan2(wz(py), wx(px))) - 0.05) place(inst(f, s), px, py, Math.random() * Math.PI * 2)
+      // low shrubs to fill the ground
+      for (const [px, py, s, f] of [[33, 44, 1.1, folA], [52, 58, 1.0, folB], [22, 58, 0.9, folA], [70, 48, 1.0, folB], [44, 70, 0.9, folA], [60, 44, 1.0, folB], [30, 64, 0.9, folA], [46, 48, 1.0, folB]] as [number, number, number, THREE.Group][]) {
+        if (onLand(px, py)) place(inst(f, s), px, py, Math.random() * Math.PI * 2)
       }
-    }).catch(() => { /* models optional; scene still renders terrain + path + pins */ })
+    }).catch(() => { /* models optional; scene still renders the terrain + sea */ })
 
-    // ---- path + pins ----
-    const curvePts = trail.map(([px, py]) => new THREE.Vector3(wx(px), heightAt(wx(px), wz(py)) + 0.07, wz(py)))
-    const curve = new THREE.CatmullRomCurve3(curvePts, false, 'catmullrom', 0.5)
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, 0.32, 8, false), mat(0xe9dcb2, 1)); tube.receiveShadow = true; scene.add(tube)
-    const stopPts = curve.getSpacedPoints(stops.length - 1)
-    const pinGroup = new THREE.Group(); scene.add(pinGroup)
+    // ---- path + pins: temporarily disabled while the map scenery is being built ----
     const pinMeshes: THREE.Mesh[] = []
-    let curPin: THREE.Mesh | null = null
-    stops.forEach((s, i) => {
-      const p = stopPts[i]; const isCur = s.status === 'current', isMile = s.day % 10 === 0
-      const c = s.status === 'completed' ? COLORS.done : isCur ? COLORS.current : isMile ? COLORS.milestone : COLORS.locked
-      const rad = isCur ? 0.5 : isMile ? 0.4 : 0.3, float = isCur ? 0.95 : 0.6
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.75, rad * 0.9, 0.12, 14), smooth(0xffffff, 0.5)); ring.position.set(p.x, p.y + 0.06, p.z); pinGroup.add(ring)
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, float, 6), smooth(0xffffff, 0.6)); post.position.set(p.x, p.y + float / 2, p.z); post.castShadow = true; pinGroup.add(post)
-      const m = new THREE.Mesh(new THREE.SphereGeometry(rad, 18, 14), new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, emissive: isCur ? COLORS.current : 0x000000, emissiveIntensity: isCur ? 0.4 : 0 }))
-      m.position.set(p.x, p.y + float + rad, p.z); m.castShadow = true; m.userData.day = s.day; pinGroup.add(m); pinMeshes.push(m)
-      if (isCur) curPin = m
-    })
 
-    // ---- Vestibu billboard ----
+    // ---- Vestibu billboard (stands on the terrain near the village) ----
     let vestibu: THREE.Sprite | null = null
-    const curIdx = Math.max(0, Math.min(stops.length - 1, current - 1))
+    const vPos = new THREE.Vector3(wx(48), heightAt(wx(48), wz(54)), wz(54))
     new THREE.TextureLoader().load(vestibuUrl, t => {
       t.colorSpace = THREE.SRGBColorSpace
       vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }))
-      vestibu.scale.set(2.6, 2.6, 1); const p = stopPts[curIdx]; vestibu.position.set(p.x, p.y + 2.7, p.z); scene.add(vestibu)
+      vestibu.scale.set(2.6, 2.6, 1); vestibu.position.set(vPos.x, vPos.y + 2.4, vPos.z); scene.add(vestibu)
     })
 
     // ---- controls ----
@@ -206,7 +207,7 @@ export default function IslandScene({ stops, trail, current, vestibuUrl, reduced
     controls.enableRotate = false
     controls.enableZoom = true; controls.minDistance = 11; controls.maxDistance = 34
     controls.enablePan = true; controls.screenSpacePanning = true; controls.panSpeed = 0.8
-    { const p = stopPts[curIdx]; controls.target.set(p.x, p.y + 0.6, p.z); camera.position.set(p.x, p.y + 15, p.z + 19) }
+    controls.target.set(0, 1, 0); camera.position.set(0, 16, 21)
     // keep the pan target over the island so it can't drift onto empty sea
     const PAN = S / 2
     controls.addEventListener('change', () => {
@@ -231,7 +232,7 @@ export default function IslandScene({ stops, trail, current, vestibuUrl, reduced
     const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix() }
     resize(); const ro = new ResizeObserver(resize); ro.observe(host)
 
-    const v = new THREE.Vector3(); let raf = 0, running = true
+    let raf = 0, running = true
     const tick = () => {
       if (!running) return
       raf = requestAnimationFrame(tick); controls.update()
@@ -239,12 +240,11 @@ export default function IslandScene({ stops, trail, current, vestibuUrl, reduced
       if (!reducedMotion) {
         for (let i = 0; i < seaPos.count; i++) { const x = seaPos.getX(i), z = seaPos.getZ(i); seaPos.setY(i, seaBase[i] + Math.sin(x * 0.3 + t) * 0.12 + Math.cos(z * 0.35 + t * 0.8) * 0.12) }
         seaPos.needsUpdate = true
-        if (curPin) curPin.position.y = stopPts[curIdx].y + 0.95 + 0.5 + Math.sin(t * 2) * 0.08
-        if (vestibu) vestibu.position.y = stopPts[curIdx].y + 2.7 + Math.sin(t * 1.6) * 0.12
+        if (vestibu) vestibu.position.y = vPos.y + 2.4 + Math.sin(t * 1.6) * 0.12
       }
-      const w = host.clientWidth, h = host.clientHeight
-      const screen = stopPts.map((p, i) => { v.set(p.x, p.y + (stops[i].status === 'current' ? 1.6 : 1.0), p.z).project(camera); return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, scale: THREE.MathUtils.clamp(1.4 - v.z * 0.4, 0.5, 1.3), visible: v.z < 1 } })
-      projRef.current(screen); renderer.render(scene, camera)
+      // pins hidden for now — keep the DOM number labels off-screen
+      projRef.current(stops.map(() => ({ x: 0, y: 0, scale: 1, visible: false })))
+      renderer.render(scene, camera)
     }
     tick()
     const onVis = () => { if (document.hidden) { running = false; cancelAnimationFrame(raf) } else if (!running) { running = true; tick() } }
