@@ -67,18 +67,19 @@ export function addKenneyExtra(scene: THREE.Scene) {
     }
   }
 
-  // ---- forest: rejection-sampled trees filling the empty grass, clear of homes, trail and coast ----
+  // ---- forest: rejection-sampled trees spread across the whole long island, clear of homes,
+  // trail and coast. Sampling spans the full z length so the far tip (empty top of frame) fills. ----
   const rng = mulberry32(90125)
   const trees: Spot[] = []
   let tries = 0
-  while (trees.length < 20 && tries < 4000) {
+  while (trees.length < 34 && tries < 9000) {
     tries++
-    const x = (rng() * 2 - 1) * 6.2
-    const z = (rng() * 2 - 1) * 10.5
-    if (!onLand(x, z, 1.3)) continue
-    if (!far(x, z, HOMES, 1.9)) continue
-    if (!far(x, z, TRAIL, 1.5)) continue
-    if (!far(x, z, trees.map(t => [t[0], t[1]] as [number, number]), 1.7)) continue
+    const x = (rng() * 2 - 1) * 6.6
+    const z = (rng() * 2 - 1) * 11.4
+    if (!onLand(x, z, 1.1)) continue
+    if (!far(x, z, HOMES, 1.8)) continue
+    if (!far(x, z, TRAIL, 1.35)) continue
+    if (!far(x, z, trees.map(t => [t[0], t[1]] as [number, number]), 1.55)) continue
     trees.push([x, z, rng() * Math.PI * 2])
   }
   const pines = trees.filter((_, i) => i % 3 !== 0)
@@ -88,15 +89,15 @@ export function addKenneyExtra(scene: THREE.Scene) {
   const props: { file: string; folder: string; h: number; spots: Spot[] }[] = [
     { file: 'boat-ship', folder: 'kenney-extra', h: 1.9, spots: [[6.6, -9.8, -0.5]] },
     { file: 'rock-formation', folder: 'kenney-extra', h: 1.2, spots: [[-7.4, 1.2], [6.9, 5.4, 1.1]] },
-    { file: 'rock', folder: 'kenney-extra', h: 0.5, spots: [[7.1, 3.0], [-6.6, -4.2], [5.8, -6.1]] },
-    { file: 'rock-flat', folder: 'kenney-extra', h: 0.4, spots: [[5.0, 6.8], [-5.9, 7.6]] },
-    { file: 'rock-flat-grass', folder: 'kenney-extra', h: 0.5, spots: [[-6.2, 3.4], [6.3, -2.1]] },
+    { file: 'rock', folder: 'kenney-extra', h: 0.5, spots: [[7.1, 3.0], [-6.6, -4.2], [5.8, -6.1], [-5.2, -9.4], [4.4, -10.6]] },
+    { file: 'rock-flat', folder: 'kenney-extra', h: 0.4, spots: [[5.0, 6.8], [-5.9, 7.6], [-4.6, -11.4]] },
+    { file: 'rock-flat-grass', folder: 'kenney-extra', h: 0.5, spots: [[-6.2, 3.4], [6.3, -2.1], [5.6, -9.0]] },
     { file: 'campfire', folder: 'kenney-extra', h: 0.6, spots: [[-2.3, -6.0]] },
     { file: 'pot-stew', folder: 'kenney-extra', h: 0.5, spots: [[-2.9, -5.5, 0.6]] },
     { file: 'tent', folder: 'kenney-extra', h: 1.2, spots: [[-3.6, -6.4, 0.3]] },
     { file: 'lounge-chair', folder: 'kenney-extra', h: 0.6, spots: [[4.3, 9.0, -0.6]] },
-    { file: 'lamp-post', folder: 'kenney-extra', h: 1.5, spots: [[1.4, 4.7, 0], [-1.5, 2.0, 0], [2.2, 7.4, 0]] },
-    { file: 'signpost', folder: 'kenney-extra', h: 1.1, spots: [[0.5, 6.9, -0.2]] },
+    { file: 'lamp-post', folder: 'kenney-extra', h: 1.5, spots: [[1.4, 4.7, 0], [-1.5, 2.0, 0], [2.2, 7.4, 0], [1.9, -2.6, 0], [-0.4, -8.4, 0]] },
+    { file: 'signpost', folder: 'kenney-extra', h: 1.1, spots: [[0.5, 6.9, -0.2], [1.1, -5.2, 0.3]] },
     { file: 'barrel-open', folder: 'kenney-extra', h: 0.7, spots: [[5.4, -8.2, 0.4], [4.8, -8.6, -0.3]] },
     { file: 'fish', folder: 'kenney-extra', h: 0.3, spots: [[5.7, -8.9]] },
     { file: 'cannon', folder: 'kenney-extra', h: 0.9, spots: [[6.0, 1.4, -0.9]] },
