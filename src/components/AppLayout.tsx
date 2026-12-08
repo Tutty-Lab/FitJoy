@@ -7,11 +7,12 @@ import avatar from '../assets/profile/avatar.png'
 import { StreakSheet } from '../pages/Streak'
 import { SHOW_STREAK } from '../lib/flags'
 import { HeartWallet } from './game'
+import CartoonNavIcon from './CartoonNavIcon'
 
 // No bottom navigation: a slim header with back arrow (off the map), streak and account icon.
 export default function AppLayout() {
   const { pathname, search } = useLocation()
-  const streakOpen = pathname === '/' && new URLSearchParams(search).get('streak') === '1'
+  const streakOpen = SHOW_STREAK && pathname === '/' && new URLSearchParams(search).get('streak') === '1'
   const navigate = useNavigate()
   const { streak } = useCompleted()
   const alive = streak > 0 // the streak is still running (today may not be done yet)
@@ -22,23 +23,34 @@ export default function AppLayout() {
       {!training && (
         <header className="sticky top-0 z-30 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
           <div className="flex h-14 items-center justify-between gap-3 px-3">
-            {home ? <span /> : (
+            {home ? (
+              // Daily Story HUD: logo (no back), the two journey/journal game buttons, heart wallet.
+              <span className="text-2xl font-black tracking-tight text-[#13707e]">FitJoy</span>
+            ) : (
               <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={() => navigate(['/reminders', '/compare', '/privacy'].includes(pathname) ? '/profile' : '/', { replace: true })} className="cartoon-back">
                 <BackArrow />
               </button>
             )}
-            <div className="flex items-center gap-2">
-              {SHOW_STREAK ? (
-                <Link to="/?streak=1" aria-label={L(`${streak} Tage in Folge`, `${streak} ngày liên tiếp`)} className={`flex items-center gap-1 px-2 py-1 text-lg font-black ${alive ? 'text-orange-500' : 'text-slate-400'}`}>
-                  <Flame size={22} fill={alive ? 'currentColor' : 'none'} />{streak}
+            {home ? (
+              <div className="flex items-center gap-2">
+                <Link to="/map" aria-label={L('Reise', 'Hành trình')} className="grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#dde8e8] active:translate-y-[2px] active:shadow-[0_1px_0_#dde8e8]"><CartoonNavIcon kind="journey" /></Link>
+                <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#dde8e8] active:translate-y-[2px] active:shadow-[0_1px_0_#dde8e8]"><CartoonNavIcon kind="journal" /></Link>
+                <span className="pl-1">{SHOW_STREAK ? null : <HeartWallet />}</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                {SHOW_STREAK ? (
+                  <Link to="/?streak=1" aria-label={L(`${streak} Tage in Folge`, `${streak} ngày liên tiếp`)} className={`flex items-center gap-1 px-2 py-1 text-lg font-black ${alive ? 'text-orange-500' : 'text-slate-400'}`}>
+                    <Flame size={22} fill={alive ? 'currentColor' : 'none'} />{streak}
+                  </Link>
+                ) : (
+                  <span className="px-2 py-1"><HeartWallet /></span>
+                )}
+                <Link to="/profile" aria-label={L('Profil', 'Hồ sơ')} className="rounded-full">
+                  <img src={avatar} alt="" className="size-9 rounded-full object-cover ring-2 ring-mint" />
                 </Link>
-              ) : (
-                <span className="px-2 py-1"><HeartWallet /></span>
-              )}
-              <Link to="/profile" aria-label={L('Profil', 'Hồ sơ')} className="rounded-full">
-                <img src={avatar} alt="" className="size-9 rounded-full object-cover ring-2 ring-mint" />
-              </Link>
-            </div>
+              </div>
+            )}
           </div>
         </header>
       )}
