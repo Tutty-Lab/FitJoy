@@ -15,14 +15,14 @@ const BASE = import.meta.env.BASE_URL
 const ISLAND = 1500 // fixed island canvas (px) so 90 stops spread out; pan/zoom to explore
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-// Winding trail across the single top-down island illustration (see FitJoy-Prototype-Master-V3.1).
-// Coordinates are percentages of the square island box; the day stops are interpolated along this
-// smooth path by arc length. Starts at the bottom beach and climbs toward the lighthouse.
-// NOTE (assets): tune these anchors to the final art's actual paths — currently a plausible route.
+// Winding trail fitted to the island art's cream roads (public/map/island.webp): from the
+// bottom beach landing, up through the central cottages, ending at the lighthouse/mansion.
+// Coordinates are percentages of the square island box; day stops are interpolated along this
+// smooth path by arc length.
 const TRAIL: [number, number][] = [
-  [50, 93], [44, 87], [41, 80], [48, 75], [54, 69], [49, 63], [42, 58],
-  [38, 52], [45, 47], [53, 43], [49, 37], [42, 33], [37, 28], [43, 23],
-  [52, 20], [60, 23], [63, 30], [57, 35], [50, 31],
+  [50, 84], [47, 78], [44, 72], [41, 67], [44, 62], [50, 60], [57, 57],
+  [55, 51], [48, 49], [42, 45], [46, 40], [53, 38], [52, 32], [45, 29],
+  [40, 25], [39, 22], [47, 20], [56, 19], [64, 21],
 ]
 
 // Catmull-Rom spline through TRAIL, resampled to TOTAL_DAYS evenly spaced points.
