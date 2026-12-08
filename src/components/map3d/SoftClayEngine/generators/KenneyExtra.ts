@@ -152,25 +152,54 @@ export function addKenneyExtra(scene: THREE.Scene) {
   ]
   Promise.allSettled(jobs)
 
-  // ---- sea: a colour tint, expanding foam waves, bobbing boats and circling seagulls ----
-  // All animation is driven from the tint plane's onBeforeRender, so it needs no engine loop.
+  // ---- sea: a live, wind-rippled water surface, foam waves, drifting wind streaks, bobbing
+  // boats and circling seagulls. All animation is driven from the water's onBeforeRender. ----
   const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-  // warm the bright cyan floor toward a deeper sea colour (overlay, never touches Codex's water)
-  const tint = new THREE.Mesh(
-    new THREE.PlaneGeometry(150, 150),
-    new THREE.MeshBasicMaterial({ color: 0x2f8fb3, transparent: true, opacity: 0.4, depthWrite: false }),
-  )
-  tint.rotation.x = -Math.PI / 2; tint.position.y = -0.272; tint.renderOrder = -1; group.add(tint)
+  // An undulating, light-catching water sheet over Codex's flat floor (overlay, never edits it).
+  // Standard material so the moving surface normals sparkle under the key light = visible wind.
+  const SEG = 60
+  const waterGeo = new THREE.PlaneGeometry(150, 150, SEG, SEG)
+  const base = (waterGeo.attributes.position.array as Float32Array).slice() // rest positions
+  const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({
+    color: 0x2f94b8, transparent: true, opacity: 0.55, roughness: 0.35, metalness: 0, depthWrite: false,
+  }))
+  water.rotation.x = -Math.PI / 2; water.position.y = -0.26; water.renderOrder = -1
+  water.receiveShadow = true; group.add(water)
+  const pos = waterGeo.attributes.position as THREE.BufferAttribute
+  const rippleWater = (t: number) => {
+    for (let i = 0; i < pos.count; i++) {
+      const x = base[i * 3], y = base[i * 3 + 1]
+      const h = Math.sin(x * 0.35 + t * 1.1) * 0.12
+        + Math.cos(y * 0.28 - t * 0.9) * 0.1
+        + Math.sin((x + y) * 0.2 + t * 1.6) * 0.05
+      pos.setZ(i, h)
+    }
+    pos.needsUpdate = true
+    waterGeo.computeVertexNormals()
+  }
+  rippleWater(0) // give it shape even under reduced motion
 
-  // expanding foam rings on the water
-  const ringGeo = new THREE.RingGeometry(0.72, 0.9, 32)
-  const waves = Array.from({ length: 7 }, (_, i) => {
-    const a = i * 2.39996, r = 13 + (i % 4) * 1.4
+  // expanding foam rings scattered across the whole sea
+  const ringGeo = new THREE.RingGeometry(0.72, 0.9, 28)
+  const waves = Array.from({ length: 14 }, (_, i) => {
+    const a = i * 2.39996, r = 12.5 + (i % 6) * 1.6
     const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xeafff8, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }))
-    m.rotation.x = -Math.PI / 2; m.position.set(Math.cos(a) * r, -0.255, Math.sin(a) * r); m.renderOrder = 2
+    m.rotation.x = -Math.PI / 2; m.position.set(Math.cos(a) * r, -0.248, Math.sin(a) * r); m.renderOrder = 2
     group.add(m)
-    return { m, phase: i * 0.9 }
+    return { m, phase: (i / 14) * 2 + (i % 3) * 0.3 }
+  })
+
+  // thin wind streaks drifting across the sea (curved dashes blown in one direction)
+  const streakGeo = new THREE.TorusGeometry(0.9, 0.028, 4, 20, Math.PI * 0.8)
+  const streakMat = new THREE.MeshBasicMaterial({ color: 0xd8f6ef, transparent: true, opacity: 0.5, depthWrite: false })
+  const streaks = Array.from({ length: 9 }, (_, i) => {
+    const m = new THREE.Mesh(streakGeo, streakMat)
+    m.rotation.x = -Math.PI / 2; m.rotation.z = -0.5; m.renderOrder = 2; m.scale.setScalar(0.8 + (i % 3) * 0.4)
+    const z = -12 + (i * 3.1) % 24
+    m.position.set(-6 + (i * 2.6) % 20, -0.246, z) // resting spot (reduced motion keeps this)
+    group.add(m)
+    return { m, phase: (i / 9), z }
   })
 
   // seagulls: tiny white chevrons circling above the sea
@@ -188,13 +217,19 @@ export function addKenneyExtra(scene: THREE.Scene) {
   })
 
   if (!reduced) {
-    tint.onBeforeRender = () => {
+    water.onBeforeRender = () => {
       const t = performance.now() / 1000
-      for (const b of boats) { b.obj.position.y = b.baseY + Math.sin(t * 0.9 + b.phase) * 0.06; b.obj.rotation.z = Math.sin(t * 0.7 + b.phase) * 0.04 }
+      rippleWater(t)
+      for (const b of boats) { b.obj.position.y = b.baseY + Math.sin(t * 0.9 + b.phase) * 0.08; b.obj.rotation.z = Math.sin(t * 0.7 + b.phase) * 0.05 }
       for (const w of waves) {
         const u = ((t * 0.25 + w.phase) % 1)
         w.m.scale.setScalar(0.5 + u * 1.6)
         ;(w.m.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - u)
+      }
+      for (const s of streaks) {
+        const u = ((t * 0.08 + s.phase) % 1)      // drift one way, then wrap around
+        s.m.position.set(-13 + u * 26, -0.246, s.z)
+        s.m.visible = u > 0.05 && u < 0.95         // fade out as it wraps
       }
       for (const s of gulls) {
         const ang = s.phase + t * s.speed
