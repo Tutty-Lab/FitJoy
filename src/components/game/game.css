@@ -1,0 +1,78 @@
+/* V3 reusable game-object UI kit. Depth = soft bottom edge + drop shadow, never dark
+   borders (per cartoon-ui skill). Palette: teal #13707e, gold #ffd23f, cream #fbf4e4. */
+
+/* ---- Game button: honey-gold / teal face, light top, thick dark bottom edge ---- */
+.g-btn {
+  --g-face: #ffd23f;
+  --g-face-top: #ffe27a;
+  --g-edge: #e0a000;
+  --g-ink: #5a3d00;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 18px;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--g-ink);
+  background: linear-gradient(var(--g-face-top), var(--g-face));
+  box-shadow: 0 5px 0 var(--g-edge), 0 8px 14px rgba(11, 74, 84, 0.18);
+  cursor: pointer;
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.g-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--g-edge), 0 3px 8px rgba(11, 74, 84, 0.16);
+}
+.g-btn:focus-visible { outline: 3px solid #0b4a54; outline-offset: 3px; }
+.g-btn--teal { --g-face: #2aa3b3; --g-face-top: #58c6d3; --g-edge: #0b4a54; --g-ink: #ffffff; }
+.g-btn--cream { --g-face: #fbf4e4; --g-face-top: #fffaf0; --g-edge: #d8c39a; --g-ink: #6b4f2a; }
+.g-btn--block { display: flex; width: 100%; }
+.g-btn:disabled { --g-face: #e4ecec; --g-face-top: #eef4f4; --g-edge: #b9c7c7; --g-ink: #8aa0a0; cursor: default; }
+
+/* ---- Cream paper speech bubble ---- */
+.g-bubble {
+  position: relative;
+  background: linear-gradient(#fffaf0, #fbf4e4);
+  color: #4a3718;
+  border-radius: 18px;
+  padding: 14px 16px;
+  font-size: 18px;
+  line-height: 1.4;
+  box-shadow: 0 4px 0 #e4d2a6, 0 6px 14px rgba(90, 70, 40, 0.14);
+}
+.g-bubble::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: #fbf4e4;
+  box-shadow: 0 4px 0 #e4d2a6;
+}
+.g-bubble--down::after { left: 28px; bottom: -8px; border-radius: 0 0 6px 0; transform: rotate(45deg); box-shadow: 4px 4px 0 #e4d2a6; }
+.g-bubble--left::after { left: -8px; top: 22px; border-radius: 0 0 0 6px; transform: rotate(45deg); }
+
+/* ---- Heart fly-to-wallet animation ---- */
+@keyframes g-heart-fly {
+  0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: translate(var(--g-fx, 0), var(--g-fy, -120px)) scale(0.4); opacity: 0; }
+}
+.g-heart-fly { animation: g-heart-fly 0.7s ease-in forwards; }
+@keyframes g-wallet-bump { 0%,100% { transform: scale(1); } 40% { transform: scale(1.22); } }
+.g-wallet-bump { animation: g-wallet-bump 0.35s ease-out; }
+
+/* ---- Practice clock sweeping ring ---- */
+.g-clock-ring { transition: stroke-dashoffset 0.95s linear; }
+
+@media (prefers-reduced-motion: reduce) {
+  .g-btn { transition: none; }
+  .g-heart-fly, .g-wallet-bump { animation: none; }
+  .g-clock-ring { transition: none; }
+}

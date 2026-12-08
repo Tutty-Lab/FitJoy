@@ -10,6 +10,7 @@ import { sessionsDone, useCompleted } from '../lib/progress'
 import { pendingSpin } from './LuckyWheel'
 import { loadProfile } from '../lib/profile'
 import { L } from '../lib/i18n'
+import { SHOW_LUCKY_WHEEL } from '../lib/flags'
 
 export default function Home() {
   const {completed,current,statusOf}=useCompleted()
@@ -19,7 +20,7 @@ export default function Home() {
   const [picked,setPicked]=useState<number|null>(null)
   const [treasure,setTreasure]=useState<number|null>(null)
   const [showTop,setShowTop]=useState(false)
-  const luckyReady=pendingSpin(current,loadProfile()?.spins)!==null
+  const luckyReady=SHOW_LUCKY_WHEEL&&pendingSpin(current,loadProfile()?.spins)!==null
   const chapterDone=(day:number)=>{const c=Math.floor((day-1)/10);return Array.from({length:10},(_,i)=>c*10+i+1).every(d=>completed.includes(d))}
   useEffect(()=>{
     const update=()=>setShowTop(window.scrollY>window.innerHeight*.65)

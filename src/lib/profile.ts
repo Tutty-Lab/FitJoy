@@ -17,6 +17,10 @@ export type Profile = {
   /** User chose "Später fortsetzen" before finishing the first self-test. */
   checkPostponed?: boolean
   lessonCompletions?: string[]
+  /** V3 resolve-heart events, idempotency keys `dayId:minuteSlot:type` (type = resolve | minute). */
+  heartEvents?: string[]
+  /** V3 voluntary daily reflection: mood + comparison, keyed by program day (1..90). */
+  reflections?: Record<number, DayReflection>
   /** Milestone days whose lucky-wheel spin has been claimed. */
   spins?: number[]
   /** Chapter indices (0-8) whose treasure chest has been opened. */
@@ -48,6 +52,10 @@ export type Profile = {
   checks?: { start?: import('./checks').Check; end?: import('./checks').Check }
   daily?: Record<string, boolean[]>
 }
+
+export type Mood = 'uncomfortable' | 'tired' | 'neutral' | 'okay' | 'great'
+export type Comparison = 'harder' | 'same' | 'easier'
+export type DayReflection = { mood?: Mood | null; comparison?: Comparison | null; offered?: boolean }
 
 export type Measurement = { date: string; weight: number; waist: number; hip: number }
 

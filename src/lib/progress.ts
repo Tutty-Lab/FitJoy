@@ -3,6 +3,7 @@ import { dayKey, streakOf } from './game'
 import { useEffect, useSyncExternalStore } from 'react'
 import { PROGRAM_DAYS, SESSIONS_PER_DAY, TEST_UNLOCK_ALL } from '../data/program'
 import { loadProfile, saveProfile } from './profile'
+import type { Comparison, DayReflection, Mood } from './profile'
 import { pushCompletion } from '../services/remote'
 
 // Completed program days and the dates they were done, cached locally and mirrored to the server when configured.
@@ -115,6 +116,67 @@ export function completeLesson(day: number, session: number) {
   const dayDates = { ...(p?.dayDates ?? {}) }
   dayDates[day] ??= today()
   saveProfile({ lessonCompletions: [...new Set([...(p?.lessonCompletions ?? []), key])], dayDates })
+  // First valid completion of a minute earns one heart (spec §6). Idempotent.
+  addHeart(day, Math.min(SESSIONS_PER_DAY, Math.max(1, session)) as 1 | 2 | 3, 'minute')
   completeDay(day)
   notify()
+}
+
+// ----- V3 resolve-heart model (tim quyết tâm) -----
+// Hearts only ever increase. Each key `dayId:minuteSlot:type` can fire at most once,
+// so double-clicks, retries, refreshes and multiple tabs never double-count.
+export type HeartType = 'minute' | 'resolve'
+const heartKey = (day: number, slot: 1 | 2 | 3, type: HeartType) => `${day}:${slot}:${type}`
+
+// Adds a heart event if new. Returns true when a heart was actually added (drive the fly-in on true).
+export function addHeart(day: number, slot: 1 | 2 | 3, type: HeartType): boolean {
+  if (!Number.isInteger(day) || day < 1 || day > PROGRAM_DAYS) return false
+  const p = loadProfile()
+  const key = heartKey(day, slot, type)
+  if (p?.heartEvents?.includes(key)) return false
+  saveProfile({ heartEvents: [...new Set([...(p?.heartEvents ?? []), key])] })
+  notify()
+  return true
+}
+
+export function hasHeart(day: number, slot: 1 | 2 | 3, type: HeartType) {
+  return Boolean(loadProfile()?.heartEvents?.includes(heartKey(day, slot, type)))
+}
+
+// Total resolve hearts = every valid heart event (the HUD wallet count).
+export function heartsTotal() {
+  return (loadProfile()?.heartEvents ?? []).length
+}
+
+// Hearts earned on a single program day.
+export function heartsOnDay(day: number) {
+  return (loadProfile()?.heartEvents ?? []).filter(k => k.startsWith(`${day}:`)).length
+}
+
+// ----- V3 voluntary daily reflection (mood + comparison) -----
+export function reflectionOf(day: number): DayReflection {
+  return loadProfile()?.reflections?.[day] ?? {}
+}
+
+function patchReflection(day: number, patch: Partial<DayReflection>) {
+  const p = loadProfile()
+  const reflections = { ...(p?.reflections ?? {}) }
+  reflections[day] = { ...reflections[day], ...patch }
+  saveProfile({ reflections })
+  notify()
+}
+
+export const setMood = (day: number, mood: Mood | null) => patchReflection(day, { mood })
+export const setComparison = (day: number, comparison: Comparison | null) => patchReflection(day, { comparison })
+export const markReflectionOffered = (day: number) => patchReflection(day, { offered: true })
+
+// Subscribe to any store change (completion, hearts, reflection). Used by useHearts and screens.
+export function subscribe(cb: () => void) {
+  listeners.add(cb)
+  return () => listeners.delete(cb)
+}
+
+// Live total resolve hearts, re-rendering whenever the store changes.
+export function useHearts() {
+  return useSyncExternalStore(subscribe, heartsTotal, heartsTotal)
 }

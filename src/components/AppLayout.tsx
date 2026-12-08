@@ -5,6 +5,8 @@ import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
 import avatar from '../assets/profile/avatar.png'
 import { StreakSheet } from '../pages/Streak'
+import { SHOW_STREAK } from '../lib/flags'
+import { HeartWallet } from './game'
 
 // No bottom navigation: a slim header with back arrow (off the map), streak and account icon.
 export default function AppLayout() {
@@ -26,9 +28,13 @@ export default function AppLayout() {
               </button>
             )}
             <div className="flex items-center gap-2">
-              <Link to="/?streak=1" aria-label={L(`${streak} Tage in Folge`, `${streak} ngày liên tiếp`)} className={`flex items-center gap-1 px-2 py-1 text-lg font-black ${alive ? 'text-orange-500' : 'text-slate-400'}`}>
-                <Flame size={22} fill={alive ? 'currentColor' : 'none'} />{streak}
-              </Link>
+              {SHOW_STREAK ? (
+                <Link to="/?streak=1" aria-label={L(`${streak} Tage in Folge`, `${streak} ngày liên tiếp`)} className={`flex items-center gap-1 px-2 py-1 text-lg font-black ${alive ? 'text-orange-500' : 'text-slate-400'}`}>
+                  <Flame size={22} fill={alive ? 'currentColor' : 'none'} />{streak}
+                </Link>
+              ) : (
+                <span className="px-2 py-1"><HeartWallet /></span>
+              )}
               <Link to="/profile" aria-label={L('Profil', 'Hồ sơ')} className="rounded-full">
                 <img src={avatar} alt="" className="size-9 rounded-full object-cover ring-2 ring-mint" />
               </Link>
