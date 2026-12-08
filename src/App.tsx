@@ -4,6 +4,7 @@ import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } 
 import AppLayout from './components/AppLayout'
 import Splash from './components/Splash'
 import DailyStory from './pages/DailyStory'
+import Journal from './pages/Journal'
 import Onboarding from './pages/Onboarding'
 import Streak from './pages/Streak'
 import Login from './pages/auth/Login'
@@ -22,7 +23,6 @@ import Activate from './pages/Activate'
 import { apiEnabled } from './lib/api'
 import JoinOrganization from './pages/JoinOrganization'
 import { loadProfile } from './lib/profile'
-import { useCompleted } from './lib/progress'
 import { useReminderScheduler } from './lib/reminders'
 
 const AdminApp = lazy(() => import('./admin/AdminApp'))
@@ -36,14 +36,6 @@ function StreakRoute() {
 function CheckRoute() {
   const {phase}=useParams()
   return <BalanceCheck key={phase}/>
-}
-
-// Interim Journal: opens the most recent experienced day's page. The leather journal book
-// (swipeable page-per-day) replaces this in a later phase.
-function JournalRoute() {
-  const { completed, current } = useCompleted()
-  const latest = completed.length ? Math.max(...completed) : current
-  return <Navigate to={`/days/${latest}`} replace />
 }
 
 function RequireAuth({ onboarded }: { onboarded?: boolean }) {
@@ -96,9 +88,10 @@ export default function App() {
         <Route path="/celebrate/:day" element={<Celebration />} />
         <Route path="/lucky" element={<LuckyWheel />} />
         <Route path="/map" element={<Suspense fallback={null}><MapScreen /></Suspense>} />
+        <Route path="/journal" element={<Journal />} />
+        <Route path="/journal/:day" element={<Journal />} />
         <Route element={<AppLayout />}>
           <Route path="/" element={<DailyStory />} />
-          <Route path="/journal" element={<JournalRoute />} />
           <Route path="/days/:day" element={<DayReview />} />
           <Route path="/workouts" element={<Navigate to="/" replace />} />
           <Route path="/compare" element={<Compare />} />

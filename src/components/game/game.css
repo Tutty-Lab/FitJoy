@@ -71,8 +71,26 @@
 /* ---- Practice clock sweeping ring ---- */
 .g-clock-ring { transition: stroke-dashoffset 0.95s linear; }
 
+/* ---- Journal page flip ---- */
+@keyframes g-page-next { from { transform: translateX(14%) rotateY(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes g-page-prev { from { transform: translateX(-14%) rotateY(8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.g-page-next { animation: g-page-next 0.32s ease-out; }
+.g-page-prev { animation: g-page-prev 0.32s ease-out; }
+
+/* ---- Journal mood / choice chips ---- */
+.g-chip {
+  border: 0; background: #fffaf0; border-radius: 16px; padding: 8px 6px;
+  box-shadow: 0 3px 0 #e4d2a6; cursor: pointer; transition: transform 0.08s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.g-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #e4d2a6; }
+.g-chip[aria-pressed="true"] { background: #e2f6f1; box-shadow: 0 3px 0 #9fd9ca, 0 0 0 3px #32b49a inset; }
+.g-chip:focus-visible { outline: 3px solid #0b4a54; outline-offset: 2px; }
+
 @media (prefers-reduced-motion: reduce) {
   .g-btn { transition: none; }
   .g-heart-fly, .g-wallet-bump { animation: none; }
   .g-clock-ring { transition: none; }
+  .g-page-next, .g-page-prev { animation: none; }
+  .g-chip { transition: none; }
 }

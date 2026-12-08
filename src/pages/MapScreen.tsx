@@ -71,9 +71,10 @@ function MapScreenGL() {
 
   const pick = (day: number, status: string) => {
     if (status === 'locked') return
-    if (day % 10 === 0 && chapterDone(day)) setTreasure(Math.floor((day - 1) / 10))
-    else if (day === 90 && sessionsDone(day) >= 3) navigate(`/days/${day}`)
-    else setPicked(day)
+    if (day % 10 === 0 && chapterDone(day)) { setTreasure(Math.floor((day - 1) / 10)); return }
+    // An already-experienced stop opens its journal page (spec F); the current stop starts practice.
+    if (status === 'completed') { navigate(`/journal/${day}`); return }
+    setPicked(day)
   }
 
   return (
