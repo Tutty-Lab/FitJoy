@@ -70,7 +70,7 @@ function Map3D() {
   return (
     <div className="fixed inset-0 overflow-hidden select-none bg-[#76c3c9]">
       <Suspense fallback={null}>
-        <IslandScene stops={stops} trail={TRAIL} current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onPick={pick} onProject={onProject} />
+        <IslandScene stops={stops} trail={TRAIL} current={current} islandUrl={`${BASE}map/island.webp`} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onPick={pick} onProject={onProject} />
       </Suspense>
 
       {/* number labels over the pins (pointer-events none; taps go to the 3D pins via raycast) */}
