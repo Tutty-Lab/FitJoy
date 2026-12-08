@@ -15,13 +15,13 @@ export const PAL = {
 }
 
 // Orthographic framing.
-export const FIT = 11.6
+export const FIT = 10.8
 export const CAMERA_POS: [number, number, number] = [17, 18, 17]
-export const CAMERA_TARGET: [number, number, number] = [0, 2, 0]
+export const CAMERA_TARGET: [number, number, number] = [0, -0.3, 0]
 
 export type CottageDef = { wall: number; roof: number; w: number; h: number; d: number; px: number; py: number; rot: number }
 export const COTTAGES: CottageDef[] = [
-  { wall: PAL.wall, roof: 0x4f6f8c, w: 2.0, h: 1.5, d: 1.8, px: 62, py: 22, rot: -0.4 }, // the manor
+  { wall: PAL.wall, roof: 0xb65c4a, w: 2.0, h: 1.5, d: 1.8, px: 62, py: 22, rot: -0.4 }, // the manor
   { wall: 0xf0e3d0, roof: PAL.roof, w: 1.7, h: 1.25, d: 1.5, px: 18, py: 52, rot: 0.5 },
   { wall: 0xefe7d6, roof: 0xc9755f, w: 1.6, h: 1.2, d: 1.45, px: 47, py: 62, rot: -0.25 },
   { wall: 0xf4ead6, roof: 0xcf6a5f, w: 1.7, h: 1.25, d: 1.55, px: 63, py: 54, rot: 0.25 },

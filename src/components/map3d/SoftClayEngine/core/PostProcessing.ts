@@ -1,16 +1,15 @@
 import * as THREE from 'three'
 
-// Atmosphere, kept light for mobile GPUs: a soft pastel sky gradient as the background plus gentle
-// distance fog, instead of a full post-processing stack (no EffectComposer passes needed here).
-function skyTexture() {
-  const c = document.createElement('canvas'); c.width = 2; c.height = 256
-  const g = c.getContext('2d')!; const grad = g.createLinearGradient(0, 0, 0, 256)
-  grad.addColorStop(0, '#dff0ef'); grad.addColorStop(0.55, '#cfe8e6'); grad.addColorStop(1, '#eef3e4')
-  g.fillStyle = grad; g.fillRect(0, 0, 2, 256)
+// Studio-diorama atmosphere: a deep navy backdrop so the island reads as a handcrafted miniature on
+// a dark surface (a soft radial vignette keeps the centre a touch lighter). No fog.
+function backdropTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512
+  const g = c.getContext('2d')!; const rg = g.createRadialGradient(256, 230, 40, 256, 256, 420)
+  rg.addColorStop(0, '#3b5370'); rg.addColorStop(1, '#232f41')
+  g.fillStyle = rg; g.fillRect(0, 0, 512, 512)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
 
 export function applyAtmosphere(scene: THREE.Scene) {
-  scene.background = skyTexture()
-  scene.fog = new THREE.Fog(0xdcecea, 48, 92)
+  scene.background = backdropTexture()
 }

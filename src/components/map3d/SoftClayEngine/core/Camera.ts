@@ -15,7 +15,7 @@ export function fitFrustum(camera: THREE.OrthographicCamera, w: number, h: numbe
   const a = w / h
   const halfW = a >= 1 ? FIT * a : FIT
   const halfH = a >= 1 ? FIT : FIT / a
-  const yShift = halfH * (a >= 1 ? 0.05 : 0.36)
+  const yShift = halfH * (a >= 1 ? 0.04 : 0.3)
   camera.left = -halfW; camera.right = halfW; camera.top = halfH - yShift; camera.bottom = -halfH - yShift
   camera.updateProjectionMatrix()
 }

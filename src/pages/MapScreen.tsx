@@ -104,7 +104,7 @@ function Map3D() {
         <span className="rounded-full bg-white/90 px-3 py-1.5 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><HeartWallet /></span>
       </div>
 
-      <div className="pointer-events-none absolute left-1/2 top-[calc(env(safe-area-inset-top)+58px)] z-10 -translate-x-1/2 text-center text-[#063c43]" style={{ textShadow: '0 1px 0 rgba(255,255,255,.4)' }}>
+      <div className="pointer-events-none absolute left-1/2 top-[calc(env(safe-area-inset-top)+58px)] z-10 -translate-x-1/2 text-center text-white" style={{ textShadow: '0 2px 6px rgba(0,0,0,.45)' }}>
         <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] opacity-75">{L('Weltkarte', 'Bản đồ thế giới')}</div>
         <h1 className="text-[26px] font-black leading-tight">{L('Vestibu-Insel', 'Đảo Vestibu')}</h1>
         <p className="text-xs font-bold opacity-85">{L(`Tag ${current} / ${TOTAL_DAYS}`, `Ngày ${current} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>

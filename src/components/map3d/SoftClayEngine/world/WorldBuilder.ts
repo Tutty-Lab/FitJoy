@@ -5,13 +5,14 @@ import { createRenderer } from '../core/Renderer'
 import { createCamera, createControls, fitFrustum } from '../core/Camera'
 import { addLighting } from '../core/Lighting'
 import { applyAtmosphere } from '../core/PostProcessing'
-import { clay, contactShadowTexture } from '../materials/ClayMaterial'
-import { createWater } from '../materials/WaterMaterial'
-import { coastAt, createTerrain, heightAt, wx, wz } from '../generators/IslandGenerator'
+import { contactShadowTexture } from '../materials/ClayMaterial'
+import { coastAt, createIsland, heightAt, wx, wz } from '../generators/IslandGenerator'
 import { cottage } from '../generators/HouseGenerator'
 import { lighthouse } from '../generators/LighthouseGenerator'
+import { tower } from '../generators/TowerGenerator'
 import { buildForest } from '../generators/TreeGenerator'
 import { bush, rock } from '../generators/VegetationGenerator'
+import { buildScatter } from '../generators/DetailGenerator'
 import { createPaths } from '../generators/PathGenerator'
 
 export type BuildOpts = {
@@ -31,8 +32,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const renderer = createRenderer(host)
   const camera = createCamera()
   addLighting(scene)
-  const updateWater = createWater(scene, opts.reducedMotion)
-  createTerrain(scene)
+  createIsland(scene)
 
   // ---- decor: place generated objects on the terrain, each with a soft contact shadow ----
   const decor = new THREE.Group(); scene.add(decor)
@@ -49,14 +49,17 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
 
   // deliberate composition, driven by WorldConfig
   place(lighthouse(), LIGHTHOUSE.px, LIGHTHOUSE.py, LIGHTHOUSE.rot)
+  place(tower(), 58, 15, 0.2)
   for (const c of COTTAGES) place(cottage(c.wall, c.roof, c.w, c.h, c.d), c.px, c.py, c.rot)
   for (const [px, py, s] of BUSHES) place(bush(s), px, py, Math.random() * Math.PI)
   for (const [px, py, s] of ROCKS) place(rock(s), px, py)
-  // forest as two instanced draw calls (trunks + canopies)
-  const treeTf = GROVES.filter(([px, py]) => onLand(px, py)).map(([px, py, s]) => ({ x: wx(px), y: heightAt(wx(px), wz(py)), z: wz(py), s, rot: Math.random() * Math.PI * 2 }))
+  // forest as two instanced draw calls (trunks + canopies) — chunky cube trees, a touch larger
+  const treeTf = GROVES.filter(([px, py]) => onLand(px, py)).map(([px, py, s]) => ({ x: wx(px), y: heightAt(wx(px), wz(py)), z: wz(py), s: s * 1.25, rot: Math.random() * Math.PI * 2 }))
   decor.add(buildForest(treeTf))
-  for (const t of treeTf) shadowTf.push({ x: t.x, y: t.y + 0.03, z: t.z, r: 0.8 * t.s })
+  for (const t of treeTf) shadowTf.push({ x: t.x, y: t.y + 0.03, z: t.z, r: t.s })
   createPaths(scene)
+  // flowers + pebbles scattered on the grass (two instanced draw calls)
+  decor.add(buildScatter())
 
   // ---- Vestibu (existing character) stands on the terrain near the village ----
   let vestibu: THREE.Sprite | null = null
@@ -89,7 +92,6 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if (!running) return
     raf = requestAnimationFrame(tick); controls.update()
     const t = performance.now() / 1000
-    updateWater(t)
     if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 2.2 + Math.sin(t * 1.5) * 0.1
     renderer.render(scene, camera)
   }

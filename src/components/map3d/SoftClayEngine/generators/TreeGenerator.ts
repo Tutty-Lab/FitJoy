@@ -1,19 +1,22 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { inflatedBall } from '../geometry/OrganicGeometry'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { clay } from '../materials/ClayMaterial'
 import { PAL } from '../world/WorldConfig'
 
 const GREENS = [0x5fa468, 0x6fb173, 0x82bd84]
 
-// A unit tree (scale 1): trunk + a merged cluster of three inflated foliage balls. Built once and
-// reused as instanced geometry so the whole forest costs just two draw calls.
-const unitTrunk = (() => { const g = new THREE.CylinderGeometry(0.13, 0.17, 0.75, 14); g.translate(0, 0.36, 0); return g })()
+// A unit tree (scale 1): a short trunk under a chunky rounded-cube canopy (a big cube plus a smaller
+// offset one), the stylized "box tree" look. Built once and reused as instanced geometry.
+const unitTrunk = (() => { const g = new THREE.CylinderGeometry(0.18, 0.24, 0.7, 12); g.translate(0, 0.34, 0); return g })()
 const unitFoliage = (() => {
-  const balls: [number, number, number, number][] = [[0.66, 1.18, 0, 0], [0.46, 1.62, 0.22, 0.12], [0.42, 1.5, -0.26, -0.1]]
-  const parts = balls.map(([r, y, dx, dz]) => {
-    const g = inflatedBall(r, 2)
-    g.applyMatrix4(new THREE.Matrix4().makeTranslation(dx, y, dz).multiply(new THREE.Matrix4().makeScale(1, 1.08, 1)))
+  const cubes: [number, number, number, number, number][] = [
+    // [size, y, dx, dz, round]
+    [1.5, 1.6, 0, 0, 0.42], [0.95, 2.45, 0.3, 0.18, 0.3], [0.8, 1.5, -0.55, -0.2, 0.26],
+  ]
+  const parts = cubes.map(([sz, y, dx, dz, round]) => {
+    const g = new RoundedBoxGeometry(sz, sz * 1.02, sz, 4, round) as unknown as THREE.BufferGeometry
+    g.applyMatrix4(new THREE.Matrix4().makeTranslation(dx, y, dz))
     return g
   })
   return mergeGeometries(parts, false)!
