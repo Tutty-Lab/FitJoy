@@ -13,9 +13,9 @@ export function createCamera() {
 // centred with calm negative space, rather than sinking to the bottom on tall portrait screens.
 export function fitFrustum(camera: THREE.OrthographicCamera, w: number, h: number) {
   const a = w / h
-  const halfW = a >= 1 ? FIT * a : FIT
-  const halfH = a >= 1 ? FIT : FIT / a
-  const yShift = halfH * (a >= 1 ? 0.04 : 0.3)
+  const halfW = Math.max(FIT, 16 * a)
+  const halfH = halfW / a
+  const yShift = halfH * (a >= 1 ? 0.04 : 0.03)
   camera.left = -halfW; camera.right = halfW; camera.top = halfH - yShift; camera.bottom = -halfH - yShift
   camera.updateProjectionMatrix()
 }
@@ -26,7 +26,8 @@ export function createControls(camera: THREE.OrthographicCamera, dom: HTMLElemen
   controls.enableDamping = true; controls.dampingFactor = 0.08
   controls.enableRotate = false
   controls.enableZoom = true; controls.minZoom = 0.7; controls.maxZoom = 2.2
-  controls.enablePan = true; controls.screenSpacePanning = true; controls.panSpeed = 0.8
+  controls.enablePan = true; controls.touches.ONE = THREE.TOUCH.PAN; controls.screenSpacePanning = false; controls.panSpeed = 0.8
+  controls.mouseButtons.LEFT = THREE.MOUSE.PAN // drag with the mouse to roam the map (was locked)
   controls.target.set(...CAMERA_TARGET)
   const PAN = S / 2
   controls.addEventListener('change', () => {
