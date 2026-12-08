@@ -8,26 +8,43 @@ type Props = {
   stops: Stop[]
   trail: [number, number][]
   current: number
-  islandUrl: string
   vestibuUrl: string
   reducedMotion: boolean
   onPick: (day: number) => void
   onProject: (screen: { x: number; y: number; scale: number; visible: boolean }[]) => void
 }
 
-// 2.5D diorama: the approved top-down island artwork sits on a solid tile with thickness, gently
-// tilted, with the day pins floating above the painted roads and casting soft shadows. This keeps
-// the original art (no invented geometry) while giving real depth — a tabletop-map feel.
-const S = 22          // tile side (world units), matches the square island image
-const T = 2.2         // tile thickness
-const TOP = T / 2
-const COLORS = { done: 0x4bb073, locked: 0xeadcb4, current: 0x1a7d86, milestone: 0xe9b839 }
+// Real 3D island — all geometry built in code (no image planes), art-directed to look soft and
+// warm: gradient sky, hemisphere + warm sun, filmic tone mapping, rounded low-poly houses/trees,
+// a lighthouse, rippling sea, a path and floating day pins. Geography follows the approved art.
+const S = 22
+const COLORS = { done: 0x47b06e, locked: 0xe3d3a6, current: 0x16808c, milestone: 0xf0b924 }
 
-// % of the island square -> world x/z on the tile top (z flipped so image row 0 is at the back).
+function coastAt(theta: number) {
+  return 0.82 + 0.05 * Math.sin(3 * theta + 1) + 0.03 * Math.cos(5 * theta - 0.6)
+}
+function heightAt(x: number, z: number) {
+  const u = x / (S / 2), v = z / (S / 2)
+  const r = Math.hypot(u, v)
+  const coast = coastAt(Math.atan2(v, u))
+  if (r >= coast) return -1.0
+  const inland = Math.min(1, (coast - r) / coast)
+  const plateau = THREE.MathUtils.smoothstep(coast - r, 0, 0.18) * 1.1
+  const hills = (0.5 * Math.sin(2.0 * u + 0.4) * Math.cos(1.8 * v) + 0.28 * Math.sin(3.4 * u) * Math.sin(2.9 * v - 0.5)) * inland
+  return plateau + Math.max(0, hills)
+}
 const wx = (px: number) => (px - 50) / 100 * S
 const wz = (py: number) => (py - 50) / 100 * S
 
-export default function IslandScene({ stops, trail, current, islandUrl, vestibuUrl, reducedMotion, onPick, onProject }: Props) {
+function skyTexture() {
+  const c = document.createElement('canvas'); c.width = 2; c.height = 256
+  const g = c.getContext('2d')!; const grad = g.createLinearGradient(0, 0, 0, 256)
+  grad.addColorStop(0, '#bfe9f0'); grad.addColorStop(0.5, '#9bd7e0'); grad.addColorStop(1, '#eaf6e9')
+  g.fillStyle = grad; g.fillRect(0, 0, 2, 256)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+}
+
+export default function IslandScene({ stops, trail, current, vestibuUrl, reducedMotion, onPick, onProject }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const pickRef = useRef(onPick); pickRef.current = onPick
   const projRef = useRef(onProject); projRef.current = onProject
@@ -35,176 +52,192 @@ export default function IslandScene({ stops, trail, current, islandUrl, vestibuU
   useEffect(() => {
     const host = mountRef.current!
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0x76c3c9)
-    scene.fog = new THREE.Fog(0x76c3c9, 46, 85)
+    scene.background = skyTexture()
+    scene.fog = new THREE.Fog(0xc9ecef, 42, 78)
 
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200)
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.12
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     host.appendChild(renderer.domElement)
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.9))
-    const sun = new THREE.DirectionalLight(0xfff3d6, 0.95)
-    sun.position.set(-10, 20, 8)
-    sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
+    // ---- lights ----
+    scene.add(new THREE.HemisphereLight(0xdff1ff, 0x7a8f5c, 0.9))
+    scene.add(new THREE.AmbientLight(0xffffff, 0.25))
+    const sun = new THREE.DirectionalLight(0xfff1d0, 1.35)
+    sun.position.set(-13, 20, 9); sun.castShadow = true
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004
     const sc = sun.shadow.camera as THREE.OrthographicCamera
     sc.left = -16; sc.right = 16; sc.top = 16; sc.bottom = -16; sc.near = 1; sc.far = 60
-    sun.shadow.bias = -0.0005
     scene.add(sun)
 
-    // ---- sea ----
-    const sea = new THREE.Mesh(
-      new THREE.CircleGeometry(90, 48),
-      new THREE.MeshStandardMaterial({ color: 0x4fa9b3, roughness: 0.9 }),
-    )
-    sea.rotation.x = -Math.PI / 2
-    sea.position.y = -0.2
-    sea.receiveShadow = true
-    scene.add(sea)
+    const mat = (c: number, rough = 0.9) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, flatShading: true })
+    const smooth = (c: number, rough = 0.6) => new THREE.MeshStandardMaterial({ color: c, roughness: rough })
 
-    // ---- island tile (approved art on top, solid sides) ----
-    const loader = new THREE.TextureLoader()
-    const tex = loader.load(islandUrl)
-    tex.colorSpace = THREE.SRGBColorSpace
-    tex.anisotropy = 4
-    const side = new THREE.MeshStandardMaterial({ color: 0x9a8c6b, roughness: 1 })
-    const bottom = new THREE.MeshStandardMaterial({ color: 0x6f6247, roughness: 1 })
-    const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })
-    // BoxGeometry material order: +x,-x,+y(top),-y(bottom),+z,-z
-    const tile = new THREE.Mesh(new THREE.BoxGeometry(S, T, S, 1, 1, 1), [side, side, top, bottom, side, side])
-    tile.receiveShadow = true
-    tile.castShadow = true
-    scene.add(tile)
+    // ---- sea (gentle ripple) ----
+    const seaGeo = new THREE.PlaneGeometry(130, 130, 40, 40); seaGeo.rotateX(-Math.PI / 2)
+    const sea = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({ color: 0x45a6b2, roughness: 0.55, metalness: 0.1, flatShading: true }))
+    sea.position.y = -0.4; sea.receiveShadow = true; scene.add(sea)
+    const seaPos = seaGeo.attributes.position as THREE.BufferAttribute
+    const seaBase = Float32Array.from({ length: seaPos.count }, (_, i) => seaPos.getY(i))
 
-    // ---- day pins floating over the painted roads ----
+    // ---- terrain ----
+    const G = 80
+    const geo = new THREE.PlaneGeometry(S, S, G, G); geo.rotateX(-Math.PI / 2)
+    const pos = geo.attributes.position as THREE.BufferAttribute
+    const col: number[] = []
+    const cSand = new THREE.Color(0xeadba6), cLow = new THREE.Color(0x6fb85c), cMid = new THREE.Color(0x86c968), cHi = new THREE.Color(0xa6d884)
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i), y = heightAt(x, z); pos.setY(i, y)
+      const r = Math.hypot(x / (S / 2), z / (S / 2)); const coast = coastAt(Math.atan2(z, x))
+      const c = new THREE.Color()
+      if (y < 0.12) c.copy(cSand)
+      else if (r > coast - 0.09) c.lerpColors(cSand, cLow, THREE.MathUtils.smoothstep(y, 0.12, 0.7))
+      else c.lerpColors(cLow, y > 1.3 ? cHi : cMid, THREE.MathUtils.clamp((y - 0.6) / 1.0, 0, 1))
+      col.push(c.r, c.g, c.b)
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals()
+    const land = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }))
+    land.receiveShadow = true; land.castShadow = true; scene.add(land)
+
+    // ---- decor ----
+    const decor = new THREE.Group(); scene.add(decor)
+    const place = (obj: THREE.Object3D, px: number, py: number, rotY = 0) => {
+      obj.position.set(wx(px), heightAt(wx(px), wz(py)), wz(py)); obj.rotation.y = rotY
+      obj.traverse(o => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true } }); decor.add(obj)
+    }
+    function house(bodyC: number, roofC: number, w = 1.9, h = 1.4, d = 1.7) {
+      const g = new THREE.Group()
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(bodyC)); body.position.y = h / 2; g.add(body)
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.82, h * 0.85, 4), mat(roofC)); roof.position.y = h + h * 0.42; roof.rotation.y = Math.PI / 4; g.add(roof)
+      const door = new THREE.Mesh(new THREE.BoxGeometry(w * 0.26, h * 0.5, 0.06), mat(0x7a5536)); door.position.set(0, h * 0.25, d / 2 + 0.03); g.add(door)
+      for (const sx of [-1, 1]) { const win = new THREE.Mesh(new THREE.BoxGeometry(w * 0.2, h * 0.24, 0.05), smooth(0xbfe6f2, 0.3)); win.position.set(sx * w * 0.27, h * 0.58, d / 2 + 0.03); g.add(win) }
+      const chim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.5, 0.22), mat(0xb08b6a)); chim.position.set(w * 0.25, h + 0.5, 0); g.add(chim)
+      return g
+    }
+    function tree(s = 1) {
+      const g = new THREE.Group()
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.1 * s, 0.15 * s, 0.7 * s, 6), mat(0x8a5a33)); trunk.position.y = 0.35 * s; g.add(trunk)
+      const greens = [0x4e9d52, 0x5cab5a, 0x68b566]
+      const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62 * s, 0), mat(greens[Math.floor(Math.random() * 3)])); blob.position.y = 1.15 * s; blob.scale.y = 1.25; g.add(blob)
+      const blob2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42 * s, 0), mat(greens[Math.floor(Math.random() * 3)])); blob2.position.set(0.15 * s, 1.6 * s, 0.1 * s); g.add(blob2)
+      g.rotation.y = Math.random() * Math.PI; return g
+    }
+    function lighthouse() {
+      const g = new THREE.Group()
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.74, 3.4, 16), smooth(0xf6f3ec, 0.8)); tower.position.y = 1.7; g.add(tower)
+      for (let i = 0; i < 2; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.67, 0.4, 16), smooth(0xdb554e, 0.7)); b.position.y = 1.05 + i * 1.15; g.add(b) }
+      const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.52, 0.5, 14), mat(0x3a4a66)); deck.position.y = 3.6; g.add(deck)
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfff1a8, emissive: 0xffcf5a, emissiveIntensity: 0.9 })); lamp.position.y = 3.95; g.add(lamp)
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.55, 14), smooth(0xc34b45, 0.7)); cap.position.y = 4.35; g.add(cap)
+      return g
+    }
+    function mansion() {
+      const g = house(0xf4efe4, 0x47587a, 2.7, 1.8, 2.2)
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.72, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), smooth(0x3f4f6b, 0.5)); dome.position.set(0.6, 2.7, 0); g.add(dome)
+      return g
+    }
+
+    place(lighthouse(), 27, 22)
+    place(mansion(), 62, 18, -0.3)
+    place(house(0xf0dcd0, 0xcf6a5f, 2.1, 1.3, 1.7), 16, 50, 0.4)
+    place(house(0xeef1f5, 0x41527a, 1.9, 1.2, 1.6), 47, 63, -0.2)
+    place(house(0xfbece6, 0xce665b, 2.0, 1.3, 1.7), 66, 55, 0.2)
+    place(house(0xeadfca, 0x7b9a52, 1.4, 1.0, 1.3), 40, 36, 0.1)
+    place(house(0xd9c6a8, 0x8a6b45, 1.1, 0.85, 1.1), 36, 75, -0.4)
+    const forest: [number, number, number][] = [
+      [9, 40, 1.1], [13, 33, 0.9], [8, 55, 1.0], [15, 62, 0.85], [20, 46, 0.8], [11, 48, 0.7],
+      [86, 34, 1.1], [90, 45, 0.9], [82, 28, 0.85], [88, 56, 1.0], [80, 50, 0.8], [84, 40, 0.75],
+      [34, 14, 0.85], [44, 13, 0.8], [52, 16, 0.75], [70, 30, 0.8], [58, 41, 0.7], [20, 28, 0.8],
+      [24, 70, 0.8], [66, 72, 0.85], [74, 66, 0.8], [30, 56, 0.7], [55, 50, 0.65], [50, 28, 0.7],
+    ]
+    for (const [px, py, s] of forest) { const r = Math.hypot(wx(px) / (S / 2), wz(py) / (S / 2)); if (r < coastAt(Math.atan2(wz(py), wx(px))) - 0.05) place(tree(s), px, py) }
+
+    // ---- path + pins ----
+    const curvePts = trail.map(([px, py]) => new THREE.Vector3(wx(px), heightAt(wx(px), wz(py)) + 0.07, wz(py)))
+    const curve = new THREE.CatmullRomCurve3(curvePts, false, 'catmullrom', 0.5)
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, 0.32, 8, false), mat(0xe9dcb2, 1)); tube.receiveShadow = true; scene.add(tube)
+    const stopPts = curve.getSpacedPoints(stops.length - 1)
     const pinGroup = new THREE.Group(); scene.add(pinGroup)
     const pinMeshes: THREE.Mesh[] = []
-    const stopWorld = stops.map(s => {
-      const [px, py] = trail.length ? trailPoint(trail, (s.day - 1) / (stops.length - 1)) : [50, 50]
-      return new THREE.Vector3(wx(px), TOP, wz(py))
-    })
+    let curPin: THREE.Mesh | null = null
     stops.forEach((s, i) => {
-      const p = stopWorld[i]
-      const isCur = s.status === 'current', isMile = s.day % 10 === 0
+      const p = stopPts[i]; const isCur = s.status === 'current', isMile = s.day % 10 === 0
       const c = s.status === 'completed' ? COLORS.done : isCur ? COLORS.current : isMile ? COLORS.milestone : COLORS.locked
-      const rad = isCur ? 0.55 : isMile ? 0.42 : 0.3
-      const float = isCur ? 1.0 : 0.65
-      const m = new THREE.Mesh(
-        new THREE.SphereGeometry(rad, 16, 12),
-        new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, emissive: isCur ? COLORS.current : 0x000000, emissiveIntensity: isCur ? 0.4 : 0 }),
-      )
-      m.position.set(p.x, p.y + float + rad, p.z)
-      m.castShadow = true
-      m.userData.day = s.day
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, float, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }))
-      post.position.set(p.x, p.y + float / 2, p.z)
-      post.castShadow = true
-      pinGroup.add(post); pinGroup.add(m)
-      pinMeshes.push(m)
+      const rad = isCur ? 0.5 : isMile ? 0.4 : 0.3, float = isCur ? 0.95 : 0.6
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.75, rad * 0.9, 0.12, 14), smooth(0xffffff, 0.5)); ring.position.set(p.x, p.y + 0.06, p.z); pinGroup.add(ring)
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, float, 6), smooth(0xffffff, 0.6)); post.position.set(p.x, p.y + float / 2, p.z); post.castShadow = true; pinGroup.add(post)
+      const m = new THREE.Mesh(new THREE.SphereGeometry(rad, 18, 14), new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, emissive: isCur ? COLORS.current : 0x000000, emissiveIntensity: isCur ? 0.4 : 0 }))
+      m.position.set(p.x, p.y + float + rad, p.z); m.castShadow = true; m.userData.day = s.day; pinGroup.add(m); pinMeshes.push(m)
+      if (isCur) curPin = m
     })
 
-    // ---- Vestibu billboard at the current stop ----
+    // ---- Vestibu billboard ----
     let vestibu: THREE.Sprite | null = null
     const curIdx = Math.max(0, Math.min(stops.length - 1, current - 1))
-    loader.load(vestibuUrl, t => {
+    new THREE.TextureLoader().load(vestibuUrl, t => {
       t.colorSpace = THREE.SRGBColorSpace
       vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }))
-      vestibu.scale.set(2.6, 2.6, 1)
-      const p = stopWorld[curIdx]
-      vestibu.position.set(p.x, p.y + 3.0, p.z)
-      scene.add(vestibu)
+      vestibu.scale.set(2.6, 2.6, 1); const p = stopPts[curIdx]; vestibu.position.set(p.x, p.y + 2.7, p.z); scene.add(vestibu)
     })
 
-    // ---- controls: gentle tilt, limited orbit ----
+    // ---- controls ----
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(0, TOP, 0)
-    controls.enableDamping = true
-    controls.dampingFactor = 0.08
-    controls.minDistance = 16
-    controls.maxDistance = 46
-    controls.minPolarAngle = 0.5
-    controls.maxPolarAngle = 1.12   // never flatten to "standing paper"
-    controls.enablePan = false
-    controls.autoRotate = !reducedMotion
-    controls.autoRotateSpeed = 0.45
+    controls.enableDamping = true; controls.dampingFactor = 0.08
+    controls.minDistance = 13; controls.maxDistance = 42
+    controls.minPolarAngle = 0.5; controls.maxPolarAngle = 1.2; controls.enablePan = false
+    controls.autoRotate = !reducedMotion; controls.autoRotateSpeed = 0.5
     controls.addEventListener('start', () => { controls.autoRotate = false })
-    camera.position.set(0, 20, 22)
+    { const p = stopPts[curIdx]; controls.target.set(p.x, p.y + 0.6, p.z); camera.position.set(p.x + 7, 13, p.z + 16) }
 
     // ---- interaction ----
-    const ray = new THREE.Raycaster()
-    const ndc = new THREE.Vector2()
-    let downXY: { x: number; y: number } | null = null
+    const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let downXY: { x: number; y: number } | null = null
     const onDown = (e: PointerEvent) => { downXY = { x: e.clientX, y: e.clientY } }
     const onUp = (e: PointerEvent) => {
-      if (!downXY) return
-      const moved = Math.hypot(e.clientX - downXY.x, e.clientY - downXY.y); downXY = null
-      if (moved > 6) return
+      if (!downXY) return; const moved = Math.hypot(e.clientX - downXY.x, e.clientY - downXY.y); downXY = null; if (moved > 6) return
       const rect = renderer.domElement.getBoundingClientRect()
-      ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
-      ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
-      ray.setFromCamera(ndc, camera)
-      const hit = ray.intersectObjects(pinMeshes, false)[0]
+      ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1; ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
+      ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(pinMeshes, false)[0]
       if (hit) pickRef.current((hit.object as THREE.Mesh).userData.day as number)
     }
-    renderer.domElement.addEventListener('pointerdown', onDown)
-    renderer.domElement.addEventListener('pointerup', onUp)
+    renderer.domElement.addEventListener('pointerdown', onDown); renderer.domElement.addEventListener('pointerup', onUp)
 
-    const resize = () => {
-      const w = host.clientWidth, h = host.clientHeight
-      renderer.setSize(w, h, false)
-      camera.aspect = w / h; camera.updateProjectionMatrix()
-    }
-    resize()
-    const ro = new ResizeObserver(resize); ro.observe(host)
+    const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix() }
+    resize(); const ro = new ResizeObserver(resize); ro.observe(host)
 
-    const v = new THREE.Vector3()
-    let raf = 0, running = true
+    const v = new THREE.Vector3(); let raf = 0, running = true
     const tick = () => {
       if (!running) return
-      raf = requestAnimationFrame(tick)
-      controls.update()
-      if (vestibu) { const p = stopWorld[curIdx]; vestibu.position.y = p.y + 3.0 + (reducedMotion ? 0 : Math.sin(performance.now() / 600) * 0.12) }
+      raf = requestAnimationFrame(tick); controls.update()
+      const t = performance.now() / 1000
+      if (!reducedMotion) {
+        for (let i = 0; i < seaPos.count; i++) { const x = seaPos.getX(i), z = seaPos.getZ(i); seaPos.setY(i, seaBase[i] + Math.sin(x * 0.3 + t) * 0.12 + Math.cos(z * 0.35 + t * 0.8) * 0.12) }
+        seaPos.needsUpdate = true
+        if (curPin) curPin.position.y = stopPts[curIdx].y + 0.95 + 0.5 + Math.sin(t * 2) * 0.08
+        if (vestibu) vestibu.position.y = stopPts[curIdx].y + 2.7 + Math.sin(t * 1.6) * 0.12
+      }
       const w = host.clientWidth, h = host.clientHeight
-      const screen = stopWorld.map((p, i) => {
-        v.set(p.x, p.y + (stops[i].status === 'current' ? 1.9 : 1.1), p.z).project(camera)
-        return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, scale: THREE.MathUtils.clamp(1.5 - v.z * 0.5, 0.5, 1.3), visible: v.z < 1 }
-      })
-      projRef.current(screen)
-      renderer.render(scene, camera)
+      const screen = stopPts.map((p, i) => { v.set(p.x, p.y + (stops[i].status === 'current' ? 1.6 : 1.0), p.z).project(camera); return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, scale: THREE.MathUtils.clamp(1.4 - v.z * 0.4, 0.5, 1.3), visible: v.z < 1 } })
+      projRef.current(screen); renderer.render(scene, camera)
     }
     tick()
     const onVis = () => { if (document.hidden) { running = false; cancelAnimationFrame(raf) } else if (!running) { running = true; tick() } }
     document.addEventListener('visibilitychange', onVis)
 
     return () => {
-      running = false; cancelAnimationFrame(raf)
-      document.removeEventListener('visibilitychange', onVis)
-      renderer.domElement.removeEventListener('pointerdown', onDown)
-      renderer.domElement.removeEventListener('pointerup', onUp)
+      running = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis)
+      renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp)
       ro.disconnect(); controls.dispose()
       scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mm = m.material as THREE.Material | THREE.Material[] | undefined; if (Array.isArray(mm)) mm.forEach(x => x.dispose()); else mm?.dispose() })
-      tex.dispose(); renderer.dispose(); host.removeChild(renderer.domElement)
+      renderer.dispose(); host.removeChild(renderer.domElement)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return <div ref={mountRef} className="absolute inset-0 touch-none" />
-}
-
-// Catmull-Rom sample of the trail at parameter t in [0,1], returning [px,py] in island %.
-function trailPoint(pts: [number, number][], t: number): [number, number] {
-  const span = pts.length - 1
-  const f = t * span
-  const i = Math.min(span - 1, Math.floor(f))
-  const lt = f - i
-  const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(span, i + 2)]
-  const cr = (a: number, b: number, c: number, d: number) => {
-    const t2 = lt * lt, t3 = t2 * lt
-    return 0.5 * ((2 * b) + (-a + c) * lt + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3)
-  }
-  return [cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])]
 }
