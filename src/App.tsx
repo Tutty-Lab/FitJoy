@@ -3,7 +3,6 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import Splash from './components/Splash'
-import Home from './pages/Home'
 import DailyStory from './pages/DailyStory'
 import Onboarding from './pages/Onboarding'
 import Streak from './pages/Streak'
@@ -27,6 +26,7 @@ import { useCompleted } from './lib/progress'
 import { useReminderScheduler } from './lib/reminders'
 
 const AdminApp = lazy(() => import('./admin/AdminApp'))
+const MapScreen = lazy(() => import('./pages/MapScreen'))
 
 function StreakRoute() {
   const up = new URLSearchParams(useLocation().search).get('up') === '1'
@@ -95,9 +95,9 @@ export default function App() {
         </Route>
         <Route path="/celebrate/:day" element={<Celebration />} />
         <Route path="/lucky" element={<LuckyWheel />} />
+        <Route path="/map" element={<Suspense fallback={null}><MapScreen /></Suspense>} />
         <Route element={<AppLayout />}>
           <Route path="/" element={<DailyStory />} />
-          <Route path="/map" element={<Home />} />
           <Route path="/journal" element={<JournalRoute />} />
           <Route path="/days/:day" element={<DayReview />} />
           <Route path="/workouts" element={<Navigate to="/" replace />} />
