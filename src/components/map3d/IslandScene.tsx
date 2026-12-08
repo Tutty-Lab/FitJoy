@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 export type Stop = { day: number; status: 'completed' | 'current' | 'locked' }
 
@@ -111,52 +112,64 @@ export default function IslandScene({ stops, trail, current, vestibuUrl, reduced
       obj.position.set(wx(px), heightAt(wx(px), wz(py)), wz(py)); obj.rotation.y = rotY
       obj.traverse(o => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true } }); decor.add(obj)
     }
-    function house(bodyC: number, roofC: number, w = 1.9, h = 1.4, d = 1.7) {
-      const g = new THREE.Group()
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(bodyC)); body.position.y = h / 2; g.add(body)
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.82, h * 0.85, 4), mat(roofC)); roof.position.y = h + h * 0.42; roof.rotation.y = Math.PI / 4; g.add(roof)
-      const door = new THREE.Mesh(new THREE.BoxGeometry(w * 0.26, h * 0.5, 0.06), mat(0x7a5536)); door.position.set(0, h * 0.25, d / 2 + 0.03); g.add(door)
-      for (const sx of [-1, 1]) { const win = new THREE.Mesh(new THREE.BoxGeometry(w * 0.2, h * 0.24, 0.05), smooth(0xbfe6f2, 0.3)); win.position.set(sx * w * 0.27, h * 0.58, d / 2 + 0.03); g.add(win) }
-      const chim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.5, 0.22), mat(0xb08b6a)); chim.position.set(w * 0.25, h + 0.5, 0); g.add(chim)
-      return g
-    }
-    function tree(s = 1) {
-      const g = new THREE.Group()
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.1 * s, 0.15 * s, 0.7 * s, 6), mat(0x8a5a33)); trunk.position.y = 0.35 * s; g.add(trunk)
-      const greens = [0x4e9d52, 0x5cab5a, 0x68b566]
-      const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62 * s, 0), mat(greens[Math.floor(Math.random() * 3)])); blob.position.y = 1.15 * s; blob.scale.y = 1.25; g.add(blob)
-      const blob2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42 * s, 0), mat(greens[Math.floor(Math.random() * 3)])); blob2.position.set(0.15 * s, 1.6 * s, 0.1 * s); g.add(blob2)
-      g.rotation.y = Math.random() * Math.PI; return g
-    }
-    function lighthouse() {
-      const g = new THREE.Group()
-      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.74, 3.4, 16), smooth(0xf6f3ec, 0.8)); tower.position.y = 1.7; g.add(tower)
-      for (let i = 0; i < 2; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.67, 0.4, 16), smooth(0xdb554e, 0.7)); b.position.y = 1.05 + i * 1.15; g.add(b) }
-      const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.52, 0.5, 14), mat(0x3a4a66)); deck.position.y = 3.6; g.add(deck)
-      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfff1a8, emissive: 0xffcf5a, emissiveIntensity: 0.9 })); lamp.position.y = 3.95; g.add(lamp)
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.55, 14), smooth(0xc34b45, 0.7)); cap.position.y = 4.35; g.add(cap)
-      return g
-    }
-    function mansion() {
-      const g = house(0xf4efe4, 0x47587a, 2.7, 1.8, 2.2)
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.72, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), smooth(0x3f4f6b, 0.5)); dome.position.set(0.6, 2.7, 0); g.add(dome)
-      return g
-    }
+    // Low-poly models are free CC0 assets (poly.pizza — "Homely House Set" by Isa Lousberg and a
+    // CC0 lighthouse), shipped in public/map/models. They carry a baked texture atlas; we re-shade
+    // them with MeshToonMaterial + a 3-step ramp for a soft cel look that matches the cartoon UI.
+    const MODELS = `${import.meta.env.BASE_URL}map/models/`
+    const ramp = document.createElement('canvas'); ramp.width = 4; ramp.height = 1
+    { const g = ramp.getContext('2d')!; const steps = [104, 158, 208, 255]; for (let i = 0; i < 4; i++) { g.fillStyle = `rgb(${steps[i]},${steps[i]},${steps[i]})`; g.fillRect(i, 0, 1, 1) } }
+    const gradientMap = new THREE.CanvasTexture(ramp); gradientMap.minFilter = THREE.NearestFilter; gradientMap.magFilter = THREE.NearestFilter; gradientMap.generateMipmaps = false
 
-    place(lighthouse(), 27, 22)
-    place(mansion(), 62, 18, -0.3)
-    place(house(0xf0dcd0, 0xcf6a5f, 2.1, 1.3, 1.7), 16, 50, 0.4)
-    place(house(0xeef1f5, 0x41527a, 1.9, 1.2, 1.6), 47, 63, -0.2)
-    place(house(0xfbece6, 0xce665b, 2.0, 1.3, 1.7), 66, 55, 0.2)
-    place(house(0xeadfca, 0x7b9a52, 1.4, 1.0, 1.3), 40, 36, 0.1)
-    place(house(0xd9c6a8, 0x8a6b45, 1.1, 0.85, 1.1), 36, 75, -0.4)
-    const forest: [number, number, number][] = [
-      [9, 40, 1.1], [13, 33, 0.9], [8, 55, 1.0], [15, 62, 0.85], [20, 46, 0.8], [11, 48, 0.7],
-      [86, 34, 1.1], [90, 45, 0.9], [82, 28, 0.85], [88, 56, 1.0], [80, 50, 0.8], [84, 40, 0.75],
-      [34, 14, 0.85], [44, 13, 0.8], [52, 16, 0.75], [70, 30, 0.8], [58, 41, 0.7], [20, 28, 0.8],
-      [24, 70, 0.8], [66, 72, 0.85], [74, 66, 0.8], [30, 56, 0.7], [55, 50, 0.65], [50, 28, 0.7],
-    ]
-    for (const [px, py, s] of forest) { const r = Math.hypot(wx(px) / (S / 2), wz(py) / (S / 2)); if (r < coastAt(Math.atan2(wz(py), wx(px))) - 0.05) place(tree(s), px, py) }
+    const toToon = (root: THREE.Object3D) => {
+      root.traverse(o => {
+        const m = o as THREE.Mesh; if (!m.isMesh) return
+        const conv = (s: THREE.MeshStandardMaterial) => new THREE.MeshToonMaterial({ color: s.color ? s.color.clone() : new THREE.Color(0xffffff), map: s.map ?? null, gradientMap })
+        m.material = Array.isArray(m.material) ? (m.material as THREE.MeshStandardMaterial[]).map(conv) : conv(m.material as THREE.MeshStandardMaterial)
+      })
+    }
+    // Load a model, re-shade it, and wrap it so its base sits at y=0 and its footprint is centred,
+    // scaled to a target height — then it can be cloned and dropped anywhere on the terrain.
+    const loader = new GLTFLoader()
+    const load = (file: string, targetH: number) => new Promise<THREE.Group>((res, rej) => {
+      loader.load(`${MODELS}${file}`, g => {
+        const model = g.scene; toToon(model)
+        const box = new THREE.Box3().setFromObject(model); const size = new THREE.Vector3(); box.getSize(size); const c = new THREE.Vector3(); box.getCenter(c)
+        model.position.set(-c.x, -box.min.y, -c.z)
+        const wrap = new THREE.Group(); wrap.add(model); wrap.scale.setScalar(targetH / (size.y || 1))
+        res(wrap)
+      }, undefined, rej)
+    })
+
+    let disposed = false
+    Promise.all([
+      load('lighthouse.glb', 4.3), load('house.glb', 1.5), load('tree.glb', 1.7),
+      load('tree-large.glb', 2.3), load('foliage-a.glb', 0.7), load('foliage-b.glb', 0.8),
+    ]).then(([lighthouse, house, tree, treeL, folA, folB]) => {
+      if (disposed) return
+      const inst = (tpl: THREE.Group, s = 1) => { const o = tpl.clone(true); o.scale.multiplyScalar(s); return o }
+      place(inst(lighthouse), 27, 22, 0.3)
+      const mansion = inst(house, 1.7); place(mansion, 62, 18, -0.4)
+      place(inst(house, 1.15), 16, 50, 0.6)
+      place(inst(house, 1.05), 47, 63, -0.3)
+      place(inst(house, 1.1), 66, 55, 0.3)
+      place(inst(house, 0.85), 40, 36, 0.15)
+      place(inst(house, 0.8), 36, 75, -0.5)
+      const forest: [number, number, number][] = [
+        [9, 40, 1.1], [13, 33, 0.9], [8, 55, 1.0], [15, 62, 0.85], [20, 46, 0.8], [11, 48, 0.7],
+        [86, 34, 1.1], [90, 45, 0.9], [82, 28, 0.85], [88, 56, 1.0], [80, 50, 0.8], [84, 40, 0.75],
+        [34, 14, 0.85], [44, 13, 0.8], [52, 16, 0.75], [70, 30, 0.8], [58, 41, 0.7], [20, 28, 0.8],
+        [24, 70, 0.8], [66, 72, 0.85], [74, 66, 0.8], [30, 56, 0.7], [55, 50, 0.65], [50, 28, 0.7],
+      ]
+      forest.forEach(([px, py, s], i) => {
+        const r = Math.hypot(wx(px) / (S / 2), wz(py) / (S / 2)); if (r >= coastAt(Math.atan2(wz(py), wx(px))) - 0.05) return
+        const tpl = i % 3 === 0 ? treeL : tree
+        place(inst(tpl, s), px, py, Math.random() * Math.PI * 2)
+      })
+      // a few low shrubs to fill the ground near the village
+      for (const [px, py, s, f] of [[33, 44, 1.1, folA], [52, 58, 1.0, folB], [22, 58, 0.9, folA], [70, 48, 1.0, folB], [44, 70, 0.9, folA]] as [number, number, number, THREE.Group][]) {
+        const r = Math.hypot(wx(px) / (S / 2), wz(py) / (S / 2)); if (r < coastAt(Math.atan2(wz(py), wx(px))) - 0.05) place(inst(f, s), px, py, Math.random() * Math.PI * 2)
+      }
+    }).catch(() => { /* models optional; scene still renders terrain + path + pins */ })
 
     // ---- path + pins ----
     const curvePts = trail.map(([px, py]) => new THREE.Vector3(wx(px), heightAt(wx(px), wz(py)) + 0.07, wz(py)))
@@ -238,7 +251,7 @@ export default function IslandScene({ stops, trail, current, vestibuUrl, reduced
     document.addEventListener('visibilitychange', onVis)
 
     return () => {
-      running = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis)
+      disposed = true; running = false; cancelAnimationFrame(raf); gradientMap.dispose(); document.removeEventListener('visibilitychange', onVis)
       renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp)
       ro.disconnect(); controls.dispose()
       scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mm = m.material as THREE.Material | THREE.Material[] | undefined; if (Array.isArray(mm)) mm.forEach(x => x.dispose()); else mm?.dispose() })
