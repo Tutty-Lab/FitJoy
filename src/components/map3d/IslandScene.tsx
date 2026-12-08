@@ -187,13 +187,21 @@ export default function IslandScene({ stops, trail, current, vestibuUrl, reduced
     })
 
     // ---- controls ----
+    // Fixed reference angle: no rotation. Only zoom (dolly) and screen-plane pan, clamped to the island.
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true; controls.dampingFactor = 0.08
-    controls.minDistance = 13; controls.maxDistance = 42
-    controls.minPolarAngle = 0.5; controls.maxPolarAngle = 1.2; controls.enablePan = false
-    controls.autoRotate = !reducedMotion; controls.autoRotateSpeed = 0.5
-    controls.addEventListener('start', () => { controls.autoRotate = false })
-    { const p = stopPts[curIdx]; controls.target.set(p.x, p.y + 0.6, p.z); camera.position.set(p.x + 7, 13, p.z + 16) }
+    controls.enableRotate = false
+    controls.enableZoom = true; controls.minDistance = 11; controls.maxDistance = 34
+    controls.enablePan = true; controls.screenSpacePanning = true; controls.panSpeed = 0.8
+    { const p = stopPts[curIdx]; controls.target.set(p.x, p.y + 0.6, p.z); camera.position.set(p.x, p.y + 15, p.z + 19) }
+    // keep the pan target over the island so it can't drift onto empty sea
+    const PAN = S / 2
+    controls.addEventListener('change', () => {
+      const t = controls.target
+      const cx = THREE.MathUtils.clamp(t.x, -PAN, PAN), cz = THREE.MathUtils.clamp(t.z, -PAN, PAN)
+      camera.position.x += cx - t.x; camera.position.z += cz - t.z
+      t.x = cx; t.z = cz
+    })
 
     // ---- interaction ----
     const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let downXY: { x: number; y: number } | null = null
