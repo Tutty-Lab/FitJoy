@@ -117,8 +117,8 @@ export default function IslandScene({ stops, vestibuUrl, reducedMotion, onProjec
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = pos.getZ(i), y = heightAt(x, z); pos.setY(i, y)
       const c = new THREE.Color()
-      if (y < 0.28) c.copy(cSand)
-      else if (y < 0.72) c.lerpColors(cSand, cG, THREE.MathUtils.smoothstep(y, 0.28, 0.72))
+      if (y < 0.42) c.copy(cSand)
+      else if (y < 0.82) c.lerpColors(cSand, cG, THREE.MathUtils.smoothstep(y, 0.42, 0.82))
       else { c.copy(cG); c.lerp(cGL, THREE.MathUtils.clamp((y - 0.9) / 1.1, 0, 1)); c.lerp(cGD, Math.max(0, 0.18 * Math.sin(x * 0.7) * Math.cos(z * 0.6))) }
       col.push(c.r, c.g, c.b)
     }
@@ -128,9 +128,27 @@ export default function IslandScene({ stops, vestibuUrl, reducedMotion, onProjec
 
     // ---- decor helpers ----
     const decor = new THREE.Group(); scene.add(decor)
+    // Soft contact shadow: a radial-gradient disc laid on the ground under each object, so every
+    // clay piece feels planted. Cheaper and softer than relying on shadow maps alone.
+    const shadowTex = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 128
+      const g = c.getContext('2d')!; const rg = g.createRadialGradient(64, 64, 4, 64, 64, 62)
+      rg.addColorStop(0, 'rgba(32,46,52,0.42)'); rg.addColorStop(0.6, 'rgba(32,46,52,0.22)'); rg.addColorStop(1, 'rgba(32,46,52,0)')
+      g.fillStyle = rg; g.fillRect(0, 0, 128, 128)
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+    })()
+    const blobGeo = new THREE.PlaneGeometry(2, 2)
+    const blobMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+    const contactShadow = (px: number, py: number, radius: number) => {
+      const b = new THREE.Mesh(blobGeo, blobMat); b.scale.setScalar(radius)
+      b.rotation.x = -Math.PI / 2; b.position.set(wx(px), heightAt(wx(px), wz(py)) + 0.03, wz(py)); b.renderOrder = 1
+      decor.add(b)
+    }
     const place = (obj: THREE.Object3D, px: number, py: number, rotY = 0, sink = 0) => {
       obj.position.set(wx(px), heightAt(wx(px), wz(py)) - sink, wz(py)); obj.rotation.y = rotY
       obj.traverse(o => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true } }); decor.add(obj)
+      const box = new THREE.Box3().setFromObject(obj); const sz = new THREE.Vector3(); box.getSize(sz)
+      contactShadow(px, py, Math.max(sz.x, sz.z) * 0.5 + 0.1)
     }
 
     // Rounded gable roof: a triangle extruded with a bevel so every edge is soft.
@@ -175,13 +193,21 @@ export default function IslandScene({ stops, vestibuUrl, reducedMotion, onProjec
       const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5 * s, 2), clay(0x7fb67e)); b.geometry.computeVertexNormals(); b.position.y = 0.34 * s; b.scale.set(1.2, 0.85, 1.2); g.add(b)
       return g
     }
+    // Rounded clay boulder.
+    function rock(s = 1) {
+      const g = new THREE.Group()
+      const greys = [0xb9b3a6, 0xa9a699, 0xc4bdad]
+      const r = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45 * s, 1), clay(greys[Math.floor(Math.random() * 3)], 0.9)); r.geometry.computeVertexNormals()
+      r.position.y = 0.24 * s; r.scale.set(1.3, 0.72, 1.0); r.rotation.y = Math.random() * Math.PI; g.add(r)
+      return g
+    }
 
     // ---- deliberate composition ----
     place(lighthouse(), 26, 24, 0.35)
     place(cottage(PAL.wall, 0x4f6f8c, 2.0, 1.5, 1.8), 62, 22, -0.4)       // the manor
     place(cottage(0xf0e3d0, PAL.roof, 1.7, 1.25, 1.5), 18, 52, 0.5)
     place(cottage(0xefe7d6, 0xc9755f, 1.6, 1.2, 1.45), 47, 62, -0.25)
-    place(cottage(0xf4ead6, 0xcf6a5f, 1.7, 1.25, 1.55), 66, 55, 0.25)
+    place(cottage(0xf4ead6, 0xcf6a5f, 1.7, 1.25, 1.55), 63, 54, 0.25)
     place(cottage(0xece0c8, 0x7f9a6a, 1.4, 1.05, 1.3), 38, 40, 0.1)
     // soft bushes clustered near the cottages, with negative space kept open in the centre
     for (const [px, py, s] of [[55, 58, 1.1], [24, 58, 1.0], [43, 70, 0.9], [60, 46, 1.0], [30, 46, 0.9], [70, 48, 1.0], [50, 30, 0.8]] as [number, number, number][])
@@ -194,6 +220,14 @@ export default function IslandScene({ stops, vestibuUrl, reducedMotion, onProjec
       [26, 72, 0.85], [66, 72, 0.9], [74, 66, 0.85], [40, 78, 0.8], [58, 74, 0.85],
     ]
     groves.forEach(([px, py, s]) => { const r = Math.hypot(wx(px), wz(py)); if (r < coastAt(Math.atan2(wz(py), wx(px))) - 0.6) place(tree(s), px, py, Math.random() * Math.PI * 2) })
+
+    // a few clay boulders near the shore for tactile detail
+    for (const [px, py, s] of [[80, 62, 1.2], [16, 66, 1.0], [52, 82, 0.9], [34, 78, 0.8], [74, 34, 1.0]] as [number, number, number][])
+      place(rock(s), px, py)
+
+    // soft shoreline foam — a pale ring hugging the coast at water level
+    const foam = new THREE.Mesh(new THREE.RingGeometry(9.1, 9.9, 96), new THREE.MeshBasicMaterial({ color: 0xeaf4f1, transparent: true, opacity: 0.32, depthWrite: false }))
+    foam.rotation.x = -Math.PI / 2; foam.position.y = -0.08; scene.add(foam)
 
     // gentle sand paths linking the buildings (flattened clay ribbons on the ground)
     const pathMat = clay(0xe4d4ad, 1)
@@ -210,6 +244,7 @@ export default function IslandScene({ stops, vestibuUrl, reducedMotion, onProjec
     // ---- Vestibu (existing character) stands on the terrain near the village ----
     let vestibu: THREE.Sprite | null = null
     const vPos = new THREE.Vector3(wx(47), heightAt(wx(47), wz(50)), wz(50))
+    contactShadow(47, 50, 0.95)
     new THREE.TextureLoader().load(vestibuUrl, t => {
       t.colorSpace = THREE.SRGBColorSpace
       vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }))
