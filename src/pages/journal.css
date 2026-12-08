@@ -1,0 +1,99 @@
+/* Reisetagebuch — a cozy paper diary: a wooden book cover holding a warm paper page
+   (polaroid photo, dashed rules, ink notes and stamps) on a calm dark-teal backdrop.
+   Ported from the V3 prototype's journal screen. */
+
+#journal {
+  max-width: 440px;
+  min-height: 100dvh;
+  margin: auto;
+  padding: calc(12px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+  color: #45402f;
+  background: radial-gradient(ellipse at 50% 22%, #547974, #26494b 54%, #263d3d 100%);
+}
+
+/* top bar — cream chrome over the dark backdrop */
+#journal .jtop, #journal .entrytop, #journal .pagebuttons, #journal .ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#journal .jtop, #journal .pagebuttons { justify-content: space-between; }
+#journal .jtitle { font-size: 1.15rem; font-weight: 900; color: #fff4db; text-shadow: 0 2px 6px #1d322e; letter-spacing: -.3px; }
+#journal .jback, #journal .arrow { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #fdf6e6; color: #3c6a5e; box-shadow: 0 3px 0 #203c37; }
+#journal .jheart { color: #fff4db; }
+
+/* wooden book cover */
+#journal .book {
+  position: relative;
+  margin-top: 18px;
+  max-width: 400px;
+  margin-inline: auto;
+  padding: 8px 8px 12px 12px;
+  background: linear-gradient(100deg, #644630, #a57c51 4%, #7b573b 12%, #795337 95%, #563b2b);
+  border: 1px solid #d5b789;
+  border-radius: 13px 15px 16px 13px;
+  box-shadow: 0 9px 0 #423126, 0 13px 25px #211d16a6;
+  transform: rotate(-.7deg);
+}
+#journal .book::before {
+  content: ''; position: absolute; inset: 7px 7px 7px 11px; z-index: 0;
+  border-radius: 6px 9px 8px 5px; background: #d6c3a0;
+  box-shadow: 0 2px 0 #eee0be, 0 4px 0 #b5a485;
+}
+
+/* the paper page */
+#journal .page {
+  position: relative; z-index: 1;
+  padding: 18px 17px 15px 21px;
+  background: radial-gradient(ellipse at 68% 30%, #fff8e6 0%, #f4e9cd 72%, #e9d8b5 100%);
+  border-radius: 4px 8px 8px 4px;
+  box-shadow: inset 7px 0 12px -8px #725337, inset 0 0 1px #a28a62;
+  overflow: hidden;
+}
+
+/* kicker: region + day pill */
+#journal .entrytop { flex-wrap: wrap; justify-content: space-between; font-size: .72rem; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #7a765e; }
+#journal .date { color: #2c6e64; background: #dce7cf; padding: 5px 9px; border-radius: 8px; letter-spacing: .8px; box-shadow: 0 2px 0 #a9bd9e; }
+#journal .location { display: inline-flex; align-items: center; gap: 5px; }
+#journal h2 { margin: 10px 0 14px; font-size: 1.5rem; font-weight: 900; line-height: 1.14; color: #3f3524; letter-spacing: -.5px; }
+
+/* polaroid photo */
+#journal .photo { margin: 0 2px 15px; padding: 7px 7px 9px; background: #fffbef; border: 1px solid #e8d9b8; box-shadow: 0 3px 7px #4f432c40; transform: rotate(1.4deg); }
+#journal .photo img { width: 100%; aspect-ratio: 1.9; object-fit: cover; display: block; }
+
+/* ink note + dashed rule */
+#journal .quote { margin: 4px 0 12px; line-height: 1.5; font-style: italic; color: #45574a; font-weight: 550; }
+#journal .line { border: 0; border-top: 1px dashed #cdbb98; margin: 10px 0 12px; }
+#journal .sectionlabel, #journal .bubble { margin: 12px 0 8px; font-weight: 850; color: #5b5440; }
+
+/* practice-way stamps */
+#journal .steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+#journal .step { display: grid; justify-items: center; align-content: center; gap: 4px; }
+#journal .minlabel { font-size: .72rem; font-weight: 800; color: #9c8b6c; letter-spacing: .3px; }
+#journal .rewards { margin: 10px 0; text-align: center; }
+#journal .reward { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: #8a5a2e; }
+
+/* reflection on the page */
+#journal .reflection { margin-top: 4px; }
+#journal .ask img { width: 42px; height: 52px; object-fit: contain; }
+#journal .bubble { background: #fff7e2; border: 1px solid #e6d6b2; border-radius: 12px; padding: 8px 11px; box-shadow: 0 2px 0 #e0cfa6; font-weight: 700; color: #5b5440; }
+#journal .choices { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 5px; margin-top: 8px; }
+#journal .choices.compare { grid-template-columns: repeat(3, minmax(0,1fr)); }
+#journal .choice { display: grid; justify-items: center; align-content: center; gap: 4px; padding: 6px 2px; min-height: 46px; border: 1.5px dashed #c6b188; border-radius: 10px; background: #f6eccf; font-size: .72rem; font-weight: 750; line-height: 1.2; color: #6f6448; overflow-wrap: anywhere; }
+#journal .choice[aria-pressed=true] { background: #dce7cf; border: 1.5px solid #397e79; color: #2c6e64; box-shadow: 0 2px 0 #a9bd9e; }
+#journal .choice img { width: 34px; height: 34px; object-fit: cover; border-radius: 50%; }
+#journal .saved { margin-top: 8px; font-size: .78rem; color: #8a8160; font-weight: 700; }
+
+/* page navigation */
+#journal .pagebuttons { margin-top: 16px; }
+#journal .pagenum { font-size: .75rem; font-weight: 850; color: #fff4db; letter-spacing: 1px; text-shadow: 0 1px 4px #1d322e; }
+#journal .arrow { font-size: 26px; font-weight: 800; background: #fff2d6; color: #466d5d; border-radius: 13px; }
+#journal .arrow:disabled { opacity: .4; }
+
+/* opening page (no entries yet) */
+#journal.journal-opening { display: flex; flex-direction: column; }
+#journal.journal-opening .book { margin-block: auto; }
+#journal .opening-page { padding: clamp(18px, 5vw, 26px); }
+#journal .opening-page .photo img { aspect-ratio: 1.4; }
+#journal .opening-page p { margin: 18px 0; line-height: 1.55; color: #5b5440; }
+#journal .opening-action { display: block; padding: 13px; background: #397e79; color: #fff8e4; text-align: center; font-weight: 850; border-radius: 999px; box-shadow: 0 3px 0 #223d32; }
