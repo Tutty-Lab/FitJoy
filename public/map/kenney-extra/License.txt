@@ -1,0 +1,6 @@
+These 3D models are licensed CC0 1.0 Universal (public domain).
+Author: Kenney (https://kenney.nl)
+Obtained as individual GLB files via https://poly.pizza (Kenney creator page).
+
+CC0: you may use, modify and distribute these without attribution.
+Attribution is kept here as a courtesy.
