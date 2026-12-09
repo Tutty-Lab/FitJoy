@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './home.css'
 import { SESSIONS_PER_DAY } from '../data/program'
@@ -17,8 +18,17 @@ export default function DailyStory() {
     ? L('Stark gemacht! Lust auf die nächste Minute?', 'Giỏi lắm! Mình tập tiếp một phút nữa nhé?')
     : L('Schön, dass du da bist! Bereit für deine Minute heute?', 'Chào bạn! Sẵn sàng cho phút thăng bằng hôm nay chưa?')
 
+  // Self-encouragement: tap "I can do it" and Vestibu answers with a heart.
+  const [determined, setDetermined] = useState(false)
+  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const resolve = () => {
+    setDetermined(true)
+    clearTimeout(resetTimer.current)
+    resetTimer.current = setTimeout(() => setDetermined(false), 2400)
+  }
+
   return (
-    <section className="home2">
+    <section className={`home2${determined ? ' is-determined' : ''}`}>
       <div className="home2-card">
         <div className="home2-pills">
           <span className="home2-pill">
@@ -39,6 +49,17 @@ export default function DailyStory() {
           </span>
         </div>
         <img src="/home/scene.jpg" alt="" />
+
+        <div className="home2-resolve">
+          <span className="home2-rays" aria-hidden="true"><i /><i /><i /></span>
+          <img src="/vestibu/kiss-cut.webp" alt="" />
+          <span className="home2-stamp" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m4 12 5 5L20 6" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </span>
+          <span className="home2-heart" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C7 17 3 13.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5C21 13.5 17 17 12 21Z" /></svg>
+          </span>
+        </div>
       </div>
 
       <div className="home2-talk">
@@ -47,6 +68,11 @@ export default function DailyStory() {
       </div>
 
       <div className="home2-spacer" />
+
+      <button type="button" className="home2-resolve-btn" onClick={resolve} disabled={determined} aria-label={L('Ich schaffe das!', 'Mình làm được!')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 17 3 13.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5C21 13.5 17 17 12 21Z" /></svg>
+        {L('Ich schaffe das!', 'Mình làm được!')}
+      </button>
 
       <button className="home2-cta" onClick={() => navigate(`/workouts/${day}?session=${next}`, { state: { prepare: true } })}>
         <span className="home2-medal" aria-hidden="true">
