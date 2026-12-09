@@ -330,7 +330,7 @@ export default function WorkoutDetail() {
         <header className="flex items-baseline justify-between gap-3"><h1 className="text-2xl font-black">{L('Grundübung', 'Bài tập cố định')}</h1><span className="font-bold">{L('1 Minute', '1 phút')}</span></header>
         <VideoPlayer key={`${day}:practice`} ref={player} src={video} loop minimal onPlaybackChange={setRunning}
           overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
-            {!running && <button type="button" onClick={togglePlay} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white"><Play fill="currentColor" /></button>}</>} />
+            {!running && <button type="button" onClick={togglePlay} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[#e0a000] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
         <div className="flex items-end gap-2">
           <VestibuSticker moment="guide" className="w-20 shrink-0" />
           <div aria-live="polite" className="flex-1 rounded-2xl rounded-bl-sm bg-[#fff0cf] p-4 text-[#533825]">
