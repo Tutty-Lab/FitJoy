@@ -117,56 +117,24 @@
 
 .home3-spacer { flex: 1; min-height: 8px; }
 
-/* resolve overlay — Vestibu answers with a heart */
-.home3::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: #20150fa0;
-  backdrop-filter: blur(4px);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity .3s, visibility .3s;
-  pointer-events: none;
-}
-.home3.is-determined::before { opacity: 1; visibility: visible; }
+/* resolve — Vestibu plays the "I can do it" heart animation in place */
 .home3-resolve {
   position: absolute;
   inset: 0;
-  z-index: 3;
-  display: grid;
-  place-items: center;
+  z-index: 0;
   opacity: 0;
   visibility: hidden;
+  transition: opacity .25s ease;
   pointer-events: none;
 }
 .home3.is-determined .home3-resolve { opacity: 1; visibility: visible; }
-.home3-resolve > img {
-  width: 56%;
-  max-width: 230px;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 10px #0a0805aa);
-  transform-origin: 50% 90%;
+.home3-resolve video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  display: block;
 }
-.home3.is-determined .home3-resolve > img { animation: resolveNod .72s .05s cubic-bezier(.2,.8,.2,1) both; }
-.home3-rays { position: absolute; top: 24%; right: 26%; display: flex; gap: 6px; transform: rotate(32deg); opacity: 0; }
-.home3-rays i { width: 8px; height: 22px; border-radius: 8px; background: #ffd078; border: 1px solid #fff1ce; box-shadow: 0 2px 0 #ad7336; transform: rotate(-22deg); }
-.home3-rays i:nth-child(2) { height: 28px; transform: none; }
-.home3-rays i:nth-child(3) { transform: rotate(22deg); }
-.home3.is-determined .home3-rays { animation: resolveSignal .34s .32s both; }
-.home3-stamp {
-  position: absolute; right: 28%; bottom: 26%;
-  display: grid; place-items: center;
-  width: 44px; height: 44px; border-radius: 50%;
-  background: #508478; border: 2px solid #fff3d5; color: #fff3dc;
-  box-shadow: 0 3px 0 #326458; opacity: 0;
-}
-.home3-stamp svg { width: 26px; height: 26px; }
-.home3.is-determined .home3-stamp { animation: resolveSignal .34s .54s both; }
-.home3-heart { position: absolute; left: 50%; top: 40%; color: #ff5a5f; opacity: 0; }
-.home3-heart svg { width: 40px; height: 40px; filter: drop-shadow(0 2px 3px #0005); }
-.home3.is-determined .home3-heart { animation: heartFloat 1.2s .4s ease-out both; }
 
 /* encourage + CTA */
 .home3-encourage {

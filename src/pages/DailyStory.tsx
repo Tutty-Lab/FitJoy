@@ -20,17 +20,23 @@ export default function DailyStory() {
     ? L('Noch eine ruhige Minute zusammen?', 'Mình cùng thêm một phút nhẹ nhàng nữa nhé?')
     : L('Spür einen Moment in deinen Körper. Bereit?', 'Cùng cảm nhận cơ thể một chút nhé. Bạn sẵn sàng chưa?')
 
-  // Self-encouragement: tap and Vestibu answers with a heart.
+  // Self-encouragement: tap the scene (or the button) and Vestibu plays the
+  // "I can do it" animation — lifts its hands and blows a little heart.
   const [determined, setDetermined] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const endResolve = () => { setDetermined(false); clearTimeout(resetTimer.current) }
   const resolve = () => {
+    if (determined) return
     setDetermined(true)
+    const v = videoRef.current
+    if (v) { try { v.currentTime = 0; void v.play() } catch { /* ignore */ } }
     clearTimeout(resetTimer.current)
-    resetTimer.current = setTimeout(() => setDetermined(false), 2400)
+    resetTimer.current = setTimeout(endResolve, 6500)
   }
 
   return (
-    <section className={`home3${determined ? ' is-determined' : ''}`}>
+    <section className={`home3${determined ? ' is-determined' : ''}`} onClick={resolve}>
       <div className="home3-props">
         <div className="home3-prop is-day">
           <span>{L('Tag', 'Ngày')}</span>
@@ -48,22 +54,15 @@ export default function DailyStory() {
       <div className="home3-spacer" />
 
       <div className="home3-resolve" aria-hidden={!determined}>
-        <span className="home3-rays" aria-hidden="true"><i /><i /><i /></span>
-        <img src="/vestibu/resolve.webp" alt="" />
-        <span className="home3-stamp" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="m4 12 5 5L20 6" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </span>
-        <span className="home3-heart" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C7 17 3 13.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5C21 13.5 17 17 12 21Z" /></svg>
-        </span>
+        <video ref={videoRef} src="/home/resolve.mp4" muted playsInline preload="auto" onEnded={endResolve} />
       </div>
 
-      <button type="button" className="home3-encourage" onClick={resolve} disabled={determined} aria-label={L('Ich schaffe das!', 'Mình làm được!')}>
+      <button type="button" className="home3-encourage" onClick={(e) => { e.stopPropagation(); resolve() }} disabled={determined} aria-label={L('Ich schaffe das!', 'Mình làm được!')}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 17 3 13.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5C21 13.5 17 17 12 21Z" /></svg>
         {L('Ich schaffe das!', 'Mình làm được!')}
       </button>
 
-      <button type="button" className="home3-cta" onClick={() => navigate(`/workouts/${day}?session=${next}`, { state: { prepare: true } })}>
+      <button type="button" className="home3-cta" onClick={(e) => { e.stopPropagation(); navigate(`/workouts/${day}?session=${next}`, { state: { prepare: true } }) }}>
         <span className="home3-medal" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
         </span>
