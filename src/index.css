@@ -967,3 +967,43 @@ body {
 .coll2-view figcaption{text-align:center;color:#fff;font-weight:900;font-size:1.2rem;margin-top:14px}
 @media(max-width:360px){.coll2-card{flex-direction:column;align-items:stretch}.coll2-thumb{width:100%;max-width:none}.coll2-glyph{display:none}}
 @media(prefers-reduced-motion:reduce){.jig-piece.just-placed,.puzzle-frame.is-complete{animation:none}}
+
+.daily-chapter {
+  --ink: #173c54;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 76px clamp(18px, 5vw, 28px) max(28px, env(safe-area-inset-bottom));
+  color: var(--ink);
+  background: radial-gradient(circle at 88% 15%, #ffed94 0 45px, transparent 46px),
+    linear-gradient(155deg, #a9e7ff, #d7f8ee 68%, #edffcd);
+}
+.daily-illustration {
+  width: 94%;
+  align-self: center;
+  height: clamp(165px, 33svh, 320px);
+  object-fit: cover;
+  object-position: 58% 53%;
+  border: 8px solid white;
+  border-radius: 5px;
+  transform: rotate(-3deg);
+  box-shadow: 0 5px 0 #23748b25;
+  z-index: 1;
+}
+.daily-copy {
+  margin-top: -10px;
+  padding: 32px 20px 20px;
+  background: #fffef8;
+  border-radius: 9px 9px 26px 26px;
+  box-shadow: 0 5px 0 #38768124;
+}
+.daily-meta {display:flex;justify-content:space-between;gap:8px;color:#12646b;font-weight:800;font-size:.9rem}
+.daily-copy h1 {margin:16px 0 24px;font-size:clamp(1.32rem,5vw,1.72rem);line-height:1.3;font-weight:800;text-wrap:pretty}
+.daily-action {width:100%;min-height:52px;border-radius:16px;background:#ddf65a;color:#314319;box-shadow:0 4px 0 #95b73d;font-weight:850}
+.daily-action:active {transform:translateY(2px);box-shadow:0 2px 0 #95b73d}
+.intro-flow .workout-action {background:#bb4938;color:white;border:0;border-radius:18px;box-shadow:0 4px 0 #813426;font-weight:800}
+.workout-prep {color:#452e28}
+.prep-portrait {width:clamp(156px,25vh,220px);aspect-ratio:1;margin:0 auto 28px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff1ba,#ffc985 75%);box-shadow:8px 6px 0 #fff1df}
+.workout-prep details {background:#fff3e7}

@@ -10,7 +10,6 @@ import { affirmationFor, baseText, baseVideo, bonusesUpTo, categoryLabel, PRACTI
 import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlayer'
 import { loadProfile, saveProfile } from '../../lib/profile'
 import { dayTitle, episodeFor, regionFor, storyBeat } from '../../data/story'
-import { type Who } from '../../data/storyDialog'
 import { Flame, Gem, Book, Pause, Play, FastForward, Gift, Home as HomeIcon } from 'lucide-react'
 import poster from '../../assets/home/vestibu-welcome.png'
 import { L, lang, locale } from '../../lib/i18n'
@@ -132,9 +131,6 @@ export default function WorkoutDetail() {
   const [, setEarned] = useState(0)
   // The pre-session part is split into three short screens: story -> how to -> affirmation.
   const [intro_, setIntro] = useState(0)
-  const [said, setSaid] = useState(1)
-  const chatEnd = useRef<HTMLDivElement>(null)
-  useEffect(() => { chatEnd.current?.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [said])
   const session = useMemo(() => {
     const requested = Number(new URLSearchParams(location.search).get('session'))
     return Number.isInteger(requested) && requested >= 1 && requested <= SESSIONS_PER_DAY ? requested : Math.min(SESSIONS_PER_DAY, sessionsDone(day) + 1)
@@ -163,7 +159,7 @@ export default function WorkoutDetail() {
   // Arriving from the lucky wheel with a won bonus: jump straight into its 60-second practice.
   const injectedBonus = (location.state as { bonus?: BonusExercise } | null)?.bonus ?? null
   useEffect(() => {
-    setIntro(0); setSaid(1); setRemaining(PRACTICE_SECONDS); remainingMs.current = PRACTICE_SECONDS * 1000; setRunning(false); setNewDiscovery(false); setSkipBonus(false); spokeHold.current = false; wasCompleted.current = completed.includes(day)
+    setIntro(0); setRemaining(PRACTICE_SECONDS); remainingMs.current = PRACTICE_SECONDS * 1000; setRunning(false); setNewDiscovery(false); setSkipBonus(false); spokeHold.current = false; wasCompleted.current = completed.includes(day)
     if (injectedBonus) { setBonusPick(injectedBonus); setStage('bonus') }
     else { setStage('instructions'); setBonusPick(null) }
   }, [day, session]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -264,7 +260,6 @@ export default function WorkoutDetail() {
   const episode = episodeFor(day)
   // Per-session story beat (before / middle / closing), translated — so each lượt reads as its own moment and matches its scene.
   const beat = storyBeat(day, session)
-  const chat: { text: string; me?: boolean; who?: Who }[] = [{ text: L(beat.de, beat.vi) }]
   const sceneUrl = session >= 2 && day <= STORY_SESSION_SCENES ? `/story/day${day}_s${session}.webp`
     : day <= STORY_SCENES ? `/story/day${day}.webp` : `/map/${regionFor(day).id}.webp`
 
@@ -281,24 +276,34 @@ export default function WorkoutDetail() {
 
     {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
       {intro_ === 0 && <>
-        <div className="story-scene" style={{ backgroundImage: `url(${sceneUrl})` }}>
-          <span className="story-scene-title">{L(dayTitle(day).de, dayTitle(day).vi)}</span>
-        </div>
-        <div className="flex items-start gap-2"><VestibuSticker moment="ready" className="w-20 shrink-0" /><div className="chat flex-1" aria-live="polite" ref={chatEnd}>
-          {chat.map((m, i) => <p key={i} style={{ animationDelay: `${i * 0.35}s` }} className={`chat-line ${m.me ? 'me' : ''} ${m.who === 'p' ? 'pip' : ''}`}>{m.who === 'p' && <img src="/map/seagull.webp" alt="Pip" className="chat-pip" />}{m.text}</p>)}
-        </div></div>
+        <figure className="overflow-hidden rounded-3xl bg-[#fff8e9]">
+          <img src={sceneUrl} alt="" className="aspect-[4/3] w-full object-cover" />
+          <figcaption className="space-y-3 p-5">
+            <div className="flex gap-2 text-sm font-extrabold text-[#805523]"><span>{L('Tag', 'Ngày')} {day}</span><span>·</span><span>{L('Minute', 'Phút')} {session}/3</span></div>
+            <h1 className="text-3xl font-black leading-tight">{L(dayTitle(day).de, dayTitle(day).vi)}</h1>
+            <p className="text-lg leading-relaxed">{L(beat.de, beat.vi)}</p>
+          </figcaption>
+        </figure>
       </>}
       {intro_ === 1 && <>
-        <SessionCoach session={session} moment="guide" compact />
-        <ol className="flex flex-col gap-2">{baseText.steps.map((s, i) => <li key={i} className="duo-step"><b>{i + 1}</b><span>{s}</span></li>)}</ol>
+        <div className="workout-prep my-auto px-3 py-6">
+          <div className="prep-portrait"><VestibuSticker moment="ready" className="w-36" /></div>
+          <h1 className="mt-2 text-3xl font-black">{L('Bereit zum Üben?', 'Sẵn sàng tập luyện?')}</h1>
+          <p className="my-3 font-bold text-[#805523]">{L('Grundübung · 1 Minute', 'Bài tập cơ bản · 1 phút')}</p>
+          <p>{L('Übe langsam. Halte dich bei Bedarf an etwas Stabilem fest.', 'Tập thật chậm nhé. Bạn có thể vịn vào chỗ chắc chắn.')}</p>
+          <details className="mt-5 rounded-2xl bg-white px-4 py-3 text-left">
+            <summary className="cursor-pointer font-bold">{L('Anleitung ansehen', 'Xem hướng dẫn động tác')}</summary>
+            <ol className="mt-3 flex flex-col gap-2">{baseText.steps.map((step, i) => <li key={step} className="duo-step"><b>{i + 1}</b><span>{step}</span></li>)}</ol>
+          </details>
+        </div>
       </>}
       {intro_ === 2 && guided && <>
         <Talk text={L('Sprich diesen Satz laut, während du die Position hältst.', 'Hãy đọc to câu này khi giữ tư thế nhé.')} moment="guide" />
         <Affirmation big />
       </>}
       {intro_ < (guided ? 2 : 1)
-        ? <button type="button" className={`${primary} intro-cta`} onClick={() => setIntro(intro_ + 1)}>{L('Weiter', 'Tiếp tục')}</button>
-        : <button type="button" className={`${primary} intro-cta`} onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>}
+        ? <button type="button" className={`${primary} intro-cta workout-action`} onClick={() => setIntro(intro_ + 1)}>{L('Weiter', 'Tiếp tục')}</button>
+        : <button type="button" className={`${primary} intro-cta workout-action`} onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>}
     </section>}
 
     {stage === 'practice' && (() => {
@@ -355,7 +360,7 @@ export default function WorkoutDetail() {
     {stage === 'bonusSpin' && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col items-center gap-4 text-center">
       <SessionCoach session={session} moment="bonus" cheer text={bonusPick?L('Diese Bonus-Übung war in der Box. Los geht es!','Hộp mở ra bài này. Bắt đầu nào!'):L('Öffne die Box und sieh, welche Bonus-Übung drin ist.','Mở hộp xem bạn nhận bài bonus nào nhé.')}/>
       <BonusBox pool={bonusPool} picked={bonusPick} onPick={setBonusPick}/>
-      {bonusPick && <button type="button" className={`${primary} intro-cta`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
+      {bonusPick && <button type="button" className={`${primary} intro-cta workout-action`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
     </section>}
 
     {stage === 'bonus' && bonusPick && <section className="practice-stage rust intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">

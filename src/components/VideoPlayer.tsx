@@ -83,7 +83,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPl
   }
 
   return (
-    <div ref={box} className="relative scroll-mt-20 overflow-hidden rounded-[32px] bg-black shadow-lg">
+    <div ref={box} className={`relative scroll-mt-20 overflow-hidden rounded-[32px] ${minimal ? "bg-transparent" : "bg-black shadow-lg"}`}>
       <video
         ref={video}
         src={src}
