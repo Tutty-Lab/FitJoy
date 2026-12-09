@@ -267,8 +267,10 @@ export default function WorkoutDetail() {
   const sceneUrl = session >= 2 && day <= STORY_SESSION_SCENES ? `/story/day${day}_s${session}.webp`
     : day <= STORY_SCENES ? `/story/day${day}.webp` : `/map/${regionFor(day).id}.webp`
 
+  const prepScene = stage === 'instructions' && intro_ === 1
+
   return <div className="flex flex-col gap-3 px-4 pb-4">
-    <header className="sticky top-0 z-30 flex items-center gap-3 bg-white/95 py-2 backdrop-blur">
+    {!prepScene && <header className="sticky top-0 z-30 flex items-center gap-3 bg-white/95 py-2 backdrop-blur">
       <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back">
         <BackArrow />
       </button>
@@ -276,7 +278,7 @@ export default function WorkoutDetail() {
       {SHOW_STREAK
         ? <span className="flex items-center gap-1 font-black text-orange-500"><Flame size={20} fill="currentColor" />{streak}</span>
         : <span className="flex items-center gap-1 font-black text-[#c0393d]"><Heart size={20} />{heartsOnDay(day)}</span>}
-    </header>
+    </header>}
 
     {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
       {intro_ === 0 && <>
@@ -290,6 +292,9 @@ export default function WorkoutDetail() {
         </figure>
       </>}
       {intro_ === 1 && <div className="prep-world">
+        <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back prep-back">
+          <BackArrow />
+        </button>
         <img className="prep-character" src="/vestibu/prep-character.webp" alt="" draggable={false} />
         <div className="prep-dialog">
           <small>Vestibu</small>

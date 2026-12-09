@@ -1030,12 +1030,13 @@ html:has(.prep-guide[open]), body:has(.prep-guide[open]) {overflow:hidden;oversc
 .prep-preview video {width:100%;height:100%;object-fit:contain;}
 
 /* prep screen — a little scene: Vestibu in a room + a popup card with the start action (after the HTML prototype) */
-.prep-world {position:relative;flex:1;min-height:520px;margin-top:auto;border-radius:28px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 15% 32%,#65817a,#34565b 52%,#203f43 100%);box-shadow:inset 0 0 0 2px #ffffff14,0 8px 20px -9px #142f2c99}
+.prep-world {position:absolute;inset:0;z-index:1;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 15% 32%,#65817a,#34565b 52%,#203f43 100%)}
+.prep-back {position:absolute;z-index:5;left:12px;top:12px}
 .prep-world::before {content:'';position:absolute;inset:0 0 16%;background:url('/home/prep-room.webp') left top/cover;filter:blur(5px);opacity:.42;-webkit-mask-image:linear-gradient(#000 0%,#000 45%,transparent 100%);mask-image:linear-gradient(#000 0%,#000 45%,transparent 100%)}
 .prep-world::after {content:'';position:absolute;left:0;right:0;bottom:0;height:17%;background:linear-gradient(180deg,#b77e45,#8c542d 85%);box-shadow:0 -4px 12px #172f2c55}
 .prep-character {position:absolute;left:-4%;bottom:12%;width:43%;height:auto;z-index:1;object-fit:contain;object-position:left bottom;filter:drop-shadow(3px 5px 4px #142b2b66)}
 @media(prefers-reduced-motion:no-preference){.prep-character {animation:guide-rise .5s .05s ease-out both}}
-.prep-dialog {position:absolute;z-index:3;left:4%;top:4.5%;width:54%;padding:11px 13px;background:linear-gradient(#fff7e6,#fde9c3);border:1.5px solid #dbb279;border-radius:16px 16px 16px 6px;box-shadow:0 5px 0 #ad7b4733,0 8px 18px #1d2b2833;color:#704326;font-weight:750;line-height:1.34}
+.prep-dialog {position:absolute;z-index:3;left:4%;top:9%;width:56%;padding:11px 13px;background:linear-gradient(#fff7e6,#fde9c3);border:1.5px solid #dbb279;border-radius:16px 16px 16px 6px;box-shadow:0 5px 0 #ad7b4733,0 8px 18px #1d2b2833;color:#704326;font-weight:750;line-height:1.34}
 .prep-dialog::before {content:'';position:absolute;width:12px;height:12px;left:20px;bottom:-7px;background:#fde9c3;border-right:1.5px solid #dbb279;border-bottom:1.5px solid #dbb279;transform:rotate(45deg)}
 .prep-dialog small {display:block;font-size:10px;font-weight:900;letter-spacing:.07em;color:#9b6537;margin-bottom:3px}
 .prep-dialog p {margin:2px 0;font-size:14px}
