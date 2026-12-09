@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import CartoonNavIcon from '../components/CartoonNavIcon'
 import './journal.css'
-import { ChevronLeft, ChevronRight, ChevronDown, X, MountainSnow, Waves, Feather, BookOpen } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronDown, X, MountainSnow, Waves, Feather, Gift } from 'lucide-react'
+import { bonusFor } from '../data/program'
 import { dayTitle } from '../data/story'
 import { regionFor, regions } from '../data/story'
 import { dayStory } from '../data/storyDays'
@@ -88,12 +89,16 @@ export default function Journal() {
 
       <dialog ref={picker} className="day-dialog" aria-labelledby="picker-title" onClick={e => { if (e.target === e.currentTarget) picker.current?.close() }}>
         <section>
-          <header><BookOpen aria-hidden size={24}/><h2 id="picker-title">{L('Tag wählen','Chọn ngày')}</h2><button aria-label={L('Schließen','Đóng')} onClick={() => picker.current?.close()}><X/></button></header>
+          <header><h2 id="picker-title">{L('Tag wählen','Chọn ngày')}</h2><button aria-label={L('Schließen','Đóng')} onClick={() => picker.current?.close()}><X strokeWidth={3.5}/></button></header>
           <div className="chapter-choices">{regions.map((r,i) => <button key={r.id} aria-pressed={range === i} onClick={() => setRange(i)}><strong>{r.start}–{r.end}</strong><small>{L(r.name.de,r.name.vi)}</small></button>)}</div>
           <h3>{L(regions[range].name.de,regions[range].name.vi)}</h3>
-          <div className="day-grid">{Array.from({length:regions[range].end-regions[range].start+1},(_,i) => regions[range].start+i).map(d => <button key={d}
-            aria-label={L('Tag','Ngày')+' '+d} aria-current={day===d?'date':undefined} disabled={!pages.includes(d)}
-            onClick={() => {go(pages.indexOf(d)); picker.current?.close()}}>{d}</button>)}</div>
+          <div className="day-grid">{Array.from({length:regions[range].end-regions[range].start+1},(_,i) => regions[range].start+i).map(d => {
+              const bonus = bonusFor(d)
+              const newBonus = bonus && (d === 1 || bonus.id !== bonusFor(d - 1)?.id)
+              const label = L('Tag','Ngày') + ' ' + d + (newBonus ? L(' · neuer Bonus', ' · bonus mới') : '')
+              return <button key={d} aria-label={label} title={label} aria-current={day===d?'date':undefined} disabled={!pages.includes(d)}
+                onClick={() => {go(pages.indexOf(d)); picker.current?.close()}}>{d}{newBonus && <Gift className="day-gift" aria-hidden size={17}/>}</button>
+            })}</div>
         </section>
       </dialog>
       <div className="book">

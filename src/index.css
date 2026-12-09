@@ -1005,5 +1005,46 @@ body {
 .daily-action:active {transform:translateY(2px);box-shadow:0 2px 0 #95b73d}
 .intro-flow .workout-action {background:#bb4938;color:white;border:0;border-radius:18px;box-shadow:0 4px 0 #813426;font-weight:800}
 .workout-prep {color:#452e28}
-.prep-portrait {width:clamp(156px,25vh,220px);aspect-ratio:1;margin:0 auto 28px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff1ba,#ffc985 75%);box-shadow:8px 6px 0 #fff1df}
-.workout-prep details {background:#fff3e7}
+
+html:has(.prep-guide[open]), body:has(.prep-guide[open]) {overflow:hidden;overscroll-behavior:none}
+
+.cartoon-back.profile-back { border:2px solid #a4c9c6; box-shadow:0 2px 0 #a4c9c6; }
+:root { --app-frame-width: 440px; }
+
+.workout-prep {margin-top:auto;margin-bottom:0;background:#fff6e4;border-radius:28px 28px 0 0;padding:20px;}
+ .prep-scene {flex:1;display:flex;align-items:flex-end;padding:32px 8px 0;background:radial-gradient(ellipse at 25% 95%,#ffe4ae,transparent 64%),linear-gradient(to bottom,#fff,#fff8e9);border-radius:28px 28px 0 0}
+.prep-conversation {width:100%;display:grid;grid-template-columns:minmax(0, 0.9fr) minmax(0, 1fr);align-items:end;gap:6px}
+.prep-speaker {width:100%;max-height:210px;object-fit:contain;object-position:center bottom;transform:translateY(15px);z-index:1}
+.prep-speech {position:relative;align-self:center;margin-bottom:12px;padding:12px 14px;border-radius:18px 18px 18px 4px;background:#fff4d9;box-shadow:0 3px 0 #dcbf88;color:#523926}
+.prep-speech::before {content:'';position:absolute;bottom:12px;left:-9px;border:5px solid transparent;border-right-color:#fff4d9}
+.prep-speech strong {font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:#935627}
+.prep-speech p {margin:4px 0;font-weight:750;line-height:1.32}
+.prep-speech p:last-child {font-size:.85rem;font-weight:550}
+.prep-scene + .workout-prep {margin-top:-16px;border:2px solid #efd09a;border-radius:24px;background:linear-gradient(#fff6df,#ffebc3)}
+@media(prefers-reduced-motion:no-preference){.prep-speech {animation:guide-rise .3s ease-out both}}
+.prep-preview {margin:16px 0;aspect-ratio:16/9;overflow:hidden;border-radius:18px;background:#f7e9cd;}
+.prep-preview video {width:100%;height:100%;object-fit:contain;}
+dialog.prep-guide {inset:auto 0 0;margin:0 auto;width:100%;max-width:var(--app-frame-width);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);}
+
+.guide-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.guide-heading button {width:44px;height:44px;border-radius:50%;font-size:26px;font-weight:800;background:#fff1cd;color:#684324}
+.guide-strip {margin:0;padding:0;list-style:none}
+.guide-strip .duo-step {display:grid;grid-template-columns:24px 1fr;align-items:start;gap:9px;padding:8px 0;background:none;border:0;border-radius:0;box-shadow:none;font-size:.9rem;line-height:1.4}
+.guide-strip .duo-step + .duo-step {border-top:1px solid #eae2d5}
+.guide-strip .duo-step b {width:24px;height:24px;background:#fff0ca;color:#704c26}
+@media (prefers-reduced-motion:no-preference) {
+  dialog.prep-guide[open], .practice-guide-sheet {animation:guide-rise 240ms cubic-bezier(.2,.8,.2,1) both}
+  dialog.prep-guide[open]::backdrop {animation:guide-dim 180ms ease-out both}
+}
+@keyframes guide-rise {from {transform:translateY(55px);opacity:0} to {transform:translateY(0);opacity:1}}
+@keyframes guide-dim {from {opacity:0} to {opacity:1}}
+
+.prep-guide[aria-labelledby="prep-guide-heading"] {background:#fff8e7;color:#4d352c;border-top:3px solid #c79359}
+.guide-heading {margin:-20px -20px 8px;padding:9px 16px;background:radial-gradient(circle at 3px 3px,#f3c776 1px,transparent 2px) 0 0/14px 14px,#ffe1a3;border-bottom:2px solid #eac184}
+.guide-mascot {width:48px;height:48px;object-fit:contain;transform:rotate(-7deg)}
+.guide-heading h2 {flex:1;line-height:1.16;color:#543924}
+.guide-heading button {display:grid;place-items:center;flex:none;border:2px solid #84442f;border-radius:15px;background:#ff9776;color:#572c21;box-shadow:inset 0 2px #ffc7ae,0 3px #84442f}
+.guide-heading button:active {transform:translateY(2px);box-shadow:0 1px #84442f}
+.prep-guide .guide-strip .duo-step + .duo-step {border-top:1px dashed #d8ba8f}
+.prep-guide .guide-strip .duo-step b {background:#ffe49a;color:#624126;border:1.5px solid #d19e53;border-radius:8px;box-shadow:0 2px #dab477;transform:rotate(-5deg)}
+.prep-guide .guide-strip .duo-step:nth-child(even) b {background:#cef0df;color:#365647;border-color:#8ebfa4;box-shadow:0 2px #9cc6b0;transform:rotate(5deg)}

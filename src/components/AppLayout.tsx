@@ -19,7 +19,7 @@ export default function AppLayout() {
   const training = pathname.startsWith('/workouts/') || pathname.startsWith('/days/')
   const home = pathname === '/'
   return (
-    <div className="mx-auto min-h-dvh max-w-[440px] bg-white">
+    <div className="relative mx-auto min-h-dvh max-w-[var(--app-frame-width)] bg-white">
       {!training && (
         <header className={`z-30 pt-[env(safe-area-inset-top)] ${home ? 'absolute inset-x-0 top-0' : 'sticky top-0 bg-white/95 backdrop-blur'}`}>
           <div className="flex h-14 items-center justify-between gap-3 px-3">
@@ -30,7 +30,7 @@ export default function AppLayout() {
                 <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#dde8e8] active:translate-y-[2px] active:shadow-[0_1px_0_#dde8e8]"><CartoonNavIcon kind="journal" /></Link>
               </div>
             ) : (
-              <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={() => navigate(['/reminders', '/compare', '/privacy'].includes(pathname) ? '/profile' : '/', { replace: true })} className="cartoon-back">
+              <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={() => navigate(['/reminders', '/compare', '/privacy'].includes(pathname) ? '/profile' : '/', { replace: true })} className={pathname === '/profile' ? 'cartoon-back profile-back' : 'cartoon-back'}>
                 <BackArrow />
               </button>
             )}
@@ -46,7 +46,7 @@ export default function AppLayout() {
                     <Flame size={22} fill={alive ? 'currentColor' : 'none'} />{streak}
                   </Link>
                 ) : (
-                  pathname !== '/profile' && <span className="px-2 py-1"><HeartWallet /></span>
+                  !['/profile','/compare'].includes(pathname) && <span className="px-2 py-1"><HeartWallet /></span>
                 )}
                 <Link to="/profile" aria-label={L('Profil', 'Hồ sơ')} className="rounded-full">
                   <img src={avatar} alt="" className="size-9 rounded-full object-cover ring-2 ring-mint" />
