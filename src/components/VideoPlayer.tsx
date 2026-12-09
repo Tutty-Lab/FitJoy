@@ -13,7 +13,7 @@ export type VideoPlayerHandle = { play: () => void; pause: () => void; replay: (
 
 type Props = {
   src: string
-  poster: string
+  poster?: string
   badge?: React.ReactNode
   // Fraction of the video (0–1) the viewer has reached at least once.
   onProgress?: (watched: number) => void

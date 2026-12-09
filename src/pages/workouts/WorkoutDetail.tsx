@@ -11,7 +11,6 @@ import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlaye
 import { loadProfile, saveProfile } from '../../lib/profile'
 import { dayTitle, episodeFor, regionFor, storyBeat } from '../../data/story'
 import { Flame, Gem, Book, Pause, Play, FastForward, Gift, X, Home as HomeIcon } from 'lucide-react'
-import poster from '../../assets/home/vestibu-welcome.png'
 import { L, lang, locale } from '../../lib/i18n'
 import { clayPrimary, claySecondary } from '../../components/clay'
 import { SHOW_STREAK } from '../../lib/flags'
@@ -329,7 +328,7 @@ export default function WorkoutDetail() {
       const openGuide = () => { player.current?.pause(); try { window.speechSynthesis?.cancel() } catch { /* noop */ } setGuideOpen(true) }
       return <section className="practice-stage intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">
         <header className="flex items-baseline justify-between gap-3"><h1 className="text-2xl font-black">{L('Grundübung', 'Bài tập cố định')}</h1><span className="font-bold">{L('1 Minute', '1 phút')}</span></header>
-        <VideoPlayer key={`${day}:practice`} ref={player} src={video} poster={poster} loop minimal onPlaybackChange={setRunning}
+        <VideoPlayer key={`${day}:practice`} ref={player} src={video} loop minimal onPlaybackChange={setRunning}
           overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
             {!running && <button type="button" onClick={togglePlay} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white"><Play fill="currentColor" /></button>}</>} />
         <div className="flex items-end gap-2">
@@ -390,7 +389,7 @@ export default function WorkoutDetail() {
     </section>}
 
     {stage === 'bonus' && bonusPick && <section className="practice-stage rust intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">
-      <VideoPlayer key={`${day}:bonus`} ref={player} src={video} poster={poster} autoPlay loop minimal onPlaybackChange={setRunning}
+      <VideoPlayer key={`${day}:bonus`} ref={player} src={video} autoPlay loop minimal onPlaybackChange={setRunning}
         overlay={<PracticeOverlay remaining={remaining} total={PRACTICE_SECONDS} tone="rust" />} />
       <p className="text-center text-[15px] font-bold leading-6 text-slate-600">{bonusPick.anleitung}</p>
       {import.meta.env.DEV && <button type="button" className="mx-auto text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>}
