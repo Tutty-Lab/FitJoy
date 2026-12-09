@@ -45,6 +45,11 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
         <VestibuSticker moment="guide" className="w-20 shrink-0" />
         <p className="game-speech font-bold leading-6" role="status">{L(storyBeat(day, 1).de, storyBeat(day, 1).vi)}</p>
       </div>
+
+      <button type="button" className={`g-btn g-btn--block day-start ${done >= SESSIONS_PER_DAY ? 'g-btn--teal' : 'g-btn--gold'}`} onClick={() => go(done >= SESSIONS_PER_DAY ? SESSIONS_PER_DAY : next)}>
+        <Play size={20} fill="currentColor" />
+        {done >= SESSIONS_PER_DAY ? L('Noch einmal üben', 'Tập lại') : L(`Mal ${next} starten`, `Bắt đầu Lượt ${next}`)}
+      </button>
     </div>
   </div>
 }
