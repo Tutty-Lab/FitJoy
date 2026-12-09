@@ -289,24 +289,26 @@ export default function WorkoutDetail() {
           </figcaption>
         </figure>
       </>}
-      {intro_ === 1 && <div className="prep-card">
-        <VestibuSticker moment="guide" className="prep-hero" />
-        <h1 className="prep-title">{L('Bereit zum Üben?', 'Sẵn sàng tập luyện?')}</h1>
-        <div className="prep-preview">{video && <video key={video} src={video} controls playsInline preload="metadata" aria-label={L('Übungsvorschau', 'Xem trước động tác')} onError={e => { e.currentTarget.hidden = true }} />}</div>
-        <div className="prep-duration">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8" /><path d="M12 6V3M9 3h6m-3 11 3-4m3-4 2-2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span>{L('Grundübung · 1 Minute', 'Bài tập cố định · 1 phút')}</span>
-        </div>
+      {intro_ === 1 && <div className="prep-world">
+        <img className="prep-character" src="/vestibu/prep-character.webp" alt="" draggable={false} />
         <div className="prep-dialog">
           <small>Vestibu</small>
           <p>{L('Wir üben ganz langsam zusammen.', 'Mình cùng tập thật chậm nhé.')}</p>
           <p>{L('Du kannst dich an etwas Stabilem festhalten.', 'Bạn luôn có thể vịn chỗ chắc chắn.')}</p>
         </div>
-        <div className="prep-actions">
-          <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>
-          <button type="button" aria-haspopup="dialog" onClick={() => prepGuide.current?.showModal()} className="prep-guide-link flex min-h-12 items-center gap-2 rounded-2xl bg-[#fff3e7] px-4 font-bold">
-            <Book size={19} aria-hidden />{L('Anleitung ansehen', 'Xem hướng dẫn động tác')}
-          </button>
+        <div className="prep-popup">
+          <h1 className="prep-title">{L('Bereit zum Üben?', 'Sẵn sàng tập luyện?')}</h1>
+          <div className="prep-preview">{video && <video key={video} src={video} controls playsInline preload="metadata" aria-label={L('Übungsvorschau', 'Xem trước động tác')} onError={e => { e.currentTarget.hidden = true }} />}</div>
+          <div className="prep-duration">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8" /><path d="M12 6V3M9 3h6m-3 11 3-4m3-4 2-2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span>{L('Grundübung · 1 Minute', 'Bài tập cố định · 1 phút')}</span>
+          </div>
+          <div className="prep-actions">
+            <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>
+            <button type="button" aria-haspopup="dialog" onClick={() => prepGuide.current?.showModal()} className="prep-guide-link flex min-h-10 items-center justify-center gap-2 font-bold">
+              <Book size={18} aria-hidden />{L('Anleitung ansehen', 'Xem hướng dẫn động tác')}
+            </button>
+          </div>
         </div>
         <dialog ref={prepGuide} aria-labelledby="prep-guide-heading" className="prep-guide fixed max-h-[80dvh] overflow-y-auto overscroll-contain rounded-3xl bg-white p-0 backdrop:bg-black/40" onClick={e => { if (e.target === e.currentTarget) prepGuide.current?.close() }}>
           <div className="p-5">
