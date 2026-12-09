@@ -24,11 +24,8 @@ export default function AppLayout() {
         <header className={`z-30 pt-[env(safe-area-inset-top)] ${home ? 'absolute inset-x-0 top-0' : 'sticky top-0 bg-white/95 backdrop-blur'}`}>
           <div className="flex h-14 items-center justify-between gap-3 px-3">
             {home ? (
-              // Home HUD: FitJoy brand + heart wallet on the left, over the scene.
-              <div className="flex items-center gap-2.5">
-                <span className="text-[26px] font-black leading-none tracking-tight text-[#fff4db] [text-shadow:0_2px_0_#63402199,0_3px_6px_#33241655]">Fit<span className="text-[#f4c568]">Joy</span></span>
-                <span className="rounded-full bg-white/85 px-2.5 py-0.5 shadow-[0_2px_6px_#1c332e55]"><HeartWallet /></span>
-              </div>
+              // Home HUD: keep the left clear over the scene; tools sit on the right.
+              <div aria-hidden="true" />
             ) : (
               <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={() => navigate(['/reminders', '/compare', '/privacy'].includes(pathname) ? '/profile' : '/', { replace: true })} className={pathname === '/profile' ? 'cartoon-back profile-back' : 'cartoon-back'}>
                 <BackArrow />
