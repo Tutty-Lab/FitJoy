@@ -289,36 +289,36 @@ export default function WorkoutDetail() {
           </figcaption>
         </figure>
       </>}
-      {intro_ === 1 && <>
-        <div className="prep-scene">
-          <div className="prep-conversation">
-            <VestibuSticker moment="guide" className="prep-speaker" />
-            <div className="prep-speech">
-              <strong>Vestibu</strong>
-              <p>{L('Wir üben ganz langsam zusammen.', 'Mình cùng tập thật chậm nhé.')}</p>
-              <p>{L('Du kannst dich an etwas Stabilem festhalten.', 'Bạn có thể vịn chỗ chắc chắn.')}</p>
-            </div>
-          </div>
+      {intro_ === 1 && <div className="prep-card">
+        <VestibuSticker moment="guide" className="prep-hero" />
+        <h1 className="prep-title">{L('Bereit zum Üben?', 'Sẵn sàng tập luyện?')}</h1>
+        <div className="prep-preview">{video && <video key={video} src={video} controls playsInline preload="metadata" aria-label={L('Übungsvorschau', 'Xem trước động tác')} onError={e => { e.currentTarget.hidden = true }} />}</div>
+        <div className="prep-duration">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8" /><path d="M12 6V3M9 3h6m-3 11 3-4m3-4 2-2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span>{L('Grundübung · 1 Minute', 'Bài tập cố định · 1 phút')}</span>
         </div>
-        <div className="workout-prep">
-          <h1 className="mt-2 text-center text-3xl font-black">{L('Bereit zum Üben?', 'Sẵn sàng tập luyện?')}</h1>
-          <div className="prep-preview">{video && <video key={video} src={video} controls playsInline preload="metadata" aria-label={L('Übungsvorschau', 'Xem trước động tác')} onError={e => { e.currentTarget.hidden = true }} />}</div>
+        <div className="prep-dialog">
+          <small>Vestibu</small>
+          <p>{L('Wir üben ganz langsam zusammen.', 'Mình cùng tập thật chậm nhé.')}</p>
+          <p>{L('Du kannst dich an etwas Stabilem festhalten.', 'Bạn luôn có thể vịn chỗ chắc chắn.')}</p>
+        </div>
+        <div className="prep-actions">
           <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>
-          <button type="button" aria-haspopup="dialog" onClick={() => prepGuide.current?.showModal()} className="mx-auto mt-5 flex min-h-12 items-center gap-2 rounded-2xl bg-[#fff3e7] px-4 font-bold">
+          <button type="button" aria-haspopup="dialog" onClick={() => prepGuide.current?.showModal()} className="prep-guide-link flex min-h-12 items-center gap-2 rounded-2xl bg-[#fff3e7] px-4 font-bold">
             <Book size={19} aria-hidden />{L('Anleitung ansehen', 'Xem hướng dẫn động tác')}
           </button>
-          <dialog ref={prepGuide} aria-labelledby="prep-guide-heading" className="prep-guide fixed max-h-[80dvh] overflow-y-auto overscroll-contain rounded-3xl bg-white p-0 backdrop:bg-black/40" onClick={e => { if (e.target === e.currentTarget) prepGuide.current?.close() }}>
-            <div className="p-5">
-              <header className="guide-heading">
-                <img className="guide-mascot" src="/vestibu/sticker-practice.webp" alt="" />
-                <h2 id="prep-guide-heading" className="text-xl font-black">{L('Anleitung', 'Hướng dẫn động tác')}</h2>
-                <button type="button" aria-label={L('Schließen', 'Đóng')} onClick={() => prepGuide.current?.close()}><X size={23} strokeWidth={3.5} aria-hidden /></button>
-              </header>
-              <ol className="guide-strip">{baseText.steps.map((step, i) => <li key={i} className="duo-step"><b>{i + 1}</b><span>{step}</span></li>)}</ol>
-            </div>
-          </dialog>
         </div>
-      </>}
+        <dialog ref={prepGuide} aria-labelledby="prep-guide-heading" className="prep-guide fixed max-h-[80dvh] overflow-y-auto overscroll-contain rounded-3xl bg-white p-0 backdrop:bg-black/40" onClick={e => { if (e.target === e.currentTarget) prepGuide.current?.close() }}>
+          <div className="p-5">
+            <header className="guide-heading">
+              <img className="guide-mascot" src="/vestibu/sticker-practice.webp" alt="" />
+              <h2 id="prep-guide-heading" className="text-xl font-black">{L('Anleitung', 'Hướng dẫn động tác')}</h2>
+              <button type="button" aria-label={L('Schließen', 'Đóng')} onClick={() => prepGuide.current?.close()}><X size={23} strokeWidth={3.5} aria-hidden /></button>
+            </header>
+            <ol className="guide-strip">{baseText.steps.map((step, i) => <li key={i} className="duo-step"><b>{i + 1}</b><span>{step}</span></li>)}</ol>
+          </div>
+        </dialog>
+      </div>}
       {intro_ === 0 && <button type="button" className={`${primary} intro-cta workout-action`} onClick={() => setIntro(1)}>{L('Weiter', 'Tiếp tục')}</button>}
     </section>}
 
