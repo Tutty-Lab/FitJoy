@@ -1,166 +1,137 @@
-/* V3 Home — Vestibu's daily invitation. A calm storybook card with today's scene,
-   a speech bubble from Vestibu, two friendly progress props (day + minute) and one
-   warm gold CTA. Senior-friendly: big type, soft shadows, no hard borders. */
+/* V3 Home — Vestibu's room, full-bleed. Today's theme on a title card, two props
+   (day + minute) and one warm CTA, over the cosy determined-Vestibu scene.
+   Tapping "Mình làm được!" dims the scene and Vestibu answers with a heart. */
 
-.home2 {
-  min-height: 100svh;
+.home3 {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(14px, 3.2vh, 26px);
-  padding: 72px clamp(18px, 5vw, 26px) max(26px, calc(env(safe-area-inset-bottom) + 14px));
-  background:
-    radial-gradient(130% 90% at 50% -10%, #d8f3ec 0%, #eafaf4 38%, #fbf6ec 100%);
+  gap: clamp(12px, 2.4vh, 20px);
+  padding: calc(env(safe-area-inset-top) + 66px) 20px calc(env(safe-area-inset-bottom) + 16px);
+  background: #2d5560 url('/home/room.webp') 50% 20% / cover no-repeat;
 }
-
-/* storybook scene card */
-.home2-card {
-  position: relative;
-  width: 100%;
-  max-width: 360px;
-  border-radius: 28px;
-  overflow: hidden;
-  background: #fff;
-  box-shadow: 0 6px 0 #cfe6e2, 0 16px 30px -14px #2a6b6655;
-  animation: home2In .5s .05s backwards;
-}
-.home2-card img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  object-position: 58% 52%;
-}
-.home2-card::after { /* soft top sheen so pills stay legible */
+.home3::after {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 40%;
-  background: linear-gradient(#1c3a3540, transparent);
+  inset: 0;
+  z-index: 0;
   pointer-events: none;
+  background: linear-gradient(180deg, #16332e66 0%, transparent 24%, transparent 55%, #1d2c2688 100%);
 }
+.home3 > * { position: relative; z-index: 1; }
 
-/* day + minute pills floating on the scene */
-.home2-pills {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  pointer-events: none;
-}
-.home2-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 13px 7px 9px;
-  border-radius: 999px;
-  background: #fffdf7f0;
-  box-shadow: 0 3px 0 #0b4a5422, 0 6px 12px #1c3a3533;
-  color: #0b4a54;
-  font-weight: 900;
-  font-size: 15px;
-  letter-spacing: -.2px;
-  backdrop-filter: blur(2px);
-}
-.home2-pill svg { width: 22px; height: 22px; flex: none; }
-.home2-pill small { font-weight: 850; opacity: .6; font-size: 12px; margin-right: 1px; }
-.home2-pill b { font-variant-numeric: tabular-nums; }
-
-/* Vestibu speech bubble */
-.home2-talk {
+/* day + minute props */
+.home3-props { display: flex; justify-content: center; align-items: flex-end; gap: clamp(20px, 7vw, 34px); animation: home2In .5s .05s backwards; }
+.home3-prop {
   position: relative;
-  width: 100%;
-  max-width: 360px;
-  margin-top: -6px;
-  padding: 15px 17px;
-  border-radius: 22px 22px 22px 7px;
-  background: linear-gradient(#fff6df, #ffeec6);
-  box-shadow: 0 4px 0 #e7c98f, 0 10px 18px -10px #9a7b3c66;
-  color: #4d3826;
-  animation: home2In .5s .16s backwards;
-}
-.home2-talk::before {
-  content: '';
-  position: absolute;
-  top: -9px;
-  left: 26px;
-  width: 16px;
-  height: 16px;
-  background: #fff6df;
-  border-radius: 3px;
-  transform: rotate(45deg);
-}
-.home2-talk strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: #b07a2e;
-  margin-bottom: 3px;
-}
-.home2-talk p {
-  margin: 0;
-  font-size: clamp(16px, 4.4vw, 19px);
-  font-weight: 750;
-  line-height: 1.42;
-  text-wrap: pretty;
-}
-
-.home2-spacer { flex: 1; min-height: 4px; }
-
-/* warm gold CTA */
-.home2-cta {
-  width: 100%;
-  max-width: 360px;
-  min-height: 62px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 10px 20px;
-  border: 0;
+  width: clamp(92px, 25vw, 110px);
+  aspect-ratio: 1;
+  color: #8a4f28;
+  text-shadow: 0 1px #fff3d4;
+  filter: drop-shadow(0 5px 6px #2a211b55);
+}
+.home3-prop span { font-size: 13px; font-weight: 850; opacity: .85; }
+.home3-prop b { font-size: 34px; font-weight: 900; line-height: .95; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.home3-prop b small { font-size: 20px; opacity: .7; }
+/* calendar card */
+.home3-prop.is-day {
   border-radius: 20px;
-  background: linear-gradient(180deg, #ffe08a 0%, #ffd14f 48%, #f6b733 100%);
-  color: #5a3a06;
-  font-size: clamp(19px, 5.4vw, 23px);
-  font-weight: 950;
-  letter-spacing: -.3px;
-  box-shadow: 0 5px 0 #d79012, 0 12px 20px -10px #b67a1066, inset 0 2px 0 #fff0c2;
-  touch-action: manipulation;
-  transition: transform .12s, box-shadow .12s;
-  animation: home2In .5s .26s backwards;
+  background: linear-gradient(#fff2cf, #f6dba0);
+  border: 2.5px solid #fff0c8;
+  box-shadow: inset 0 0 0 4px #ffffff55, 0 4px 0 #b07f44;
+  padding-top: 12px;
+  transform: rotate(-3deg);
 }
-.home2-cta:active { transform: translateY(4px); box-shadow: 0 1px 0 #d79012, 0 6px 10px -8px #b67a1066; }
-.home2-cta .home2-medal {
-  display: grid; place-items: center; flex: none;
-  width: 36px; height: 36px; border-radius: 50%;
-  background: linear-gradient(#ffd981, #eaa63f);
-  box-shadow: 0 2px 3px #8e592d55, inset 0 1px 0 #fff2cf;
-  color: #fff6d8;
+.home3-prop.is-day::before { /* red header band */
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 26%;
+  background: linear-gradient(#e9834b, #ba4c31);
+  border-radius: 17px 17px 0 0;
 }
-.home2-cta .home2-medal svg { width: 20px; height: 20px; }
+.home3-prop.is-day::after { /* binding rings */
+  content: '';
+  position: absolute;
+  top: -7px; left: 22%; right: 22%; height: 11px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 20% 60%, #efc67d 0 4px, transparent 5px),
+    radial-gradient(circle at 80% 60%, #efc67d 0 4px, transparent 5px);
+}
+.home3-prop.is-day span, .home3-prop.is-day b { position: relative; }
+.home3-prop.is-day span { color: #fff2e2; margin-bottom: 2px; }
+/* clock */
+.home3-prop.is-min {
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #fff5db, #f0c074 78%, #c98a3f);
+  border: 2.5px solid #ffedc5;
+  box-shadow: inset 0 0 0 5px #fff0d055, 0 4px 0 #a9712f;
+  transform: rotate(3deg);
+  color: #6a4620;
+}
+.home3-prop.is-min::before { /* clock knob */
+  content: '';
+  position: absolute;
+  top: -8px; left: 50%; transform: translateX(-50%);
+  width: 20px; height: 10px; border-radius: 4px;
+  background: linear-gradient(#ffe39d, #c98a3f);
+  border: 1.5px solid #fff0ca;
+}
 
-/* "Mình làm được!" — a self-encouragement tap. The scene dims and Vestibu
-   answers with a heart (chống cằm → thả tim), matching the prototype's resolve. */
-.home2-card::before {
+/* title card */
+.home3-title {
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  padding: 14px 20px;
+  border-radius: 20px;
+  background: linear-gradient(#fff6df, #ffe9c0);
+  border: 2px solid #fff3d6;
+  box-shadow: 0 4px 0 #cfa15a, 0 10px 18px -10px #5a3a1a66;
+  color: #6b4423;
+  font-size: clamp(22px, 6vw, 28px);
+  font-weight: 950;
+  letter-spacing: -.4px;
+  line-height: 1.1;
+  animation: home2In .5s .12s backwards;
+}
+.home3-invite {
+  max-width: 320px;
+  margin: 0;
+  text-align: center;
+  color: #fff6e6;
+  font-size: clamp(15px, 4.2vw, 18px);
+  font-weight: 750;
+  line-height: 1.4;
+  text-shadow: 0 1px 3px #1c332e99;
+  animation: home2In .5s .18s backwards;
+}
+
+.home3-spacer { flex: 1; min-height: 8px; }
+
+/* resolve overlay — Vestibu answers with a heart */
+.home3::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: #2a1c1363;
-  backdrop-filter: blur(5px);
+  background: #20150fa0;
+  backdrop-filter: blur(4px);
   opacity: 0;
-  transition: opacity .3s;
+  visibility: hidden;
+  transition: opacity .3s, visibility .3s;
   pointer-events: none;
 }
-.home2.is-determined .home2-card::before { opacity: 1; }
-
-.home2-resolve {
+.home3.is-determined::before { opacity: 1; visibility: visible; }
+.home3-resolve {
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -170,58 +141,89 @@
   visibility: hidden;
   pointer-events: none;
 }
-.home2.is-determined .home2-resolve { opacity: 1; visibility: visible; }
-.home2-resolve img {
-  width: 60%;
-  max-width: 200px;
+.home3.is-determined .home3-resolve { opacity: 1; visibility: visible; }
+.home3-resolve > img {
+  width: 56%;
+  max-width: 230px;
   object-fit: contain;
-  filter: drop-shadow(0 7px 7px #30241b80);
+  filter: drop-shadow(0 10px 10px #0a0805aa);
   transform-origin: 50% 90%;
 }
-.home2.is-determined .home2-resolve img { animation: resolveNod .7s .05s cubic-bezier(.2,.8,.2,1) both; }
-.home2-rays { position: absolute; top: 15%; right: 23%; display: flex; gap: 5px; transform: rotate(34deg); opacity: 0; }
-.home2-rays i { width: 7px; height: 19px; border-radius: 8px; background: #ffd078; border: 1px solid #fff1ce; box-shadow: 0 2px 0 #ad7336; transform: rotate(-22deg); }
-.home2-rays i:nth-child(2) { height: 24px; transform: none; }
-.home2-rays i:nth-child(3) { transform: rotate(22deg); }
-.home2.is-determined .home2-rays { animation: resolveSignal .34s .3s both; }
-.home2-stamp {
-  position: absolute; right: 25%; bottom: 19%;
+.home3.is-determined .home3-resolve > img { animation: resolveNod .72s .05s cubic-bezier(.2,.8,.2,1) both; }
+.home3-rays { position: absolute; top: 24%; right: 26%; display: flex; gap: 6px; transform: rotate(32deg); opacity: 0; }
+.home3-rays i { width: 8px; height: 22px; border-radius: 8px; background: #ffd078; border: 1px solid #fff1ce; box-shadow: 0 2px 0 #ad7336; transform: rotate(-22deg); }
+.home3-rays i:nth-child(2) { height: 28px; transform: none; }
+.home3-rays i:nth-child(3) { transform: rotate(22deg); }
+.home3.is-determined .home3-rays { animation: resolveSignal .34s .32s both; }
+.home3-stamp {
+  position: absolute; right: 28%; bottom: 26%;
   display: grid; place-items: center;
-  width: 40px; height: 40px; border-radius: 50%;
+  width: 44px; height: 44px; border-radius: 50%;
   background: #508478; border: 2px solid #fff3d5; color: #fff3dc;
   box-shadow: 0 3px 0 #326458; opacity: 0;
 }
-.home2-stamp svg { width: 24px; height: 24px; }
-.home2.is-determined .home2-stamp { animation: resolveSignal .34s .52s both; }
-.home2-heart { position: absolute; left: 48%; top: 42%; color: #ff5a5f; opacity: 0; }
-.home2-heart svg { width: 36px; height: 36px; filter: drop-shadow(0 2px 2px #0003); }
-.home2.is-determined .home2-heart { animation: heartFloat 1.15s .4s ease-out both; }
+.home3-stamp svg { width: 26px; height: 26px; }
+.home3.is-determined .home3-stamp { animation: resolveSignal .34s .54s both; }
+.home3-heart { position: absolute; left: 50%; top: 40%; color: #ff5a5f; opacity: 0; }
+.home3-heart svg { width: 40px; height: 40px; filter: drop-shadow(0 2px 3px #0005); }
+.home3.is-determined .home3-heart { animation: heartFloat 1.2s .4s ease-out both; }
 
-/* the resolve trigger */
-.home2-resolve-btn {
+/* encourage + CTA */
+.home3-encourage {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 48px;
-  padding: 10px 20px;
+  padding: 10px 22px;
   border: 0;
   border-radius: 999px;
   background: #fff;
   color: #c0393d;
   font-size: 16px;
   font-weight: 850;
-  box-shadow: 0 3px 0 #ecd6cc, 0 7px 14px -7px #0000001f;
+  box-shadow: 0 3px 0 #e8d3c9, 0 8px 16px -8px #0000002b;
   touch-action: manipulation;
   transition: transform .12s, box-shadow .12s;
+  animation: home2In .5s .24s backwards;
 }
-.home2-resolve-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #ecd6cc; }
-.home2-resolve-btn:disabled { opacity: .65; }
-.home2-resolve-btn svg { width: 21px; height: 21px; fill: #ff5a5f; flex: none; }
+.home3-encourage:active { transform: translateY(3px); box-shadow: 0 1px 0 #e8d3c9; }
+.home3-encourage:disabled { opacity: .6; }
+.home3-encourage svg { width: 21px; height: 21px; fill: #ff5a5f; flex: none; }
 
-@keyframes home2In {
-  from { opacity: 0; transform: translateY(16px) scale(.97); }
-  to { opacity: 1; transform: none; }
+.home3-cta {
+  width: 100%;
+  max-width: 340px;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border: 2.5px solid #ffe6a3;
+  border-bottom: 6px solid #a3692e;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffdb83 0%, #f9c35a 46%, #edaa39 100%);
+  color: #6f3f1c;
+  font-size: clamp(20px, 5.6vw, 24px);
+  font-weight: 950;
+  letter-spacing: -.3px;
+  box-shadow: 0 5px 0 #7a4b24, 0 10px 18px -8px #3925195e, inset 0 2px 0 #fff2c0;
+  text-shadow: 0 1px #ffe4ab;
+  touch-action: manipulation;
+  transition: transform .12s, box-shadow .12s;
+  animation: home2In .5s .3s backwards;
 }
+.home3-cta:active { transform: translateY(4px); box-shadow: 0 1px 0 #7a4b24, 0 5px 9px -6px #39251955; }
+.home3-cta .home3-medal {
+  display: grid; place-items: center; flex: none;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(#ffce70, #eaa03b);
+  border: 1.5px solid #ffe5a7; border-bottom: 3px solid #b9752d;
+  box-shadow: 0 2px 3px #8e592d66; color: #fff6d8;
+}
+.home3-cta .home3-medal svg { width: 20px; height: 20px; }
+
+@keyframes home2In { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes resolveNod {
   0% { transform: translateY(6px) rotate(-5deg) scale(.96); }
   25% { transform: translateY(-6px) rotate(3deg) scale(1.02); }
@@ -233,12 +235,12 @@
 @keyframes heartFloat {
   0% { opacity: 0; transform: translateY(6px) scale(.6); }
   28% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-58px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-62px) scale(1.1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home2-card, .home2-talk, .home2-cta { animation: none; }
-  .home2.is-determined .home2-resolve img,
-  .home2.is-determined .home2-rays,
-  .home2.is-determined .home2-stamp { animation: none; opacity: 1; transform: none; }
-  .home2.is-determined .home2-heart { animation: none; opacity: 0; }
+  .home3-props, .home3-title, .home3-invite, .home3-encourage, .home3-cta { animation: none; }
+  .home3.is-determined .home3-resolve > img,
+  .home3.is-determined .home3-rays,
+  .home3.is-determined .home3-stamp { animation: none; opacity: 1; transform: none; }
+  .home3.is-determined .home3-heart { animation: none; opacity: 0; }
 }

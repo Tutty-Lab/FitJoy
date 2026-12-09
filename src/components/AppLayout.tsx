@@ -24,10 +24,10 @@ export default function AppLayout() {
         <header className={`z-30 pt-[env(safe-area-inset-top)] ${home ? 'absolute inset-x-0 top-0' : 'sticky top-0 bg-white/95 backdrop-blur'}`}>
           <div className="flex h-14 items-center justify-between gap-3 px-3">
             {home ? (
-              // Daily Story HUD: journey + journal game buttons on the left (no FitJoy title).
-              <div className="flex items-center gap-2">
-                <Link to="/map" aria-label={L('Reise', 'Hành trình')} className="grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#dde8e8] active:translate-y-[2px] active:shadow-[0_1px_0_#dde8e8]"><CartoonNavIcon kind="journey" /></Link>
-                <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#dde8e8] active:translate-y-[2px] active:shadow-[0_1px_0_#dde8e8]"><CartoonNavIcon kind="journal" /></Link>
+              // Home HUD: FitJoy brand + heart wallet on the left, over the scene.
+              <div className="flex items-center gap-2.5">
+                <span className="text-[26px] font-black leading-none tracking-tight text-[#fff4db] [text-shadow:0_2px_0_#63402199,0_3px_6px_#33241655]">Fit<span className="text-[#f4c568]">Joy</span></span>
+                <span className="rounded-full bg-white/85 px-2.5 py-0.5 shadow-[0_2px_6px_#1c332e55]"><HeartWallet /></span>
               </div>
             ) : (
               <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={() => navigate(['/reminders', '/compare', '/privacy'].includes(pathname) ? '/profile' : '/', { replace: true })} className={pathname === '/profile' ? 'cartoon-back profile-back' : 'cartoon-back'}>
@@ -35,10 +35,14 @@ export default function AppLayout() {
               </button>
             )}
             {home ? (
-              // Avatar → account/settings (replaces the courage-heart wallet on home).
-              <Link to="/profile" aria-label={L('Konto & Einstellungen', 'Tài khoản & cài đặt')} className="rounded-full">
-                <img src={avatar} alt="" className="size-10 rounded-full object-cover ring-2 ring-mint" />
-              </Link>
+              // Journey + journal + account, on the right over the scene.
+              <div className="flex items-center gap-2">
+                <Link to="/map" aria-label={L('Reise', 'Hành trình')} className="grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#cbdbd9] active:translate-y-[2px] active:shadow-[0_1px_0_#cbdbd9]"><CartoonNavIcon kind="journey" /></Link>
+                <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#cbdbd9] active:translate-y-[2px] active:shadow-[0_1px_0_#cbdbd9]"><CartoonNavIcon kind="journal" /></Link>
+                <Link to="/profile" aria-label={L('Konto & Einstellungen', 'Tài khoản & cài đặt')} className="rounded-full">
+                  <img src={avatar} alt="" className="size-10 rounded-full object-cover ring-2 ring-white/70" />
+                </Link>
+              </div>
             ) : (
               <div className="flex items-center gap-2">
                 {SHOW_STREAK ? (
