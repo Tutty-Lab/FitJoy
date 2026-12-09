@@ -21,7 +21,7 @@ export default function AppLayout() {
   return (
     <div className="mx-auto min-h-dvh max-w-[440px] bg-white">
       {!training && (
-        <header className="sticky top-0 z-30 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <header className={`z-30 pt-[env(safe-area-inset-top)] ${home ? 'absolute inset-x-0 top-0' : 'sticky top-0 bg-white/95 backdrop-blur'}`}>
           <div className="flex h-14 items-center justify-between gap-3 px-3">
             {home ? (
               // Daily Story HUD: journey + journal game buttons on the left (no FitJoy title).
@@ -57,7 +57,7 @@ export default function AppLayout() {
         </header>
       )}
       {training && <div className="pt-[env(safe-area-inset-top)]" />}
-      <main className={training ? 'pt-3 pb-6' : 'pt-1 pb-[calc(env(safe-area-inset-bottom)+24px)]'}>
+      <main className={home ? '' : training ? 'pt-3 pb-6' : 'pt-1 pb-[calc(env(safe-area-inset-bottom)+24px)]'}>
         <Outlet />
       </main>
       {streakOpen && <StreakSheet />}
