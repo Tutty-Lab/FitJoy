@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import './home.css'
-import { storyBeat } from '../data/story'
 import { SESSIONS_PER_DAY } from '../data/program'
 import { sessionsDone, useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
@@ -11,8 +10,12 @@ export default function DailyStory() {
   const day = current
   const done = sessionsDone(day)
   const next = Math.min(SESSIONS_PER_DAY, done + 1)
-  const beat = storyBeat(day, 1)
   const full = done >= SESSIONS_PER_DAY
+  const greeting = full
+    ? L('Alle Minuten für heute geschafft. Großartig!', 'Xong hết phút hôm nay rồi. Tuyệt vời!')
+    : done > 0
+    ? L('Stark gemacht! Lust auf die nächste Minute?', 'Giỏi lắm! Mình tập tiếp một phút nữa nhé?')
+    : L('Schön, dass du da bist! Bereit für deine Minute heute?', 'Chào bạn! Sẵn sàng cho phút thăng bằng hôm nay chưa?')
 
   return (
     <section className="home2">
@@ -40,7 +43,7 @@ export default function DailyStory() {
 
       <div className="home2-talk">
         <strong>Vestibu</strong>
-        <p>{L(beat.de, beat.vi)}</p>
+        <p>{greeting}</p>
       </div>
 
       <div className="home2-spacer" />
