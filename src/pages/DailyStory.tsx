@@ -49,7 +49,7 @@ export default function DailyStory() {
 
       <div className="home3-resolve" aria-hidden={!determined}>
         <span className="home3-rays" aria-hidden="true"><i /><i /><i /></span>
-        <img src="/vestibu/resolve.png" alt="" />
+        <img src="/vestibu/resolve.webp" alt="" />
         <span className="home3-stamp" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="m4 12 5 5L20 6" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </span>

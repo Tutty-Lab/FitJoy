@@ -12,7 +12,7 @@
   align-items: center;
   gap: clamp(12px, 2.4vh, 20px);
   padding: calc(env(safe-area-inset-top) + 66px) 20px calc(env(safe-area-inset-bottom) + 16px);
-  background: #2d5560 url('/home/room.webp') 50% 20% / cover no-repeat;
+  background: #3a6b6a url('/home/room.webp') 50% 42% / cover no-repeat;
 }
 .home3::after {
   content: '';
