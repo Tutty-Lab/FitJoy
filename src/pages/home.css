@@ -1,142 +1,154 @@
-/* V3 Home — Vestibu's cosy room. A full-bleed scene with a floating speech bubble,
-   two physical HUD props (a calendar "day" and a clock "minute") and one warm CTA.
-   Ported from the V3 prototype's approved home screen. */
+/* V3 Home — Vestibu's daily invitation. A calm storybook card with today's scene,
+   a speech bubble from Vestibu, two friendly progress props (day + minute) and one
+   warm gold CTA. Senior-friendly: big type, soft shadows, no hard borders. */
 
-#home {
-  position: relative;
-  min-height: 100dvh;
-  isolation: isolate;
-  background-image: url('/home/scene.jpg');
-  background-size: cover;
-  background-position: 60% 49%;
-  overflow: hidden;
-}
-#home::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, #30261940, transparent 23%, transparent 62%, #33251b70 100%);
-}
-
-/* floating speech bubble */
-#home .talk {
-  position: absolute;
-  top: 12%;
-  left: 6%;
-  right: 6%;
-  z-index: 3;
-  border: 2px solid #fff4d7;
-  border-radius: 26px 30px 28px 25px;
-  background: linear-gradient(#fff4d9, #f5e4bd);
-  box-shadow: 0 4px 0 #9e6d3e, 0 7px 12px #442e2245;
-  color: #4d3929;
-  padding: 15px 16px;
-  font-size: clamp(15px, 4.35vw, 19px);
-  font-weight: 800;
-  line-height: 1.35;
-  animation: homeFloatIn .45s .13s backwards;
-}
-#home .talk::after {
-  content: '';
-  position: absolute;
-  bottom: -10px;
-  right: 24%;
-  width: 17px;
-  height: 17px;
-  background: #f5e4bd;
-  border-bottom: 2px solid #fff4d7;
-  border-right: 2px solid #fff4d7;
-  box-shadow: 3px 3px 0 #9e6d3e;
-  transform: rotate(45deg);
-  z-index: -1;
-}
-
-/* the two HUD props */
-#home .home-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(17% + env(safe-area-inset-bottom));
-  z-index: 3;
-  display: flex;
-  justify-content: center;
-  align-items: end;
-  gap: clamp(23px, 9vw, 40px);
-  pointer-events: none;
-}
-#home .day-prop, #home .minute-prop {
-  position: relative;
-  width: clamp(91px, 26vw, 115px);
-  aspect-ratio: 1;
-  filter: drop-shadow(0 5px 5px #3a231b66);
-  flex-shrink: 0;
-  animation: homeFloatIn .42s .30s backwards;
-}
-#home .minute-prop { width: clamp(100px, 29vw, 126px); animation-delay: .40s; }
-#home .day-prop { transform: rotate(-1.5deg); }
-#home .day-prop > svg, #home .minute-prop-art, #home .minute-prop-art > svg { width: 100%; height: 100%; display: block; }
-
-#home .day-prop-copy, #home .minute-prop-copy {
-  position: absolute;
-  inset: 43% 0 16%;
+.home2 {
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  color: #87502c;
-  font-weight: 900;
-  line-height: .98;
-  text-shadow: 0 1px #fff3d4;
+  gap: clamp(14px, 3.2vh, 26px);
+  padding: 72px clamp(18px, 5vw, 26px) max(26px, calc(env(safe-area-inset-bottom) + 14px));
+  background:
+    radial-gradient(130% 90% at 50% -10%, #d8f3ec 0%, #eafaf4 38%, #fbf6ec 100%);
 }
-#home .day-prop-copy small, #home .minute-prop-copy small { font-size: 13px; font-weight: 850; margin-bottom: 3px; }
-#home .day-prop-copy strong { font-size: 32px; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
-#home .minute-prop-copy { inset: 38% 0 15%; color: #67452e; }
-#home .minute-prop-copy strong { font-size: 29px; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
-#home .minute-prop-copy strong span { font-size: 22px; opacity: .78; }
 
-/* the warm CTA */
-#home .home-cta {
+/* storybook scene card */
+.home2-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 6px 0 #cfe6e2, 0 16px 30px -14px #2a6b6655;
+  animation: home2In .5s .05s backwards;
+}
+.home2-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: 58% 52%;
+}
+.home2-card::after { /* soft top sheen so pills stay legible */
+  content: '';
   position: absolute;
-  z-index: 4;
-  bottom: calc(8.7% + env(safe-area-inset-bottom));
-  left: 15%;
-  right: 15%;
-  height: clamp(56px, 8.2dvh, 73px);
+  inset: 0 0 auto;
+  height: 40%;
+  background: linear-gradient(#1c3a3540, transparent);
+  pointer-events: none;
+}
+
+/* day + minute pills floating on the scene */
+.home2-pills {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.home2-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px 7px 9px;
+  border-radius: 999px;
+  background: #fffdf7f0;
+  box-shadow: 0 3px 0 #0b4a5422, 0 6px 12px #1c3a3533;
+  color: #0b4a54;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: -.2px;
+  backdrop-filter: blur(2px);
+}
+.home2-pill svg { width: 22px; height: 22px; flex: none; }
+.home2-pill small { font-weight: 850; opacity: .6; font-size: 12px; margin-right: 1px; }
+.home2-pill b { font-variant-numeric: tabular-nums; }
+
+/* Vestibu speech bubble */
+.home2-talk {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  margin-top: -6px;
+  padding: 15px 17px;
+  border-radius: 22px 22px 22px 7px;
+  background: linear-gradient(#fff6df, #ffeec6);
+  box-shadow: 0 4px 0 #e7c98f, 0 10px 18px -10px #9a7b3c66;
+  color: #4d3826;
+  animation: home2In .5s .16s backwards;
+}
+.home2-talk::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 26px;
+  width: 16px;
+  height: 16px;
+  background: #fff6df;
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+.home2-talk strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #b07a2e;
+  margin-bottom: 3px;
+}
+.home2-talk p {
+  margin: 0;
+  font-size: clamp(16px, 4.4vw, 19px);
+  font-weight: 750;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.home2-spacer { flex: 1; min-height: 4px; }
+
+/* warm gold CTA */
+.home2-cta {
+  width: 100%;
+  max-width: 360px;
+  min-height: 62px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 8px 14px;
-  border: 2.5px solid #ffe6a3;
-  border-bottom: 6px solid #a3692e;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffdb83 0%, #f9c35a 45%, #edaa39 100%);
-  color: #71401e;
-  box-shadow: 0 4px 0 #724724, 0 8px 16px #39251966, inset 0 2px 0 #fff2c0;
-  text-shadow: 0 1px #ffe4ab;
-  transition: transform .12s, box-shadow .12s;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffe08a 0%, #ffd14f 48%, #f6b733 100%);
+  color: #5a3a06;
+  font-size: clamp(19px, 5.4vw, 23px);
+  font-weight: 950;
+  letter-spacing: -.3px;
+  box-shadow: 0 5px 0 #d79012, 0 12px 20px -10px #b67a1066, inset 0 2px 0 #fff0c2;
   touch-action: manipulation;
-  animation: homeFloatIn .43s .53s backwards;
+  transition: transform .12s, box-shadow .12s;
+  animation: home2In .5s .26s backwards;
 }
-#home .home-cta:active { transform: translateY(4px); box-shadow: 0 1px 0 #724724, 0 4px 8px #39251966; }
-#home .home-cta b { font-size: clamp(22px, 6.1vw, 28px); font-weight: 950; letter-spacing: -.7px; white-space: nowrap; }
-#home .home-cta .play-medal {
+.home2-cta:active { transform: translateY(4px); box-shadow: 0 1px 0 #d79012, 0 6px 10px -8px #b67a1066; }
+.home2-cta .home2-medal {
   display: grid; place-items: center; flex: none;
-  width: 38px; height: 38px;
-  background: linear-gradient(#ffce70, #eaa03b);
-  border: 1.5px solid #ffe5a7; border-bottom: 3px solid #b9752d;
-  border-radius: 50%; box-shadow: 0 2px 3px #8e592d66; color: #fff6d8;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(#ffd981, #eaa63f);
+  box-shadow: 0 2px 3px #8e592d55, inset 0 1px 0 #fff2cf;
+  color: #fff6d8;
 }
-#home .home-cta .play-medal svg { width: 21px; height: 21px; filter: drop-shadow(0 1px 0 #a96b2c); }
-#home .home-cta .cta-arrow { width: 22px; height: 22px; opacity: .9; flex: none; }
+.home2-cta .home2-medal svg { width: 20px; height: 20px; }
 
-@keyframes homeFloatIn {
-  from { opacity: 0; transform: translateY(14px) scale(.96); }
+@keyframes home2In {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
   to { opacity: 1; transform: none; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  #home .talk, #home .day-prop, #home .minute-prop, #home .home-cta { animation: none; }
+  .home2-card, .home2-talk, .home2-cta { animation: none; }
 }
