@@ -101,14 +101,14 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const controls = createControls(camera, renderer.domElement)
   // Frame the whole island (centred on the landmass), not the current day — the manual
   // zoom/recentre controls were removed, so the default view shows everything.
-  const focusZ = vPos.z * .45
+  const focusZ = 0
   const focus = () => { controls.target.set(0,0,focusZ); camera.position.set(4,20,25+focusZ); controls.update() }
   focus()
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); fitFrustum(camera, w, h) }
   const onCamera=(event:Event)=>{
     const action=(event as CustomEvent<string>).detail
     if(action==='reset'){camera.zoom=1;focus()}
-    else camera.zoom=THREE.MathUtils.clamp(camera.zoom*(action==='in'?1.3:1/1.3),.7,2.8)
+    else camera.zoom=THREE.MathUtils.clamp(camera.zoom*(action==='in'?1.3:1/1.3),controls.minZoom,controls.maxZoom)
     camera.updateProjectionMatrix();controls.update()
   }
   window.addEventListener('fitjoy:map-camera',onCamera)

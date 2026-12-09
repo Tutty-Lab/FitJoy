@@ -86,33 +86,45 @@ export default function Map2D() {
   // ---- pan / zoom on the island stage --------------------------------------
   const wrapRef = useRef<HTMLDivElement>(null)
   const [view, setView] = useState({ scale: 0.7, x: 0, y: 0 })
-  const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
-
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
   const clamp = useCallback((v: { scale: number; x: number; y: number }) => {
-    const scale = Math.min(1.6, Math.max(0.42, v.scale))
-    // Let any part of the island reach the viewport centre.
-    const m = (ISLAND * scale) / 2
-    return { scale, x: Math.max(-m, Math.min(m, v.x)), y: Math.max(-m, Math.min(m, v.y)) }
+    const w = wrapRef.current?.clientWidth || 1, h = wrapRef.current?.clientHeight || 1
+    const scale = Math.max(Math.min(w, h) / ISLAND, Math.min(2, v.scale))
+    const mx = Math.max(0, (ISLAND * scale - w) / 2), my = Math.max(0, (ISLAND * scale - h) / 2)
+    return { scale, x: Math.max(-mx, Math.min(mx, v.x)), y: Math.max(-my, Math.min(my, v.y)) }
   }, [])
-
-  // Center the view on today's stop on first mount.
   useEffect(() => {
-    const stop = stops[Math.max(0, current - 1)]
-    const scale = 0.72
-    const px = (ISLAND * (stop.x - 50)) / 100, py = (ISLAND * (stop.y - 50)) / 100
-    setView(clamp({ scale, x: -px * scale, y: -py * scale }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
+    const wrap = wrapRef.current!
+    setView(clamp({ scale: 0, x: 0, y: 0 }))
+    const observer = new ResizeObserver(() => setView(clamp))
+    observer.observe(wrap)
+    return () => observer.disconnect()
+  }, [clamp])
   const onPointerDown = (e: React.PointerEvent) => {
-    drag.current = { x: e.clientX, y: e.clientY, ox: view.x, oy: view.y }
-    ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    ;(e.target as Element).setPointerCapture(e.pointerId)
   }
   const onPointerMove = (e: React.PointerEvent) => {
-    if (!drag.current) return
-    setView(v => clamp({ ...v, x: drag.current!.ox + (e.clientX - drag.current!.x), y: drag.current!.oy + (e.clientY - drag.current!.y) }))
+    const prev = pointers.current.get(e.pointerId)
+    if (!prev) return
+    const x = e.clientX, y = e.clientY
+    const other = [...pointers.current.entries()].find(([id]) => id !== e.pointerId)?.[1]
+    pointers.current.set(e.pointerId, { x, y })
+    if (!other) {
+      setView(v => clamp({ ...v, x: v.x + x - prev.x, y: v.y + y - prev.y }))
+      return
+    }
+    const rect = wrapRef.current!.getBoundingClientRect()
+    const cx = (prev.x + other.x - rect.width) / 2 - rect.left
+    const cy = (prev.y + other.y - rect.height) / 2 - rect.top
+    const ratio = Math.hypot(x - other.x, y - other.y) / Math.max(1, Math.hypot(prev.x - other.x, prev.y - other.y))
+    setView(v => {
+      const scale = clamp({ ...v, scale: v.scale * ratio }).scale
+      return clamp({ scale, x: cx + (x - prev.x) / 2 + (v.x - cx) * scale / v.scale,
+        y: cy + (y - prev.y) / 2 + (v.y - cy) * scale / v.scale })
+    })
   }
-  const onPointerUp = () => { drag.current = null }
+  const onPointerUp = (e: React.PointerEvent) => { pointers.current.delete(e.pointerId) }
   const onWheel = (e: React.WheelEvent) => {
     setView(v => clamp({ ...v, scale: v.scale * (e.deltaY < 0 ? 1.12 : 0.9) }))
   }

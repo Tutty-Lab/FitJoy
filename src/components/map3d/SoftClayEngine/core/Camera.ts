@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { CAMERA_POS, CAMERA_TARGET, FIT, FOREST_EXTENSION, LAND_LENGTH_SCALE, LAND_WIDTH_SCALE } from '../world/WorldConfig'
+import { CAMERA_POS, CAMERA_TARGET, FOREST_EXTENSION, LAND_LENGTH_SCALE, LAND_WIDTH_SCALE } from '../world/WorldConfig'
 
 // Orthographic three-quarter camera for the miniature-diorama look (no perspective distortion).
 export function createCamera() {
@@ -12,11 +12,16 @@ export function createCamera() {
 // Match the canvas aspect exactly (no stretch) but slide the frustum vertically so the island sits
 // centred with calm negative space, rather than sinking to the bottom on tall portrait screens.
 export function fitFrustum(camera: THREE.OrthographicCamera, w: number, h: number) {
-  const a = w / h
-  const halfW = Math.max(FIT, 16 * a)
-  const halfH = halfW / a
-  const yShift = halfH * (a >= 1 ? 0.04 : 0.03)
-  camera.left = -halfW; camera.right = halfW; camera.top = halfH - yShift; camera.bottom = -halfH - yShift
+  if (w <= 0 || h <= 0) return
+  const aspect = w / h
+  // Project the island footprint onto the fixed camera axes before fitting a portrait viewport.
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion)
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
+  const extent = (axis: THREE.Vector3) => Math.abs(axis.x) * (6.7 * LAND_WIDTH_SCALE + FOREST_EXTENSION)
+    + Math.abs(axis.z) * 15 * LAND_LENGTH_SCALE + Math.abs(axis.y) * 4
+  const halfW = 1.06 * Math.max(extent(right), aspect * extent(up))
+  const halfH = halfW / aspect
+  camera.left = -halfW; camera.right = halfW; camera.top = halfH; camera.bottom = -halfH
   camera.updateProjectionMatrix()
 }
 
@@ -25,8 +30,9 @@ export function createControls(camera: THREE.OrthographicCamera, dom: HTMLElemen
   const controls = new OrbitControls(camera, dom)
   controls.enableDamping = false
   controls.enableRotate = false
-  controls.enableZoom = true; controls.minZoom = 0.7; controls.maxZoom = 2.2
-  controls.enablePan = true; controls.touches.ONE = THREE.TOUCH.PAN; controls.screenSpacePanning = false; controls.panSpeed = 1.65
+  controls.enableZoom = true; controls.minZoom = 1; controls.maxZoom = 6
+  controls.enablePan = true; controls.touches.ONE = THREE.TOUCH.PAN; controls.screenSpacePanning = false; controls.panSpeed = 1
+  controls.touches.TWO = THREE.TOUCH.DOLLY_PAN
   controls.mouseButtons.LEFT = THREE.MOUSE.PAN // drag with the mouse to roam the map (was locked)
   controls.target.set(...CAMERA_TARGET)
   const islandHalfWidth = 6.7 * LAND_WIDTH_SCALE
