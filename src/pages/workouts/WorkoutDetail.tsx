@@ -292,16 +292,16 @@ export default function WorkoutDetail() {
         </figure>
       </>}
       {intro_ === 1 && <div className="prep-world">
-        <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back prep-back">
-          <BackArrow />
-        </button>
         <img className="prep-character" src="/vestibu/prep-character.webp" alt="" draggable={false} />
+        <div className="prep-dialog">
+          <small>Vestibu</small>
+          <p>{L('Wir üben ganz langsam zusammen.', 'Mình cùng tập thật chậm nhé.')}</p>
+          <p>{L('Du kannst dich an etwas Stabilem festhalten.', 'Bạn luôn có thể vịn chỗ chắc chắn.')}</p>
+        </div>
         <div className="prep-popup">
-          <div className="prep-dialog">
-            <small>Vestibu</small>
-            <p>{L('Wir üben ganz langsam zusammen.', 'Mình cùng tập thật chậm nhé.')}</p>
-            <p>{L('Du kannst dich an etwas Stabilem festhalten.', 'Bạn luôn có thể vịn chỗ chắc chắn.')}</p>
-          </div>
+          <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="prep-close">
+            <BackArrow />
+          </button>
           <h1 className="prep-title">{L('Bereit zum Üben?', 'Sẵn sàng tập luyện?')}</h1>
           <div className="prep-preview">{video && <video key={video} src={video} controls playsInline preload="metadata" aria-label={L('Übungsvorschau', 'Xem trước động tác')} onError={e => { e.currentTarget.hidden = true }} />}</div>
           <div className="prep-duration">

@@ -1030,26 +1030,28 @@ html:has(.prep-guide[open]), body:has(.prep-guide[open]) {overflow:hidden;oversc
 .prep-preview video {width:100%;height:100%;object-fit:contain;}
 
 /* prep screen — a little scene: Vestibu in a room + a popup card with the start action (after the HTML prototype) */
-.prep-world {position:absolute;inset:0;z-index:1;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 15% 30%,#65817a,#34565b 52%,#203f43 100%)}
-.prep-back {position:absolute;z-index:6;left:12px;top:12px}
-.prep-world::before {content:'';position:absolute;inset:0 0 28%;background:url('/home/prep-room.webp') left top/cover;filter:blur(5px);opacity:.42;-webkit-mask-image:linear-gradient(#000 0%,#000 60%,transparent 100%);mask-image:linear-gradient(#000 0%,#000 60%,transparent 100%)}
-.prep-world::after {content:'';position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(180deg,#b77e45,#8c542d 80%);box-shadow:0 -4px 12px #172f2c55}
-.prep-character {position:absolute;left:-4%;bottom:24%;width:39%;height:auto;z-index:2;object-fit:contain;filter:drop-shadow(3px 6px 5px #142b2b66)}
+.prep-world {position:absolute;inset:0;z-index:1;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#c3d6cb,#aec3b7 45%,#9ab0a4)}
+.prep-world::before {content:'';position:absolute;inset:0;background:url('/home/prep-room.webp') top center/100% auto no-repeat;-webkit-mask-image:linear-gradient(#000 60%,transparent 78%);mask-image:linear-gradient(#000 60%,transparent 78%)}
+.prep-character {position:absolute;left:0;top:13%;width:49%;height:auto;z-index:3;object-fit:contain;filter:drop-shadow(2px 7px 7px #142b2b55)}
 @media(prefers-reduced-motion:no-preference){.prep-character {animation:guide-rise .5s .05s ease-out both}}
-.prep-popup {position:absolute;z-index:3;right:3.5%;left:30%;top:17%;display:flex;flex-direction:column;gap:9px;padding:16px 13px 14px;border:2px solid #e6b16c;border-bottom:5px solid #a36935;border-radius:24px 22px 24px 20px;background:radial-gradient(ellipse at 30% 18%,#fff1cf,#f8dfaf 76%,#eac48b);box-shadow:0 0 0 1px #88572f55,0 12px 24px #142b2a66,inset 0 0 0 2px #fff3d4;color:#663b21}
-.prep-dialog {position:absolute;z-index:7;left:-116px;top:62px;width:148px;padding:10px 12px;background:linear-gradient(#fff7e6,#fde9c3);border:1.5px solid #dbb279;border-radius:16px 16px 16px 6px;box-shadow:0 5px 0 #ad7b4733,0 8px 18px #1d2b2833;color:#704326;font-weight:750;line-height:1.32}
-.prep-dialog::before {content:'';position:absolute;width:12px;height:12px;left:-7px;top:34px;background:#fff2d6;border-left:1.5px solid #dbb279;border-bottom:1.5px solid #dbb279;transform:rotate(45deg)}
-.prep-dialog small {display:block;font-size:10px;font-weight:900;letter-spacing:.07em;color:#9b6537;margin-bottom:3px}
-.prep-dialog p {margin:2px 0;font-size:13px}
-.prep-dialog p+p {font-size:11px;font-weight:600}
-.prep-popup .prep-title {margin:0 0 1px;font-size:clamp(18px,5.2vw,23px);font-weight:950;line-height:1.1;text-align:center;letter-spacing:-.4px;color:#60351c;text-shadow:0 1px #fff8e4}
-.prep-popup .prep-preview {margin:0;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#f7e9cd;border:2px solid #fff3d7}
+.prep-dialog {position:absolute;z-index:4;right:4%;top:23%;width:43%;padding:12px 14px;background:linear-gradient(#fffaf0,#fde9c3);border-radius:18px 18px 18px 6px;box-shadow:0 7px 0 #ad7b471f,0 10px 22px #15282577;color:#2d3e4d}
+.prep-dialog::before {content:'';position:absolute;width:14px;height:14px;left:-6px;top:30px;background:#fef2d7;transform:rotate(45deg)}
+.prep-dialog small {display:block;font-size:11px;font-weight:900;letter-spacing:.08em;color:#b07d3f;margin-bottom:4px}
+.prep-dialog p {margin:3px 0;font-weight:850;line-height:1.3}
+.prep-dialog p:first-of-type {font-size:15px;color:#263645}
+.prep-dialog p+p {font-size:12.5px;font-weight:650;color:#49596a}
+.prep-popup {position:absolute;z-index:2;left:3.5%;right:3.5%;top:45%;bottom:3%;display:flex;flex-direction:column;gap:11px;padding:20px 16px 16px;border-radius:28px;background:radial-gradient(ellipse at 32% 10%,#fff3d6,#f7ddab 78%,#edc78e);box-shadow:inset 0 2px 0 #fff7e2,0 14px 30px #142b2a66;color:#663b21}
+.prep-popup .prep-close {position:absolute;z-index:5;top:11px;right:11px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f0cf98;box-shadow:0 2px 0 #c89a5f;color:#7a4a21}
+.prep-popup .prep-close svg {width:18px;height:18px}
+.prep-popup .prep-close:active {transform:translateY(1px);box-shadow:0 1px 0 #c89a5f}
+.prep-popup .prep-title {margin:2px 36px 2px;font-size:clamp(20px,6vw,26px);font-weight:950;line-height:1.1;text-align:center;letter-spacing:-.4px;color:#5e3419;text-shadow:0 1px #fff8e4}
+.prep-popup .prep-preview {margin:0;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#f7e9cd;box-shadow:inset 0 0 0 3px #fff3d7,0 4px 10px #15282533}
 .prep-popup .prep-preview video {width:100%;height:100%;object-fit:cover}
-.prep-duration {align-self:center;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#e9bd7a80;border:1px solid #fff0c8;color:#70421f;font-weight:850;font-size:12px}
+.prep-duration {align-self:center;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#eabd7a66;box-shadow:inset 0 0 0 1px #fff0c8;color:#6f4420;font-weight:850;font-size:13px}
 .prep-duration svg {width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none}
-.prep-actions {display:flex;flex-direction:column;gap:5px;margin-top:1px}
-.prep-actions .g-btn {min-height:48px}
-.prep-guide-link {color:#754a28;background:none;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.prep-actions {display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.prep-actions .g-btn {min-height:52px;font-size:17px}
+.prep-guide-link {color:#754a28;background:none;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 dialog.prep-guide {inset:auto 0 0;margin:0 auto;width:100%;max-width:var(--app-frame-width);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);}
 
 .guide-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
