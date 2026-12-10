@@ -27,7 +27,7 @@ export default function AppLayout() {
               // Home HUD: keep the left clear over the scene; tools sit on the right.
               <div aria-hidden="true" />
             ) : (
-              <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={() => navigate(['/reminders', '/compare', '/privacy'].includes(pathname) ? '/profile' : '/', { replace: true })} className={pathname === '/profile' ? 'cartoon-back profile-back' : 'cartoon-back'}>
+              <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={() => navigate(['/reminders', '/compare', '/privacy', '/collection'].includes(pathname) ? '/profile' : '/', { replace: true })} className={pathname === '/profile' ? 'cartoon-back profile-back' : 'cartoon-back'}>
                 <BackArrow />
               </button>
             )}

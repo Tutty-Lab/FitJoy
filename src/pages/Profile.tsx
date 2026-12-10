@@ -12,7 +12,6 @@ import iPhone from '../assets/profile/i-phone.svg'
 import iSound from '../assets/profile/i-sound.svg'
 import iMoon from '../assets/profile/i-moon.svg'
 import iInfo from '../assets/profile/i-info.svg'
-import iFlame from '../assets/profile/i-flame.svg'
 import iStar from '../assets/profile/i-star.svg'
 import iGallery from '../assets/profile/i-gallery.svg'
 import { ChevronRight } from 'lucide-react'
@@ -72,8 +71,8 @@ export default function Profile() {
         <img src="/vestibu/wave-cut.webp" alt="" className="set-hero-art" />
         <div className="min-w-0">
           <p className="text-[22px] leading-7 font-extrabold text-white">{L('Einstellungen', 'Cài đặt')}</p>
-          <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white/25 px-3 py-1 text-[15px] font-extrabold text-white">
-            <img src={iFlame} alt="" className="size-4" />{done}/90 {L('Tage', 'ngày')}
+          <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[15px] font-extrabold text-[#3c3c3c] shadow-[0_2px_0_#58a700]">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#ff9600"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 .3 1 .8 1.5 1.5 1.5 0-1.5-.5-2.5 0-3.5z" fill="#ffc800"/></svg>{done}/90 {L('Tage', 'ngày')}
           </p>
         </div>
       </section>
