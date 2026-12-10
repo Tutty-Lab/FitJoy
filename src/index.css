@@ -1072,8 +1072,8 @@ html:has(.prep-guide[open]), body:has(.prep-guide[open]) {overflow:hidden;oversc
 }
 
 /* practice screen: soft background, custom title, designed video frame */
-.prac-screen {position:relative}
-.prac-screen::before {content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 72% at 50% -6%,#e7f5f2 0%,#f1efe3 52%,#f7ebd2 100%)}
+.prac-screen {position:relative;isolation:isolate}
+.prac-screen::before {content:'';position:fixed;top:0;bottom:0;left:50%;width:min(100%,var(--app-frame-width,100%));transform:translateX(-50%);z-index:-1;background:radial-gradient(120% 60% at 50% 0%,#e3f4f1 0%,#eef3ea 45%,#f8ecd4 100%)}
 .prac-title {margin:2px 0 0;text-align:center;font-size:clamp(22px,6.5vw,28px);font-weight:950;letter-spacing:-.3px;color:#0b4a54;text-shadow:0 1px #ffffffcc}
 .prac-title::after {content:'';display:block;width:52px;height:5px;margin:8px auto 0;border-radius:999px;background:linear-gradient(90deg,#ffd23f,#f5b82e)}
 .prac-video {position:relative;border-radius:26px;overflow:hidden;box-shadow:0 5px 0 #e3d2ae,0 12px 26px rgba(21,40,40,.14)}

@@ -332,7 +332,6 @@ export default function WorkoutDetail() {
       const togglePlay = () => { if (running) { player.current?.pause(); try { window.speechSynthesis?.cancel() } catch { /* noop */ } } else player.current?.play() }
       const openGuide = () => { player.current?.pause(); try { window.speechSynthesis?.cancel() } catch { /* noop */ } setGuideOpen(true) }
       return <section className="practice-stage prac-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
-        <h1 className="prac-title">{L('Grundübung', 'Bài tập cố định')}</h1>
         <div className="prac-video">
           <VideoPlayer key={`${day}:practice`} ref={player} src={video} loop minimal defaultMuted onPlaybackChange={setRunning}
             overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
@@ -346,7 +345,6 @@ export default function WorkoutDetail() {
             <p>{!running ? L('Drücke Play, wenn du bereit bist.', 'Nhấn phát khi bạn sẵn sàng nhé.') : remaining <= 5 ? L('Kehre langsam in die Ausgangsposition zurück.', 'Từ từ trở về tư thế ban đầu nhé.') : phaseHint(phase)}</p>
           </div>
         </div>
-        {phase === 'hold' && <Affirmation />}
         <p className="prac-hint">{L('Übe im angenehmen Bereich. Halte dich bei Bedarf fest.', 'Tập trong mức dễ chịu. Bạn có thể vịn chỗ chắc chắn.')}</p>
         {/* Game controls: guide book · gold Play/Pause · teal fast-forward (demo only). No Stop button. */}
         <div className="mt-auto flex items-center justify-center gap-6">
