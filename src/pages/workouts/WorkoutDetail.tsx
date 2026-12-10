@@ -275,12 +275,6 @@ export default function WorkoutDetail() {
         <BackArrow />
       </button>
       {stage === 'practice' && <h1 className="prac-head-title">{L('Grundübung', 'Bài tập cố định')}</h1>}
-      {stage !== 'practice' && stage !== 'done' && stage !== 'bonusDone' && <>
-        <div className="game-progress flex-1" role="progressbar" aria-label={L('Fortschritt', 'Tiến độ')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%`, transition: 'width .3s linear' }} /></div>
-        {SHOW_STREAK
-          ? <span className="flex items-center gap-1 font-black text-orange-500"><Flame size={20} fill="currentColor" />{streak}</span>
-          : <span className="flex items-center gap-1 font-black text-[#c0393d]"><Heart size={20} />{heartsOnDay(day)}</span>}
-      </>}
     </header>}
 
     {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
@@ -377,8 +371,7 @@ export default function WorkoutDetail() {
       {SHOW_STREAK && <Confetti />}
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
         <img className="done-actor" src="/vestibu/done-character.webp" alt="Vestibu" draggable={false} />
-        <p className="game-speech cheer speech-block done-speech" role="status">{stage==='bonusDone'?L('Deine freiwillige Minute ist geschafft. Gut gemacht!','Xong phút tùy chọn rồi. Giỏi lắm!'):L('Gut gemacht! Eine Minute geschafft.','Giỏi lắm! Hoàn thành một phút.')}</p>
-        {stage==='done' && <MinuteMilestones done={done} />}
+        <p className="game-speech cheer speech-block done-speech" role="status">{stage==='bonusDone'?L('Bonus geschafft! Dein Gleichgewicht dankt dir.','Bài bonus xong rồi! Thăng bằng của bạn cảm ơn bạn đó.'):L('Super gemacht! Du wirst jeden Tag sicherer.','Tuyệt vời! Mỗi ngày bạn lại vững vàng hơn.')}</p>
       </div>
       <div className="flex flex-col gap-2">
         {stage === 'done' && bonus && <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={()=>setStage('bonusSpin')}><Gift size={22}/> {L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
