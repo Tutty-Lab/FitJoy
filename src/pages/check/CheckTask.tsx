@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Minus, Plus } from 'lucide-react'
+import { ChevronDown, Minus, Plus } from 'lucide-react'
 import { tasks, taskText, observations, obsLabel, groupOf, groupLabel } from '../../data/balanceCheck'
 import { L } from '../../lib/i18n'
 import type { Entry } from '../../lib/checks'
@@ -22,6 +22,7 @@ export default function CheckTask({ index, entry, update, next, back, leave, las
   const [stage, setStage] = useState<'do' | 'record'>(entry.adventureSaved ? 'record' : 'do')
   const [running, setRunning] = useState(false)
   const [seconds, setSeconds] = useState(0)
+  const [notesOpen, setNotesOpen] = useState(entry.notes.some(n => n !== 'Abbruch'))
   const startAt = useRef(0)
   const skipped = entry.notes.includes('Abbruch') && entry.value === ''
 
@@ -58,60 +59,59 @@ export default function CheckTask({ index, entry, update, next, back, leave, las
     </header>
 
     {stage === 'do' ? <section className="chk-body" key="do">
-      <div className="chk-card chk-task">
-        <h1>{text.title}</h1>
-        <p>{text.detail}</p>
-      </div>
+      <div className="chk-title"><h1>{text.title}</h1><p>{text.detail}</p></div>
 
       <div className="chk-hero">
-        <img className="chk-actor" src="/vestibu/coach-character.webp" alt="" draggable={false} />
         {timed
-          ? <div className={`chk-dial ${running ? 'is-on' : ''}`} role="timer" aria-label={L(`${seconds} von 30 Sekunden`, `${seconds} trên 30 giây`)}>
+          ? <div className="chk-dial" role="timer" aria-label={L(`${seconds} von 30 Sekunden`, `${seconds} trên 30 giây`)}>
               <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="44" pathLength={TIMED_MAX} strokeDasharray={`${seconds} ${TIMED_MAX}`} /></svg>
-              <strong>{seconds}<small>/ 30 {L('Sek.', 'giây')}</small></strong>
+              <strong>{seconds}<small>{L('von 30 Sek.', 'trên 30 giây')}</small></strong>
             </div>
-          : <div className="chk-goal"><strong>{max}</strong><small>{text.unit}</small></div>}
+          : <div className="chk-dial is-goal"><strong>{max}<small>{text.unit}</small></strong></div>}
+        <img className="chk-actor" src="/vestibu/coach-character.webp" alt="" draggable={false} />
       </div>
 
-      <p className="chk-safe">{L('Stuhl in Reichweite. Bei Schwindel stoppen und hinsetzen.', 'Để ghế trong tầm với. Chóng mặt thì dừng lại và ngồi xuống.')}</p>
-
       <div className="chk-actions">
+        <p className="chk-safe">{L('Stuhl in Reichweite · bei Schwindel hinsetzen', 'Ghế trong tầm với · chóng mặt thì ngồi xuống')}</p>
         {timed
           ? <button type="button" className="chk-primary" onClick={() => running ? stop(seconds) : startTimer()}>{running ? L('Stopp', 'Dừng') : L('Timer starten', 'Bắt đầu bấm giờ')}</button>
-          : <button type="button" className="chk-primary" onClick={doneCount}>{L('Fertig – Ergebnis eintragen', 'Xong – ghi kết quả')}</button>}
-        {!running && <button type="button" className="chk-link" onClick={notSafe}>{L('Nicht sicher durchführbar', 'Không thể làm an toàn')}</button>}
+          : <button type="button" className="chk-primary" onClick={doneCount}>{L('Fertig', 'Đã làm xong')}</button>}
+        <button type="button" className="chk-link" style={{ visibility: running ? 'hidden' : undefined }} onClick={notSafe}>{L('Nicht sicher durchführbar', 'Không thể làm an toàn')}</button>
       </div>
     </section>
 
     : <section className="chk-body" key="record">
-      <div className="chk-card chk-task is-small"><h1>{text.title}</h1></div>
+      <div className="chk-title"><p className="chk-kicker">{L('Ergebnis', 'Ghi kết quả')}</p><h1>{text.title}</h1></div>
 
       {skipped
-        ? <div className="chk-card chk-skip"><b>{L('Übersprungen', 'Đã bỏ qua')}</b><p>{L('Nicht sicher durchführbar – das ist völlig in Ordnung.', 'Không thể làm an toàn – hoàn toàn không sao cả.')}</p></div>
-        : <>
-          <div className="chk-card">
-            <h2>{L('Dein Ergebnis', 'Kết quả của bạn')}</h2>
+        ? <div className="chk-panel"><p className="chk-skip">{L('Übersprungen – das ist völlig in Ordnung.', 'Đã bỏ qua – hoàn toàn không sao cả.')}</p></div>
+        : <div className="chk-panel">
+          <div className="chk-row">
+            <span className="chk-label">{L('Ergebnis', 'Kết quả')}</span>
             <div className="chk-stepper">
-              <button type="button" aria-label={L('Weniger', 'Bớt')} onClick={() => setNum((Number.isFinite(num) ? num : 0) - step)}><Minus size={26} strokeWidth={3} /></button>
+              <button type="button" aria-label={L('Weniger', 'Bớt')} onClick={() => setNum((Number.isFinite(num) ? num : 0) - step)}><Minus size={20} strokeWidth={3} /></button>
               <label><input aria-label={text.unit} inputMode="decimal" value={entry.value} onChange={e => update({ value: e.target.value.replace(',', '.') })} /><small>{text.unit}</small></label>
-              <button type="button" aria-label={L('Mehr', 'Thêm')} onClick={() => setNum((Number.isFinite(num) ? num : 0) + step)}><Plus size={26} strokeWidth={3} /></button>
+              <button type="button" aria-label={L('Mehr', 'Thêm')} onClick={() => setNum((Number.isFinite(num) ? num : 0) + step)}><Plus size={20} strokeWidth={3} /></button>
             </div>
           </div>
 
-          <div className="chk-card">
-            <h2>{L('Wie sicher hast du dich gefühlt?', 'Bạn thấy vững đến mức nào?')}</h2>
-            <div className="chk-rating">{Array.from({ length: 10 }, (_, i) => i + 1).map(n => <button key={n} type="button" aria-pressed={entry.safety === n} onClick={() => update({ safety: n })}>{n}</button>)}</div>
+          <div className="chk-row is-col">
+            <span className="chk-label">{L('Wie sicher?', 'Bạn thấy vững đến đâu?')}</span>
+            <div className="chk-rating">{Array.from({ length: 10 }, (_, i) => i + 1).map(n => <button key={n} type="button" aria-label={String(n)} aria-pressed={entry.safety === n} onClick={() => update({ safety: n })}>{n}</button>)}</div>
             <div className="chk-scale"><span>{L('unsicher', 'chưa vững')}</span><span>{L('sehr sicher', 'rất vững')}</span></div>
           </div>
 
-          <div className="chk-card">
-            <h2>{L('Ist dir etwas aufgefallen?', 'Bạn có nhận thấy gì không?')} <small>{L('optional', 'không bắt buộc')}</small></h2>
-            <div className="chk-chips">{observations.filter(o => o !== 'Abbruch').map(o => <button key={o} type="button" aria-pressed={entry.notes.includes(o)} onClick={() => toggleNote(o)}>{obsLabel(o)}</button>)}</div>
+          <div className="chk-row is-col">
+            <button type="button" className="chk-notes-toggle" aria-expanded={notesOpen} onClick={() => setNotesOpen(o => !o)}>
+              <span className="chk-label">{L('Notizen', 'Ghi chú')} <small>{entry.notes.length ? entry.notes.length : L('optional', 'không bắt buộc')}</small></span>
+              <ChevronDown size={20} strokeWidth={3} />
+            </button>
+            {notesOpen && <div className="chk-chips">{observations.filter(o => o !== 'Abbruch').map(o => <button key={o} type="button" aria-pressed={entry.notes.includes(o)} onClick={() => toggleNote(o)}>{obsLabel(o)}</button>)}</div>}
           </div>
-        </>}
+        </div>}
 
       <div className="chk-actions">
-        <button type="button" className="chk-primary" disabled={!valid} onClick={() => { update({ adventureSaved: true }); next() }}>{last ? L('Speichern und abschließen', 'Lưu và hoàn thành') : L('Speichern – nächste Aufgabe', 'Lưu – sang bài tiếp')}</button>
+        <button type="button" className="chk-primary" disabled={!valid} onClick={() => { update({ adventureSaved: true }); next() }}>{last ? L('Speichern und abschließen', 'Lưu và hoàn thành') : L('Weiter', 'Lưu và tiếp tục')}</button>
         <button type="button" className="chk-link" onClick={() => { update({ value: '', safety: null, notes: [], adventureSaved: false }); setSeconds(0); setStage('do') }}>{L('Aufgabe wiederholen', 'Làm lại bài này')}</button>
       </div>
     </section>}
