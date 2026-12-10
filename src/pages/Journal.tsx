@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import CartoonNavIcon from '../components/CartoonNavIcon'
 import './journal.css'
 import { ChevronLeft, ChevronRight, ChevronDown, X, MountainSnow, Waves, Feather, Gift } from 'lucide-react'
-import { bonusFor } from '../data/program'
+import { bonusFor, TEST_UNLOCK_ALL } from '../data/program'
 import { dayTitle } from '../data/story'
 import { regionFor, regions } from '../data/story'
 import { dayStory } from '../data/storyDays'
@@ -31,7 +31,7 @@ export default function Journal() {
   const { completed } = useCompleted()
   const navigate = useNavigate()
   // Only experienced days get a page — never empty pages for days not yet practised (spec G).
-  const pages = useMemo(() => [...new Set(completed)].filter(d => d >= 1 && d <= 90).sort((a, b) => a - b), [completed])
+  const pages = useMemo(() => [...new Set(TEST_UNLOCK_ALL ? Array.from({ length: 90 }, (_, i) => i + 1) : completed)].filter(d => d >= 1 && d <= 90).sort((a, b) => a - b), [completed])
 
   const wanted = Number(dayParam)
   const initial = Number.isInteger(wanted) && pages.includes(wanted) ? wanted : pages[pages.length - 1]

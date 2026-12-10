@@ -6,6 +6,7 @@ import ChapterTreasure from '../components/ChapterTreasure'
 import BackArrow from '../components/BackArrow'
 import CartoonNavIcon from '../components/CartoonNavIcon'
 import { regions } from '../data/story'
+import { TEST_UNLOCK_ALL } from '../data/program'
 import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
 
@@ -67,7 +68,7 @@ export default function Map2D() {
 
   const statusOf = useCallback(
     (day: number): 'completed' | 'current' | 'locked' =>
-      completed.includes(day) ? 'completed' : day === current ? 'current' : 'locked',
+      completed.includes(day) ? 'completed' : day === current || TEST_UNLOCK_ALL ? 'current' : 'locked',
     [completed, current],
   )
   const chapterDone = useCallback(
