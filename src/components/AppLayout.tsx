@@ -47,7 +47,7 @@ export default function AppLayout() {
                     <Flame size={22} fill={alive ? 'currentColor' : 'none'} />{streak}
                   </Link>
                 ) : (
-                  !['/profile','/compare'].includes(pathname) && <span className="px-2 py-1"><HeartWallet /></span>
+                  null
                 )}
                 <Link to="/profile" aria-label={L('Profil', 'Hồ sơ')} className="rounded-full">
                   <img src={avatar} alt="" className="size-9 rounded-full object-cover ring-2 ring-mint" />

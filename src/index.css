@@ -795,7 +795,7 @@ body {
 .bonus-card.landed{border-color:#9ddcc9;box-shadow:0 6px 0 #9ddcc9;transform:scale(1.02)}
 .bonus-box{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
 .bonus-chest{position:relative;border:0;background:none;padding:0;cursor:pointer;animation:bonus-bob 2s ease-in-out infinite}
-.bonus-screen{position:relative;isolation:isolate}
+.bonus-screen{position:relative;isolation:isolate;animation:none!important}
 .bonus-screen::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,var(--app-frame-width,100%));transform:translateX(-50%);z-index:-1;background:radial-gradient(60% 34% at 50% 68%,#fff4c9 0%,#fff4c900 100%),radial-gradient(120% 60% at 50% 0%,#e3f4f1 0%,#eef3ea 45%,#f8ecd4 100%)}
 .bonus-coach{display:flex;align-items:flex-end;gap:6px;width:100%;margin-top:6px}
 .bonus-actor{width:36%;max-width:150px;height:auto;filter:drop-shadow(0 8px 12px rgba(11,74,84,.18))}
@@ -807,13 +807,31 @@ body {
 .bonus-info p{margin:0;font-size:16px;line-height:1.55;color:#5b4a32}
 .bonus-screen .bonus-start{background:linear-gradient(#ffdc5c,#f5b82e)!important;color:#5a3d00!important;box-shadow:0 4px 0 #e0a000!important}
 .bonus-screen .bonus-start:active{box-shadow:0 1px 0 #e0a000!important}
-.bonus-chest img{width:210px;height:auto;filter:drop-shadow(0 8px 14px rgba(11,74,84,.22))}
-.bonus-chest-q{position:absolute;top:-4px;right:6px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(#ffd24a,#f5b82e);color:#5a3d00;font-size:23px;font-weight:900;box-shadow:0 3px 0 #d99a1c}
-.bonus-chest.opening{animation:bonus-shake .6s ease}
+.bonus-chest{display:grid;place-items:center;width:240px;height:230px;transition:width .45s ease,height .45s ease}
+.bonus-chest-art{position:relative;z-index:2;display:block}
+.bonus-chest img{display:block;width:210px;height:auto;filter:drop-shadow(0 10px 14px rgba(11,74,84,.22));transition:width .45s ease}
+.bonus-chest-q{z-index:3;animation:bonus-q 1.6s ease-in-out infinite}
 .bonus-chest:disabled{cursor:default}
-@keyframes bonus-bob{50%{transform:translateY(-5px)}}
-@keyframes bonus-shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}}
-@media(prefers-reduced-motion:reduce){.bonus-chest,.bonus-chest.opening{animation:none}}
+.bonus-chest.is-shake{animation:bonus-shake .75s cubic-bezier(.36,.07,.19,.97) both}
+.bonus-chest.is-burst .bonus-chest-art{animation:bonus-pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.bonus-chest.is-done{animation:none;width:170px;height:150px}
+.bonus-chest.is-done img{width:140px}
+.bonus-rays{position:absolute;z-index:1;left:50%;top:45%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(circle,#fff6c8 0 22%,#fff6c800 45%),repeating-conic-gradient(#ffc800 0 11deg,#ffc80000 11deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,#0000 70%);mask:radial-gradient(circle,#000 30%,#0000 70%);animation:bonus-rays-in .5s ease-out both,bonus-rays-spin 9s linear infinite}
+.bonus-chest.is-done .bonus-rays{width:240px;height:240px;margin:-120px 0 0 -120px;opacity:.8}
+.bonus-sparks{position:absolute;z-index:3;left:50%;top:42%}
+.bonus-sparks i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:3px;background:#ffd23f;box-shadow:0 0 0 3px #fff8;rotate:45deg;animation:bonus-spark .75s ease-out both}
+.bonus-sparks i:nth-child(3n){background:#58cc02}.bonus-sparks i:nth-child(3n+1){background:#5fd3ff}
+.bonus-box.has-pick .bonus-card{animation:bonus-card-in .45s ease-out both}
+.bonus-card.landed{border:0;box-shadow:0 5px 0 #ecd3a3;background:linear-gradient(#fffaf0,#fff1d6);transform:none}
+@keyframes bonus-bob{50%{transform:translateY(-6px)}}
+@keyframes bonus-q{50%{transform:translateY(-4px) rotate(8deg)}}
+@keyframes bonus-shake{0%,100%{transform:rotate(0) scale(1)}15%{transform:rotate(-9deg) scale(1.04)}30%{transform:rotate(9deg) scale(1.06)}45%{transform:rotate(-7deg) scale(1.08)}60%{transform:rotate(7deg) scale(1.1)}80%{transform:rotate(-3deg) scale(.94,1.08)}}
+@keyframes bonus-pop{0%{transform:scale(.85,1.12)}55%{transform:scale(1.14,.92)}100%{transform:scale(1)}}
+@keyframes bonus-rays-in{from{opacity:0;scale:.3}}
+@keyframes bonus-rays-spin{to{rotate:360deg}}
+@keyframes bonus-spark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1)}}
+@keyframes bonus-card-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.bonus-chest,.bonus-chest-q,.bonus-chest-art,.bonus-rays,.bonus-sparks i,.bonus-card{animation:none!important}.bonus-sparks{display:none}}
 @keyframes bonus-flick{50%{opacity:.55}}
 .bonus-spin-btn{min-width:150px;padding:14px 28px;border:0;border-radius:999px;background:linear-gradient(#ffd24a,#f5b82e);color:#5a3d00;font-weight:900;font-size:17px;box-shadow:0 5px 0 #d99a1c;cursor:pointer}
 .bonus-spin-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d99a1c}

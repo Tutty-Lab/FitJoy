@@ -93,27 +93,30 @@ function Done({ title, xp, streak, earned, children }: { title: string; xp: numb
 
 // A surprise box: tap to open it and reveal one random bonus exercise from the days unlocked so far.
 function BonusBox({ pool, picked, onPick }: { pool: BonusExercise[]; picked: BonusExercise | null; onPick: (b: BonusExercise) => void }) {
-  const [opening, setOpening] = useState(false)
+  // closed → shake (anticipation) → burst (lid flies open, rays + sparkles) → picked card rises out.
+  const [phase, setPhase] = useState<'idle' | 'shake' | 'burst'>('idle')
   const chime = (k: 'tap' | 'success') => { if (loadProfile()?.chime ?? true) playGameSound(k) }
   const open = () => {
-    if (opening || picked || !pool.length) return
-    setOpening(true)
-    const target = Math.floor(Math.random() * pool.length)
-    setTimeout(() => { setOpening(false); chime('success'); onPick(pool[target]) }, 650)
+    if (phase !== 'idle' || picked || !pool.length) return
+    const target = pool[Math.floor(Math.random() * pool.length)]
+    chime('tap'); setPhase('shake')
+    setTimeout(() => { setPhase('burst'); chime('success') }, 750)
+    setTimeout(() => onPick(target), 1350)
   }
-  if (picked) return <div className="bonus-box">
-    <div className="bonus-card landed">
-      <span className="text-xs font-bold tracking-wide text-rust uppercase">Bonus · {categoryLabel(picked.kategorie)}</span>
-      <b className="text-xl font-black leading-6">{picked.titel}</b>
-      <p className="text-[15px] leading-6 text-slate-600">{picked.anleitung}</p>
-    </div>
-  </div>
-  return <div className="bonus-box">
-    <button type="button" className={`bonus-chest ${opening ? 'opening' : ''}`} onClick={open} disabled={opening} aria-label={L('Überraschungsbox öffnen', 'Mở hộp bí ẩn')}>
-      <img src={`${import.meta.env.BASE_URL}rewards/bonus-chest-${opening ? 'open' : 'closed'}.webp`} alt="" draggable={false} />
-      {!opening && <span className="bonus-chest-q" aria-hidden>?</span>}
+  const isOpen = phase === 'burst' || !!picked
+  return <div className={`bonus-box ${picked ? 'has-pick' : ''}`}>
+    <button type="button" className={`bonus-chest is-${picked ? 'done' : phase}`} onClick={open} disabled={phase !== 'idle' || !!picked} aria-label={L('Überraschungsbox öffnen', 'Mở hộp bí ẩn')}>
+      {isOpen && <span className="bonus-rays" aria-hidden />}
+      {phase === 'burst' && !picked && <span className="bonus-sparks" aria-hidden>{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ ['--a' as string]: `${i * 36}deg`, ['--d' as string]: `${i % 2 ? 92 : 120}px` }} />)}</span>}
+      <span className="bonus-chest-art"><img src={`${import.meta.env.BASE_URL}rewards/bonus-chest-${isOpen ? 'open' : 'closed'}.webp`} alt="" draggable={false} /></span>
+      {phase === 'idle' && !picked && <span className="bonus-chest-q" aria-hidden>?</span>}
     </button>
-    <button type="button" className="bonus-spin-btn" onClick={open} disabled={opening}>{opening ? '…' : L('Öffnen', 'Mở hộp')}</button>
+    {picked
+      ? <div className="bonus-card landed">
+          <b className="text-xl font-black leading-6">{picked.titel}</b>
+          <p className="text-[15px] leading-6 text-slate-600">{picked.anleitung}</p>
+        </div>
+      : <button type="button" className="bonus-spin-btn" onClick={open} disabled={phase !== 'idle'}>{phase === 'idle' ? L('Öffnen', 'Mở rương') : '…'}</button>}
   </div>
 }
 
@@ -275,7 +278,7 @@ export default function WorkoutDetail() {
         <BackArrow />
       </button>
       {stage === 'practice' && <h1 className="prac-head-title">{L('Grundübung', 'Bài tập cố định')}</h1>}
-      {stage === 'bonus' && bonusPick && <h1 className="prac-head-title">Bonus · {categoryLabel(bonusPick.kategorie)}</h1>}
+      {stage === 'bonus' && bonusPick && <h1 className="prac-head-title">{categoryLabel(bonusPick.kategorie)}</h1>}
     </header>}
 
     {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
@@ -387,13 +390,14 @@ export default function WorkoutDetail() {
         <div className="prac-bubble bonus-bubble" role="status"><small>Vestibu</small><strong>{bonusPick?L('Diese Übung war in der Box. Los geht es!','Hộp mở ra bài này. Bắt đầu nào!'):L('Eine Überraschung wartet! Tippe auf die Truhe.','Có quà bất ngờ nè! Chạm vào rương nhé.')}</strong></div>
       </div>
       <BonusBox pool={bonusPool} picked={bonusPick} onPick={setBonusPick}/>
-      {bonusPick && <button type="button" className={`${primary} intro-cta workout-action bonus-start mt-auto`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
+      {bonusPick && <button type="button" className={`${primary} intro-cta workout-action bonus-start mt-auto`} onClick={()=>start('bonus')}>{L('Los geht es','Bắt đầu')}</button>}
     </section>}
 
-    {stage === 'bonus' && bonusPick && <section className="practice-stage rust bonus-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
+    {stage === 'bonus' && bonusPick && <section className="practice-stage prac-screen bonus-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
       <div className="prac-video">
-        <VideoPlayer key={`${day}:bonus`} ref={player} src={video} autoPlay loop minimal defaultMuted onPlaybackChange={setRunning}
-          overlay={<PracticeOverlay remaining={remaining} total={PRACTICE_SECONDS} tone="rust" />} />
+        <VideoPlayer key={`${day}:bonus`} ref={player} src={video} loop minimal defaultMuted onPlaybackChange={setRunning}
+          overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
+            {!running && <button type="button" onClick={() => player.current?.play()} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[#e0a000] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
       </div>
       <div className="prac-coach">
         <img className="prac-actor" src="/vestibu/coach-character.webp" alt="Vestibu" draggable={false} />
