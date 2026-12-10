@@ -104,7 +104,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const focusZ = 0
   const focus = () => { controls.target.set(0,0,focusZ); camera.position.set(4,20,25+focusZ); controls.update() }
   focus()
-  const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); fitFrustum(camera, w, h) }
+  const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); fitFrustum(camera, w, h) }
   const onCamera=(event:Event)=>{
     const action=(event as CustomEvent<string>).detail
     if(action==='reset'){camera.zoom=1;focus()}
