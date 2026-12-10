@@ -1,5 +1,5 @@
 import './map-screen.css'
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import DaySheet from '../components/DaySheet'
 import ChapterTreasure from '../components/ChapterTreasure'
@@ -13,8 +13,6 @@ import { L } from '../lib/i18n'
 
 const IslandScene = lazy(() => import('../components/map3d/IslandScene'))
 const TOTAL_DAYS = regions[regions.length - 1].end
-// One dot per day along the story trail; chapter ends (every 10 days) are a bit bigger.
-const MILESTONES = Array.from({ length: TOTAL_DAYS }, (_, i) => i + 1)
 const BASE = import.meta.env.BASE_URL
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const webglOk = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } }
@@ -35,7 +33,6 @@ function Map3D() {
   const [picked, setPicked] = useState<number | null>(null)
   const [treasure, setTreasure] = useState<number | null>(null)
   const [ready, setReady] = useState(false)
-  const pinEls = useRef<(HTMLButtonElement | null)[]>([])
   const chapterDone = (day: number) => { const c = Math.floor((day - 1) / 10); return Array.from({ length: 10 }, (_, i) => c * 10 + i + 1).every(d => completed.includes(d)) }
 
   const pick = (day: number) => {
@@ -47,18 +44,8 @@ function Map3D() {
   return (
     <div className="fixed inset-0 overflow-hidden select-none bg-[#76c3c9]">
       <Suspense fallback={null}>
-        <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} milestones={MILESTONES} pins={() => pinEls.current} />
+        <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={pick} />
       </Suspense>
-
-      <div className="map-pins" aria-label={L('Meilensteine', 'Các mốc')}>
-        {MILESTONES.map((d, i) => {
-          const state = completed.includes(d) ? ' is-done' : d === current ? ' is-now' : ''
-          return (
-            <button key={d} type="button" ref={el => { pinEls.current[i] = el }} onClick={() => pick(d)}
-              className={`map-dot${state}${d % 10 === 0 ? ' is-big' : ''}`} aria-label={L(`Tag ${d}`, `Ngày ${d}`)}><i /></button>
-          )
-        })}
-      </div>
 
       {/* floating chrome */}
       <button type="button" onClick={() => navigate('/')} aria-label={L('Zurück', 'Quay lại')}

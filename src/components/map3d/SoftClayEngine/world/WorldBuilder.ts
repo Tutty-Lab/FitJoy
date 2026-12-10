@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { LAND_WIDTH_SCALE, LAND_LENGTH_SCALE, BUSHES, COTTAGES, GROVES, LIGHTHOUSE, ROCKS, STORY_TRAIL } from './WorldConfig'
+import { LAND_WIDTH_SCALE, LAND_LENGTH_SCALE, BUSHES, COTTAGES, GROVES, LIGHTHOUSE, ROCKS, DAY_ROUTE } from './WorldConfig'
 import { createRenderer } from '../core/Renderer'
 import { createCamera, createControls, fitFrustum } from '../core/Camera'
 import { addLighting } from '../core/Lighting'
@@ -22,9 +22,8 @@ export type BuildOpts = {
   vestibuUrl: string
   reducedMotion: boolean
   onReady?: () => void
-  // Milestone days placed along the story trail; the matching DOM pins are moved every frame.
-  milestones?: number[]
-  pins?: () => (HTMLElement | null)[]
+  completed?: number[]
+  onPick?: (day: number) => void
 }
 
 const onLand = (px: number, py: number, margin = 0.6) =>
@@ -84,20 +83,43 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   // ---- Vestibu (existing character) stands on the terrain near the village ----
   let vestibu: THREE.Sprite | null = null
   const day = opts.current
-  const journey = new THREE.CatmullRomCurve3(STORY_TRAIL.map(([x,z]) => new THREE.Vector3(wx(x), .55, wz(z))))
-  const vPos = journey.getPointAt((day - 1) / 89)
+  const routes = DAY_ROUTE.map(r => new THREE.CatmullRomCurve3(r.map(([x, z]) => new THREE.Vector3(wx(x), 0, wz(z)))))
+  const dayPoint = (d: number) => { const r = Math.min(2, Math.floor((d - 1) / 30)); const p = routes[r].getPointAt(((d - 1) % 30) / 29); p.y = heightAt(p.x, p.z); return p }
+  const vPos = dayPoint(day); vPos.y += .55
   shadowTf.push({x:vPos.x, y:vPos.y+.03, z:vPos.z, r:.65})
-  const pinPts = (opts.milestones ?? []).map(d => { const p = journey.getPointAt((d - 1) / 89); return new THREE.Vector3(p.x, heightAt(p.x, p.z) + .15, p.z) })
-  const pv = new THREE.Vector3()
-  const placePins = () => {
-    const els = opts.pins?.() ?? []; const w = host.clientWidth, h = host.clientHeight
-    pinPts.forEach((pt, i) => { const el = els[i]; if (!el) return; pv.copy(pt).project(camera)
-      el.style.transform = `translate(${((pv.x + 1) / 2) * w}px, ${((1 - pv.y) / 2) * h}px) translate(-50%, -50%)`; el.style.opacity = '1' })
+  // ---- one dot per day, real 3D discs on the ground (so Vestibu and scenery can stand in front) ----
+  const done = new Set(opts.completed ?? [])
+  const dots = new THREE.InstancedMesh(new THREE.CylinderGeometry(.36, .36, .1, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }), 90)
+  // a soft dark rim under each dot so white dots read on the pale paths
+  const rims = new THREE.InstancedMesh(new THREE.CylinderGeometry(.5, .5, .05, 24), new THREE.MeshBasicMaterial({ color: 0x3c3c3c, transparent: true, opacity: .55, depthWrite: false }), 90)
+  const dm = new THREE.Matrix4(), dc = new THREE.Color()
+  for (let d = 1; d <= 90; d++) {
+    const p = dayPoint(d), k = d === day ? 1.6 : d % 10 === 0 ? 1.3 : 1
+    dm.makeScale(k, 1, k); dm.setPosition(p.x, p.y + .08, p.z); dots.setMatrixAt(d - 1, dm)
+    dm.setPosition(p.x, p.y + .04, p.z); rims.setMatrixAt(d - 1, dm)
+    dots.setColorAt(d - 1, dc.set(d === day ? 0xffc800 : done.has(d) ? 0x58cc02 : 0xffffff))
   }
+  dots.instanceMatrix.needsUpdate = true; if (dots.instanceColor) dots.instanceColor.needsUpdate = true
+  rims.instanceMatrix.needsUpdate = true; decor.add(rims, dots)
+  dots.frustumCulled = rims.frustumCulled = false
+  // a tap (not a drag) near a dot picks that day; generous screen radius so tiny dots are easy to hit
+  const hitPts = Array.from({ length: 90 }, (_, i) => dayPoint(i + 1))
+  let downAt: { x: number; y: number } | null = null
+  const onDown = (e: PointerEvent) => { downAt = { x: e.clientX, y: e.clientY } }
+  const onUp = (e: PointerEvent) => {
+    const start = downAt; downAt = null
+    if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) return
+    const r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3()
+    let best = 0, bestD = 22
+    hitPts.forEach((p, i) => { v.copy(p).project(camera); const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height
+      const dd = Math.hypot(sx - e.clientX, sy - e.clientY); if (dd < bestD) { bestD = dd; best = i + 1 } })
+    if (best) opts.onPick?.(best)
+  }
+  renderer.domElement.addEventListener('pointerdown', onDown); renderer.domElement.addEventListener('pointerup', onUp)
   new THREE.TextureLoader().load(opts.vestibuUrl, t => {
     t.colorSpace = THREE.SRGBColorSpace
     vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }))
-    vestibu.scale.set(2.5, 2.5, 1); vestibu.position.set(vPos.x, vPos.y + 1.1, vPos.z); scene.add(vestibu)
+    vestibu.scale.set(2.5, 2.5, 1); vestibu.position.set(vPos.x, vPos.y + 1.1, vPos.z); vestibu.renderOrder = 2; scene.add(vestibu)
     markReady()
   }, undefined, () => markReady())
 
@@ -155,7 +177,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     raf = requestAnimationFrame(tick); stepTween(performance.now()); controls.update()
     const t = performance.now() / 1000
     if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 1.1 + Math.sin(t * 1.5) * 0.1
-    renderer.render(scene, camera); placePins()
+    renderer.render(scene, camera)
 
   }
   tick()
@@ -165,6 +187,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   return () => {
     running = false; cancelAnimationFrame(raf); window.clearTimeout(readyFallback); document.removeEventListener('visibilitychange', onVis)
     window.removeEventListener('fitjoy:map-camera',onCamera)
+    renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp)
     releaseScenery()
     releaseExtra()
     ro.disconnect(); controls.dispose()

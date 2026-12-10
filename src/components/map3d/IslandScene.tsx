@@ -2,21 +2,21 @@ import { useEffect, useRef } from 'react'
 import { buildWorld } from './SoftClayEngine/world/WorldBuilder'
 import type { BuildOpts } from './SoftClayEngine/world/WorldBuilder'
 
-export default function IslandScene({ current, vestibuUrl, reducedMotion, onReady, milestones, pins }: BuildOpts) {
+export default function IslandScene({ current, vestibuUrl, reducedMotion, onReady, completed, onPick }: BuildOpts) {
   const readyRef = useRef(onReady); readyRef.current = onReady
-  const pinsRef = useRef(pins); pinsRef.current = pins
+  const pickRef = useRef(onPick); pickRef.current = onPick
   const mountRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const host = mountRef.current!
     let dispose: (() => void) | undefined
     const frame = requestAnimationFrame(() => {
-      dispose = buildWorld(host, { current, vestibuUrl, reducedMotion, onReady: () => readyRef.current?.(), milestones, pins: () => pinsRef.current?.() ?? [] })
+      dispose = buildWorld(host, { current, vestibuUrl, reducedMotion, onReady: () => readyRef.current?.(), completed, onPick: d => pickRef.current?.(d) })
     })
     return () => {
       cancelAnimationFrame(frame)
       dispose?.()
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, vestibuUrl, reducedMotion, milestones?.join()])
+  }, [current, vestibuUrl, reducedMotion, completed?.join()])
   return <div ref={mountRef} className="absolute inset-0 touch-none" />
 }
