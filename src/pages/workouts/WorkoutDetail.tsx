@@ -356,7 +356,6 @@ export default function WorkoutDetail() {
             : <span className="size-14" aria-hidden />}
         </div>
 
-        <button type="button" onClick={back} className="mx-auto min-h-11 font-bold underline">{L('Übung beenden', 'Dừng bài tập')}</button>
         <dialog ref={stopDialog} className="prep-guide max-h-[80dvh] overflow-auto bg-white p-5 backdrop:bg-black/40" aria-labelledby="stop-practice" onClose={() => { if (resumeAfterStop.current) player.current?.play() }}>
           <h2 id="stop-practice" className="text-xl font-black">{L('Übung beenden?', 'Dừng lượt tập?')}</h2>
           <p className="my-3">{L('Diese unvollständige Minute wird nicht gezählt.', 'Phút chưa hoàn thành sẽ không được ghi nhận.')}</p>
