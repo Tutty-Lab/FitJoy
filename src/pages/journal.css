@@ -96,7 +96,11 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .jback::before { content:""; position:absolute; inset:6px; border-radius:50%; background:#fff1bf; box-shadow:0 2px 0 #d8bd76; }
 #journal .jback svg { position:relative; width:18px; height:18px; }
 
-#journal .day-dialog { inset:auto 0 max(8px,env(safe-area-inset-bottom)); margin:0 auto; }
+#journal .day-dialog { inset:auto 0 0; margin:0 auto; width:min(100%,var(--app-frame-width,100%)); max-width:none; border-radius:28px 28px 0 0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -10px 40px #103f4233; }
+#journal .day-dialog[open] { animation:journal-sheet-up .32s ease-out; }
+@keyframes journal-sheet-up { from { transform:translateY(100%); } to { transform:none; } }
+@media (prefers-reduced-motion:reduce) { #journal .day-dialog[open] { animation:none; } }
+#journal .day-dialog section::before { content:""; display:block; width:48px; height:6px; margin:-6px auto 12px; border-radius:99px; background:#cfe0d6; }
 #journal .day-dialog header button { background:#ffcc76; color:#5e3633; border:2px solid #ac703c; box-shadow:0 3px 0 #ac703c; }
 #journal .day-grid button { position:relative; }
 #journal .day-gift { position:absolute; right:-2px; top:-3px; background:#ffda61; color:#744317; padding:2px; border-radius:50%; }
