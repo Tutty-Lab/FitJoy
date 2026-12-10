@@ -341,6 +341,7 @@ export default function WorkoutDetail() {
             <p>{!running ? L('Drücke Play, wenn du bereit bist.', 'Nhấn phát khi bạn sẵn sàng nhé.') : remaining <= 5 ? L('Kehre langsam in die Ausgangsposition zurück.', 'Từ từ trở về tư thế ban đầu nhé.') : phaseHint(phase)}</p>
           </div>
         </div>
+        <link rel="preload" as="image" href="/vestibu/done-character.webp" />
         <p className="prac-hint">{L('Übe im angenehmen Bereich. Halte dich bei Bedarf fest.', 'Tập trong mức dễ chịu. Bạn có thể vịn chỗ chắc chắn.')}</p>
         {/* Game controls: guide book · gold Play/Pause · teal fast-forward (demo only). No Stop button. */}
         <div className="mt-auto flex items-center justify-center gap-6">
@@ -371,7 +372,7 @@ export default function WorkoutDetail() {
     {(stage === 'done' || stage === 'bonusDone') && <section className="done-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4 text-center">
       {SHOW_STREAK && <Confetti />}
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
-        <img className="done-actor" src="/vestibu/done-character.webp" alt="Vestibu" draggable={false} />
+        <div className="done-actor-pop"><div className="done-actor-float"><img className="done-actor" src="/vestibu/done-character.webp" width={621} height={800} fetchPriority="high" alt="Vestibu" draggable={false} /></div></div>
         <p className="game-speech cheer speech-block done-speech" role="status">{stage==='bonusDone'?L('Bonus geschafft! Dein Gleichgewicht dankt dir.','Bài bonus xong rồi! Thăng bằng của bạn cảm ơn bạn đó.'):L('Super gemacht! Du wirst jeden Tag sicherer.','Tuyệt vời! Mỗi ngày bạn lại vững vàng hơn.')}</p>
       </div>
       <div className="flex flex-col gap-2">
