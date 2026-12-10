@@ -274,6 +274,7 @@ export default function WorkoutDetail() {
       <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back">
         <BackArrow />
       </button>
+      {stage === 'practice' && <h1 className="prac-head-title">{L('Grundübung', 'Bài tập cố định')}</h1>}
       {stage !== 'practice' && <>
         <div className="game-progress flex-1" role="progressbar" aria-label={L('Fortschritt', 'Tiến độ')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%`, transition: 'width .3s linear' }} /></div>
         {SHOW_STREAK
