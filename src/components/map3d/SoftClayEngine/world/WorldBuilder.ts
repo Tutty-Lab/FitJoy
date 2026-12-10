@@ -22,6 +22,9 @@ export type BuildOpts = {
   vestibuUrl: string
   reducedMotion: boolean
   onReady?: () => void
+  // Milestone days placed along the story trail; the matching DOM pins are moved every frame.
+  milestones?: number[]
+  pins?: () => (HTMLElement | null)[]
 }
 
 const onLand = (px: number, py: number, margin = 0.6) =>
@@ -84,6 +87,13 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const journey = new THREE.CatmullRomCurve3(STORY_TRAIL.map(([x,z]) => new THREE.Vector3(wx(x), .55, wz(z))))
   const vPos = journey.getPointAt((day - 1) / 89)
   shadowTf.push({x:vPos.x, y:vPos.y+.03, z:vPos.z, r:.65})
+  const pinPts = (opts.milestones ?? []).map(d => { const p = journey.getPointAt((d - 1) / 89); return new THREE.Vector3(p.x, heightAt(p.x, p.z) + .15, p.z) })
+  const pv = new THREE.Vector3()
+  const placePins = () => {
+    const els = opts.pins?.() ?? []; const w = host.clientWidth, h = host.clientHeight
+    pinPts.forEach((pt, i) => { const el = els[i]; if (!el) return; pv.copy(pt).project(camera)
+      el.style.transform = `translate(${((pv.x + 1) / 2) * w}px, ${((1 - pv.y) / 2) * h}px) translate(-50%, -100%)`; el.style.opacity = '1' })
+  }
   new THREE.TextureLoader().load(opts.vestibuUrl, t => {
     t.colorSpace = THREE.SRGBColorSpace
     vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }))
@@ -145,7 +155,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     raf = requestAnimationFrame(tick); stepTween(performance.now()); controls.update()
     const t = performance.now() / 1000
     if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 1.1 + Math.sin(t * 1.5) * 0.1
-    renderer.render(scene, camera)
+    renderer.render(scene, camera); placePins()
 
   }
   tick()
