@@ -1162,3 +1162,18 @@ dialog.prep-guide {inset:auto 0 0;margin:0 auto;width:100%;max-width:var(--app-f
 .prep-guide .guide-strip .duo-step + .duo-step {border-top:1px dashed #d8ba8f}
 .prep-guide .guide-strip .duo-step b {background:#ffe49a;color:#624126;border:1.5px solid #d19e53;border-radius:8px;box-shadow:0 2px #dab477;transform:rotate(-5deg)}
 .prep-guide .guide-strip .duo-step:nth-child(even) b {background:#cef0df;color:#365647;border-color:#8ebfa4;box-shadow:0 2px #9cc6b0;transform:rotate(5deg)}
+
+/* treasure: fresh green palette (overrides the old teal) */
+.treasure-hero{background:radial-gradient(circle at 50% 62%,#7ee03a,#58cc02 55%,#46a302)}
+.treasure-chest2::after{background:rgba(40,90,0,.35)}
+.treasure-eyebrow{color:#fff3b0}
+.treasure-body{background:#fff}
+.treasure-piece-kicker{color:#58a700}
+.treasure-ending{color:#3c3c3c;font-weight:700}
+.treasure-hint{color:#777}
+.treasure-sub{color:#58a700}
+.treasure-tile{background:#f7f7f7;box-shadow:0 4px 0 #e5e5e5;color:#3c3c3c}
+.treasure-link{color:#58a700}
+.puzzle-frame{background:#f2e3c4;box-shadow:0 4px 0 #d9c39a}
+.treasure-cta.done{background:#58cc02;color:#fff;box-shadow:0 4px 0 #58a700}
+.treasure-cta.done:active{box-shadow:0 1px 0 #58a700}

@@ -60,7 +60,7 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
             const complete = filled >= PIECES_PER_PHASE
             return <>
               <p className="treasure-piece-kicker">{complete
-                ? L('Bild vollständig! 🎉', 'Bức tranh hoàn chỉnh! 🎉')
+                ? L('Bild vollständig!', 'Bức tranh hoàn chỉnh!')
                 : L(`+10 Puzzleteile · ${filled}/${PIECES_PER_PHASE}`, `+10 mảnh ghép · ${filled}/${PIECES_PER_PHASE}`)}</p>
               <div className={`puzzle-frame ${complete ? 'is-complete' : ''}`}>
                 <PuzzleBoard phase={phase} filled={filled} justPlaced={justPlaced} />
