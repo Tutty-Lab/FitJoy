@@ -42,7 +42,7 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
         <button type="button" className={`treasure-chest2 ${open ? 'is-open' : 'ready'}`} onClick={reveal} disabled={open}
           aria-label={open ? L('Schatz', 'Kho báu') : L('Truhe öffnen', 'Mở rương')}>
           {open && <span className="treasure-rays" aria-hidden />}
-          <img src={`${import.meta.env.BASE_URL}rewards/chest-${open ? 'open' : 'closed'}.webp`} alt="" draggable={false} />
+          <img src={`${import.meta.env.BASE_URL}rewards/bonus-chest-${open ? 'open' : 'closed'}.webp`} alt="" draggable={false} />
           {!open && <span className="treasure-tap-dot" aria-hidden>?</span>}
         </button>
       </div>
@@ -63,7 +63,7 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
                 ? L('Bild vollständig!', 'Bức tranh hoàn chỉnh!')
                 : L(`+10 Puzzleteile · ${filled}/${PIECES_PER_PHASE}`, `+10 mảnh ghép · ${filled}/${PIECES_PER_PHASE}`)}</p>
               <div className={`puzzle-frame ${complete ? 'is-complete' : ''}`}>
-                <PuzzleBoard phase={phase} filled={filled} justPlaced={justPlaced} />
+                <PuzzleBoard phase={phase} filled={filled} justPlaced={justPlaced} whole={complete} />
               </div>
               <p className="treasure-ending">{info.ending[lang]}</p>
               <button type="button" className="treasure-link" onClick={() => { setClosing(true); setTimeout(() => navigate('/collection'), 260) }}>{L('Alle Bilder ansehen', 'Xem bộ sưu tập')} →</button>

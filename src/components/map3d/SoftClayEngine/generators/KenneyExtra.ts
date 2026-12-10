@@ -104,7 +104,7 @@ export function addKenneyExtra(scene: THREE.Scene) {
     tries++
     const x = (rng() * 2 - 1) * 6.6
     const z = (rng() * 2 - 1) * 11.4
-    if (!onLand(x, z, 1.1)) continue
+    if (!onLand(x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE, 1.1)) continue
     if (!far(x, z, allHomes, 2.4)) continue      // keep trees off the houses
     if (!far(x, z, TRAIL, 1.9)) continue         // keep the day path clear and visible
     if (!far(x, z, trees.map(t => [t[0], t[1]] as [number, number]), 2.3)) continue // airy spacing
@@ -143,7 +143,19 @@ export function addKenneyExtra(scene: THREE.Scene) {
         // boat floats on the water, slightly below island top
         const y = p.file === 'boat-ship' ? 0.05 : GROUND
         p.spots.forEach(([x, z, rot = 0], k) => {
-          const g = proto.clone(); g.position.set(x * LAND_WIDTH_SCALE, y, z * LAND_LENGTH_SCALE); g.rotation.y = rot; group.add(g)
+          const px = x * LAND_WIDTH_SCALE, pz = z * LAND_LENGTH_SCALE
+          const angle = Math.atan2(pz, px)
+          const coast = coastAt(angle)
+          const radius = Math.hypot(px, pz)
+          const size = new THREE.Box3().setFromObject(proto).getSize(new THREE.Vector3())
+          const clearance = Math.hypot(size.x, size.z) / 2 + 0.25
+          const anchored = p.file === 'boat-ship'
+            ? Math.max(radius, coast + clearance)
+            : Math.min(radius, coast - clearance)
+          const g = proto.clone()
+          g.position.set(Math.cos(angle) * anchored, y, Math.sin(angle) * anchored)
+          g.rotation.y = rot
+          group.add(g)
           if (p.file === 'boat-ship') boats.push({ obj: g, baseY: y, phase: k * 2.1 })
         })
       }),

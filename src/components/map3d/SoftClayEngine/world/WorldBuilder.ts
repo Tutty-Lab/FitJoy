@@ -90,7 +90,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     while (i < routes.length - 1 && at > lens[i]) { at -= lens[i]; i++ }
     const p = routes[i].getPointAt(Math.min(1, at / lens[i])); p.y = heightAt(p.x, p.z) + .04; return p
   }
-  const vPos = dayPoint(day); vPos.y += .55
+  const vPos = dayPoint(day)
   shadowTf.push({x:vPos.x, y:vPos.y+.03, z:vPos.z, r:.65})
   // ---- one dot per day, real 3D discs on the ground (so Vestibu and scenery can stand in front) ----
   const done = new Set(opts.completed ?? [])

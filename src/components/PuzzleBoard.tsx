@@ -55,8 +55,12 @@ function piecePath(r: number, c: number, s: ReturnType<typeof buildSeams>) {
   return edgeD(top, true) + edgeD(right, false) + edgeD(bottom, false) + edgeD(left, false) + 'Z'
 }
 
-export default function PuzzleBoard({ phase, filled, justPlaced = 0 }: { phase: number; filled: number; justPlaced?: number }) {
+export default function PuzzleBoard({ phase, filled, justPlaced = 0, whole = false }: { phase: number; filled: number; justPlaced?: number; whole?: boolean }) {
   const img = `${import.meta.env.BASE_URL}story/day${PHASE_DAY[phase]}.webp`
+  // A finished picture is shown whole: no seams, no pieces.
+  if (whole) return <div className="puzzle-board"><svg viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`} className="jig-svg">
+    <image href={img} x="0" y="0" width={COLS * CELL} height={ROWS * CELL} preserveAspectRatio="xMidYMid slice" />
+  </svg></div>
   const s = buildSeams()
   const start = filled - justPlaced // first index of the pieces revealed this time
   const pieces = []

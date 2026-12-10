@@ -39,12 +39,13 @@ export function createControls(camera: THREE.OrthographicCamera, dom: HTMLElemen
   const islandHalfLength = 15 * LAND_LENGTH_SCALE
   controls.addEventListener('change', () => {
     const t = controls.target
-    const halfWidth = (camera.right - camera.left) / (2 * camera.zoom)
-    const halfHeight = (camera.top - camera.bottom) / (2 * camera.zoom)
-    const horizontalLimit = Math.max(0, islandHalfWidth + FOREST_EXTENSION * Math.max(0, 1 - ((t.z + 4) / 14) ** 2) - halfWidth * .65)
-    const verticalLimit = Math.max(0, islandHalfLength - halfHeight * 1.3)
-    const cx = THREE.MathUtils.clamp(t.x, -horizontalLimit, horizontalLimit)
+    // Bound the focus point on land independently of the viewport size.
+    const verticalLimit = islandHalfLength * 0.9
     const cz = THREE.MathUtils.clamp(t.z, -verticalLimit, verticalLimit)
+    const coastWidth = islandHalfWidth * Math.sqrt(1 - (cz / islandHalfLength) ** 2)
+    const forestWidth = FOREST_EXTENSION * Math.max(0, 1 - ((cz + 4) / 11) ** 2) ** 2
+    const horizontalLimit = 0.9 * (coastWidth + forestWidth)
+    const cx = THREE.MathUtils.clamp(t.x, -horizontalLimit, horizontalLimit)
     camera.position.x += cx - t.x; camera.position.z += cz - t.z
     t.x = cx; t.z = cz
   })

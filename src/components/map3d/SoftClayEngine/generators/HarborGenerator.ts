@@ -1,4 +1,4 @@
-import { LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
+import { coastAt } from './IslandGenerator'
 import * as THREE from 'three'
 import { roundedBox } from '../geometry/RoundedGeometry'
 import { clay } from '../materials/ClayMaterial'
@@ -9,7 +9,7 @@ export function createHarbor(scene:THREE.Scene) {
     const mesh=new THREE.Mesh(roundedBox(w,h,d,Math.min(.09,h/3)),clay(color))
     mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh
   }
-  group.position.z = 2.8 + 15 * (LAND_LENGTH_SCALE - 1)
+  group.position.z = coastAt(Math.PI / 2) - 11.2
   box(8.1,.12,1.25,0,.58,10.4,0xe7d9bd)
   // Three piers with distinct berths; warm planks contrast with turquoise water.
   for(const x of [-2.5,0,2.5]){

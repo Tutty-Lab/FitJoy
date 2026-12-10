@@ -5,8 +5,8 @@
 
 // World size (the island square in world units) and the percent→world mapping origin.
 export const FOREST_EXTENSION = 6
-export const LAND_WIDTH_SCALE = 1.4
-export const LAND_LENGTH_SCALE = 1.9
+export const LAND_WIDTH_SCALE = 1.75
+export const LAND_LENGTH_SCALE = 2.2
 export const S = 24
 
 // Controlled, harmonious pastel palette.
