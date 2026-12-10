@@ -270,7 +270,7 @@ export default function WorkoutDetail() {
   const prepScene = stage === 'instructions' && intro_ === 1
 
   return <div className="flex flex-col gap-3 px-4 pb-4">
-    {!prepScene && <header className={`sticky top-0 z-30 flex items-center gap-3 py-2 backdrop-blur ${stage === 'practice' || stage === 'done' || stage === 'bonusDone' || stage === 'bonusSpin' ? '' : 'bg-white/95'}`}>
+    {!prepScene && <header className={`sticky top-0 z-30 flex items-center gap-3 py-2 backdrop-blur ${stage === 'practice' || stage === 'done' || stage === 'bonusDone' || stage === 'bonusSpin' || stage === 'bonus' ? '' : 'bg-white/95'}`}>
       <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back">
         <BackArrow />
       </button>
@@ -385,14 +385,26 @@ export default function WorkoutDetail() {
         <div className="prac-bubble bonus-bubble" role="status"><small>Vestibu</small><strong>{bonusPick?L('Diese Übung war in der Box. Los geht es!','Hộp mở ra bài này. Bắt đầu nào!'):L('Eine Überraschung wartet! Tippe auf die Truhe.','Có quà bất ngờ nè! Chạm vào rương nhé.')}</strong></div>
       </div>
       <BonusBox pool={bonusPool} picked={bonusPick} onPick={setBonusPick}/>
-      {bonusPick && <button type="button" className={`${primary} intro-cta workout-action mt-auto`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
+      {bonusPick && <button type="button" className={`${primary} intro-cta workout-action bonus-start mt-auto`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
     </section>}
 
-    {stage === 'bonus' && bonusPick && <section className="practice-stage rust intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">
-      <VideoPlayer key={`${day}:bonus`} ref={player} src={video} autoPlay loop minimal defaultMuted onPlaybackChange={setRunning}
-        overlay={<PracticeOverlay remaining={remaining} total={PRACTICE_SECONDS} tone="rust" />} />
-      <p className="text-center text-[15px] font-bold leading-6 text-slate-600">{bonusPick.anleitung}</p>
-      {import.meta.env.DEV && <button type="button" className="mx-auto text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>}
+    {stage === 'bonus' && bonusPick && <section className="practice-stage rust bonus-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
+      <div className="prac-video">
+        <VideoPlayer key={`${day}:bonus`} ref={player} src={video} autoPlay loop minimal defaultMuted onPlaybackChange={setRunning}
+          overlay={<PracticeOverlay remaining={remaining} total={PRACTICE_SECONDS} tone="rust" />} />
+      </div>
+      <div className="bonus-info">
+        <span>Bonus · {categoryLabel(bonusPick.kategorie)}</span>
+        <b>{bonusPick.titel}</b>
+        <p>{bonusPick.anleitung}</p>
+      </div>
+      <div className="mt-auto flex items-center justify-center gap-6">
+        <span className="size-14" aria-hidden />
+        <button type="button" onClick={() => running ? player.current?.pause() : player.current?.play()} aria-label={running ? L('Pause', 'Tạm dừng') : L('Abspielen', 'Phát')} className="grid size-20 place-items-center rounded-full bg-gradient-to-b from-[#ffe27a] to-[#ffd23f] text-[#5a3d00] shadow-[0_6px_0_#e0a000] active:translate-y-[4px] active:shadow-[0_2px_0_#e0a000]">{running ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>
+        {import.meta.env.DEV
+          ? <button type="button" onClick={() => { remainingMs.current = 0; setRemaining(0) }} aria-label={L('Vorspulen (Demo)', 'Tua nhanh (demo)')} className="grid size-14 place-items-center rounded-2xl bg-[#2aa3b3] text-white shadow-[0_4px_0_#0b4a54] active:translate-y-[3px] active:shadow-[0_1px_0_#0b4a54]"><FastForward size={24} fill="currentColor" /></button>
+          : <span className="size-14" aria-hidden />}
+      </div>
     </section>}
 
   </div>

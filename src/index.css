@@ -801,6 +801,12 @@ body {
 .bonus-actor{width:36%;max-width:150px;height:auto;filter:drop-shadow(0 8px 12px rgba(11,74,84,.18))}
 .bonus-bubble{flex:1;text-align:left;margin-bottom:28px}
 .bonus-screen .bonus-box{margin-top:8px}
+.bonus-info{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:22px;background:linear-gradient(#fffaf0,#fff1d6);box-shadow:0 4px 0 #ecd3a3;text-align:center}
+.bonus-info span{font-size:13px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#c2410c}
+.bonus-info b{font-size:20px;font-weight:950;line-height:1.25;color:#0b4a54}
+.bonus-info p{margin:0;font-size:16px;line-height:1.55;color:#5b4a32}
+.bonus-screen .bonus-start{background:linear-gradient(#ffdc5c,#f5b82e)!important;color:#5a3d00!important;box-shadow:0 4px 0 #e0a000!important}
+.bonus-screen .bonus-start:active{box-shadow:0 1px 0 #e0a000!important}
 .bonus-chest img{width:210px;height:auto;filter:drop-shadow(0 8px 14px rgba(11,74,84,.22))}
 .bonus-chest-q{position:absolute;top:-4px;right:6px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(#ffd24a,#f5b82e);color:#5a3d00;font-size:23px;font-weight:900;box-shadow:0 3px 0 #d99a1c}
 .bonus-chest.opening{animation:bonus-shake .6s ease}
