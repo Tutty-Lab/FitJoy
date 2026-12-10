@@ -83,8 +83,13 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   // ---- Vestibu (existing character) stands on the terrain near the village ----
   let vestibu: THREE.Sprite | null = null
   const day = opts.current
-  const routes = DAY_ROUTE.map(r => new THREE.CatmullRomCurve3(r.map(([x, z]) => new THREE.Vector3(wx(x), 0, wz(z)))))
-  const dayPoint = (d: number) => { const r = Math.min(2, Math.floor((d - 1) / 30)); const p = routes[r].getPointAt(((d - 1) % 30) / 29); p.y = heightAt(p.x, p.z); return p }
+  const routes = DAY_ROUTE.map(r => new THREE.CatmullRomCurve3(r.map(([x, z]) => new THREE.Vector3(wx(x), 0, wz(z))), false, 'catmullrom', 0.5))
+  const lens = routes.map(c => c.getLength()), total = lens.reduce((a, b) => a + b, 0)
+  const dayPoint = (d: number) => {
+    let at = ((d - 1) / 89) * total, i = 0
+    while (i < routes.length - 1 && at > lens[i]) { at -= lens[i]; i++ }
+    const p = routes[i].getPointAt(Math.min(1, at / lens[i])); p.y = heightAt(p.x, p.z) + .04; return p
+  }
   const vPos = dayPoint(day); vPos.y += .55
   shadowTf.push({x:vPos.x, y:vPos.y+.03, z:vPos.z, r:.65})
   // ---- one dot per day, real 3D discs on the ground (so Vestibu and scenery can stand in front) ----
@@ -95,8 +100,8 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const dm = new THREE.Matrix4(), dc = new THREE.Color()
   for (let d = 1; d <= 90; d++) {
     const p = dayPoint(d), k = d === day ? 1.6 : d % 10 === 0 ? 1.3 : 1
-    dm.makeScale(k, 1, k); dm.setPosition(p.x, p.y + .08, p.z); dots.setMatrixAt(d - 1, dm)
-    dm.setPosition(p.x, p.y + .04, p.z); rims.setMatrixAt(d - 1, dm)
+    dm.makeScale(k, 1, k); dm.setPosition(p.x, p.y + .12, p.z); dots.setMatrixAt(d - 1, dm)
+    dm.setPosition(p.x, p.y + .08, p.z); rims.setMatrixAt(d - 1, dm)
     dots.setColorAt(d - 1, dc.set(d === day ? 0xffc800 : done.has(d) ? 0x58cc02 : 0xffffff))
   }
   dots.instanceMatrix.needsUpdate = true; if (dots.instanceColor) dots.instanceColor.needsUpdate = true

@@ -60,10 +60,15 @@ export const GROVES: [number, number, number][] = [
 export const BUSHES: [number,number,number][] = [[33,51,.7],[61,42,.8],[43,18,.75],[62,76,.65]]
 export const ROCKS: [number,number,number][] = [[40,10,.8],[60,7,.7],[67,38,.55],[33,62,.65]]
 
-// Day route: each region's 30 days are spread evenly over its own part of the island,
-// so the dots fan out over the harbour town, the forest loop and the coast up to the lighthouse.
+// Day dots ride on the sand roads (same curves as PATHS), in story order: harbour town at the
+// bottom, the forest loops in the middle, then the coast up to the lighthouse. The 90 days are
+// spaced evenly along the whole route so nothing piles up in one corner.
 export const DAY_ROUTE: [number, number][][] = [
-  [[50,97],[43,88],[34,89],[37,81],[40,76],[49,75],[58,76],[69,74],[60,68],[55,65],[48,65],[39,67],[32,68]],
-  [[40,60],[49,56],[39,48],[29,49],[19,47],[15,40],[21,35],[32,36],[43,39],[54,40],[65,41],[77,43],[84,39],[80,32],[70,29]],
-  [[57,29],[49,24],[44,18],[51,10],[59,14],[64,8],[57,3]],
+  [[50,99],[43,88],[55,78],[60,68],[49,56]],
+  [[34,89],[37,81],[40,76],[49,75],[58,76],[69,74]],
+  [[32,68],[39,67],[48,65],[55,65],[60,68]],
+  [[49,56],[39,48]],
+  [[39,48],[29,49],[19,47],[15,40],[21,35],[32,36],[43,39]],
+  [[43,39],[54,40],[65,41],[77,43],[84,39],[80,32],[70,29],[57,29]],
+  [[57,29],[59,19],[51,10],[54,6]],
 ]
