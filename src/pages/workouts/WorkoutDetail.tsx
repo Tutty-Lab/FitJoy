@@ -275,7 +275,7 @@ export default function WorkoutDetail() {
         <BackArrow />
       </button>
       {stage === 'practice' && <h1 className="prac-head-title">{L('Grundübung', 'Bài tập cố định')}</h1>}
-      {stage !== 'practice' && <>
+      {stage !== 'practice' && stage !== 'done' && stage !== 'bonusDone' && <>
         <div className="game-progress flex-1" role="progressbar" aria-label={L('Fortschritt', 'Tiến độ')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%`, transition: 'width .3s linear' }} /></div>
         {SHOW_STREAK
           ? <span className="flex items-center gap-1 font-black text-orange-500"><Flame size={20} fill="currentColor" />{streak}</span>
@@ -377,10 +377,7 @@ export default function WorkoutDetail() {
       {SHOW_STREAK && <Confetti />}
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
         <SessionCoach session={session} moment="done" cheer text={stage==='bonusDone'?L('Deine freiwillige Minute ist geschafft. Gut gemacht!','Xong phút tùy chọn rồi. Giỏi lắm!'):L('Gut gemacht! Eine Minute geschafft.','Giỏi lắm! Hoàn thành một phút.')}/>
-        {stage==='done' && <>
-          <MinuteMilestones done={done} />
-          <span className="inline-flex items-center gap-1 text-lg font-black text-[#c0393d]"><Heart size={22}/> +1</span>
-        </>}
+        {stage==='done' && <MinuteMilestones done={done} />}
       </div>
       <div className="flex flex-col gap-2">
         {stage === 'done' && bonus && <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={()=>setStage('bonusSpin')}><Gift size={22}/> {L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
