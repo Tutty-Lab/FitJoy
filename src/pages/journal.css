@@ -84,7 +84,7 @@
 #journal .chapter-choices [aria-pressed=true] { background:#ffdc69; border-color:#d59b17; }
 #journal .day-grid { grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); }
 #journal .day-grid button { width:44px;height:44px;justify-self:center;border-radius:50%; background:#fffaf0; font-weight:750; }
-#journal .day-grid [aria-current=date] { background:#97482c; color:white; }
+#journal .day-grid [aria-current=date] { background:linear-gradient(#2aa3b3,#13707e); color:white; border-color:transparent; box-shadow:0 3px 0 #0b4a54; }
 html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
   overflow:hidden;
   overscroll-behavior:none;
