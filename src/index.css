@@ -1058,6 +1058,18 @@ html:has(.prep-guide[open]), body:has(.prep-guide[open]) {overflow:hidden;oversc
 .prep-actions {display:flex;flex-direction:column;gap:6px;margin-top:3px}
 .prep-actions .g-btn {min-height:52px;font-size:17px}
 .prep-guide-link {color:#754a28;background:none;font-size:14px;text-decoration:none}
+
+/* practice coach: Vestibu 3D + speech bubble (layout after the prototype's .coach) */
+.prac-coach {display:flex;align-items:flex-end;gap:4px}
+.prac-actor {width:33%;max-width:138px;flex-shrink:0;align-self:flex-end;filter:drop-shadow(0 6px 7px #101a1540)}
+.prac-bubble {flex:1;position:relative;background:linear-gradient(#fffaf0,#fde9c3);border:1.5px solid #dbb279;color:#4a3320;padding:12px 14px;border-radius:18px 18px 18px 5px;box-shadow:0 5px 0 #ad7b471f,0 8px 18px #1d2b2822}
+.prac-bubble small {display:block;font-size:10px;font-weight:900;letter-spacing:.07em;color:#9b6537;margin-bottom:2px}
+.prac-bubble strong {display:block;font-size:16px;font-weight:900;color:#6b3f1f;line-height:1.2;margin-bottom:2px}
+.prac-bubble p {margin:0;font-size:14px;font-weight:650;line-height:1.4;color:#6a5038}
+@media(prefers-reduced-motion:no-preference){
+  .prac-actor {animation:prep-rise .5s .05s ease-out both}
+  .prac-bubble {animation:prep-pop .42s .2s ease-out both;transform-origin:0 100%}
+}
 dialog.prep-guide {inset:auto 0 0;margin:0 auto;width:100%;max-width:var(--app-frame-width);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);}
 
 .guide-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
