@@ -795,7 +795,13 @@ body {
 .bonus-card.landed{border-color:#9ddcc9;box-shadow:0 6px 0 #9ddcc9;transform:scale(1.02)}
 .bonus-box{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
 .bonus-chest{position:relative;border:0;background:none;padding:0;cursor:pointer;animation:bonus-bob 2s ease-in-out infinite}
-.bonus-chest img{width:150px;height:auto;filter:drop-shadow(0 8px 14px rgba(11,74,84,.22))}
+.bonus-screen{position:relative;isolation:isolate}
+.bonus-screen::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,var(--app-frame-width,100%));transform:translateX(-50%);z-index:-1;background:radial-gradient(60% 34% at 50% 68%,#fff4c9 0%,#fff4c900 100%),radial-gradient(120% 60% at 50% 0%,#e3f4f1 0%,#eef3ea 45%,#f8ecd4 100%)}
+.bonus-coach{display:flex;align-items:flex-end;gap:6px;width:100%;margin-top:6px}
+.bonus-actor{width:36%;max-width:150px;height:auto;filter:drop-shadow(0 8px 12px rgba(11,74,84,.18))}
+.bonus-bubble{flex:1;text-align:left;margin-bottom:28px}
+.bonus-screen .bonus-box{margin-top:8px}
+.bonus-chest img{width:210px;height:auto;filter:drop-shadow(0 8px 14px rgba(11,74,84,.22))}
 .bonus-chest-q{position:absolute;top:-4px;right:6px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(#ffd24a,#f5b82e);color:#5a3d00;font-size:23px;font-weight:900;box-shadow:0 3px 0 #d99a1c}
 .bonus-chest.opening{animation:bonus-shake .6s ease}
 .bonus-chest:disabled{cursor:default}

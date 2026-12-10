@@ -110,7 +110,7 @@ function BonusBox({ pool, picked, onPick }: { pool: BonusExercise[]; picked: Bon
   </div>
   return <div className="bonus-box">
     <button type="button" className={`bonus-chest ${opening ? 'opening' : ''}`} onClick={open} disabled={opening} aria-label={L('Überraschungsbox öffnen', 'Mở hộp bí ẩn')}>
-      <img src={`${import.meta.env.BASE_URL}rewards/chest-${opening ? 'open' : 'closed'}.webp`} alt="" draggable={false} />
+      <img src={`${import.meta.env.BASE_URL}rewards/bonus-chest-${opening ? 'open' : 'closed'}.webp`} alt="" draggable={false} />
       {!opening && <span className="bonus-chest-q" aria-hidden>?</span>}
     </button>
     <button type="button" className="bonus-spin-btn" onClick={open} disabled={opening}>{opening ? '…' : L('Öffnen', 'Mở hộp')}</button>
@@ -270,7 +270,7 @@ export default function WorkoutDetail() {
   const prepScene = stage === 'instructions' && intro_ === 1
 
   return <div className="flex flex-col gap-3 px-4 pb-4">
-    {!prepScene && <header className={`sticky top-0 z-30 flex items-center gap-3 py-2 backdrop-blur ${stage === 'practice' || stage === 'done' || stage === 'bonusDone' ? '' : 'bg-white/95'}`}>
+    {!prepScene && <header className={`sticky top-0 z-30 flex items-center gap-3 py-2 backdrop-blur ${stage === 'practice' || stage === 'done' || stage === 'bonusDone' || stage === 'bonusSpin' ? '' : 'bg-white/95'}`}>
       <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back">
         <BackArrow />
       </button>
@@ -379,10 +379,13 @@ export default function WorkoutDetail() {
       </div>
     </section>}
 
-    {stage === 'bonusSpin' && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col items-center gap-4 text-center">
-      <SessionCoach session={session} moment="bonus" cheer text={bonusPick?L('Diese Bonus-Übung war in der Box. Los geht es!','Hộp mở ra bài này. Bắt đầu nào!'):L('Öffne die Box und sieh, welche Bonus-Übung drin ist.','Mở hộp xem bạn nhận bài bonus nào nhé.')}/>
+    {stage === 'bonusSpin' && <section className="bonus-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col items-center gap-4 text-center">
+      <div className="bonus-coach">
+        <img className="bonus-actor" src="/vestibu/bonus-character.webp" alt="Vestibu" draggable={false} />
+        <div className="prac-bubble bonus-bubble" role="status"><small>Vestibu</small><strong>{bonusPick?L('Diese Übung war in der Box. Los geht es!','Hộp mở ra bài này. Bắt đầu nào!'):L('Eine Überraschung wartet! Tippe auf die Truhe.','Có quà bất ngờ nè! Chạm vào rương nhé.')}</strong></div>
+      </div>
       <BonusBox pool={bonusPool} picked={bonusPick} onPick={setBonusPick}/>
-      {bonusPick && <button type="button" className={`${primary} intro-cta workout-action`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
+      {bonusPick && <button type="button" className={`${primary} intro-cta workout-action mt-auto`} onClick={()=>start('bonus')}>{L('Übung starten','Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden','giây')}</button>}
     </section>}
 
     {stage === 'bonus' && bonusPick && <section className="practice-stage rust intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">
