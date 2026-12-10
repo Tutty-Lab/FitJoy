@@ -1,6 +1,9 @@
+import type { FreeSpot } from './PathGenerator'
+import schoolAsset from './assets/school.json'
+import chapelAsset from './assets/chapel.json'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { COTTAGES, STORY_TRAIL, LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
+import { COTTAGES, PATHS, LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
 import { coastAt, heightAt, wx, wz } from '../generators/IslandGenerator'
 import { cottage } from '../generators/HouseGenerator'
 import { bush } from '../generators/VegetationGenerator'
@@ -28,7 +31,11 @@ const HOMES: [number, number][] = [
   [-2.7, 8.1], [3.65, 5.1], [-4.1, 5.45], [-.9, 5.05], [4.5, 8.4], [.9, 9.45],
   [-4.5, 2.85], [-1.85, 2.6], [3.45, 2.65], [4.5, -4.2], [-3.35, -7.05], [-1.1, -11.3],
 ]
-const TRAIL = STORY_TRAIL.map(([px, py]) => [wx(px) / LAND_WIDTH_SCALE, wz(py) / LAND_LENGTH_SCALE] as [number, number])
+const roads = PATHS.flatMap(points => {
+  const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(wx(x), 0, wz(z))), false, 'catmullrom', 0.5)
+  return curve.getSpacedPoints(Math.ceil(curve.getLength() * 2))
+})
+
 
 // Extra cottages that expand the town over the sparse southern half (z < ~2), using the SAME
 // clay cottage() generator and palette as the existing village. [x, z, rotation].
@@ -59,7 +66,7 @@ function loadProto(loader: GLTFLoader, url: string, targetH: number): Promise<TH
 
 type Spot = [x: number, z: number, rot?: number]
 
-export function addKenneyExtra(scene: THREE.Scene) {
+export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Object3D, x: number, z: number) => boolean, freeSpot: FreeSpot) {
   const group = new THREE.Group()
   scene.add(group)
   const loader = new GLTFLoader()
@@ -72,20 +79,25 @@ export function addKenneyExtra(scene: THREE.Scene) {
       const j = jitterScale ? 1 + (rng() - 0.5) * jitterScale : 1
       g.scale.multiplyScalar(j)
       g.position.set(x * LAND_WIDTH_SCALE, GROUND, z * LAND_LENGTH_SCALE); g.rotation.y = rot
+      const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3())
+      const pt = freeSpot(g.position.x,g.position.z,Math.hypot(size.x,size.z)/2)
+      if (!pt) continue
+      g.position.set(pt.x,GROUND,pt.z)
       group.add(g)
     }
   }
 
+  // The civic buildings share the cottage palette but have distinct rooflines.
   // ---- extra cottages: expand the town across the sparse southern half, same clay style ----
   const allHomes: [number, number][] = [...HOMES]
-  EXTRA_HOMES.forEach(([x, z, rot], i) => {
+  EXTRA_HOMES.forEach(([x, z], i) => {
     const c = COTTAGES[(i + 4) % COTTAGES.length]
-    const house = cottage(c.wall, c.roof, c.w, c.h, c.d)
-    house.scale.setScalar(0.84)
+    const house = i === 1 ? new THREE.ObjectLoader().parse(schoolAsset) : i === 5 ? new THREE.ObjectLoader().parse(chapelAsset) : cottage(c.wall, c.roof, c.w, c.h, c.d)
+    house.scale.setScalar(i === 1 || i === 5 ? 1 : .84)
     house.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
-    house.position.set(x * LAND_WIDTH_SCALE, GROUND, z * LAND_LENGTH_SCALE); house.rotation.y = rot
+    if (!placeParcel(house, x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE)) return
     group.add(house)
-    allHomes.push([x, z])
+    allHomes.push([house.position.x / LAND_WIDTH_SCALE, house.position.z / LAND_LENGTH_SCALE])
     // a couple of bushes nestled by each new house
     if (i % 2 === 0) {
       const b = bush(0.55 + (i % 3) * 0.08)
@@ -95,19 +107,38 @@ export function addKenneyExtra(scene: THREE.Scene) {
     }
   })
 
+  // Fill gaps beside the market streets while leaving road and doorway clearance.
+  const lanes: [number, number][] = [[-4.6, 8.8], [-2.8, 10.2], [3.1, 9.7], [5.1, 6.6],
+    [-5.6, 4.3], [4.9, 3.7], [2.8, 0.8], [-4.7, -1.5], [3.7, -5.9], [-3.7, -11.3]]
+  for (const [x, z] of lanes) {
+    const px = x * LAND_WIDTH_SCALE, pz = z * LAND_LENGTH_SCALE
+    if (!onLand(px, pz, 1.6) || !far(x, z, allHomes, 1.5)) continue
+    const nearest = roads.reduce((a, b) => Math.hypot(a.x - px, a.z - pz) < Math.hypot(b.x - px, b.z - pz) ? a : b)
+    if (Math.hypot(nearest.x - px, nearest.z - pz) < 2) continue
+    const c = COTTAGES[allHomes.length % COTTAGES.length]
+    const house = cottage(c.wall, c.roof, c.w, c.h, c.d)
+    house.scale.setScalar(.76)
+    if (!placeParcel(house, px, pz)) continue
+    group.add(house)
+    allHomes.push([house.position.x / LAND_WIDTH_SCALE, house.position.z / LAND_LENGTH_SCALE])
+  }
+
   // ---- forest: rejection-sampled trees spread across the whole long island, clear of every
   // cottage (original + new), trail and coast, so the enlarged town stays readable. ----
   const rng = mulberry32(90125)
   const trees: Spot[] = []
+  const groves = [[-6,-3],[-5,-8],[6,-1],[5,-8]]
   let tries = 0
-  while (trees.length < 20 && tries < 9000) {
+  while (trees.length < 64 && tries < 9000) {
     tries++
-    const x = (rng() * 2 - 1) * 6.6
-    const z = (rng() * 2 - 1) * 11.4
+    const [cx, cz] = groves[tries % groves.length]
+    const bearing = rng() * Math.PI * 2, distance = Math.sqrt(rng())
+    const x = cx + Math.cos(bearing) * distance * 2.9
+    const z = cz + Math.sin(bearing) * distance * 3.4
     if (!onLand(x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE, 1.1)) continue
-    if (!far(x, z, allHomes, 2.4)) continue      // keep trees off the houses
-    if (!far(x, z, TRAIL, 1.9)) continue         // keep the day path clear and visible
-    if (!far(x, z, trees.map(t => [t[0], t[1]] as [number, number]), 2.3)) continue // airy spacing
+    if (!far(x, z, allHomes, 1.65)) continue      // keep trees off the houses
+    if (roads.some(p => Math.hypot(p.x - x * LAND_WIDTH_SCALE, p.z - z * LAND_LENGTH_SCALE) < 1.65)) continue         // keep the day path clear and visible
+    if (!far(x, z, trees.map(t => [t[0], t[1]] as [number, number]), .94)) continue // airy spacing
     trees.push([x, z, rng() * Math.PI * 2])
   }
   const pines = trees.filter((_, i) => i % 3 !== 0)
@@ -134,7 +165,56 @@ export function addKenneyExtra(scene: THREE.Scene) {
   // boats are collected so the sea loop can rock them gently
   const boats: { obj: THREE.Object3D; baseY: number; phase: number }[] = []
 
+  // Surround both flower beds, leaving an opening on the west side towards town.
+  const garden = new THREE.Group()
+  garden.position.set(4.5 * LAND_WIDTH_SCALE, GROUND, -4.82 * LAND_LENGTH_SCALE)
+  const gardenSite = freeSpot(garden.position.x,garden.position.z,2.9)
+  if (gardenSite) garden.position.set(gardenSite.x,GROUND,gardenSite.z)
+  if (gardenSite) group.add(garden)
+  const wood = new THREE.MeshStandardMaterial({color:0xd7ad78})
+  const fence = (x:number,z:number,w:number,d:number) => {
+    for (const y of [.24,.52]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(w,.09,d),wood)
+      rail.position.set(x,y,z); garden.add(rail)
+    }
+  }
+  for (const z of [-2.4,2.4]) fence(0,z,2.8,.1)
+  fence(1.4,0,.1,4.8)
+  for (const z of [-1.55,1.55]) fence(-1.4,z,.1,1.7)
+  for (const x of [-1.4,1.4]) for (const z of [-2.4,-.7,.7,2.4]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(.15,.72,.15),wood)
+    post.position.set(x,.36,z); garden.add(post)
+  }
+  // Chickens peck beside the beds. Local coordinates keep the flock inside the fence.
+  for (const [x,z,heading] of [[-.92,-1.5,.5],[-.95,.2,2.5],[.88,1.7,-1]]) {
+    const bird = new THREE.Group()
+    bird.position.set(x,0,z); bird.rotation.y = heading; garden.add(bird)
+    const oval = (x:number,y:number,z:number,w:number,h:number,d:number,color:number) => {
+      const part = new THREE.Mesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshStandardMaterial({color}))
+      part.scale.set(w,h,d);part.position.set(x,y,z);bird.add(part)
+    }
+    oval(0,.24,0,.18,.2,.26,0xffe6be)
+    oval(0,.45,.18,.13,.14,.13,0xffefd3)
+    oval(0,.59,.18,.05,.07,.09,0xd75242)
+    oval(0,.45,.32,.055,.045,.08,0xeaa23e)
+    oval(.105,.48,.24,.024,.024,.024,0x393530)
+    oval(-.105,.48,.24,.024,.024,.024,0x393530)
+  }
+
   const jobs: Promise<unknown>[] = [
+    ...['flowers', 'flowers-tall'].map((file, row) =>
+      loadProto(loader, `${BASE}map/kenney-platformer/${file}.glb`, .45 + row * .12).then(proto => {
+        if (!alive) return
+        const beds: Spot[] = Array.from({ length: 7 }, (_, i) => [4.2 + row * .6, -5.6 + i * .26, i * .7])
+        if (!gardenSite) return
+        for (const [x,z,rot=0] of beds) {
+          const flower=proto.clone()
+          flower.position.set((x-4.5)*LAND_WIDTH_SCALE,0,(z+4.82)*LAND_LENGTH_SCALE)
+          flower.rotation.y=rot
+          garden.add(flower)
+        }
+      }),
+    ),
     loadProto(loader, `${BASE}map/kenney-platformer/tree-pine.glb`, 2.1).then(p => alive && scatter(p, pines, 0.4)),
     loadProto(loader, `${BASE}map/kenney-platformer/tree.glb`, 1.9).then(p => alive && scatter(p, leafy, 0.4)),
     ...props.map(p =>
@@ -155,6 +235,11 @@ export function addKenneyExtra(scene: THREE.Scene) {
           const g = proto.clone()
           g.position.set(Math.cos(angle) * anchored, y, Math.sin(angle) * anchored)
           g.rotation.y = rot
+          if (p.file !== 'boat-ship') {
+            const pt = freeSpot(g.position.x,g.position.z,clearance)
+            if (!pt) return
+            g.position.set(pt.x,y,pt.z)
+          }
           group.add(g)
           if (p.file === 'boat-ship') boats.push({ obj: g, baseY: y, phase: k * 2.1 })
         })

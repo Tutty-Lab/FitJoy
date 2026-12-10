@@ -38,17 +38,51 @@ export const COTTAGES: CottageDef[] = [
   {wall:0xffefd4,roof:0x62bdb0,w:2.2,h:1.6,d:1.7,px:65,py:55,rot:Math.PI},
 ]
 export const LIGHTHOUSE = { px: 57, py: 2, rot: -.1 }
+// Seeded bearings and reaches form unequal coves and headlands around the inhabited core.
+function shoreline(seed: number) {
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  const count = 19
+  const points = Array.from({ length: count }, (_, i) => ({
+    angle: (i + 0.6 * random()) * 2 * Math.PI / count,
+    reach: 0.95 + random() * 0.48,
+  }))
+  return [...points, { ...points[0], angle: points[0].angle + 2 * Math.PI }]
+}
+const shore = shoreline(90125)
+
+export function coastAt(theta: number) {
+  const x = Math.cos(theta) / (6.7 * LAND_WIDTH_SCALE + FOREST_EXTENSION * 0.4)
+  const z = Math.sin(theta) / (15 * LAND_LENGTH_SCALE)
+  let angle = Math.atan2(z, x)
+  if (angle < shore[0].angle) angle += 2 * Math.PI
+  const next = shore.findIndex(p => p.angle > angle)
+  if (next < 1) return shore[0].reach / Math.hypot(x, z)
+  const start = shore[next - 1], end = shore[next]
+  const t = (angle - start.angle) / (end.angle - start.angle)
+  const reach = start.reach + (end.reach - start.reach) * t * t * (3 - 2 * t)
+  return reach / Math.hypot(x, z)
+}
+// The first leg shares the promenade, then turns inland through town and forest.
+export const promenade: [number,number][] = Array.from({length:33}, (_, i) => {
+  const angle = Math.PI/2 + (.22 - Math.PI/2) * i/32
+  const r = coastAt(angle) - 1.65
+  return [50 + 100*r*Math.cos(angle)/(S*LAND_WIDTH_SCALE), 50 + 100*r*Math.sin(angle)/(S*LAND_LENGTH_SCALE)]
+})
 export const STORY_TRAIL: [number, number][] = [
-  [50, 99], [43, 88], [55, 78], [60, 68], [49, 56],
-  [39, 48], [43, 39], [57, 29], [59, 19], [51, 10], [57, 2],
+  [50,99], ...promenade,
+  [75,60],[63,64],[54,74],[42,79],[31,74],[29,65],[38,58],
+  [44,55],[36,52],[25,51],[20,44],[26,37],[40,42],[51,39],
+  [61,35],[67,29],[62,24],[55,20],[44,18],[40,11],[48,5],[57,2],
 ]
 export const PATHS: [number, number][][] = [
   STORY_TRAIL,
-  [[39,48],[29,49],[19,47],[15,40],[21,35],[32,36],[43,39]],
-  [[43,39],[54,40],[65,41],[77,43],[84,39],[80,32],[70,29],[57,29]],
-  [[34, 89], [37, 81], [40, 76], [49, 75], [58, 76], [69, 74]],
-  [[32, 68], [39, 67], [48, 65], [55, 65], [60, 68]],
-  [[40, 76], [40, 71], [39, 67]],
+  [[50,99],[44,88],[42,79]],
+  [[38,58],[49,63],[63,64]],
+  [[61,35],[69,38],[74,33],[70,27],[67,29]],
+  [[55,20],[53,13],[57,2]],
 ]
 export const GROVES: [number, number, number][] = [
   [12,44,1.05],[18,51,.95],[23,42,1.2],[17,33,.9],[27,31,1.1],
@@ -63,12 +97,4 @@ export const ROCKS: [number,number,number][] = [[40,10,.8],[60,7,.7],[67,38,.55]
 // Day dots ride on the sand roads (same curves as PATHS), in story order: harbour town at the
 // bottom, the forest loops in the middle, then the coast up to the lighthouse. The 90 days are
 // spaced evenly along the whole route so nothing piles up in one corner.
-export const DAY_ROUTE: [number, number][][] = [
-  [[50,99],[43,88],[55,78],[60,68],[49,56]],
-  [[34,89],[37,81],[40,76],[49,75],[58,76],[69,74]],
-  [[32,68],[39,67],[48,65],[55,65],[60,68]],
-  [[49,56],[39,48]],
-  [[39,48],[29,49],[19,47],[15,40],[21,35],[32,36],[43,39]],
-  [[43,39],[54,40],[65,41],[77,43],[84,39],[80,32],[70,29],[57,29]],
-  [[57,29],[59,19],[51,10],[54,6]],
-]
+export const DAY_ROUTE = [STORY_TRAIL]

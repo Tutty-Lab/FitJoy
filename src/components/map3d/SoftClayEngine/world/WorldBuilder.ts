@@ -15,7 +15,7 @@ import { addKenneyExtra } from '../generators/KenneyExtra'
 
 import { buildForest } from '../generators/TreeGenerator'
 import { bush, rock } from '../generators/VegetationGenerator'
-import { createPaths } from '../generators/PathGenerator'
+import { createPaths, createParcelPlacer } from '../generators/PathGenerator'
 
 export type BuildOpts = {
   current: number
@@ -53,9 +53,8 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
 
   // deliberate composition, driven by WorldConfig
   place(lighthouse(), LIGHTHOUSE.px, LIGHTHOUSE.py, LIGHTHOUSE.rot)
-  createHarbor(scene)
-  const releaseScenery = addKenneyScenery(scene)
-  const releaseExtra = addKenneyExtra(scene)
+  const updateHarbor = createHarbor(scene)
+  const {placeHouse:placeParcel, freeSpot} = createParcelPlacer(scene)
   townDetails(scene)
   // Waterfront, market street, and the two cottages at the forest edge.
   const homes = [
@@ -64,18 +63,21 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     [-4.5, 2.85, .9], [-1.85, 2.6, .35], [3.45, 2.65, -.85],
     [4.5, -4.2, -.7], [-3.35, -7.05, .65], [-1.1, -11.3, .35],
   ]
-  homes.forEach(([x, z, facing], index) => {
+  homes.forEach(([x, z], index) => {
     const c = COTTAGES[index]
     const house = cottage(c.wall, c.roof, c.w, c.h, c.d)
     house.scale.setScalar(index < 3 ? 1 : .84)
-    place(house, 50 + x * 100 / 24, 50 + z * 100 / 24, facing)
+    if (placeParcel(house, x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE)) decor.add(house)
   })
-  for (const [px, py, s] of BUSHES) place(bush(s), px, py, Math.random() * Math.PI)
-  for (const [px, py, s] of ROCKS) place(rock(s), px, py)
+  const releaseExtra = addKenneyExtra(scene, placeParcel, freeSpot)
+  const releaseScenery = addKenneyScenery(scene, freeSpot)
+  for (const [px, py, s] of BUSHES) { const pt=freeSpot(wx(px),wz(py),s); if(pt) { const obj=bush(s);obj.position.set(pt.x,heightAt(pt.x,pt.z),pt.z);decor.add(obj) } }
+  for (const [px, py, s] of ROCKS) { const pt=freeSpot(wx(px),wz(py),s); if(pt) { const obj=rock(s);obj.position.set(pt.x,heightAt(pt.x,pt.z),pt.z);decor.add(obj) } }
   // forest as two instanced draw calls (trunks + canopies) — chunky cube trees, a touch larger
-  const treeTf = GROVES.filter(([px, py]) => onLand(px, py) && homes.every(([x,z]) => Math.hypot(wx(px)-x*LAND_WIDTH_SCALE,wz(py)-z*LAND_LENGTH_SCALE) > 1.8)).map(([px, py, s]) => ({ x: wx(px), y: heightAt(wx(px), wz(py)), z: wz(py), s: s * .9, rot: Math.random() * Math.PI * 2 }))
+  const treeTf = GROVES.filter(([px, py]) => onLand(px, py) && homes.every(([x,z]) => Math.hypot(wx(px)-x*LAND_WIDTH_SCALE,wz(py)-z*LAND_LENGTH_SCALE) > 1.8)).flatMap(([px,py,s]) => { const pt=freeSpot(wx(px),wz(py),s); return pt ? [{...pt,y:heightAt(pt.x,pt.z),s:s*.9,rot:Math.random()*Math.PI*2}] : [] })
   decor.add(buildForest(treeTf))
   for (const t of treeTf) shadowTf.push({ x: t.x, y: t.y + 0.03, z: t.z, r: t.s })
+
   createPaths(scene)
   // flowers + pebbles scattered on the grass (two instanced draw calls)
   // Keep the town streets and square clear of random scatter.
@@ -181,6 +183,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if (!running) return
     raf = requestAnimationFrame(tick); stepTween(performance.now()); controls.update()
     const t = performance.now() / 1000
+    if (!opts.reducedMotion) updateHarbor(t)
     if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 1.1 + Math.sin(t * 1.5) * 0.1
     renderer.render(scene, camera)
 

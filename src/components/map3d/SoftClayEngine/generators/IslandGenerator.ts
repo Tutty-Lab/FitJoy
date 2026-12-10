@@ -1,4 +1,4 @@
-import { FOREST_EXTENSION, LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
+import { coastAt, LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
 import * as THREE from 'three'
 import { terrainColor } from '../materials/GrassMaterial'
 
@@ -7,14 +7,7 @@ const SPAN = 24
 export const wx = (px: number) => ((px - 50) / 100) * SPAN * LAND_WIDTH_SCALE
 export const wz = (py: number) => ((py - 50) / 100) * SPAN * LAND_LENGTH_SCALE
 
-// Organic coastline radius and a smooth rolling heightfield for the top surface.
-export function coastAt(theta: number) {
-  const baseRadius = 1 / Math.hypot(Math.cos(theta) / (6.7 * LAND_WIDTH_SCALE), Math.sin(theta) / (15 * LAND_LENGTH_SCALE)) + 0.55 * Math.sin(3 * theta + 1) + 0.3 * Math.cos(5 * theta - 0.6) + 0.2 * Math.sin(7 * theta + 2)
-  // Widen the wooded middle of the island, tapering into the existing coast at both ends.
-  const forestDepth = (baseRadius * Math.sin(theta) + 4) / 11
-  const weight = Math.max(0, 1 - forestDepth * forestDepth)
-  return baseRadius + FOREST_EXTENSION * weight * weight * Math.abs(Math.cos(theta))
-}
+export { coastAt } from '../world/WorldConfig'
 export function heightAt(_x: number, _z: number) { return 0.55 }
 const BASE_Y = -0.35
 

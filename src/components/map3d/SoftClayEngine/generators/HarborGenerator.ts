@@ -32,4 +32,51 @@ export function createHarbor(scene:THREE.Scene) {
     box(1,.12,.42,x,.96,9.55,0xb8855c);box(1,.4,.08,x,1.15,9.33,0xd3a978)
     for(const dx of [-.35,.35])box(.08,.4,.3,x+dx,.72,9.55,0x5e827e)
   }
+  // Fish boxes and a loading crane at the end of the quay.
+  for (const x of [-3.25,-2.7]) {
+    box(.5,.36,.55,x,.85,10.36,0xc78550)
+    box(.42,.05,.46,x,1.04,10.36,0x83aaa5)
+  }
+  box(.22,2.4,.22,3.15,1.84,10.3,0x367f83)
+  box(1.55,.17,.2,2.5,3.02,10.3,0xe9ac49)
+  box(.035,.89,.035,1.86,2.52,10.3,0x485351)
+
+  // Sample the actual shoreline. A short inland spur meets the harbour end of the day trail.
+  const shorePoint = (angle:number, offset:number) => {
+    const radius = coastAt(angle) + offset
+    return new THREE.Vector3(Math.cos(angle)*radius,0,Math.sin(angle)*radius)
+  }
+  const shore = Array.from({length:81},(_,i) => shorePoint(.22 + i/80*(Math.PI/2-.22),-1.65))
+  for (let i=8;i<74;i+=10) {
+    const {x,z}=shore[i]
+    const bollard=new THREE.Mesh(new THREE.CylinderGeometry(.095,.13,.62,8),clay(0xc38d5c))
+    bollard.position.set(x+.55,.86,z);scene.add(bollard)
+  }
+
+  // Closed offshore lanes keep fishing boats moving around coves and clear of moored boats.
+  const fleet = [0xc95642,0x237f93,0xe8ad4d].map((color,i) => {
+    const boat=new THREE.Group()
+    const hull=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),clay(color))
+    hull.scale.set(.48,.32,1.15);boat.add(hull)
+    const cabin=new THREE.Mesh(roundedBox(.62,.55,.7,.08),clay(0xffefd1))
+    cabin.position.set(0,.42,.2);boat.add(cabin)
+    const window=new THREE.Mesh(new THREE.BoxGeometry(.45,.19,.04),clay(0x446977))
+    window.position.set(0,.49,.56);boat.add(window)
+    const net=new THREE.Mesh(new THREE.ConeGeometry(.32,.55,7),new THREE.MeshBasicMaterial({color:0x705943,wireframe:true}))
+    net.position.set(.14,.47,-.68);boat.add(net)
+    scene.add(boat)
+    const lane=new THREE.CatmullRomCurve3(Array.from({length:160},(_,k)=>shorePoint(k*2*Math.PI/160,6+i*1.5)),true)
+    return {boat,lane,length:lane.getLength(),point:new THREE.Vector3(),tangent:new THREE.Vector3()}
+  })
+  const update = (seconds:number) => {
+    fleet.forEach(({boat,lane,length,point,tangent},i)=>{
+      const u=(i/3 + seconds*(.8+i*.1)/length)%1
+      lane.getPointAt(u,point);lane.getTangentAt(u,tangent)
+      boat.position.set(point.x,.06 + .045*Math.sin(seconds*1.6+i),point.z)
+      boat.rotation.y=Math.atan2(tangent.x,tangent.z)
+    })
+  }
+  update(0)
+  return update
+
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { PATHS } from '../world/WorldConfig'
 import { clay } from '../materials/ClayMaterial'
-import { heightAt, wx, wz } from './IslandGenerator'
+import { coastAt, heightAt, wx, wz } from './IslandGenerator'
 
 // Gentle sand paths linking the buildings — flattened clay ribbons laid on the terrain, following
 // the curves defined in WorldConfig.
@@ -14,3 +14,68 @@ export function createPaths(scene: THREE.Scene) {
     m.scale.y = 0.1; m.position.y = heightAt(0,0)+0.035; m.receiveShadow = true; scene.add(m)
   }
 }
+
+// Use the same centre lines as the visible road mesh when laying out parcels.
+export function createParcelPlacer(scene: THREE.Scene) {
+  const road = PATHS.flatMap(points => {
+    const curve = new THREE.CatmullRomCurve3(points.map(([x,z]) => new THREE.Vector3(wx(x),0,wz(z))), false, 'catmullrom', .5)
+    return curve.getSpacedPoints(Math.ceil(curve.getLength() * 5))
+  })
+  const occupied: {x:number; z:number; radius:number}[] = []
+  const gravel = clay(0xe7d7b0, 1)
+  const placeHouse = (house: THREE.Object3D, x: number, z: number) => {
+    const size = new THREE.Box3().setFromObject(house).getSize(new THREE.Vector3())
+    const radius = Math.hypot(size.x,size.z) / 2
+    for (let ring = 0; ring <= 12; ring++) {
+      const count = Math.max(1,ring * 8)
+      for (let i = 0; i < count; i++) {
+        const angle = i * 2 * Math.PI / count
+        const px = x + ring * .6 * Math.cos(angle), pz = z + ring * .6 * Math.sin(angle)
+        if (Math.hypot(px,pz) + radius > coastAt(Math.atan2(pz,px))) continue
+        const center = new THREE.Vector3(px,0,pz)
+        const join = road.reduce((a,b) => a.distanceToSquared(center) < b.distanceToSquared(center) ? a : b)
+        const length = join.distanceTo(center)
+        if (length < radius + .85) continue
+        const drive = new THREE.Line3(center,join)
+        if (occupied.some(p => {
+          const point = new THREE.Vector3(p.x,0,p.z)
+          return point.distanceTo(center) < p.radius + radius + .2 ||
+            drive.closestPointToPoint(point,true,new THREE.Vector3()).distanceTo(point) < p.radius + .3
+        })) continue
+        const y = heightAt(px,pz)
+        house.position.set(px,y,pz)
+        house.rotation.y = Math.atan2(join.x-px,join.z-pz)
+        const path = new THREE.Mesh(new THREE.BoxGeometry(.52,.04,length),gravel)
+        path.position.set((px+join.x)/2,y+.035,(pz+join.z)/2)
+        path.rotation.y = house.rotation.y
+        scene.add(path)
+        occupied.push({x:px,z:pz,radius})
+        // Reserve the entrance for every parcel placed after this one.
+        for (let d = radius; d < length; d += .45) {
+          const t = d / length
+          occupied.push({x:px+(join.x-px)*t,z:pz+(join.z-pz)*t,radius:.32})
+        }
+        return true
+      }
+    }
+    return false
+  }
+  function freeSpot(x:number, z:number, radius:number) {
+    for (let ring=0; ring<=14; ring++) {
+      const count = Math.max(1,ring*8)
+      for (let i=0;i<count;i++) {
+        const angle=2*Math.PI*i/count
+        const px=x+.55*ring*Math.cos(angle), pz=z+.55*ring*Math.sin(angle)
+        if (Math.hypot(px,pz)+radius+.25 >= coastAt(Math.atan2(pz,px))) continue
+        if (road.some(p => (p.x-px)**2+(p.z-pz)**2 < (radius+.9)**2)) continue
+        if (occupied.some(p => (p.x-px)**2+(p.z-pz)**2 < (p.radius+radius+.1)**2)) continue
+        occupied.push({x:px,z:pz,radius})
+        return {x:px,z:pz}
+      }
+    }
+  }
+  return {placeHouse,freeSpot}
+
+}
+
+export type FreeSpot = ReturnType<typeof createParcelPlacer>["freeSpot"]

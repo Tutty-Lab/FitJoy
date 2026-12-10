@@ -1,3 +1,4 @@
+import type { FreeSpot } from './PathGenerator'
 import { LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -5,6 +6,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 type Placement = [x: number, z: number, height: number, rotation?: number]
 
 const scenery: Record<string, Placement[]> = {
+  'arrows': [[6.4, 2.1, .95, -.7]],
+  'fence-low-corner-curved': [[-4.5, -9.8, .58, .9], [-4.9, -10.1, .58, -.55]],
+  'crate-item': [[-4.5,10,.74],[-4.1,10.3,.52],[1.7, 12.7, .72, .24], [2.3, 12.8, .56, -.24]],
   'crate-strong': [[-3.1, 11.4, 0.76, 0.18]],
   'poles': [[3.3, 12, 0.9]],
   'chest': [[2.1, 11.55, 0.66, -0.2]],
@@ -26,14 +30,14 @@ const scenery: Record<string, Placement[]> = {
   crate: [[-1.8, 12.1, .65, .2], [3.6, 10.8, .63, -.15]],
   'fence-rope': [[-3.8, 9.3, .52], [-2.7, 9.3, .52], [2.8, -10.2, .56], [3.9, -10.2, .56]],
   'tree-pine': [[-4.1, 1.6, 2.9], [4.1, .5, 3.2], [-3.2, -4.6, 2.6], [3.8, -5.6, 2.9], [-2.4, -8, 2.4]],
-  mushrooms: [[-2.9, -.4, .54], [2.8, -3.5, .43], [-2.7, 2.2, .39]],
+  mushrooms: [[-6.1,-7.2,.62],[-5.7,-7.4,.48],[-2.9, -.4, .54], [2.8, -3.5, .43], [-2.7, 2.2, .39]],
   flowers: [[-2.1, 9.4, .32], [3, 6.5, .32], [2, 3.5, .32], [-3, -2.8, .32], [.1, -9, .32]],
-  sign: [[1.5, 6.2, 1.05, .2], [-1.8, -4.4, 1.1, -.3]],
+  sign: [[-5.8,7.8,1.1],[4.9,-11,1.15],[1.5, 6.2, 1.05, .2], [-1.8, -4.4, 1.1, -.3]],
   rocks: [[-3.9, -8.8, .9], [2.9, -10.7, .8], [-4.7, .1, .55]],
-  flag: [[1, -12.5, 2.1]],
+  flag: [[1, -12.5, 2.1],[-5.8,8,1.65],[5,-11.4,1.45]],
 }
 
-export function addKenneyScenery(scene: THREE.Scene) {
+export function addKenneyScenery(scene: THREE.Scene, freeSpot: FreeSpot) {
   const loader = new GLTFLoader()
   let active = true
   const textures = new Set<THREE.Texture>()
@@ -60,7 +64,10 @@ export function addKenneyScenery(scene: THREE.Scene) {
         const prop = new THREE.Group()
         prop.add(model.clone(true))
         prop.scale.setScalar(height / (bounds.max.y - bounds.min.y))
-        prop.position.set(x * LAND_WIDTH_SCALE,.55,z * LAND_LENGTH_SCALE)
+        const radius = .5 * Math.hypot(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z) * prop.scale.x
+        const pt = freeSpot(x*LAND_WIDTH_SCALE,z*LAND_LENGTH_SCALE,radius)
+        if (!pt) continue
+        prop.position.set(pt.x,.55,pt.z)
         prop.rotation.y = rotation
         scene.add(prop)
       }
