@@ -26,18 +26,20 @@ type Props = {
   overlay?: React.ReactNode
   // Hide the built-in scrubber/controls and centre play button — the caller drives playback.
   minimal?: boolean
+  // Start muted (the exercise clip's own soundtrack off); the user can unmute.
+  defaultMuted?: boolean
 }
 
 // Native <video> with FitJoy-styled controls. Native playback keeps it light and works inside
 // the iOS WebView (Capacitor) with inline play and the system fullscreen player.
-export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer({ src, poster, badge, onProgress, onEnded, autoPlay = false, loop = false, onPlaybackChange, overlay, minimal = false }, ref) {
+export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer({ src, poster, badge, onProgress, onEnded, autoPlay = false, loop = false, onPlaybackChange, overlay, minimal = false, defaultMuted = false }, ref) {
   const video = useRef<HTMLVideoElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const maxSeen = useRef(0)
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(0)
   const [duration, setDuration] = useState(0)
-  const [muted, setMuted] = useState(false)
+  const [muted, setMuted] = useState(defaultMuted)
   const [started, setStarted] = useState(false)
   const [error, setError] = useState(false)
 

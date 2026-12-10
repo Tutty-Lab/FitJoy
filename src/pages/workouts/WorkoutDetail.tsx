@@ -334,7 +334,7 @@ export default function WorkoutDetail() {
       return <section className="practice-stage prac-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
         <h1 className="prac-title">{L('Grundübung', 'Bài tập cố định')}</h1>
         <div className="prac-video">
-          <VideoPlayer key={`${day}:practice`} ref={player} src={video} loop minimal onPlaybackChange={setRunning}
+          <VideoPlayer key={`${day}:practice`} ref={player} src={video} loop minimal defaultMuted onPlaybackChange={setRunning}
             overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
               {!running && <button type="button" onClick={togglePlay} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[#e0a000] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
         </div>
@@ -397,7 +397,7 @@ export default function WorkoutDetail() {
     </section>}
 
     {stage === 'bonus' && bonusPick && <section className="practice-stage rust intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">
-      <VideoPlayer key={`${day}:bonus`} ref={player} src={video} autoPlay loop minimal onPlaybackChange={setRunning}
+      <VideoPlayer key={`${day}:bonus`} ref={player} src={video} autoPlay loop minimal defaultMuted onPlaybackChange={setRunning}
         overlay={<PracticeOverlay remaining={remaining} total={PRACTICE_SECONDS} tone="rust" />} />
       <p className="text-center text-[15px] font-bold leading-6 text-slate-600">{bonusPick.anleitung}</p>
       {import.meta.env.DEV && <button type="button" className="mx-auto text-sm font-bold text-gray-500 underline" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Überspringen (Test)', 'Bỏ qua (test)')}</button>}
