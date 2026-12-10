@@ -375,7 +375,7 @@ export default function WorkoutDetail() {
     {(stage === 'done' || stage === 'bonusDone') && <section className="done-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4 text-center">
       {SHOW_STREAK && <Confetti />}
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
-        <div className="done-actor-pop"><div className="done-actor-float"><img className="done-actor" src="/vestibu/done-character.webp" width={621} height={800} fetchPriority="high" alt="Vestibu" draggable={false} /></div></div>
+        <div className="done-actor-pop"><div className="done-actor-float"><img className="done-actor" src="/vestibu/done-character.webp" width={454} height={800} fetchPriority="high" alt="Vestibu" draggable={false} /></div></div>
         <p className="game-speech cheer speech-block done-speech" role="status">{stage==='bonusDone'?L('Bonus geschafft! Dein Gleichgewicht dankt dir.','Bài bonus xong rồi! Thăng bằng của bạn cảm ơn bạn đó.'):L('Super gemacht! Du wirst jeden Tag sicherer.','Tuyệt vời! Mỗi ngày bạn lại vững vàng hơn.')}</p>
       </div>
       <div className="flex flex-col gap-2">

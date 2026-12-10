@@ -1110,7 +1110,7 @@ html:has(.prep-guide[open]), body:has(.prep-guide[open]) {overflow:hidden;oversc
 @property --done-rays {syntax:'<angle>';inherits:false;initial-value:0deg}
 .done-screen::before {content:'';position:fixed;top:0;bottom:0;left:50%;width:min(100%,var(--app-frame-width,100%));transform:translateX(-50%);z-index:-1;background:repeating-conic-gradient(from var(--done-rays) at 50% 38%,#fff3cc00 0deg 12deg,#ffe9a838 12deg 24deg),radial-gradient(70% 45% at 50% 38%,#fff6d6 0%,#ffe7ad 45%,#f6d08a 75%,#e9b86b 100%)}
 .done-actor-pop {width:min(62%,250px)}
-.done-actor {display:block;width:100%;aspect-ratio:621/800;height:auto;filter:drop-shadow(0 10px 14px #8a5a2244)}
+.done-actor {display:block;width:100%;aspect-ratio:454/800;height:auto;filter:drop-shadow(0 10px 14px #8a5a2244)}
 .done-speech {font-weight:850;font-size:18px}
 @keyframes done-bg-in {from{opacity:0}to{opacity:1}}
 @keyframes done-rays {to{--done-rays:360deg}}

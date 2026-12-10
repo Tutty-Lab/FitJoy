@@ -7,7 +7,7 @@ import './welcome-adventure.css'
 type Language = WelcomeLanguage
 const languages: [Language,string][] = [['de','Deutsch'],['en','English'],['vi','Tiếng Việt']]
 // 3D Vestibu per step: language · island · kit · safety · paused.
-const actors = { lang: 'bonus-character', island: 'done-character', kit: 'coach-character', safe: 'prep-character', paused: 'coach-character' }
+const actors = { lang: 'coach-character', island: 'done-character', kit: 'prep-character', safe: 'coach-character', paused: 'coach-character' }
 
 export default function Onboarding() {
   const [language, setLanguage] = useState<Language>(() => {
