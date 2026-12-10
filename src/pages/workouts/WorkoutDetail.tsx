@@ -270,7 +270,7 @@ export default function WorkoutDetail() {
   const prepScene = stage === 'instructions' && intro_ === 1
 
   return <div className="flex flex-col gap-3 px-4 pb-4">
-    {!prepScene && <header className={`sticky top-0 z-30 flex items-center gap-3 py-2 backdrop-blur ${stage === 'practice' ? '' : 'bg-white/95'}`}>
+    {!prepScene && <header className={`sticky top-0 z-30 flex items-center gap-3 py-2 backdrop-blur ${stage === 'practice' || stage === 'done' || stage === 'bonusDone' ? '' : 'bg-white/95'}`}>
       <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back">
         <BackArrow />
       </button>
@@ -373,10 +373,11 @@ export default function WorkoutDetail() {
       </section>
     })()}
 
-    {(stage === 'done' || stage === 'bonusDone') && <section className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4 text-center">
+    {(stage === 'done' || stage === 'bonusDone') && <section className="done-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4 text-center">
       {SHOW_STREAK && <Confetti />}
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
-        <SessionCoach session={session} moment="done" cheer text={stage==='bonusDone'?L('Deine freiwillige Minute ist geschafft. Gut gemacht!','Xong phút tùy chọn rồi. Giỏi lắm!'):L('Gut gemacht! Eine Minute geschafft.','Giỏi lắm! Hoàn thành một phút.')}/>
+        <img className="done-actor" src="/vestibu/done-character.webp" alt="Vestibu" draggable={false} />
+        <p className="game-speech cheer speech-block done-speech" role="status">{stage==='bonusDone'?L('Deine freiwillige Minute ist geschafft. Gut gemacht!','Xong phút tùy chọn rồi. Giỏi lắm!'):L('Gut gemacht! Eine Minute geschafft.','Giỏi lắm! Hoàn thành một phút.')}</p>
         {stage==='done' && <MinuteMilestones done={done} />}
       </div>
       <div className="flex flex-col gap-2">
