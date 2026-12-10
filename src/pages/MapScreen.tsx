@@ -32,6 +32,7 @@ function Map3D() {
 
   const [picked, setPicked] = useState<number | null>(null)
   const [treasure, setTreasure] = useState<number | null>(null)
+  const [ready, setReady] = useState(false)
   const chapterDone = (day: number) => { const c = Math.floor((day - 1) / 10); return Array.from({ length: 10 }, (_, i) => c * 10 + i + 1).every(d => completed.includes(d)) }
 
   const pick = (day: number) => {
@@ -43,7 +44,7 @@ function Map3D() {
   return (
     <div className="fixed inset-0 overflow-hidden select-none bg-[#76c3c9]">
       <Suspense fallback={null}>
-        <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} />
+        <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} />
       </Suspense>
 
       {/* floating chrome */}
@@ -64,6 +65,11 @@ function Map3D() {
       <button className="absolute bottom-[calc(env(safe-area-inset-bottom)+24px)] left-4 max-w-[68%] rounded-2xl bg-[#fff6dc] px-4 py-3 text-left font-bold text-[#23524d] shadow-md" onClick={() => pick(current)}>
         {L(dayTitle(current).de, dayTitle(current).vi)} ›
       </button>
+      <div className={`map-loader ${ready ? 'is-done' : ''}`} aria-hidden={ready} role="status">
+        <img src={`${BASE}vestibu/coach-character.webp`} alt="" draggable={false} />
+        <b>{L('Die Insel lädt …', 'Đang tải đảo…')}</b>
+        <span className="map-loader-bar"><i /></span>
+      </div>
       {picked !== null && <DaySheet day={picked} onClose={() => setPicked(null)} />}
       {treasure !== null && <ChapterTreasure chapter={treasure} onClose={() => setTreasure(null)} />}
     </div>

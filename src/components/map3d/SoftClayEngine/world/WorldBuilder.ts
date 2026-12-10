@@ -21,6 +21,7 @@ export type BuildOpts = {
   current: number
   vestibuUrl: string
   reducedMotion: boolean
+  onReady?: () => void
 }
 
 const onLand = (px: number, py: number, margin = 0.6) =>
@@ -87,7 +88,8 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     t.colorSpace = THREE.SRGBColorSpace
     vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }))
     vestibu.scale.set(2.5, 2.5, 1); vestibu.position.set(vPos.x, vPos.y + 1.1, vPos.z); scene.add(vestibu)
-  })
+    markReady()
+  }, undefined, () => markReady())
 
   // all contact shadows as one InstancedMesh (single draw call)
   const shadowGeo = new THREE.PlaneGeometry(2, 2)
@@ -105,19 +107,42 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const focus = () => { controls.target.set(0,0,focusZ); camera.position.set(4,20,25+focusZ); controls.update() }
   focus()
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); fitFrustum(camera, w, h) }
+  // Smooth camera moves: tween target, position and zoom instead of jumping.
+  type Pose = { p: THREE.Vector3; t: THREE.Vector3; z: number }
+  const pose = (): Pose => ({ p: camera.position.clone(), t: controls.target.clone(), z: camera.zoom })
+  const home = (): Pose => ({ p: new THREE.Vector3(4, 20, 25 + focusZ), t: new THREE.Vector3(0, 0, focusZ), z: 1 })
+  let tween: { from: Pose; to: Pose; t0: number; dur: number } | null = null
+  const flyTo = (to: Pose, dur = 750) => {
+    if (opts.reducedMotion) { camera.position.copy(to.p); controls.target.copy(to.t); camera.zoom = to.z; camera.updateProjectionMatrix(); controls.update(); return }
+    tween = { from: pose(), to, t0: performance.now(), dur }
+  }
+  const stepTween = (now: number) => {
+    if (!tween) return
+    const k = Math.min(1, (now - tween.t0) / tween.dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2
+    camera.position.lerpVectors(tween.from.p, tween.to.p, e); controls.target.lerpVectors(tween.from.t, tween.to.t, e)
+    camera.zoom = THREE.MathUtils.lerp(tween.from.z, tween.to.z, e); camera.updateProjectionMatrix()
+    if (k >= 1) tween = null
+  }
   const onCamera=(event:Event)=>{
     const action=(event as CustomEvent<string>).detail
-    if(action==='reset'){camera.zoom=1;focus()}
-    else camera.zoom=THREE.MathUtils.clamp(camera.zoom*(action==='in'?1.3:1/1.3),controls.minZoom,controls.maxZoom)
-    camera.updateProjectionMatrix();controls.update()
+    if(action==='reset'){flyTo(home());return}
+    const cur=pose();flyTo({...cur,z:THREE.MathUtils.clamp(camera.zoom*(action==='in'?1.3:1/1.3),controls.minZoom,controls.maxZoom)},350)
   }
+  // Ready = first frame drawn and Vestibu loaded. Then a short intro: glide out from a close view to the whole island.
+  let readyDone = false
+  function markReady() {
+    if (readyDone) return; readyDone = true
+    opts.onReady?.()
+    if (!opts.reducedMotion) { const h = home(); camera.position.copy(h.p); controls.target.copy(h.t); camera.zoom = 1.9; camera.updateProjectionMatrix(); flyTo(h, 1400) }
+  }
+  const readyFallback = window.setTimeout(markReady, 5000)
   window.addEventListener('fitjoy:map-camera',onCamera)
   resize(); const ro = new ResizeObserver(resize); ro.observe(host)
 
   let raf = 0, running = true
   const tick = () => {
     if (!running) return
-    raf = requestAnimationFrame(tick); controls.update()
+    raf = requestAnimationFrame(tick); stepTween(performance.now()); controls.update()
     const t = performance.now() / 1000
     if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 1.1 + Math.sin(t * 1.5) * 0.1
     renderer.render(scene, camera)
@@ -128,7 +153,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   document.addEventListener('visibilitychange', onVis)
 
   return () => {
-    running = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis)
+    running = false; cancelAnimationFrame(raf); window.clearTimeout(readyFallback); document.removeEventListener('visibilitychange', onVis)
     window.removeEventListener('fitjoy:map-camera',onCamera)
     releaseScenery()
     releaseExtra()
