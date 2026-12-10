@@ -125,7 +125,7 @@ export default function CheckTask({ index, entry, update, next, back, leave, las
 function SafetySlider({ value, onChange }: { value: number | null; onChange: (v: number) => void }) {
   const v = value ?? 5
   const set = value !== null
-  const hue = Math.round(8 + (v - 1) * 13) // coral → gold → mint (always coloured, even before a pick)
+  const hue = Math.round(2 + (v - 1) * 10.5) // red → yellow → fresh green, always coloured
   const smile = (v - 5) * 2.4 // mouth curve
   return <div className={`chk-slider ${set ? '' : 'is-unset'}`} style={{ ['--pct' as string]: `${((v - 1) / 9) * 100}%`, ['--face' as string]: `hsl(${hue} 88% 62%)`, ['--face-d' as string]: `hsl(${hue} 70% 46%)` }}>
     <div className="chk-face" aria-hidden="true">
