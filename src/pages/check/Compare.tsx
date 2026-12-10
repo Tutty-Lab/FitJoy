@@ -18,11 +18,11 @@ const avgSafety = (c?: Check) => {
 export default function Compare() {
   const { start, end } = loadProfile()?.checks ?? {}
   if (!start && !end) return (
-    <div className="flex flex-col items-center gap-4 px-6 pt-10 text-center">
+    <div className="flex min-h-[calc(100dvh-90px)] flex-col items-center justify-center gap-4 px-6 pb-16 text-center">
       <img src={vestibuWelcome} alt="Vestibu" className="size-32 object-contain" />
       <h1 className="text-xl font-black">{L('Noch keine Ergebnisse', 'Chưa có kết quả')}</h1>
       <p className="text-slate-600">{L('Mach deinen Selbsttest – danach siehst du hier deine Werte.', 'Hãy làm bài tự kiểm tra – sau đó kết quả sẽ hiện ở đây.')}</p>
-      <Link to="/check/start" className="flex h-14 w-full items-center justify-center cursor-pointer rounded-2xl bg-brand-deep font-black tracking-wide text-white uppercase shadow-[0_4px_0_#0b4a54] transition-transform duration-150 active:translate-y-[3px] active:shadow-[0_1px_0_#0b4a54]">{L('Meinen Selbsttest starten', 'Bắt đầu bài tự kiểm tra')}</Link>
+      <Link to="/check/start" className="flex h-14 w-full items-center justify-center cursor-pointer rounded-2xl bg-[#58cc02] font-black tracking-wide text-white uppercase shadow-[0_5px_0_#58a700] transition-transform duration-150 active:translate-y-[3px] active:shadow-[0_2px_0_#58a700]">{L('Meinen Selbsttest starten', 'Bắt đầu bài tự kiểm tra')}</Link>
     </div>
   )
   return (
@@ -46,7 +46,7 @@ export default function Compare() {
         <p className="text-2xl font-black text-brand-deep">{avgSafety(start)}</p>
         <p className="text-2xl font-black text-rust">{avgSafety(end)}</p>
       </div>
-      {!start && <Link to="/check/start" className="flex h-14 items-center justify-center cursor-pointer rounded-2xl bg-brand-deep font-black tracking-wide text-white uppercase shadow-[0_4px_0_#0b4a54] transition-transform duration-150 active:translate-y-[3px] active:shadow-[0_1px_0_#0b4a54]">{L('Check starten', 'Bắt đầu kiểm tra')}</Link>}
+      {!start && <Link to="/check/start" className="flex h-14 items-center justify-center cursor-pointer rounded-2xl bg-[#58cc02] font-black tracking-wide text-white uppercase shadow-[0_5px_0_#58a700] transition-transform duration-150 active:translate-y-[3px] active:shadow-[0_2px_0_#58a700]">{L('Check starten', 'Bắt đầu kiểm tra')}</Link>}
       {groups.map(g => (
         <section key={g} className="flex flex-col gap-3">
           <SectionTitle>{groupLabel(g)}</SectionTitle>
