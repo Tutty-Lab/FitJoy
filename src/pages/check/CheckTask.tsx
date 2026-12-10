@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
-import { tasks, taskText, observations, obsLabel, groupOf, groupLabel } from '../../data/balanceCheck'
+import { tasks, taskText, observations, obsLabel } from '../../data/balanceCheck'
 import { L } from '../../lib/i18n'
 import type { Entry } from '../../lib/checks'
 import BackArrow from '../../components/BackArrow'
@@ -52,27 +52,33 @@ export default function CheckTask({ index, entry, update, next, back, leave, las
     <header className="chk-head">
       <button type="button" className="cartoon-back" aria-label={L('Zurück', 'Quay lại')} onClick={() => stage === 'record' && !entry.adventureSaved ? setStage('do') : back()}><BackArrow /></button>
       <div className="chk-track">
-        <span>{L('Aufgabe', 'Bài')} {index + 1}/{tasks.length} · {groupLabel(groupOf(index))}</span>
+        <span>{L('Aufgabe', 'Bài')} {index + 1}/{tasks.length}</span>
         <i><b style={{ width: `${((index + (stage === 'record' ? .5 : 0)) / tasks.length) * 100}%` }} /></i>
       </div>
       <button type="button" className="chk-later" onClick={leave}>{L('Später', 'Để sau')}</button>
     </header>
 
     {stage === 'do' ? <section className="chk-body" key="do">
-      <div className="chk-title"><h1>{text.title}</h1><p>{text.detail}</p></div>
+      <div className="chk-title"><h1>{text.title}</h1></div>
+
+      <div className="chk-coach">
+        <img className="chk-actor" src="/vestibu/coach-character.webp" alt="" draggable={false} />
+        <div className="prac-bubble chk-bubble" aria-live="polite"><small>Vestibu</small>
+          <strong>{running ? L('Super, halte die Position!', 'Tốt lắm, giữ nguyên nhé!') : timed ? L('Bereit? Halte so lange es sicher geht.', 'Sẵn sàng chưa? Giữ lâu nhất có thể nhé.') : L(`Ziel: ${max} ${text.unit}. Ganz in Ruhe.`, `Mục tiêu ${max} ${text.unit}, cứ thong thả.`)}</strong>
+          <p>{running ? L('Bei Schwindel sofort stoppen.', 'Chóng mặt thì dừng lại ngay.') : L('Stuhl in Reichweite stellen.', 'Để ghế trong tầm với nhé.')}</p>
+        </div>
+      </div>
 
       <div className="chk-hero">
         {timed
           ? <div className="chk-dial" role="timer" aria-label={L(`${seconds} von 30 Sekunden`, `${seconds} trên 30 giây`)}>
-              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="44" pathLength={TIMED_MAX} strokeDasharray={`${seconds} ${TIMED_MAX}`} /></svg>
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle cx="50" cy="50" r="44" pathLength={TIMED_MAX} strokeDasharray={`${seconds} ${TIMED_MAX}`} style={{ opacity: seconds ? 1 : 0 }} /></svg>
               <strong>{seconds}<small>{L('von 30 Sek.', 'trên 30 giây')}</small></strong>
             </div>
           : <div className="chk-dial is-goal"><strong>{max}<small>{text.unit}</small></strong></div>}
-        <img className="chk-actor" src="/vestibu/coach-character.webp" alt="" draggable={false} />
       </div>
 
       <div className="chk-actions">
-        <p className="chk-safe">{L('Stuhl in Reichweite · bei Schwindel hinsetzen', 'Ghế trong tầm với · chóng mặt thì ngồi xuống')}</p>
         {timed
           ? <button type="button" className="chk-primary" onClick={() => running ? stop(seconds) : startTimer()}>{running ? L('Stopp', 'Dừng') : L('Timer starten', 'Bắt đầu bấm giờ')}</button>
           : <button type="button" className="chk-primary" onClick={doneCount}>{L('Fertig', 'Đã làm xong')}</button>}
@@ -89,9 +95,9 @@ export default function CheckTask({ index, entry, update, next, back, leave, las
           <div className="chk-cart">
             <span className="chk-cart-label">{L('Ergebnis', 'Kết quả')}</span>
             <div className="chk-stepper">
-              <button type="button" aria-label={L('Weniger', 'Bớt')} onClick={() => setNum((Number.isFinite(num) ? num : 0) - step)}><Minus size={28} strokeWidth={3.5} /></button>
+              <button type="button" aria-label={L('Weniger', 'Bớt')} onClick={() => setNum((Number.isFinite(num) ? num : 0) - step)}><Minus size={20} strokeWidth={3.5} /></button>
               <label><input aria-label={text.unit} inputMode="decimal" value={entry.value} onChange={e => update({ value: e.target.value.replace(',', '.') })} /><small>{text.unit}</small></label>
-              <button type="button" aria-label={L('Mehr', 'Thêm')} onClick={() => setNum((Number.isFinite(num) ? num : 0) + step)}><Plus size={28} strokeWidth={3.5} /></button>
+              <button type="button" aria-label={L('Mehr', 'Thêm')} onClick={() => setNum((Number.isFinite(num) ? num : 0) + step)}><Plus size={20} strokeWidth={3.5} /></button>
             </div>
           </div>
 
@@ -119,11 +125,25 @@ export default function CheckTask({ index, entry, update, next, back, leave, las
 function SafetySlider({ value, onChange }: { value: number | null; onChange: (v: number) => void }) {
   const v = value ?? 5
   const set = value !== null
-  const hue = Math.round(8 + (v - 1) * 13) // coral → gold → mint
-  const smile = (v - 5.5) * 2.2 // mouth curve
-  return <div className={`chk-slider ${set ? '' : 'is-unset'}`} style={{ ['--pct' as string]: `${((v - 1) / 9) * 100}%`, ['--face' as string]: `hsl(${hue} 85% 58%)` }}>
+  const hue = Math.round(8 + (v - 1) * 13) // coral → gold → mint (always coloured, even before a pick)
+  const smile = (v - 5) * 2.4 // mouth curve
+  return <div className={`chk-slider ${set ? '' : 'is-unset'}`} style={{ ['--pct' as string]: `${((v - 1) / 9) * 100}%`, ['--face' as string]: `hsl(${hue} 88% 62%)`, ['--face-d' as string]: `hsl(${hue} 70% 46%)` }}>
     <div className="chk-face" aria-hidden="true">
-      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" /><circle cx="22" cy="27" r="4" className="e" /><circle cx="42" cy="27" r="4" className="e" /><path d={`M19 ${42 - smile} Q32 ${42 + smile} 45 ${42 - smile}`} /></svg>
+      <svg viewBox="0 0 80 80">
+        <ellipse cx="40" cy="74" rx="22" ry="4" fill="#0b4a54" opacity=".15" />
+        <circle cx="40" cy="38" r="32" fill="var(--face-d)" />
+        <circle cx="40" cy="35" r="30" fill="var(--face)" />
+        <ellipse cx="29" cy="20" rx="10" ry="5" fill="#fff" opacity=".55" transform="rotate(-25 29 20)" />
+        <ellipse cx="20" cy="45" rx="6" ry="3.5" fill="#ff7a8a" opacity=".55" />
+        <ellipse cx="60" cy="45" rx="6" ry="3.5" fill="#ff7a8a" opacity=".55" />
+        {v <= 3 && <><path d="M21 24 L33 28" className="br" /><path d="M59 24 L47 28" className="br" /></>}
+        <ellipse cx="30" cy="35" rx="5" ry={v >= 8 ? 3 : 6} className="ey" />
+        <ellipse cx="50" cy="35" rx="5" ry={v >= 8 ? 3 : 6} className="ey" />
+        {v < 8 && <><circle cx="31.5" cy="32.5" r="1.8" fill="#fff" /><circle cx="51.5" cy="32.5" r="1.8" fill="#fff" /></>}
+        {v >= 8
+          ? <path d="M27 46 Q40 62 53 46 Z" fill="#7a2e1e" stroke="#7a2e1e" strokeWidth="3" strokeLinejoin="round" />
+          : <path d={`M28 ${51 - smile} Q40 ${51 + smile} 52 ${51 - smile}`} className="mo" />}
+      </svg>
       <b>{set ? v : '?'}</b>
     </div>
     <input type="range" min={1} max={10} step={1} value={v} aria-label={L('Gefühlte Sicherheit 1 bis 10', 'Mức vững từ 1 đến 10')} aria-valuetext={set ? String(v) : L('nicht gewählt', 'chưa chọn')}
