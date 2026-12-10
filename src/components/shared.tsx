@@ -6,7 +6,7 @@ import { L } from '../lib/i18n'
 
 // FitJoy-sized animated switch (Animate UI). Keeps the old on/onChange API used across screens.
 export function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
-  return <UiSwitch size="lg" checked={on} onCheckedChange={onChange} aria-label={label} className="data-checked:bg-[#13707e] data-unchecked:bg-[#e7efee]" />
+  return <UiSwitch size="lg" checked={on} onCheckedChange={onChange} aria-label={label} className="data-checked:bg-[#58cc02] data-unchecked:bg-[#e5e5e5]" />
 }
 
 export function SubPage({ title, back, children }: { title: string; back: string; children: ReactNode }) {
