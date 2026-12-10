@@ -1,15 +1,18 @@
 #journal {
-  --ink: #503739;
-  --accent: #97482c;
+  --ink: #123c52;
+  --accent: #0f6f8b;
   --highlight: #ffdf72;
   width: min(100%, var(--app-frame-width));
   min-height: 100dvh;
   margin: auto;
   padding: calc(10px + env(safe-area-inset-top)) clamp(16px, 5vw, 30px) calc(28px + env(safe-area-inset-bottom));
   color: var(--ink);
-  background: radial-gradient(ellipse at 85% 0%, #c6efdf, transparent 280px), linear-gradient(#eef9ee, #fff9e8 42%, #fbf4e4);
+  background: radial-gradient(ellipse at 85% 0%, #cfeaf4, transparent 300px), linear-gradient(#e8f5fb, #eef8fc 50%, #e6f2f8);
   font-family: inherit;
 }
+/* opening (no entries yet): centre the intro card so it is not stranded at the top */
+#journal.journal-opening .book { display:flex; align-items:center; min-height:calc(100dvh - 150px); }
+#journal.journal-opening .opening-page { width:100%; }
 #journal .jtop { display:flex; align-items:center; gap:12px; padding-bottom:10px;  }
 #journal .jtitle { font-size:1.05rem; font-weight:700; }
 #journal button:focus-visible, #journal a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
@@ -18,7 +21,7 @@
 #journal .page { padding:0 0 12px; }
 #journal .entry-tools, #journal .journey-picker { display:flex; align-items:center; }
 #journal .entry-tools { justify-content:space-between; gap:2px; flex-wrap:wrap; }
-#journal time, #journal .date { color:#536f65; font-size:.8rem; }
+#journal time, #journal .date { color:#4a7488; font-size:.8rem; }
 #journal .journey-picker .picker-trigger { display:flex; gap:3px; font-weight:700; font-size:.84rem; }
 #journal button:disabled { opacity:.35; }
 #journal h2 { font-size:clamp(1.8rem,7vw,2.6rem); line-height:1.18; letter-spacing:-.035em; font-weight:800; margin:4px 0 14px; }
@@ -62,7 +65,7 @@
 #journal .diary-photo img { border:3px solid #fffdf4; border-radius:20px; box-shadow:0 3px 0 #d8c69b; }
 #journal .ask { display:flex; align-items:center; gap:8px; }
 #journal .ask img { display:block; width:45px; height:52px; object-fit:contain; }
-#journal .ask .bubble { position:relative; margin:6px 0; padding:9px 12px; border-radius:16px 16px 16px 4px; background:#d7efe3; color:#503739; }
+#journal .ask .bubble { position:relative; margin:6px 0; padding:9px 12px; border-radius:16px 16px 16px 4px; background:#d3ebf4; color:#123c52; }
 #journal .mood-scale img { width:48px; max-width:100%; height:48px; padding:5px; background:#fff2be; box-shadow:0 3px 0 #e8d59c; }
 #journal .mood-scale [aria-pressed=true] img { background:#ffdf72; outline-color:#b87e12; box-shadow:0 3px 0 #c69531; }
 #journal .compare { background:#e4f1df; }
@@ -70,7 +73,7 @@
 #journal .day-dialog { border:3px solid #d1e4c9; box-shadow:0 5px 0 #789d89,0 18px 46px #103f423a; }
 #journal .day-grid button:not(:disabled) { box-shadow:0 2px 0 #dec992; }
 
-#journal .journal-story { margin:17px 0 20px; color:#493a39; line-height:1.58; font-size:.98rem; }
+#journal .journal-story { margin:17px 0 20px; color:#27485a; line-height:1.58; font-size:.98rem; }
 #journal .compare svg { color:#97482c; }
 #journal .day-dialog { width:min(calc(100% - 32px),calc(var(--app-frame-width) - 32px)); overscroll-behavior:contain; border:0; border-radius:25px; background:linear-gradient(#e0f3e7,#fff9e8 46%); }
 #journal .day-dialog section { padding:20px; }

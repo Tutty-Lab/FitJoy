@@ -51,7 +51,6 @@ export default function Journal() {
     <main id="journal" className="journal-opening">{header}
       <div className="book"><article className="page opening-page">
         <span className="date">{L('Tag 01','Ngày 01')} · {L(regionFor(1).name.de, regionFor(1).name.vi)}</span>
-        <h2>{L(dayTitle(1).de, dayTitle(1).vi)}</h2>
         <figure className="diary-photo"><img src={import.meta.env.BASE_URL + 'story/day1.webp'} alt="" /></figure>
         <p>{L('Nach deiner ersten Übungsminute kannst du hier festhalten, wie du dich gefühlt hast.', 'Sau phút tập đầu tiên, bạn có thể ghi lại cảm nhận của mình tại đây.')}</p>
         <Link className="opening-action g-btn g-btn--teal" to="/workouts/1?session=1">{L('Erste Minute starten','Bắt đầu phút tập đầu tiên')}</Link>
