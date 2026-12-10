@@ -270,14 +270,16 @@ export default function WorkoutDetail() {
   const prepScene = stage === 'instructions' && intro_ === 1
 
   return <div className="flex flex-col gap-3 px-4 pb-4">
-    {!prepScene && <header className="sticky top-0 z-30 flex items-center gap-3 bg-white/95 py-2 backdrop-blur">
+    {!prepScene && <header className={`sticky top-0 z-30 flex items-center gap-3 py-2 backdrop-blur ${stage === 'practice' ? '' : 'bg-white/95'}`}>
       <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back">
         <BackArrow />
       </button>
-      <div className="game-progress flex-1" role="progressbar" aria-label={L('Fortschritt', 'Tiến độ')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%`, transition: 'width .3s linear' }} /></div>
-      {SHOW_STREAK
-        ? <span className="flex items-center gap-1 font-black text-orange-500"><Flame size={20} fill="currentColor" />{streak}</span>
-        : <span className="flex items-center gap-1 font-black text-[#c0393d]"><Heart size={20} />{heartsOnDay(day)}</span>}
+      {stage !== 'practice' && <>
+        <div className="game-progress flex-1" role="progressbar" aria-label={L('Fortschritt', 'Tiến độ')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: `${progress * 100}%`, transition: 'width .3s linear' }} /></div>
+        {SHOW_STREAK
+          ? <span className="flex items-center gap-1 font-black text-orange-500"><Flame size={20} fill="currentColor" />{streak}</span>
+          : <span className="flex items-center gap-1 font-black text-[#c0393d]"><Heart size={20} />{heartsOnDay(day)}</span>}
+      </>}
     </header>}
 
     {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
@@ -329,13 +331,15 @@ export default function WorkoutDetail() {
       const phase = phaseOf(PRACTICE_SECONDS - remaining)
       const togglePlay = () => { if (running) { player.current?.pause(); try { window.speechSynthesis?.cancel() } catch { /* noop */ } } else player.current?.play() }
       const openGuide = () => { player.current?.pause(); try { window.speechSynthesis?.cancel() } catch { /* noop */ } setGuideOpen(true) }
-      return <section className="practice-stage intro-flow flex min-h-[calc(100dvh-140px)] flex-col justify-center gap-4">
-        <header className="flex items-baseline justify-between gap-3"><h1 className="text-2xl font-black">{L('Grundübung', 'Bài tập cố định')}</h1><span className="font-bold">{L('1 Minute', '1 phút')}</span></header>
-        <VideoPlayer key={`${day}:practice`} ref={player} src={video} loop minimal onPlaybackChange={setRunning}
-          overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
-            {!running && <button type="button" onClick={togglePlay} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[#e0a000] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
+      return <section className="practice-stage prac-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
+        <h1 className="prac-title">{L('Grundübung', 'Bài tập cố định')}</h1>
+        <div className="prac-video">
+          <VideoPlayer key={`${day}:practice`} ref={player} src={video} loop minimal onPlaybackChange={setRunning}
+            overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
+              {!running && <button type="button" onClick={togglePlay} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[#e0a000] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
+        </div>
         <div className="prac-coach">
-          <img className="prac-actor" src="/vestibu/prep-character.webp" alt="" draggable={false} />
+          <img className="prac-actor" src="/vestibu/coach-character.webp" alt="" draggable={false} />
           <div aria-live="polite" className="prac-bubble">
             <small>Vestibu</small>
             <strong>{running ? phaseLabel(phase) : remaining === PRACTICE_SECONDS ? L('Bereit?', 'Sẵn sàng?') : L('Pause', 'Tạm dừng')}</strong>
@@ -343,9 +347,9 @@ export default function WorkoutDetail() {
           </div>
         </div>
         {phase === 'hold' && <Affirmation />}
-        <p className="text-center text-sm text-slate-600">{L('Übe im angenehmen Bereich. Halte dich bei Bedarf fest.', 'Tập trong mức dễ chịu. Bạn có thể vịn chỗ chắc chắn.')}</p>
+        <p className="prac-hint">{L('Übe im angenehmen Bereich. Halte dich bei Bedarf fest.', 'Tập trong mức dễ chịu. Bạn có thể vịn chỗ chắc chắn.')}</p>
         {/* Game controls: guide book · gold Play/Pause · teal fast-forward (demo only). No Stop button. */}
-        <div className="mt-1 flex items-center justify-center gap-6">
+        <div className="mt-auto flex items-center justify-center gap-6">
           <button type="button" onClick={openGuide} aria-label={L('Anleitung', 'Hướng dẫn')} className="grid size-14 place-items-center rounded-2xl bg-[#fbf4e4] text-[#8e682b] shadow-[0_4px_0_#d8c39a] active:translate-y-[3px] active:shadow-[0_1px_0_#d8c39a]"><Book size={26} /></button>
           <button type="button" onClick={togglePlay} aria-label={running ? L('Pause', 'Tạm dừng') : L('Abspielen', 'Phát')} className="grid size-20 place-items-center rounded-full bg-gradient-to-b from-[#ffe27a] to-[#ffd23f] text-[#5a3d00] shadow-[0_6px_0_#e0a000] active:translate-y-[4px] active:shadow-[0_2px_0_#e0a000]">{running ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>
           {import.meta.env.DEV

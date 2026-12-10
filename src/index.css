@@ -1070,6 +1070,15 @@ html:has(.prep-guide[open]), body:has(.prep-guide[open]) {overflow:hidden;oversc
   .prac-actor {animation:prep-rise .5s .05s ease-out both}
   .prac-bubble {animation:prep-pop .42s .2s ease-out both;transform-origin:0 100%}
 }
+
+/* practice screen: soft background, custom title, designed video frame */
+.prac-screen {position:relative}
+.prac-screen::before {content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 72% at 50% -6%,#e7f5f2 0%,#f1efe3 52%,#f7ebd2 100%)}
+.prac-title {margin:2px 0 0;text-align:center;font-size:clamp(22px,6.5vw,28px);font-weight:950;letter-spacing:-.3px;color:#0b4a54;text-shadow:0 1px #ffffffcc}
+.prac-title::after {content:'';display:block;width:52px;height:5px;margin:8px auto 0;border-radius:999px;background:linear-gradient(90deg,#ffd23f,#f5b82e)}
+.prac-video {position:relative;border-radius:26px;overflow:hidden;box-shadow:0 5px 0 #e3d2ae,0 12px 26px rgba(21,40,40,.14)}
+.prac-video::after {content:'';position:absolute;inset:0;border-radius:26px;box-shadow:inset 0 0 0 4px #fff7e2;pointer-events:none;z-index:3}
+.prac-hint {text-align:center;font-size:13px;font-weight:600;color:#5f7d7d}
 dialog.prep-guide {inset:auto 0 0;margin:0 auto;width:100%;max-width:var(--app-frame-width);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);}
 
 .guide-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
