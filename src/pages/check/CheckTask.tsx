@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Minus, Plus } from 'lucide-react'
+import { Minus, Plus } from 'lucide-react'
 import { tasks, taskText, observations, obsLabel, groupOf, groupLabel } from '../../data/balanceCheck'
 import { L } from '../../lib/i18n'
 import type { Entry } from '../../lib/checks'
@@ -81,34 +81,31 @@ export default function CheckTask({ index, entry, update, next, back, leave, las
     </section>
 
     : <section className="chk-body" key="record">
-      <div className="chk-title"><p className="chk-kicker">{L('Ergebnis', 'Ghi kết quả')}</p><h1>{text.title}</h1></div>
+      <div className="chk-title"><h1>{text.title}</h1></div>
 
       {skipped
-        ? <div className="chk-panel"><p className="chk-skip">{L('Übersprungen – das ist völlig in Ordnung.', 'Đã bỏ qua – hoàn toàn không sao cả.')}</p></div>
-        : <div className="chk-panel">
-          <div className="chk-row">
-            <span className="chk-label">{L('Ergebnis', 'Kết quả')}</span>
+        ? <div className="chk-cart chk-skip"><p>{L('Übersprungen – das ist völlig in Ordnung.', 'Đã bỏ qua – hoàn toàn không sao cả.')}</p></div>
+        : <>
+          <div className="chk-cart">
+            <span className="chk-cart-label">{L('Ergebnis', 'Kết quả')}</span>
             <div className="chk-stepper">
-              <button type="button" aria-label={L('Weniger', 'Bớt')} onClick={() => setNum((Number.isFinite(num) ? num : 0) - step)}><Minus size={20} strokeWidth={3} /></button>
+              <button type="button" aria-label={L('Weniger', 'Bớt')} onClick={() => setNum((Number.isFinite(num) ? num : 0) - step)}><Minus size={28} strokeWidth={3.5} /></button>
               <label><input aria-label={text.unit} inputMode="decimal" value={entry.value} onChange={e => update({ value: e.target.value.replace(',', '.') })} /><small>{text.unit}</small></label>
-              <button type="button" aria-label={L('Mehr', 'Thêm')} onClick={() => setNum((Number.isFinite(num) ? num : 0) + step)}><Plus size={20} strokeWidth={3} /></button>
+              <button type="button" aria-label={L('Mehr', 'Thêm')} onClick={() => setNum((Number.isFinite(num) ? num : 0) + step)}><Plus size={28} strokeWidth={3.5} /></button>
             </div>
           </div>
 
-          <div className="chk-row is-col">
-            <span className="chk-label">{L('Wie sicher?', 'Bạn thấy vững đến đâu?')}</span>
-            <div className="chk-rating">{Array.from({ length: 10 }, (_, i) => i + 1).map(n => <button key={n} type="button" aria-label={String(n)} aria-pressed={entry.safety === n} onClick={() => update({ safety: n })}>{n}</button>)}</div>
-            <div className="chk-scale"><span>{L('unsicher', 'chưa vững')}</span><span>{L('sehr sicher', 'rất vững')}</span></div>
+          <div className="chk-cart">
+            <span className="chk-cart-label">{L('Wie sicher?', 'Bạn thấy vững đến đâu?')}</span>
+            <SafetySlider value={entry.safety} onChange={v => update({ safety: v })} />
           </div>
 
-          <div className="chk-row is-col">
-            <button type="button" className="chk-notes-toggle" aria-expanded={notesOpen} onClick={() => setNotesOpen(o => !o)}>
-              <span className="chk-label">{L('Notizen', 'Ghi chú')} <small>{entry.notes.length ? entry.notes.length : L('optional', 'không bắt buộc')}</small></span>
-              <ChevronDown size={20} strokeWidth={3} />
-            </button>
-            {notesOpen && <div className="chk-chips">{observations.filter(o => o !== 'Abbruch').map(o => <button key={o} type="button" aria-pressed={entry.notes.includes(o)} onClick={() => toggleNote(o)}>{obsLabel(o)}</button>)}</div>}
+          <div className="chk-notes">
+            {!notesOpen
+              ? <button type="button" className="chk-notes-open" onClick={() => setNotesOpen(true)}>+ {L('Notiz hinzufügen', 'Thêm ghi chú')}{entry.notes.length ? ` (${entry.notes.length})` : ''}</button>
+              : <div className="chk-chips">{observations.filter(o => o !== 'Abbruch').map(o => <button key={o} type="button" aria-pressed={entry.notes.includes(o)} onClick={() => toggleNote(o)}>{obsLabel(o)}</button>)}</div>}
           </div>
-        </div>}
+        </>}
 
       <div className="chk-actions">
         <button type="button" className="chk-primary" disabled={!valid} onClick={() => { update({ adventureSaved: true }); next() }}>{last ? L('Speichern und abschließen', 'Lưu và hoàn thành') : L('Weiter', 'Lưu và tiếp tục')}</button>
@@ -116,4 +113,21 @@ export default function CheckTask({ index, entry, update, next, back, leave, las
       </div>
     </section>}
   </main>
+}
+
+// Felt safety 1-10 as a chunky drag bar with a face that brightens as the value rises.
+function SafetySlider({ value, onChange }: { value: number | null; onChange: (v: number) => void }) {
+  const v = value ?? 5
+  const set = value !== null
+  const hue = Math.round(8 + (v - 1) * 13) // coral → gold → mint
+  const smile = (v - 5.5) * 2.2 // mouth curve
+  return <div className={`chk-slider ${set ? '' : 'is-unset'}`} style={{ ['--pct' as string]: `${((v - 1) / 9) * 100}%`, ['--face' as string]: `hsl(${hue} 85% 58%)` }}>
+    <div className="chk-face" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" /><circle cx="22" cy="27" r="4" className="e" /><circle cx="42" cy="27" r="4" className="e" /><path d={`M19 ${42 - smile} Q32 ${42 + smile} 45 ${42 - smile}`} /></svg>
+      <b>{set ? v : '?'}</b>
+    </div>
+    <input type="range" min={1} max={10} step={1} value={v} aria-label={L('Gefühlte Sicherheit 1 bis 10', 'Mức vững từ 1 đến 10')} aria-valuetext={set ? String(v) : L('nicht gewählt', 'chưa chọn')}
+      onChange={e => onChange(Number(e.target.value))} onPointerDown={() => { if (!set) onChange(v) }} />
+    <div className="chk-scale"><span>{L('unsicher', 'chưa vững')}</span><span>{set ? '' : L('Ziehen zum Wählen', 'Kéo để chọn')}</span><span>{L('sehr sicher', 'rất vững')}</span></div>
+  </div>
 }
