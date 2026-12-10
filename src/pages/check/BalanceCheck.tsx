@@ -1,5 +1,5 @@
-import StandingTask from './StandingTask'
-import { useState } from 'react'
+import CheckTask from './CheckTask'
+import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { groupLabel, groupOf, groups, obsLabel, observations, taskText, tasks, PROGRAM_DAYS } from '../../data/balanceCheck'
 import { emptyEntry, saveCheck, todayKey, type Entry, type Phase } from '../../lib/checks'
@@ -30,6 +30,9 @@ export default function BalanceCheck() {
   // 0–2 welcome cards, 3 preparation, 4 safety note, 5 tasks, 6 day-1 finish screen.
   const [stage, setStage] = useState(phase === 'start' ? (loadProfile()?.introSeen ? 5 : loadProfile()?.gameOnboarded ? 3 : 0) : 0)
   const [picking, setPicking] = useState(false)
+  // Saving the last task updates state first; finish once that entry is committed.
+  const [finishing, setFinishing] = useState(false)
+  useEffect(() => { if (finishing) { setFinishing(false); finish() } }) // eslint-disable-line react-hooks/exhaustive-deps
   const [showErrors, setShowErrors] = useState(false)
   const [remindAt, setRemindAt] = useState<string | null>(null)
   function remind(time: string) {
@@ -102,10 +105,10 @@ export default function BalanceCheck() {
       <h1 className="text-2xl font-black">{L('Schön, dass du dir Zeit für dich nimmst!', 'Thật tốt khi bạn dành thời gian cho mình!')}</h1>
       <p>{L('Du möchtest dein Gleichgewichtssystem besser kennenlernen? Wir machen gemeinsam deinen persönlichen Check-up. Ich bin Vestibu, dein stiller Regisseur, wir schauen uns in Ruhe an, wie wir aktuell zusammenarbeiten.', 'Bạn muốn hiểu rõ hơn về hệ thăng bằng của mình? Chúng ta sẽ cùng làm bài kiểm tra riêng cho bạn. Mình là Vestibu, người đạo diễn thầm lặng – ta sẽ thong thả xem hiện giờ hai ta phối hợp thế nào.')}</p>
       <h2 className="font-black">{L('Das brauchst du für deinen Selbsttest:', 'Bạn cần chuẩn bị cho bài tự kiểm tra:')}</h2>
-      <Checklist items={[[L('Zeit','Thời gian'), L('Nimm dir eine ruhige halbe Stunde ungestört für dich.', 'Dành nửa tiếng yên tĩnh, không bị làm phiền.')], [L('Platz','Không gian'), L('Eine frei begehbare Fläche von ca. 3 Metern, damit du dich sicher bewegen kannst.', 'Một khoảng trống khoảng 3 mét để bạn di chuyển an toàn.')], [L('Hilfsmittel','Dụng cụ'), L('Einen stabilen Stuhl für die Übungen und deine Sicherheit.', 'Một chiếc ghế chắc chắn cho bài tập và sự an toàn của bạn.')]]} />
+      <Checklist items={[[L('Zeit','Thời gian'), L('Nimm dir eine ruhige halbe Stunde ungestört für dich.', 'Dành nửa tiếng yên tĩnh, không bị làm phiền.')], [L('Platz','Không gian'), L('Eine frei begehbare Fläche von ca. 3 Metern, damit du dich sicher bewegen kannst.', 'Một khoảng trống khoảng 3 mét để bạn di chuyển an toàn.')], [L('Hilfsmittel','Dụng cụ'), L('Einen stabilen Stuhl für die Übungen und deine Sicherheit.', 'Một chiếc ghế chắc chắn cho bài tập và sự an toàn của bạn.')], [L('Sicherheit','An toàn'), L('Kein Wettkampf. Bei Schwindel Pause machen und hinsetzen.', 'Không phải cuộc thi. Chóng mặt thì nghỉ và ngồi xuống.')]]} />
       <p className="text-sm text-slate-600">{L('Falls es gerade nicht passt, ist das kein Problem. Du kannst den Test jederzeit nachholen, wenn du zu Hause Ruhe hast.', 'Nếu bây giờ chưa tiện cũng không sao. Bạn có thể làm bài bất cứ lúc nào khi ở nhà yên tĩnh.')}</p>
       {remindAt && <p role="status" className="rounded-2xl bg-mint p-3 text-sm font-semibold text-brand-deep">{L(`Ich erinnere dich um ${remindAt} Uhr. Lass die App dafür geöffnet oder angepinnt.`, `Mình sẽ nhắc bạn lúc ${remindAt}. Hãy để ứng dụng mở hoặc ghim nó lại.`)}</p>}
-      <button className={btnPrimary} onClick={() => setStage(4)}>{L('Alles bereit – los geht’s!', 'Sẵn sàng – bắt đầu thôi!')}</button>
+      <button className={btnPrimary} onClick={() => { saveProfile({ introSeen: true }); setStage(5) }}>{L('Alles bereit – los geht’s!', 'Sẵn sàng – bắt đầu thôi!')}</button>
       <button className="h-11 text-sm font-semibold text-brand-deep" onClick={leave}>{L('Selbsttest später machen', 'Làm bài tự kiểm tra sau')}</button>
       {!picking ? <button className={btnSecondary} onClick={() => setPicking(true)}>{L('Später erinnern', 'Nhắc tôi sau')}</button> : <div className="flex flex-col gap-2 rounded-[28px] bg-white p-4 border-2 border-mint shadow-[0_4px_0_#cfe7e5]">
         <button className={btnSecondary} onClick={() => remind('19:00')}>{L('Heute Abend (19:00 Uhr)', 'Tối nay (19:00)')}</button>
@@ -150,89 +153,8 @@ export default function BalanceCheck() {
     <button className={btnPrimary} onClick={() => navigate('/', { replace: true })}>{L('Meine heutige Übung ansehen', 'Xem bài tập hôm nay')}</button>
   </main>
 
-  if (page < 3) return <StandingTask key={page} index={page} entry={entries[tasks[page].id] ?? emptyEntry()}
-    update={patch => update(tasks[page].id,patch)} leave={leave} next={() => setPage(page+1)} />
-  return (
-    <div className="mx-auto min-h-dvh max-w-[440px] bg-cream px-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-10">
-      <header className="pb-2 text-center">
-        <p className="flow-note mb-2">{L('Deine Eingaben werden nach jeder Aufgabe gespeichert.', 'Câu trả lời được lưu sau mỗi bài.')}</p>
-        <h1 className="text-[26px] leading-8 font-extrabold tracking-[-0.6px]">{L('Selbsttest', 'Tự kiểm tra')}</h1>
-        <p className="mt-1 text-sm font-semibold text-rust">{isStart ? L('Tag 1', 'Ngày 1') : L(`Tag ${PROGRAM_DAYS}`, `Ngày ${PROGRAM_DAYS}`)} · {L('Aufgabe', 'Bài')} {page + 1}/{tasks.length}</p>
-        <nav aria-label={L('Kategorien', 'Nhóm')} className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-white p-1">
-          {groups.map(g => {
-            const first = tasks.findIndex((_, i) => groupOf(i) === g)
-            const reachable = tasks.slice(0, first).every(t => valid(t.id))
-            return <button key={g} type="button" disabled={!reachable} aria-current={groupOf(page) === g ? 'step' : undefined} onClick={() => setPage(first)} className={`rounded-full py-2 text-sm font-bold disabled:opacity-40 ${groupOf(page) === g ? 'bg-brand-deep text-white' : 'text-[#3f4a4b]'}`}>{groupLabel(g)}</button>
-          })}
-        </nav>
-      </header>
-
-      <section className={`${card} mt-5 flex gap-3`}>
-        <img src={mascot} alt="" className="size-16 shrink-0 object-contain" />
-        <div className="text-[15px] leading-6 text-ink">
-          <p>{L('Nimm dir Zeit: Achte auf ebenen Boden und genügend Freiraum. Halt dich bei Bedarf an der Wand oder einem stabilen Stuhl fest.', 'Cứ từ từ: chọn sàn bằng phẳng và đủ khoảng trống. Vịn vào tường hoặc ghế chắc chắn nếu cần.')}</p>
-          <p className="mt-2 font-bold">{L('Barfuß. Ergebnis und Sicherheit sind Pflichtfelder.', 'Đi chân trần. Kết quả và mức độ an toàn là bắt buộc.')}</p>
-        </div>
-      </section>
-
-      <ol className="mt-5 flex flex-col gap-4">
-        {visibleTasks.map((t, pageIndex) => {
-          const i = page * pageSize + pageIndex
-          const e = entries[t.id] ?? emptyEntry()
-          return (
-            <li key={t.id} className={card}>
-              <div className="flex gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-mint text-sm font-bold text-brand-deep">{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <h2 className="font-bold">{taskText(t).title}</h2>
-                  <p className="text-sm text-[#6f7472]">{taskText(t).detail}</p>
-                </div>
-              </div>
-
-              <label className="mt-3 flex items-center justify-between gap-3 border-t border-[#f3f6f5] pt-3">
-                <span className="text-sm font-semibold">{L('Mein Wert', 'Kết quả của tôi')} <span className="text-rust">*</span></span>
-                <span className="flex items-center gap-2">
-                  <input inputMode="decimal" value={e.value} onChange={ev => update(t.id, { value: ev.target.value })} placeholder="–" className="h-10 w-20 rounded-full bg-[#f3f6f5] text-center text-lg font-bold text-brand-deep outline-none focus:ring-2 focus:ring-brand" />
-                  <span className="w-14 text-sm text-[#6f7472]">{taskText(t).unit}</span>
-                </span>
-              </label>
-
-              <div className="mt-3">
-                <p className="text-sm font-semibold">{L('Meine gefühlte Sicherheit', 'Mức độ an toàn tôi cảm nhận')} <span className="text-rust">*</span> <span className="font-normal text-[#6f7472]">{L('(1 Tiefpunkt – 10 Fantastisch)', '(1 rất tệ – 10 tuyệt vời)')}</span></p>
-                <div className="mt-2 grid grid-cols-10 gap-1">
-                  {Array.from({ length: 10 }, (_, n) => n + 1).map(n => (
-                    <button key={n} type="button" onClick={() => update(t.id, { safety: e.safety === n ? null : n })} className={`h-9 rounded-full text-sm font-semibold ${e.safety === n ? 'bg-brand-deep text-white' : 'bg-[#f3f6f5] text-[#3f4a4b]'}`}>{n}</button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <p className="text-sm font-semibold">{L('Mir fällt auf', 'Tôi nhận thấy')}</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {observations.map(o => {
-                    const on = e.notes.includes(o)
-                    return (
-                      <button key={o} type="button" onClick={() => update(t.id, { notes: on ? e.notes.filter(x => x !== o) : [...e.notes, o] })} className={`rounded-full px-3 py-1 text-sm font-semibold ${on ? 'bg-rust text-white' : 'bg-[#f3f6f5] text-[#3f4a4b]'}`}>{obsLabel(o)}</button>
-                    )
-                  })}
-                </div>
-                <input value={e.comment} onChange={ev => update(t.id, { comment: ev.target.value })} placeholder={L('usw. – eigene Notiz', 'v.v. – ghi chú riêng')} className="mt-2 h-10 w-full rounded-full bg-[#f3f6f5] px-4 text-sm outline-none focus:ring-2 focus:ring-brand" />
-              </div>
-            </li>
-          )
-        })}
-      </ol>
-
-      <div className="mt-6 flex flex-col gap-2">
-        <div className="flex items-center justify-between px-1 text-sm font-semibold text-[#6f7472]">
-          <button type="button" disabled={page === 0} onClick={() => setPage(p => p - 1)} className="rounded-full px-3 py-2 disabled:opacity-30">{L('Zurück', 'Quay lại')}</button>
-          <span>{page + 1} / {pageCount}</span>
-          {lastPage ? <span className="w-[58px]" /> : <button type="button" onClick={() => { if (!pageValid) { setShowErrors(true); return } setShowErrors(false); setPage(p => p + 1); window.scrollTo(0, 0) }} className="rounded-full px-3 py-2 text-brand-deep">{L('Weiter', 'Tiếp')}</button>}
-        </div>
-        {showErrors && !pageValid && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700">{(() => { const m = visibleTasks.map(t => missing(t.id)); const v = m.some(x => x.value), s = m.some(x => x.safety); return v && s ? L('Bitte trag deinen Wert ein und wähle deine gefühlte Sicherheit (1–10).', 'Vui lòng nhập kết quả và chọn mức độ an toàn bạn cảm nhận (1–10).') : v ? L('Bitte trag deinen Wert als Zahl ein (z. B. 30).', 'Vui lòng nhập kết quả bằng số (ví dụ 30).') : L('Bitte wähle deine gefühlte Sicherheit (1–10).', 'Vui lòng chọn mức độ an toàn bạn cảm nhận (1–10).') })()}</p>}
-        {lastPage && <button onClick={() => { if (!tasks.every(t => valid(t.id))) { setShowErrors(true); const i = tasks.findIndex(t => !valid(t.id)); if (i !== page) setPage(i); return } finish() }} className={btnPrimary}>{isStart ? L('Speichern und starten', 'Lưu và bắt đầu') : L('Ergebnisse vergleichen', 'So sánh kết quả')}</button>}
-        <button onClick={leave} className="h-11 text-sm text-[#6f7472]">{L('Später fortsetzen', 'Tiếp tục sau')}</button>
-      </div>
-    </div>
-  )
+  return <CheckTask key={page} index={page} last={lastPage} entry={entries[tasks[page].id] ?? emptyEntry()}
+    update={patch => update(tasks[page].id, patch)} leave={leave}
+    back={() => { if (page > 0) { setPage(page - 1); window.scrollTo(0, 0) } else leave() }}
+    next={() => { if (!lastPage) { setPage(page + 1); window.scrollTo(0, 0) } else setFinishing(true) }} />
 }
