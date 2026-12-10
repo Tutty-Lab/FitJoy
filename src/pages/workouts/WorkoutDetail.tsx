@@ -275,6 +275,7 @@ export default function WorkoutDetail() {
         <BackArrow />
       </button>
       {stage === 'practice' && <h1 className="prac-head-title">{L('Grundübung', 'Bài tập cố định')}</h1>}
+      {stage === 'bonus' && bonusPick && <h1 className="prac-head-title">Bonus · {categoryLabel(bonusPick.kategorie)}</h1>}
     </header>}
 
     {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
@@ -393,8 +394,11 @@ export default function WorkoutDetail() {
         <VideoPlayer key={`${day}:bonus`} ref={player} src={video} autoPlay loop minimal defaultMuted onPlaybackChange={setRunning}
           overlay={<PracticeOverlay remaining={remaining} total={PRACTICE_SECONDS} tone="rust" />} />
       </div>
+      <div className="prac-coach">
+        <img className="prac-actor" src="/vestibu/coach-character.webp" alt="Vestibu" draggable={false} />
+        <div aria-live="polite" className="prac-bubble"><small>Vestibu</small><strong>{!running ? L('Bereit für den Bonus?', 'Sẵn sàng cho bài bonus chưa?') : remaining <= 5 ? L('Fast geschafft!', 'Sắp xong rồi!') : L('Super, weiter so!', 'Tốt lắm, cứ thế nhé!')}</strong><p>{!running ? L('Drücke Play, wenn du bereit bist.', 'Nhấn phát khi bạn sẵn sàng nhé.') : remaining <= 5 ? L('Kehre langsam in die Ausgangsposition zurück.', 'Từ từ trở về tư thế ban đầu nhé.') : L('Bewege dich ruhig und gleichmäßig.', 'Cử động chậm rãi, đều đặn nha.')}</p></div>
+      </div>
       <div className="bonus-info">
-        <span>Bonus · {categoryLabel(bonusPick.kategorie)}</span>
         <b>{bonusPick.titel}</b>
         <p>{bonusPick.anleitung}</p>
       </div>
