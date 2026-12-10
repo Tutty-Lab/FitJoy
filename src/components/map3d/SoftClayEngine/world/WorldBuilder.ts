@@ -92,7 +92,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const placePins = () => {
     const els = opts.pins?.() ?? []; const w = host.clientWidth, h = host.clientHeight
     pinPts.forEach((pt, i) => { const el = els[i]; if (!el) return; pv.copy(pt).project(camera)
-      el.style.transform = `translate(${((pv.x + 1) / 2) * w}px, ${((1 - pv.y) / 2) * h}px) translate(-50%, -100%)`; el.style.opacity = '1' })
+      el.style.transform = `translate(${((pv.x + 1) / 2) * w}px, ${((1 - pv.y) / 2) * h}px) translate(-50%, -50%)`; el.style.opacity = '1' })
   }
   new THREE.TextureLoader().load(opts.vestibuUrl, t => {
     t.colorSpace = THREE.SRGBColorSpace

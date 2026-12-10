@@ -11,14 +11,12 @@
 @keyframes map-loader-run{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){.map-loader img,.map-loader-bar i{animation:none}.map-loader{transition:none}}
 
-/* milestone pins projected from the 3D trail */
+/* one dot per day, projected from the 3D trail */
 .map-pins{position:absolute;inset:0;z-index:5;pointer-events:none}
-.map-pin{position:absolute;left:0;top:0;opacity:0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;transition:opacity .3s}
-.map-pin-head{display:grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border-radius:12px;font-size:15px;font-weight:900;color:#fff;background:#afafaf;box-shadow:0 3px 0 #8a8a8a,0 4px 10px rgba(0,0,0,.2)}
-.map-pin-stem{width:4px;height:12px;border-radius:2px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
-.map-pin.is-done .map-pin-head{background:#58cc02;box-shadow:0 3px 0 #58a700,0 4px 10px rgba(0,0,0,.2)}
-.map-pin.is-now .map-pin-head{background:#ffc800;color:#4b3200;box-shadow:0 3px 0 #e0a000,0 4px 10px rgba(0,0,0,.2);animation:pin-bob 1.6s ease-in-out infinite}
-.map-pin.is-big .map-pin-head{min-width:42px;height:42px;font-size:20px;border-radius:14px}
-.map-pin:active .map-pin-head{transform:translateY(2px)}
-@keyframes pin-bob{50%{translate:0 -4px}}
-@media (prefers-reduced-motion:reduce){.map-pin.is-now .map-pin-head{animation:none}}
+.map-dot{position:absolute;left:0;top:0;opacity:0;pointer-events:auto;display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;background:none;transition:opacity .3s}
+.map-dot i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.map-dot.is-big i{width:11px;height:11px}
+.map-dot.is-done i{background:#58cc02}
+.map-dot.is-now i{width:13px;height:13px;background:#ffc800;box-shadow:0 0 0 3px #fff,0 2px 4px rgba(0,0,0,.35);animation:dot-pulse 1.6s ease-in-out infinite}
+@keyframes dot-pulse{50%{scale:1.25}}
+@media (prefers-reduced-motion:reduce){.map-dot.is-now i{animation:none}}

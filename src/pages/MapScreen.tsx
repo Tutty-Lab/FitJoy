@@ -13,8 +13,8 @@ import { L } from '../lib/i18n'
 
 const IslandScene = lazy(() => import('../components/map3d/IslandScene'))
 const TOTAL_DAYS = regions[regions.length - 1].end
-// One pin per chapter end (every 10 days); region ends get the big flag.
-const MILESTONES = Array.from({ length: TOTAL_DAYS / 10 }, (_, i) => (i + 1) * 10)
+// One dot per day along the story trail; chapter ends (every 10 days) are a bit bigger.
+const MILESTONES = Array.from({ length: TOTAL_DAYS }, (_, i) => i + 1)
 const BASE = import.meta.env.BASE_URL
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const webglOk = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } }
@@ -52,15 +52,10 @@ function Map3D() {
 
       <div className="map-pins" aria-label={L('Meilensteine', 'Các mốc')}>
         {MILESTONES.map((d, i) => {
-          const done = chapterDone(d), now = !done && current > d - 10 && current <= d
-          const big = regions.some(r => r.end === d)
+          const state = completed.includes(d) ? ' is-done' : d === current ? ' is-now' : ''
           return (
             <button key={d} type="button" ref={el => { pinEls.current[i] = el }} onClick={() => pick(d)}
-              className={`map-pin${done ? ' is-done' : now ? ' is-now' : ' is-locked'}${big ? ' is-big' : ''}`}
-              aria-label={L(`Tag ${d}`, `Ngày ${d}`)}>
-              <span className="map-pin-head">{done ? '✓' : big ? '★' : d}</span>
-              <span className="map-pin-stem" />
-            </button>
+              className={`map-dot${state}${d % 10 === 0 ? ' is-big' : ''}`} aria-label={L(`Tag ${d}`, `Ngày ${d}`)}><i /></button>
           )
         })}
       </div>
