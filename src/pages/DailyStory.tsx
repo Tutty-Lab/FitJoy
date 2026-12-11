@@ -1,3 +1,4 @@
+import Loader, { useImagesReady } from '../components/Loader'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './home.css'
@@ -37,7 +38,10 @@ export default function DailyStory() {
     resetTimer.current = setTimeout(endResolve, 6500)
   }
 
+  const artReady = useImagesReady(['/home/room.webp'])
   return (
+    <>
+    {!artReady && <Loader />}
     <section className={`home3${determined ? ' is-determined' : ''}`}>
       <div className="home3-props">
         <div className="home3-prop is-day">
@@ -71,5 +75,6 @@ export default function DailyStory() {
         {full ? L('Nochmal üben', 'Tập lại') : L('Weiter', 'Tiếp tục')}
       </button>
     </section>
+    </>
   )
 }

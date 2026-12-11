@@ -12,7 +12,6 @@ import iPhone from '../assets/profile/i-phone.svg'
 import iSound from '../assets/profile/i-sound.svg'
 import iMoon from '../assets/profile/i-moon.svg'
 import iInfo from '../assets/profile/i-info.svg'
-import iStar from '../assets/profile/i-star.svg'
 import iGallery from '../assets/profile/i-gallery.svg'
 import { ChevronRight } from 'lucide-react'
 import { L } from '../lib/i18n'
@@ -70,7 +69,7 @@ export default function Profile() {
       <section className="set-hero">
         <img src="/vestibu/wave-cut.webp" alt="" className="set-hero-art" />
         <div className="min-w-0">
-          <p className="text-[22px] leading-7 font-extrabold text-white">{L('Einstellungen', 'Cài đặt')}</p>
+          <p className="text-[19px] leading-6 font-extrabold text-white">{L('Deine Reise', 'Hành trình của bạn')}</p>
           <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[15px] font-extrabold text-[#3c3c3c] shadow-[0_2px_0_#58a700]">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#ff9600"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 .3 1 .8 1.5 1.5 1.5 0-1.5-.5-2.5 0-3.5z" fill="#ffc800"/></svg>{done}/90 {L('Tage', 'ngày')}
           </p>
@@ -80,7 +79,7 @@ export default function Profile() {
       <Group title={L('Gleichgewicht', 'Thăng bằng')}>
         <Row to="/compare" icon={<img src={iGoal} alt="" className="size-5" />} iconBg="bg-[#d7ffb8]" title={L('Meine Ergebnisse', 'Kết quả của tôi')} />
         <Row to="/collection" icon={<img src={iGallery} alt="" className="size-5" />} iconBg="bg-[#fff1c2]" title={L('Meine Bildersammlung', 'Bộ sưu tập tranh')} />
-        <Row to="/onboarding" icon={<img src={iStar} alt="" className="size-5" />} iconBg="bg-[#ddf4ff]" title={L('Einführung ansehen', 'Xem lại giới thiệu')} />
+        <Row to="/onboarding" icon={<svg viewBox="0 0 24 24" className="size-6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" fill="#1cb0f6"/><path d="M10 9.2v5.6l4.8-2.8z" fill="#fff"/></svg>} iconBg="bg-[#ddf4ff]" title={L('Einführung ansehen', 'Xem lại giới thiệu')} />
       </Group>
 
       <Group title={L('Benachrichtigungen', 'Thông báo')}>

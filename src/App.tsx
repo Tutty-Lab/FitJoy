@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import Splash from './components/Splash'
+import Loader from './components/Loader'
 import DailyStory from './pages/DailyStory'
 import Journal from './pages/Journal'
 import Onboarding from './pages/Onboarding'
@@ -70,7 +71,7 @@ export default function App() {
     <Splash />
     <div key={pathname === '/' ? 'home' : 'page'} className="route-enter">
     <Routes>
-      <Route path="/admin/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} />
+      <Route path="/admin/*" element={<Suspense fallback={<Loader />}><AdminApp /></Suspense>} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/join/:orgId/:code" element={<JoinOrganization />} />
@@ -87,7 +88,7 @@ export default function App() {
         </Route>
         <Route path="/celebrate/:day" element={<Celebration />} />
         <Route path="/lucky" element={<LuckyWheel />} />
-        <Route path="/map" element={<Suspense fallback={null}><MapScreen /></Suspense>} />
+        <Route path="/map" element={<Suspense fallback={<Loader />}><MapScreen /></Suspense>} />
         <Route path="/journal" element={<Journal />} />
         <Route path="/journal/:day" element={<Journal />} />
         <Route element={<AppLayout />}>

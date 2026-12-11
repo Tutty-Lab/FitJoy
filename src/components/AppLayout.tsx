@@ -18,11 +18,13 @@ export default function AppLayout() {
   const alive = streak > 0 // the streak is still running (today may not be done yet)
   const training = pathname.startsWith('/workouts/') || pathname.startsWith('/days/')
   const home = pathname === '/'
+  const titles: Record<string, string> = { '/profile': L('Einstellungen', 'Cài đặt'), '/reminders': L('Erinnerungen', 'Giờ nhắc tập'), '/collection': L('Bildersammlung', 'Bộ sưu tập tranh'), '/compare': L('Meine Ergebnisse', 'Kết quả của tôi') }
+  const title = titles[pathname]
   return (
     <div className="relative mx-auto min-h-dvh max-w-[var(--app-frame-width)] bg-white">
       {!training && (
         <header className={`z-30 pt-[env(safe-area-inset-top)] ${home ? 'absolute inset-x-0 top-0' : 'sticky top-0 bg-white/95 backdrop-blur'}`}>
-          <div className="flex h-14 items-center justify-between gap-3 px-3">
+          <div className="relative flex h-14 items-center justify-between gap-3 px-3">
             {home ? (
               // Home HUD: keep the left clear over the scene; tools sit on the right.
               <div aria-hidden="true" />
@@ -31,6 +33,7 @@ export default function AppLayout() {
                 <BackArrow />
               </button>
             )}
+            {!home && title && <h1 className="pointer-events-none absolute inset-x-16 truncate text-center text-[19px] font-extrabold text-[#3c3c3c]">{title}</h1>}
             {home ? (
               // Journey + journal + account, on the right over the scene.
               <div className="flex items-center gap-2">
@@ -50,9 +53,9 @@ export default function AppLayout() {
                 ) : (
                   null
                 )}
-                <Link to="/profile" aria-label={L('Profil', 'Hồ sơ')} className="rounded-full">
+                {pathname !== '/profile' && <Link to="/profile" aria-label={L('Profil', 'Hồ sơ')} className="rounded-full">
                   <img src={avatar} alt="" className="size-9 rounded-full object-cover ring-2 ring-mint" />
-                </Link>
+                </Link>}
               </div>
             )}
           </div>

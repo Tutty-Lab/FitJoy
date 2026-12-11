@@ -127,3 +127,47 @@ html.dark #journal .compare svg {color:#86df44}
 html.dark .prep-scene {background:linear-gradient(var(--d-bg),var(--d-surface))}
 html.dark :is(.prep-speech,.guide-heading,.prep-scene + .workout-prep) {background:var(--d-raised);color:var(--d-text)}
 html.dark :is(.guide-heading h2,.prep-speech strong) {color:#ffe0a1}
+
+/* V3 screens (settings, reminders, journal, auth, loader): dark surfaces, light text, green stays green */
+.dark :is(.text-\[\#3c3c3c\]) { color: var(--d-text); }
+.dark :is(.text-\[\#777\], .text-\[\#afafaf\]) { color: var(--d-muted); }
+.dark .set-card, .dark .set-logout { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 4px 0 #0a1216; }
+.dark .set-card > * + * { border-top-color: var(--d-line); }
+.dark .set-row:is(a,button):active { background: var(--d-raised); }
+.dark .set-ico { filter: saturate(.9); }
+.dark :is(.bg-\[\#d7ffb8\]) { background-color: rgb(88 204 2 / .18); }
+.dark :is(.bg-\[\#fff1c2\]) { background-color: rgb(255 200 0 / .16); }
+.dark :is(.bg-\[\#ddf4ff\]) { background-color: rgb(28 176 246 / .18); }
+.dark :is(.bg-\[\#ece3ff\]) { background-color: rgb(139 92 246 / .2); }
+.dark :is(.bg-\[\#ffe3cc\]) { background-color: rgb(255 150 0 / .18); }
+.dark .set-hero { box-shadow: 0 5px 0 #3d7a00; }
+.dark .rem-sel select { background: var(--d-raised); border-color: var(--d-line); color: var(--d-text); }
+.dark .rem-sel select option { background: var(--d-surface); color: var(--d-text); }
+.dark .rem-colon { color: var(--d-muted); }
+.dark .auth-page { background: var(--d-bg); }
+.dark .auth-title { color: var(--d-text); }
+.dark :is(.auth-in, .auth-field) { background: var(--d-raised); border-color: var(--d-line); color: var(--d-text); }
+.dark :is(.auth-in, .auth-field):focus-within, .dark .auth-in:focus { border-color: #58cc02; }
+.dark .auth-btn:disabled { background: var(--d-raised); color: var(--d-faint); box-shadow: 0 4px 0 #0a1216; }
+.dark .bg-\[\#f0f0f0\] { background-color: var(--d-raised); }
+.dark .app-loader, html.dark #boot { background: var(--d-bg); }
+.dark .app-loader i, html.dark #boot i { background: var(--d-raised); }
+.dark #journal { --ink: var(--d-text); background: var(--d-bg); color: var(--d-text); }
+.dark #journal :is(.jtitle, h2, .journal-story, .jv3-ask p, .jv3-q, .bubble) { color: var(--d-text); }
+.dark #journal :is(time, .date) { color: var(--d-muted); }
+.dark #journal .jv3-nav button:not(.jv3-day), .dark #journal .jback::before { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 3px 0 #0a1216; color: var(--d-text); }
+.dark #journal .jback { color: var(--d-text); }
+.dark #journal .jv3-moods button { background: var(--d-surface); }
+.dark #journal .jv3-moods span { color: var(--d-muted); }
+.dark #journal .jv3-moods [aria-pressed=true] { background: rgb(88 204 2 / .2); }
+.dark #journal .jv3-compare button { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 2px 0 #0a1216; }
+.dark #journal .jv3-compare span { color: var(--d-text); }
+.dark #journal .jv3-c-harder[aria-pressed=true] { background: rgb(255 150 0 / .2); border-color: #ff9600; }
+.dark #journal .jv3-c-same[aria-pressed=true] { background: rgb(28 176 246 / .2); border-color: #1cb0f6; }
+.dark #journal .jv3-c-easier[aria-pressed=true] { background: rgb(88 204 2 / .2); border-color: #58cc02; }
+.dark #journal .day-dialog { background: var(--d-surface); color: var(--d-text); }
+.dark #journal :is(.chapter-choices button, .day-grid button) { background: var(--d-raised); border-color: var(--d-line); color: var(--d-text); box-shadow: none; }
+.dark #journal .chapter-choices [aria-pressed=true] { background: rgb(88 204 2 / .25); }
+.dark #journal .day-dialog header button { background: var(--d-raised); color: var(--d-text); border-color: var(--d-line); box-shadow: none; }
+.dark .language-picker button { background: rgb(88 204 2 / .18); color: #b7f28a; }
+.dark .language-picker > span { color: var(--d-text); }

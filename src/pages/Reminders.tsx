@@ -14,6 +14,26 @@ const slots = [
   { title: L('Abends', 'Buổi tối'), icon: <Moon />, bg: 'bg-[#ece3ff]' },
 ]
 
+const HOURS = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'))
+const MINUTES = Array.from({ length: 12 }, (_, m) => String(m * 5).padStart(2, '0'))
+
+// Two big drop-downs (hour : minute) instead of the small native time field.
+function TimePick({ label, value, disabled, onChange }: { label: string; value: string; disabled: boolean; onChange: (v: string) => void }) {
+  const [h, m0] = value.split(':')
+  const m = MINUTES.includes(m0) ? m0 : MINUTES[Math.round(Number(m0) / 5) % 12]
+  return (
+    <div className="rem-pick">
+      <label className="rem-sel"><span className="sr-only">{L('Stunde', 'Giờ')} {label}</span>
+        <select value={h} disabled={disabled} onChange={e => onChange(`${e.target.value}:${m}`)}>{HOURS.map(x => <option key={x}>{x}</option>)}</select>
+      </label>
+      <span className="rem-colon">:</span>
+      <label className="rem-sel"><span className="sr-only">{L('Minute', 'Phút')} {label}</span>
+        <select value={m} disabled={disabled} onChange={e => onChange(`${h}:${e.target.value}`)}>{MINUTES.map(x => <option key={x}>{x}</option>)}</select>
+      </label>
+    </div>
+  )
+}
+
 export default function Reminders() {
   const p = loadProfile()
   const [times, setTimes] = useState<string[]>(p?.reminderTimes ?? DEFAULT_TIMES)
@@ -34,8 +54,7 @@ export default function Reminders() {
       <section className="set-hero">
         <img src="/vestibu/coach-character.webp" alt="" className="set-hero-art" />
         <div className="min-w-0">
-          <p className="text-[22px] leading-7 font-extrabold text-white">{L('Erinnerungen', 'Giờ nhắc tập')}</p>
-          <p className="mt-1 text-[15px] leading-5 font-bold text-white/95">{L('3 × 1 Minute am Tag', '3 lần × 1 phút mỗi ngày')}</p>
+          <p className="text-[19px] leading-6 font-extrabold text-white">{L('3 × 1 Minute am Tag', '3 lần × 1 phút mỗi ngày')}</p>
         </div>
       </section>
 
@@ -49,14 +68,7 @@ export default function Reminders() {
               </span>
               <Switch label={`${L('Erinnerung', 'Nhắc')} ${s.title}`} on={on[i]} onChange={() => update(times, on.map((v, j) => (j === i ? !v : v)))} />
             </div>
-            <input
-              type="time"
-              aria-label={`${L('Uhrzeit', 'Giờ')} ${s.title}`}
-              value={times[i]}
-              disabled={!on[i]}
-              onChange={e => update(times.map((t, j) => (j === i ? e.target.value : t)), on)}
-              className="rem-time"
-            />
+            <TimePick label={s.title} value={times[i]} disabled={!on[i]} onChange={v => update(times.map((t, j) => (j === i ? v : t)), on)} />
           </div>
         ))}
       </div>

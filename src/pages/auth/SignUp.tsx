@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import AuthTabs from './AuthTabs'
 import { signUp } from '../../services/auth'
 import { api } from '../../lib/api'
-import sprout from '../../assets/home/mascot.png'
 import icLeaf from '../../assets/auth/s-leaf.svg'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import icUser from '../../assets/auth/s-user.svg'
@@ -19,7 +18,7 @@ import { L } from '../../lib/i18n'
 function Field({ icon, children, trailing }: { label: string; aside?: ReactNode; icon: ReactNode; children: ReactNode; trailing?: ReactNode }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="flex h-[52px] items-center rounded-2xl bg-[#f3f6f5] px-4 focus-within:ring-2 focus-within:ring-brand">
+      <span className="auth-field">
         {icon}
         {children}
         {trailing}
@@ -64,31 +63,19 @@ export default function SignUp() {
   const okMark = <img src={icOk} alt="" style={{ width: 17.583, height: 14.021 }} />
 
   return (
-    <div className="stagger mx-auto min-h-dvh max-w-[440px] bg-white px-4 pt-[calc(env(safe-area-inset-top)+64px)] pb-8">
-      <section className="relative mt-2 flex flex-col gap-2 overflow-hidden rounded-[28px] bg-white p-6 border-2 border-mint shadow-[0_4px_0_#cfe7e5]">
-        <div className="absolute -right-6 -bottom-6 size-32 rounded-full bg-[rgba(255,227,211,0.3)] blur-[40px]" />
-        <div className="absolute -top-6 -left-6 size-28 rounded-full bg-[rgba(255,236,225,0.4)] blur-[24px]" />
-        <div className="relative flex items-start justify-between">
-          <div className="max-w-[210px]">
-            <h1 className="pt-1 text-2xl leading-8 font-bold tracking-[-0.6px]">{L('Erstelle dein Konto!', 'Tạo tài khoản của bạn!')}</h1>
-          </div>
-          <div className="relative flex size-24 shrink-0 items-center justify-center">
-            <div className="size-20 overflow-hidden rounded-2xl bg-[#e7efee] p-1 shadow-inner">
-              <img src={sprout} alt="Vestibu" className="size-full rounded-[48px] object-cover" />
-            </div>
-          </div>
-        </div>
+    <div className="auth-page stagger">
+      <section className="auth-hero">
+        <img src="/vestibu/wave-cut.webp" alt="Vestibu" className="auth-hero-art" />
+        <h1 className="auth-title">{L('Erstelle dein Konto!', 'Tạo tài khoản của bạn!')}</h1>
       </section>
 
-      <div className="pt-4">
-        <AuthTabs active="signup" />
-      </div>
+      <AuthTabs active="signup" />
 
-      <form onSubmit={submit} className="mt-4 flex flex-col gap-4 rounded-[28px] bg-white p-6 border-2 border-mint shadow-[0_4px_0_#cfe7e5]">
+      <form onSubmit={submit} className="auth-form">
         <Field
           label="Full Name"
           aside={name.trim() && (
-            <span className="flex items-center gap-0.5 text-[11px] leading-4 font-medium tracking-[0.48px] text-[#13707e]">
+            <span className="flex items-center gap-0.5 text-[11px] leading-4 font-medium tracking-[0.48px] text-[#58a700]">
               <ChevronRight aria-hidden="true" className="size-3" />{L('Profil bereit', 'Hồ sơ sẵn sàng')}
             </span>
           )}
@@ -136,7 +123,7 @@ export default function SignUp() {
             <input className={`${input} font-mono tracking-[1.6px]`} type={show2 ? 'text' : 'password'} value={pw2} onChange={e => setPw2(e.target.value)} autoComplete="new-password" required placeholder={L('Passwort bestätigen', 'Xác nhận mật khẩu')} aria-label={L('Passwort bestätigen', 'Xác nhận mật khẩu')} />
           </Field>
           {pw2 && (
-            <span className={`flex items-center gap-1 px-2 text-[11px] leading-6 ${match ? 'text-[#13707e]' : 'text-red-600'}`}>
+            <span className={`flex items-center gap-1 px-2 text-[11px] leading-6 ${match ? 'text-[#58a700]' : 'text-red-600'}`}>
               {match && <img src={icMatch} alt="" className="size-[10.833px]" />}
               {match ? L('Passwörter stimmen überein', 'Mật khẩu khớp') : L('Passwörter stimmen nicht überein', 'Mật khẩu không khớp')}
             </span>
@@ -144,16 +131,16 @@ export default function SignUp() {
         </div>
 
         <label className="flex cursor-pointer items-center gap-2.5 px-1 pt-1 text-sm leading-[17.5px] text-[#3f4a4b]">
-          <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="size-5 shrink-0 rounded-md accent-[#13707e]" />
-          <span>{L('Ich stimme den ', 'Tôi đồng ý với ')}<a href="#" className="text-[#13707e] underline">{L('Nutzungsbedingungen', 'Điều khoản sử dụng')}</a>{L(' und der ', ' và ')}<Link to="/privacy" className="text-[#13707e] underline">{L('Datenschutzerklärung', 'Chính sách bảo mật')}</Link>{L(' zu', '')}</span>
+          <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="size-5 shrink-0 rounded-md accent-[#58a700]" />
+          <span>{L('Ich stimme den ', 'Tôi đồng ý với ')}<a href="#" className="text-[#58a700] underline">{L('Nutzungsbedingungen', 'Điều khoản sử dụng')}</a>{L(' und der ', ' và ')}<Link to="/privacy" className="text-[#58a700] underline">{L('Datenschutzerklärung', 'Chính sách bảo mật')}</Link>{L(' zu', '')}</span>
         </label>
 
         {error && <p role="alert" className="text-sm text-[#ba1a1a]">{error}</p>}
-        {notice && <p role="status" className="text-sm font-semibold text-[#13707e]">{notice}</p>}
+        {notice && <p role="status" className="text-sm font-semibold text-[#58a700]">{notice}</p>}
         <button
           type="submit"
           disabled={!canSubmit || busy}
-          className="mt-1 flex items-center justify-center gap-2 px-6 py-4 text-base disabled:opacity-50 cursor-pointer rounded-2xl bg-brand-deep font-black tracking-wide text-white uppercase shadow-[0_4px_0_#0b4a54] transition-transform duration-150 active:translate-y-[3px] active:shadow-[0_1px_0_#0b4a54]"
+          className="auth-btn"
         >
           {L('90-Tage-Reise starten', 'Bắt đầu hành trình 90 ngày')}
           <ArrowRight aria-hidden="true" className="size-4" />

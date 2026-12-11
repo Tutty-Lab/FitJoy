@@ -12,10 +12,22 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="/vestibu/wave-cut.webp" />
+    <link rel="preload" as="image" href="/home/room.webp" />
     <title>The Balance Code</title>
+    <style>
+      #boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fbf8f3}
+      #boot img{width:150px;height:150px;object-fit:contain;animation:boot-bob 1.6s ease-in-out infinite}
+      #boot i{display:block;width:140px;height:10px;border-radius:99px;background:#e5e5e5;overflow:hidden;position:relative}
+      #boot i::after{content:"";position:absolute;inset:0;width:40%;border-radius:99px;background:#58cc02;animation:boot-bar 1.1s ease-in-out infinite}
+      @keyframes boot-bob{50%{transform:translateY(-8px)}}
+      @keyframes boot-bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+      @media (prefers-reduced-motion:reduce){#boot img,#boot i::after{animation:none}}
+      @media (prefers-color-scheme:dark){html.dark #boot{background:#131f24}}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="boot" aria-hidden="true"><img src="/vestibu/wave-cut.webp" alt="" /><i></i></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
