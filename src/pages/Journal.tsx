@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import CartoonNavIcon from '../components/CartoonNavIcon'
 import './journal.css'
-import { ChevronLeft, ChevronRight, ChevronDown, X, MountainSnow, Waves, Feather, Gift } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronDown, X, Gift } from 'lucide-react'
 import { bonusFor, TEST_UNLOCK_ALL } from '../data/program'
 import { dayTitle } from '../data/story'
 import { regionFor, regions } from '../data/story'
@@ -25,6 +25,13 @@ const COMPARE: { key: Comparison; de: string; vi: string }[] = [
   { key: 'same', de: 'Wie zuvor', vi: 'Như lần trước' },
   { key: 'easier', de: 'Leichter', vi: 'Dễ hơn' },
 ]
+
+// Difficulty: a steep climb, a flat road, a gentle downhill.
+function DiffIcon({ kind }: { kind: Comparison }) {
+  if (kind === 'harder') return <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34 20 8l16 26z" fill="#ff9600"/><path d="M20 8l5 8-5-2-5 2z" fill="#fff"/><path d="M20 8V3l6 2-6 2" fill="#ea2b2b" stroke="#ea2b2b" strokeWidth="1.5" strokeLinejoin="round"/></svg>
+  if (kind === 'same') return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="12" width="32" height="6" rx="3" fill="#1cb0f6"/><rect x="4" y="23" width="32" height="6" rx="3" fill="#1cb0f6"/></svg>
+  return <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 14c10 0 18 8 32 18v3H4z" fill="#58cc02"/><circle cx="30" cy="11" r="5" fill="#ffc800"/></svg>
+}
 
 export default function Journal() {
   const { day: dayParam } = useParams()
@@ -65,7 +72,6 @@ export default function Journal() {
   const refl = reflectionOf(day)
   const region = regionFor(day)
   const story = L(dayStory(day)?.story ?? '', companionStory[day]?.beats.map(beat => beat.vi).join(' ') ?? '')
-  const comparisonIcons = { harder: MountainSnow, same: Waves, easier: Feather }
 
   const title = dayTitle(day)
 
@@ -102,31 +108,30 @@ export default function Journal() {
         </section>
       </dialog>
       <div className="book">
-        
-        <article key={day} className={'page ' + (dir === 'next' ? 'g-page-next' : 'g-page-prev')} onPointerDown={onDown} onPointerUp={onUp}>
-          
-          <header className="entry-heading">
-            <div className="entry-tools"><time dateTime={recordedDate}>{dateline}</time>      <nav className="journey-picker" aria-label={L('Trainingstage','Ngày đã tập')}>
-        <button disabled={idx === 0} onClick={() => go(idx-1)} aria-label={L('Vorheriger Tag','Ngày trước')}><ChevronLeft/></button>
-        <button className="picker-trigger g-btn" aria-haspopup="dialog" onClick={() => {
-          setRange(regions.findIndex(r => r.id === region.id))
-          picker.current?.showModal()
-        }}>{dayLabel} / 90 <ChevronDown size={16}/></button>
-        <button disabled={idx === pages.length-1} onClick={() => go(idx+1)} aria-label={L('Nächster Tag','Ngày sau')}><ChevronRight/></button>
-      </nav></div>
-            <h2>{L(title.de,title.vi)}</h2>
-          </header>
-          <figure className="diary-photo">
+        <article key={day} className={'jv3 ' + (dir === 'next' ? 'g-page-next' : 'g-page-prev')} onPointerDown={onDown} onPointerUp={onUp}>
+          <figure className="jv3-photo">
             <img src={import.meta.env.BASE_URL + 'story/day' + day + '.webp'} alt=""
               onError={e => { if (!e.currentTarget.src.endsWith('/map/island.webp')) e.currentTarget.src = import.meta.env.BASE_URL + 'map/island.webp' }} />
+            <nav className="jv3-nav" aria-label={L('Trainingstage','Ngày đã tập')}>
+              <button disabled={idx === 0} onClick={() => go(idx-1)} aria-label={L('Vorheriger Tag','Ngày trước')}><ChevronLeft strokeWidth={3}/></button>
+              <button className="jv3-day" aria-haspopup="dialog" onClick={() => { setRange(regions.findIndex(r => r.id === region.id)); picker.current?.showModal() }}>{dayLabel}<ChevronDown size={18} strokeWidth={3}/></button>
+              <button disabled={idx === pages.length-1} onClick={() => go(idx+1)} aria-label={L('Nächster Tag','Ngày sau')}><ChevronRight strokeWidth={3}/></button>
+            </nav>
           </figure>
-          <p className="journal-story">{story}</p>
-          <section className="reflection">
-            <div className="ask"><img src={import.meta.env.BASE_URL + 'vestibu/sticker-guide.webp'} alt="Vestibu"/><p className="bubble">{L('Wie fühlst du dich heute?', 'Hôm nay bạn cảm thấy thế nào?')}</p></div>
-            <div className="choices mood-scale">{MOODS.map(m => <button className="choice" key={m.key} aria-pressed={refl.mood === m.key} onClick={() => setMood(day,m.key)}>
-              <img src={import.meta.env.BASE_URL + 'journal/' + m.key + '.svg'} alt=""/>{L(m.de,m.vi)}</button>)}</div>
-            {hasPrevDay && <><p className="bubble">{L('Wie war die Übung im Vergleich?', 'So với lần trước, bài tập hôm nay thế nào?')}</p>
-              <div className="choices compare">{COMPARE.map(c => { const Icon = comparisonIcons[c.key]; return <button key={c.key} className="choice" aria-pressed={refl.comparison === c.key} onClick={() => setComparison(day,c.key)}><Icon aria-hidden size={25} strokeWidth={2.3}/>{L(c.de,c.vi)}</button>})}</div></>}
+          <section className="jv3-card">
+            <time dateTime={recordedDate}>{dateline}</time>
+            <h2>{L(title.de,title.vi)}</h2>
+            <p className="journal-story">{story}</p>
+          </section>
+          <section className="jv3-card">
+            <div className="jv3-ask"><img src={import.meta.env.BASE_URL + 'vestibu/sticker-guide.webp'} alt=""/><p>{L('Wie fühlst du dich heute?', 'Hôm nay bạn thấy thế nào?')}</p></div>
+            <div className="jv3-moods">{MOODS.map(m => <button key={m.key} aria-pressed={refl.mood === m.key} onClick={() => setMood(day,m.key)}>
+              <img src={import.meta.env.BASE_URL + 'journal/' + m.key + '.svg'} alt=""/><span>{L(m.de,m.vi)}</span></button>)}</div>
+            {hasPrevDay && <>
+              <p className="jv3-q">{L('Im Vergleich zum letzten Mal?', 'So với lần trước?')}</p>
+              <div className="jv3-compare">{COMPARE.map(c => <button key={c.key} className={'jv3-c-' + c.key} aria-pressed={refl.comparison === c.key} onClick={() => setComparison(day,c.key)}>
+                <DiffIcon kind={c.key}/><span>{L(c.de,c.vi)}</span></button>)}</div>
+            </>}
           </section>
         </article>
       </div>
