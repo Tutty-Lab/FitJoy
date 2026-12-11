@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { chapterFor } from '../data/story'
 import PuzzleBoard, { phaseOf, filledForPhase, PIECES_PER_PHASE } from './PuzzleBoard'
 import { useCompleted } from '../lib/progress'
@@ -13,6 +13,7 @@ import { lang, L } from '../lib/i18n'
 // the chapter's closing scene and the discoveries collected along the way.
 export default function ChapterTreasure({ chapter, onClose }: { chapter: number; onClose: () => void }) {
   const navigate = useNavigate()
+  const origin = useLocation().pathname
   const { completed } = useCompleted()
   const info = chapterFor(chapter * 10 + 1)
   const already = (loadProfile()?.treasures ?? []).includes(chapter)
@@ -66,7 +67,7 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
                 <PuzzleBoard phase={phase} filled={filled} justPlaced={justPlaced} whole={complete} />
               </div>
               <p className="treasure-ending">{info.ending[lang]}</p>
-              <button type="button" className="treasure-link" onClick={() => { setClosing(true); setTimeout(() => navigate('/collection'), 260) }}>{L('Alle Bilder ansehen', 'Xem bộ sưu tập')} →</button>
+              <button type="button" className="treasure-link" onClick={() => { setClosing(true); setTimeout(() => navigate('/collection', { state: { from: origin } }), 260) }}>{L('Alle Bilder ansehen', 'Xem bộ sưu tập')} →</button>
               <button type="button" className="treasure-cta done" onClick={close}>{L('Weiter', 'Tiếp tục')}</button>
             </>
           })()}

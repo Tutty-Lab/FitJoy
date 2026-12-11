@@ -37,7 +37,7 @@ function Map3D() {
 
   const pick = (day: number) => {
     if (day % 10 === 0 && chapterDone(day)) { setTreasure(Math.floor((day - 1) / 10)); return }
-    if (completed.includes(day)) { navigate(`/journal/${day}`); return }
+    if (completed.includes(day)) { navigate(`/journal/${day}`, { state: { from: "/map" } }); return }
     setPicked(day)
   }
 
@@ -54,7 +54,7 @@ function Map3D() {
       </button>
       <div className="absolute top-[calc(env(safe-area-inset-top)+8px)] right-3 z-[20] flex items-center gap-2">
         <button type="button" aria-label={L('Gesamtansicht', 'Xem toàn đảo')} onClick={() => window.dispatchEvent(new CustomEvent('fitjoy:map-camera', { detail: 'reset' }))} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-md"><Scan size={22} /></button>
-        <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><CartoonNavIcon kind="journal" /></Link>
+        <Link to="/journal" state={{ from: "/map" }} aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><CartoonNavIcon kind="journal" /></Link>
       </div>
 
       <div className="pointer-events-none absolute left-1/2 top-[calc(env(safe-area-inset-top)+58px)] z-10 -translate-x-1/2 text-center text-white" style={{ textShadow: '0 2px 6px rgba(0,0,0,.45)' }}>

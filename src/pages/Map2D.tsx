@@ -80,7 +80,7 @@ export default function Map2D() {
     const s = statusOf(day)
     if (s === 'locked') return
     if (day % 10 === 0 && chapterDone(day)) { setTreasure(Math.floor((day - 1) / 10)); return }
-    if (s === 'completed') { navigate(`/journal/${day}`); return }
+    if (s === 'completed') { navigate(`/journal/${day}`, { state: { from: "/map" } }); return }
     setPicked(day)
   }
 
@@ -197,7 +197,7 @@ export default function Map2D() {
         <BackArrow />
       </button>
       <div className="absolute top-[calc(env(safe-area-inset-top)+8px)] right-3 z-[20] flex items-center gap-2">
-        <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><CartoonNavIcon kind="journal" /></Link>
+        <Link to="/journal" state={{ from: "/map" }} aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><CartoonNavIcon kind="journal" /></Link>
       </div>
 
       <div className="fj-map-title">

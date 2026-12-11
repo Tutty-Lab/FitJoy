@@ -115,3 +115,15 @@ html.dark {
 .dark nav [aria-current='page'] img { filter: brightness(0) saturate(100%) invert(85%) sepia(13%) saturate(1039%) hue-rotate(137deg); }
 .dark :is(.bg-\[\#c3d0ce\], .bg-\[\#e3f2f1\]) { background-color: var(--d-raised); }
 .dark img[src*='chevron'], .dark header img[src*='back'] { filter: brightness(0) invert(0.9); }
+
+html.dark :is(.set-card,.rem-time,.language-sheet,.coll2-card,.workout-prep,.prep-guide,.practice-guide-sheet) {background:var(--d-surface);color:var(--d-text);border-color:var(--d-line);box-shadow:0 3px var(--d-bg)}
+html.dark :is(.set-card,.coll2-card,.rem-card) :is(b,strong,h2,p),html.dark .set-row {color:var(--d-text)}
+html.dark :is(.set-card,.rem-card) :is(small,label),html.dark .coll2-sub {color:var(--d-muted)}
+html.dark #journal {--ink:var(--d-text);--accent:#a4dd82;background:var(--d-bg)}
+html.dark #journal :is(.day-dialog,.day-dialog header,.day-grid button,.chapter-choices button,.ask .bubble,.compare) {background:var(--d-raised);color:var(--d-text)}
+html.dark #journal :is(.journal-story,time,.date,.day-dialog h2,.jtitle,.entry-heading h2) {color:var(--d-text)}
+html.dark #journal :is([aria-current=date],[aria-pressed=true]) {color:#bbf58d}
+html.dark #journal .compare svg {color:#86df44}
+html.dark .prep-scene {background:linear-gradient(var(--d-bg),var(--d-surface))}
+html.dark :is(.prep-speech,.guide-heading,.prep-scene + .workout-prep) {background:var(--d-raised);color:var(--d-text)}
+html.dark :is(.guide-heading h2,.prep-speech strong) {color:#ffe0a1}

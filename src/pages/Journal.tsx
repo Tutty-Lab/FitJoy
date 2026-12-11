@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import CartoonNavIcon from '../components/CartoonNavIcon'
 import './journal.css'
 import { ChevronLeft, ChevronRight, ChevronDown, X, MountainSnow, Waves, Feather, Gift } from 'lucide-react'
@@ -30,6 +30,7 @@ export default function Journal() {
   const { day: dayParam } = useParams()
   const { completed } = useCompleted()
   const navigate = useNavigate()
+  const fromMap = useLocation().state?.from === "/map"
   // Only experienced days get a page — never empty pages for days not yet practised (spec G).
   const pages = useMemo(() => [...new Set(TEST_UNLOCK_ALL ? Array.from({ length: 90 }, (_, i) => i + 1) : completed)].filter(d => d >= 1 && d <= 90).sort((a, b) => a - b), [completed])
 
@@ -43,7 +44,7 @@ export default function Journal() {
   const picker = useRef<HTMLDialogElement>(null)
   const [range, setRange] = useState(0)
   const header = <header className="jtop">
-    <button className="jback g-btn g-btn--cream" onClick={() => navigate('/')} aria-label={L('Zur Startseite','Về màn chính')}><ChevronLeft size={24} strokeWidth={3}/></button>
+    <button className="jback g-btn g-btn--cream" onClick={() => navigate(fromMap ? '/map' : '/', {replace:true})} aria-label={fromMap ? L('Zur Karte','Về bản đồ') : L('Zur Startseite','Về màn chính')}><ChevronLeft size={24} strokeWidth={3}/></button>
     <h1 className="jtitle"><CartoonNavIcon kind="journal"/>{L('Reisetagebuch','Nhật ký hành trình')}</h1>
 
   </header>

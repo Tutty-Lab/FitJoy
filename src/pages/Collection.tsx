@@ -22,6 +22,19 @@ export default function Collection() {
     return () => { document.body.style.overflow = prev }
   }, [view])
 
+  const [loadState, setLoadState] = useState<'loading'|'ready'|'error'>('loading')
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    let active = true
+    const files = ['vestibu/sticker-bonus.webp', ...PHASE_DAY.map(day => `story/day${day}.webp`)]
+    Promise.all(files.map(async file => {
+      const img = new Image()
+      img.src = import.meta.env.BASE_URL + file
+      await img.decode()
+    })).then(() => { if (active) setLoadState('ready') }, () => { if (active) setLoadState('error') })
+    return () => { active = false }
+  }, [attempt])
+  if (loadState !== 'ready') return <section className="collection-intro" role="status"><strong>{L('Bildersammlung','Bộ sưu tập tranh')}</strong>{loadState === 'loading' ? L('Bilder werden geladen…','Đang tải tranh…') : <button onClick={() => {setLoadState('loading'); setAttempt(attempt + 1)}}>{L('Erneut versuchen','Tải lại tranh')}</button>}</section>
   const fills = [0, 1, 2].map(p => filledForPhase(p, completed))
   const totalDone = fills.filter(f => f >= PIECES_PER_PHASE).length
 

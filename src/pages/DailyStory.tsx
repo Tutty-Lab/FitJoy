@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './home.css'
 import { SESSIONS_PER_DAY } from '../data/program'
-import { sessionsDone, useCompleted } from '../lib/progress'
+import { checkInToday, sessionsDone, useCompleted } from '../lib/progress'
 import { dayTitle } from '../data/story'
 import { L } from '../lib/i18n'
 
@@ -26,8 +26,10 @@ export default function DailyStory() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const endResolve = () => { setDetermined(false); clearTimeout(resetTimer.current) }
+  const [earned, setEarned] = useState(false)
   const resolve = () => {
     if (determined) return
+    setEarned(checkInToday(day))
     setDetermined(true)
     const v = videoRef.current
     if (v) { try { v.currentTime = 0; void v.play() } catch { /* ignore */ } }
@@ -36,7 +38,7 @@ export default function DailyStory() {
   }
 
   return (
-    <section className={`home3${determined ? ' is-determined' : ''}`} onClick={resolve}>
+    <section className={`home3${determined ? ' is-determined' : ''}`}>
       <div className="home3-props">
         <div className="home3-prop is-day">
           <span>{L('Tag', 'Ngày')}</span>
@@ -57,9 +59,9 @@ export default function DailyStory() {
         <video ref={videoRef} src="/home/resolve.mp4" muted playsInline preload="auto" onEnded={endResolve} />
       </div>
 
-      <button type="button" className="home3-encourage" onClick={(e) => { e.stopPropagation(); resolve() }} disabled={determined} aria-label={L('Ich schaffe das!', 'Mình làm được!')}>
+      <button type="button" className="home3-encourage" onClick={(e) => { e.stopPropagation(); resolve() }} disabled={determined} aria-label={determined && earned ? L('+1 Herz', '+1 tim') : L('Ich schaffe das!', 'Mình làm được!')}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 17 3 13.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5C21 13.5 17 17 12 21Z" /></svg>
-        {L('Ich schaffe das!', 'Mình làm được!')}
+        {determined && earned ? L('+1 Herz', '+1 tim') : L('Ich schaffe das!', 'Mình làm được!')}
       </button>
 
       <button type="button" className="home3-cta" onClick={(e) => { e.stopPropagation(); navigate(`/workouts/${day}?session=${next}`, { state: { prepare: true } }) }}>

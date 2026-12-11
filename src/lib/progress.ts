@@ -144,6 +144,15 @@ export function hasHeart(day: number, slot: 1 | 2 | 3, type: HeartType) {
 }
 
 // Total resolve hearts = every valid heart event (the HUD wallet count).
+export function checkInToday(day: number) {
+  const events = loadProfile()?.heartEvents ?? []
+  const suffix = ':checkin:' + today()
+  if (events.some(key => key.endsWith(suffix))) return false
+  saveProfile({ heartEvents: [...events, day + suffix] })
+  notify()
+  return true
+}
+
 export function heartsTotal() {
   return (loadProfile()?.heartEvents ?? []).length
 }

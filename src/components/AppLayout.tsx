@@ -11,7 +11,7 @@ import CartoonNavIcon from './CartoonNavIcon'
 
 // No bottom navigation: a slim header with back arrow (off the map), streak and account icon.
 export default function AppLayout() {
-  const { pathname, search } = useLocation()
+  const { pathname, search, state } = useLocation()
   const streakOpen = SHOW_STREAK && pathname === '/' && new URLSearchParams(search).get('streak') === '1'
   const navigate = useNavigate()
   const { streak } = useCompleted()
@@ -27,7 +27,7 @@ export default function AppLayout() {
               // Home HUD: keep the left clear over the scene; tools sit on the right.
               <div aria-hidden="true" />
             ) : (
-              <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={() => navigate(['/reminders', '/compare', '/privacy', '/collection'].includes(pathname) ? '/profile' : '/', { replace: true })} className={pathname === '/profile' ? 'cartoon-back profile-back' : 'cartoon-back'}>
+              <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={() => navigate(pathname === '/collection' && ['/', '/map'].includes(state?.from) ? state.from : ['/reminders', '/compare', '/privacy', '/collection'].includes(pathname) ? '/profile' : '/', { replace: true })} className={pathname === '/profile' ? 'cartoon-back profile-back' : 'cartoon-back'}>
                 <BackArrow />
               </button>
             )}

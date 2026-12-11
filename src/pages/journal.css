@@ -104,3 +104,6 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .day-dialog header button { background:#ffcc76; color:#5e3633; border:2px solid #ac703c; box-shadow:0 3px 0 #ac703c; }
 #journal .day-grid button { position:relative; }
 #journal .day-gift { position:absolute; right:-2px; top:-3px; background:#ffda61; color:#744317; padding:2px; border-radius:50%; }
+
+#journal .mood-scale .choice {white-space:nowrap;font-size:clamp(.62rem,2.7vw,.8rem);padding-inline:0}
+#journal .compare svg {color:#469e00}
