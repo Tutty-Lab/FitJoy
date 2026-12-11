@@ -25,7 +25,7 @@ export default function Privacy() {
         {L('Auf Servern von Vercel und Neon (Postgres), verschlüsselt übertragen. Erinnerungen und Mitteilungen laufen auf deinem Gerät.', 'Trên máy chủ của Vercel và Neon (Postgres), được mã hóa khi truyền. Lời nhắc và thông báo được xử lý trên thiết bị của bạn.')}
       </Block>
       <Block title={L('Deine Möglichkeiten', 'Quyền của bạn')}>
-        {L('Unter Profil → Daten sichern kannst du jederzeit eine Kopie herunterladen. Unter Profil → Konto löschen entfernst du dein Konto und deinen gesamten Fortschritt dauerhaft.', 'Vào Hồ sơ → Sao lưu dữ liệu để tải bản sao bất cứ lúc nào. Vào Hồ sơ → Xóa tài khoản để xóa vĩnh viễn tài khoản và toàn bộ tiến trình.')}
+        {L('Unter Profil → Konto löschen entfernst du dein Konto und deinen gesamten Fortschritt dauerhaft.', 'Vào Hồ sơ → Xóa tài khoản để xóa vĩnh viễn tài khoản và toàn bộ tiến trình.')}
       </Block>
       <Block title={L('Gesundheitshinweis', 'Lưu ý sức khỏe')}>
         {L('Die App bietet allgemeine Gleichgewichtsübungen und ersetzt keine ärztliche Beratung. Sprich bei Beschwerden oder Unsicherheit vorher mit deiner Ärztin oder deinem Arzt.', 'Ứng dụng cung cấp các bài tập thăng bằng chung và không thay thế tư vấn y tế. Nếu có triệu chứng hoặc chưa chắc chắn, hãy hỏi ý kiến bác sĩ trước.')}

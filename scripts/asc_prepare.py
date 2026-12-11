@@ -61,6 +61,7 @@ def prepare():
     for loc in info_locs:
         if loc['attributes']['locale'] == 'de-DE':
             patch('appInfoLocalizations', loc['id'], {
+                'name': 'The Balance Code',
                 'subtitle': 'Dein tägliches Gleichgewicht',
                 'privacyPolicyUrl': 'https://fit-joy.vercel.app/privacy',
             })

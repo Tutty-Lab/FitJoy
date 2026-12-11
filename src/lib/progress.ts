@@ -133,21 +133,32 @@ export function addHeart(day: number, slot: 1 | 2 | 3, type: HeartType): boolean
   if (!Number.isInteger(day) || day < 1 || day > PROGRAM_DAYS) return false
   const p = loadProfile()
   const key = heartKey(day, slot, type)
-  if (p?.heartEvents?.includes(key)) return false
-  saveProfile({ heartEvents: [...new Set([...(p?.heartEvents ?? []), key])] })
+  const events = p?.heartEvents ?? []
+  const date = today()
+  if (events.some(e => e.split('@')[0] === key) || dailyHeartCount(date) >= SESSIONS_PER_DAY) return false
+  saveProfile({ heartEvents: [...events, key + '@' + date] })
   notify()
   return true
 }
 
 export function hasHeart(day: number, slot: 1 | 2 | 3, type: HeartType) {
-  return Boolean(loadProfile()?.heartEvents?.includes(heartKey(day, slot, type)))
+  return Boolean(loadProfile()?.heartEvents?.some(e => e.split('@')[0] === heartKey(day, slot, type)))
 }
 
 // Total resolve hearts = every valid heart event (the HUD wallet count).
+function dailyHeartCount(date: string) {
+  const profile = loadProfile()
+  return (profile?.heartEvents ?? []).filter(event => {
+    if (event.includes('@')) return event.endsWith('@' + date)
+    if (event.includes(':checkin:')) return event.endsWith(':' + date)
+    return profile?.dayDates?.[Number(event.split(':')[0])] === date
+  }).length
+}
+
 export function checkInToday(day: number) {
   const events = loadProfile()?.heartEvents ?? []
   const suffix = ':checkin:' + today()
-  if (events.some(key => key.endsWith(suffix))) return false
+  if (dailyHeartCount(today()) >= SESSIONS_PER_DAY || events.some(key => key.endsWith(suffix))) return false
   saveProfile({ heartEvents: [...events, day + suffix] })
   notify()
   return true

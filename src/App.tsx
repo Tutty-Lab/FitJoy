@@ -36,6 +36,9 @@ function StreakRoute() {
 
 function CheckRoute() {
   const {phase}=useParams()
+  const checks = loadProfile()?.checks
+  if (phase !== "start" && phase !== "end") return <Navigate to="/" replace />
+  if (import.meta.env.PROD && checks?.[phase]) return <Navigate to="/compare" replace />
   return <BalanceCheck key={phase}/>
 }
 
@@ -77,7 +80,7 @@ export default function App() {
       <Route path="/join/:orgId/:code" element={<JoinOrganization />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route element={<RequireAuth />}>
-        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/onboarding" element={import.meta.env.PROD && loadProfile()?.gameOnboarded ? <Navigate to="/" replace /> : <Onboarding />} />
         <Route path="/streak" element={<StreakRoute />} />
         <Route path="/activate" element={<Activate />} />
         <Route path="/check/:phase" element={<CheckRoute />} />

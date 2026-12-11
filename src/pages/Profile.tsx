@@ -5,7 +5,7 @@ import { LogOut } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Switch } from '../components/shared'
 import { loadProfile, saveProfile } from '../lib/profile'
-import { signOutEverywhere } from '../services/auth'
+import { deleteAccount, signOutEverywhere } from '../services/auth'
 import { applyTheme } from '../lib/theme'
 import iGoal from '../assets/profile/i-goal.svg'
 import iPhone from '../assets/profile/i-phone.svg'
@@ -79,7 +79,7 @@ export default function Profile() {
       <Group title={L('Gleichgewicht', 'Thăng bằng')}>
         <Row to="/compare" icon={<img src={iGoal} alt="" className="size-5" />} iconBg="bg-[#d7ffb8]" title={L('Meine Ergebnisse', 'Kết quả của tôi')} />
         <Row to="/collection" icon={<img src={iGallery} alt="" className="size-5" />} iconBg="bg-[#fff1c2]" title={L('Meine Bildersammlung', 'Bộ sưu tập tranh')} />
-        <Row to="/onboarding" icon={<svg viewBox="0 0 24 24" className="size-6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" fill="#1cb0f6"/><path d="M10 9.2v5.6l4.8-2.8z" fill="#fff"/></svg>} iconBg="bg-[#ddf4ff]" title={L('Einführung ansehen', 'Xem lại giới thiệu')} />
+        {import.meta.env.DEV && <Row to="/onboarding" icon={<svg viewBox="0 0 24 24" className="size-6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" fill="#1cb0f6"/><path d="M10 9.2v5.6l4.8-2.8z" fill="#fff"/></svg>} iconBg="bg-[#ddf4ff]" title={L('Einführung ansehen', 'Xem lại giới thiệu')} />}
       </Group>
 
       <Group title={L('Benachrichtigungen', 'Thông báo')}>
@@ -109,6 +109,12 @@ export default function Profile() {
         <Row to="/privacy" icon={<img src={iInfo} alt="" className="size-5" />} iconBg="bg-[#ddf4ff]" title={L('Datenschutz', 'Chính sách bảo mật')} />
       </Group>
 
+      <button className="set-logout" onClick={async () => {
+        if (!window.confirm(L('Konto und Fortschritt dauerhaft löschen?', 'Xóa vĩnh viễn tài khoản và tiến trình?'))) return
+        const result = await deleteAccount()
+        if (result.ok) navigate('/login', { replace: true })
+        else window.alert(result.error)
+      }}>{L('Konto löschen', 'Xóa tài khoản')}</button>
       <button onClick={logout} className="set-logout">
         <LogOut aria-hidden="true" className="size-5" />{L('Abmelden', 'Đăng xuất')}
       </button>
