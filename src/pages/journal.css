@@ -193,3 +193,10 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .jv3-ask p, #journal .jv3-q { font-size:1rem; }
 #journal .jv3-moods { margin-top:8px; }
 #journal .jv3-q { margin:14px 0 8px; padding-top:0; border-top:0; }
+/* V3d */
+#journal .jv3-nav { justify-content:flex-end; gap:8px; }
+#journal .jv3-sec + .jv3-sec { border-top:0; padding-top:4px; }
+#journal .jv3-compare { gap:6px; }
+#journal .jv3-compare button { padding:6px 4px 8px; gap:2px; border-radius:14px; border-width:2px; box-shadow:0 2px 0 #e5e5e5; }
+#journal .jv3-compare img { width:44px; height:44px; }
+#journal .jv3-compare span { font-size:.8rem; }
