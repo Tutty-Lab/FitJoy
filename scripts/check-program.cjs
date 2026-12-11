@@ -15,7 +15,7 @@ function sandbox(lang) {
     cache.set(file, module)
     const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-    }).outputText
+    }).outputText.replace(/\bimport\.meta\.env\.DEV\b/g, 'false')
     vm.runInNewContext(code, {
       module, exports: module.exports,
       localStorage: { getItem: () => JSON.stringify(overrides) },
