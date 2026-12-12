@@ -8,6 +8,7 @@ import CartoonNavIcon from '../components/CartoonNavIcon'
 import { Scan } from 'lucide-react'
 import Map2D from './Map2D'
 import { dayTitle, regions } from '../data/story'
+import { mapPlaces } from '../data/mapPlaces'
 import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
 
@@ -30,6 +31,8 @@ function Map3D() {
 
   const region = useMemo(() => regions.find(r => current >= r.start && current <= r.end) ?? regions[0], [current])
 
+  const places = useMemo(() => mapPlaces.map(p => ({ ...p, text: L(p.name.de, p.name.vi) })), [])
+
   const [picked, setPicked] = useState<number | null>(null)
   const [treasure, setTreasure] = useState<number | null>(null)
   const [ready, setReady] = useState(false)
@@ -44,7 +47,7 @@ function Map3D() {
   return (
     <div className="fixed inset-0 overflow-hidden select-none bg-[#76c3c9]">
       <Suspense fallback={null}>
-        <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={pick} />
+        <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={pick} places={places} />
       </Suspense>
 
       {/* floating chrome */}

@@ -71,14 +71,23 @@ export const promenade: [number,number][] = Array.from({length:33}, (_, i) => {
   const r = coastAt(angle) - 1.65
   return [50 + 100*r*Math.cos(angle)/(S*LAND_WIDTH_SCALE), 50 + 100*r*Math.sin(angle)/(S*LAND_LENGTH_SCALE)]
 })
-export const STORY_TRAIL: [number, number][] = [
-  [50,99], ...promenade,
+// Three legs, one per story region, 30 days each:
+// 1–30 home & harbour (promenade), 31–60 street & forest (inland loop), 61–90 coast path up to the lighthouse.
+const HARBOR_LEG: [number, number][] = [[50,99], ...promenade]
+const FOREST_LEG: [number, number][] = [
+  promenade[32],
   [75,60],[63,64],[54,74],[42,79],[31,74],[29,65],[38,58],
-  [44,55],[36,52],[25,51],[20,44],[26,37],[40,42],[51,39],
-  [61,35],[67,29],[62,24],[55,20],[44,18],[40,11],[48,5],[57,2],
+  [44,55],[36,52],[25,51],[20,44],
 ]
+const coastPath: [number,number][] = Array.from({length:17}, (_, i) => {
+  const angle = -Math.PI + .12 + (Math.PI/2 - .02) * i/16
+  const r = coastAt(angle) - 1.65
+  return [50 + 100*r*Math.cos(angle)/(S*LAND_WIDTH_SCALE), 50 + 100*r*Math.sin(angle)/(S*LAND_LENGTH_SCALE)]
+})
+const COAST_LEG: [number, number][] = [[20,44], ...coastPath, [57,-8], [57,2]]
 export const PATHS: [number, number][][] = [
-  STORY_TRAIL,
+  HARBOR_LEG, FOREST_LEG, COAST_LEG,
+  [[20,44],[26,37],[40,42],[51,39],[61,35],[67,29],[62,24],[55,20],[44,18],[40,11],[48,5],[57,2]],
   [[50,99],[44,88],[42,79]],
   [[38,58],[49,63],[63,64]],
   [[61,35],[69,38],[74,33],[70,27],[67,29]],
@@ -94,7 +103,6 @@ export const GROVES: [number, number, number][] = [
 export const BUSHES: [number,number,number][] = [[33,51,.7],[61,42,.8],[43,18,.75],[62,76,.65]]
 export const ROCKS: [number,number,number][] = [[40,10,.8],[60,7,.7],[67,38,.55],[33,62,.65]]
 
-// Day dots ride on the sand roads (same curves as PATHS), in story order: harbour town at the
-// bottom, the forest loops in the middle, then the coast up to the lighthouse. The 90 days are
-// spaced evenly along the whole route so nothing piles up in one corner.
-export const DAY_ROUTE = [STORY_TRAIL]
+// Day dots ride on the sand roads (same curves as PATHS): 30 days evenly spaced on each leg,
+// so a forest day lies in the forest and the coast days run along the sea to the lighthouse.
+export const DAY_ROUTE = [HARBOR_LEG, FOREST_LEG, COAST_LEG]

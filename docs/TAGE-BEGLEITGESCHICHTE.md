@@ -36,7 +36,7 @@ File khách gửi (Excel) chứa **câu chuyện đồng hành 90 ngày** cho ch
 > Lưu ý quan trọng: **câu chuyện đồng hành này KHÁC với cốt truyện trong app.**
 > Cốt truyện người dùng thấy trên bản đồ / màn tập là "hành trình bến cảng" trong
 > [src/data/story.ts](../src/data/story.ts) (song ngữ Đức–Việt), độc lập với file Begleitgeschichte.
-> File Begleitgeschichte hiện chỉ cấp **affirmation** (và phase) cho app; `story` được giữ làm nguồn tham khảo/đọc thêm.
+> File Begleitgeschichte cấp **affirmation**, **phase** và **truyện đầy đủ trong nhật ký**: tiếng Đức ở `storyDays.de.json`, tiếng Việt ở `storyDays.vi.json` (`days[ngày-1]`), đọc qua `dayStoryText()`. Khi đổi truyện phải sửa cả hai file.
 
 `affirmationFor()` ([src/data/program.ts](../src/data/program.ts)):
 - `lang = de` → lấy `storyDays.de.json → affirmation`

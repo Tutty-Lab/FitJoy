@@ -11,3 +11,7 @@
 @keyframes map-loader-run{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){.map-loader img,.map-loader-bar i{animation:none}.map-loader{transition:none}}
 
+
+/* story place names on the island */
+.map-place { position: absolute; left: 0; top: 0; z-index: 1; padding: 2px 9px; border-radius: 99px; background: #fffaf0ee; color: #3c3c3c; font-size: 13px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 5px #0000002e; transition: opacity .25s; }
+.map-place.is-main { font-size: 14px; }

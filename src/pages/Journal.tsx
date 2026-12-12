@@ -6,8 +6,8 @@ import { ChevronLeft, ChevronRight, ChevronDown, X, Gift } from 'lucide-react'
 import { bonusFor, TEST_UNLOCK_ALL } from '../data/program'
 import { dayTitle } from '../data/story'
 import { regionFor, regions } from '../data/story'
-import { dayStory } from '../data/storyDays'
-import { companionStory } from '../data/companionStory'
+import { dayStoryText } from '../data/storyDays'
+import { hasDayArt, journalArt } from '../data/dayArt'
 import { reflectionOf, setComparison, setMood, useCompleted } from '../lib/progress'
 import { loadProfile } from '../lib/profile'
 import type { Comparison, Mood } from '../lib/profile'
@@ -64,7 +64,7 @@ export default function Journal() {
 
   const refl = reflectionOf(day)
   const region = regionFor(day)
-  const story = L(dayStory(day)?.story ?? '', companionStory[day]?.beats.map(beat => beat.vi).join(' ') ?? '')
+  const story = dayStoryText(day)
 
   const title = dayTitle(day)
 
@@ -108,7 +108,7 @@ export default function Journal() {
               <button disabled={idx === pages.length-1} onClick={() => go(idx+1)} aria-label={L('Nächster Tag','Ngày sau')}><ChevronRight strokeWidth={3}/></button>
             </nav>
           <figure className="jv3-photo">
-            <img src={import.meta.env.BASE_URL + 'story/day' + day + '.webp'} alt=""
+            <img className={hasDayArt(day) ? 'is-day-art' : undefined} src={journalArt(day)} alt=""
               onError={e => { if (!e.currentTarget.src.endsWith('/map/island.webp')) e.currentTarget.src = import.meta.env.BASE_URL + 'map/island.webp' }} />
           </figure>
           <section className="jv3-sec">

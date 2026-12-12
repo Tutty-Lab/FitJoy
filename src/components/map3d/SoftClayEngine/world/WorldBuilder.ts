@@ -24,6 +24,7 @@ export type BuildOpts = {
   onReady?: () => void
   completed?: number[]
   onPick?: (day: number) => void
+  places?: { text: string; main?: boolean; day?: number; at?: [number, number] }[]
 }
 
 const onLand = (px: number, py: number, margin = 0.6) =>
@@ -86,11 +87,10 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   let vestibu: THREE.Sprite | null = null
   const day = opts.current
   const routes = DAY_ROUTE.map(r => new THREE.CatmullRomCurve3(r.map(([x, z]) => new THREE.Vector3(wx(x), 0, wz(z))), false, 'catmullrom', 0.5))
-  const lens = routes.map(c => c.getLength()), total = lens.reduce((a, b) => a + b, 0)
   const dayPoint = (d: number) => {
-    let at = ((d - 1) / 89) * total, i = 0
-    while (i < routes.length - 1 && at > lens[i]) { at -= lens[i]; i++ }
-    const p = routes[i].getPointAt(Math.min(1, at / lens[i])); p.y = heightAt(p.x, p.z) + .04; return p
+    const leg = Math.min(2, Math.floor((d - 1) / 30)), n = d - 1 - leg * 30
+    // the first leg includes both ends; later legs start one step after the previous one
+    const p = routes[leg].getPointAt(leg ? (n + 1) / 30 : n / 29); p.y = heightAt(p.x, p.z) + .04; return p
   }
   const vPos = dayPoint(day)
   shadowTf.push({x:vPos.x, y:vPos.y+.03, z:vPos.z, r:.65})
@@ -137,6 +137,23 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const sm = new THREE.Matrix4(), sq = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), sv = new THREE.Vector3(), ss = new THREE.Vector3()
   shadowTf.forEach((s, i) => { sm.compose(sv.set(s.x, s.y, s.z), sq, ss.set(s.r, s.r, s.r)); shadows.setMatrixAt(i, sm) })
   shadows.instanceMatrix.needsUpdate = true; decor.add(shadows)
+
+  // ---- story place names: HTML labels that follow their spot; minor ones only when zoomed in ----
+  const labels = (opts.places ?? []).map(place => {
+    const el = document.createElement('span'); el.className = `map-place${place.main ? ' is-main' : ''}`; el.textContent = place.text
+    host.appendChild(el)
+    const p = place.at ? new THREE.Vector3(wx(place.at[0]), heightAt(wx(place.at[0]), wz(place.at[1])), wz(place.at[1])) : dayPoint(place.day ?? 1)
+    return { el, p, main: !!place.main }
+  })
+  const lv = new THREE.Vector3()
+  const updateLabels = () => {
+    const w = host.clientWidth, h = host.clientHeight
+    for (const l of labels) {
+      lv.copy(l.p).project(camera)
+      l.el.style.opacity = l.main || camera.zoom > 1.35 ? '1' : '0'
+      l.el.style.transform = `translate(-50%, 10px) translate(${((lv.x + 1) / 2 * w).toFixed(1)}px, ${((1 - lv.y) / 2 * h).toFixed(1)}px)`
+    }
+  }
 
   // ---- controls, resize, loop ----
   const controls = createControls(camera, renderer.domElement)
@@ -186,7 +203,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if (!opts.reducedMotion) updateHarbor(t)
     if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 1.1 + Math.sin(t * 1.5) * 0.1
     renderer.render(scene, camera)
-
+    updateLabels()
   }
   tick()
   const onVis = () => { if (document.hidden) { running = false; cancelAnimationFrame(raf) } else if (!running) { running = true; tick() } }
@@ -196,6 +213,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     running = false; cancelAnimationFrame(raf); window.clearTimeout(readyFallback); document.removeEventListener('visibilitychange', onVis)
     window.removeEventListener('fitjoy:map-camera',onCamera)
     renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp)
+    labels.forEach(l => l.el.remove())
     releaseScenery()
     releaseExtra()
     ro.disconnect(); controls.dispose()
