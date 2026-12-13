@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import './journal.css'
-import { ChevronLeft, ChevronDown, X, Gift } from 'lucide-react'
+import { ChevronLeft, ChevronDown, ChevronRight, MapPin, X, Gift } from 'lucide-react'
 import { bonusFor, TEST_UNLOCK_ALL } from '../data/program'
 import { dayTitle } from '../data/story'
 import { regionFor, regions } from '../data/story'
 import { dayStoryText } from '../data/storyDays'
 import { dayArt } from '../data/dayArt'
+import { daySpot } from '../data/mapPlaces'
 import { reflectionOf, setComparison, setMood, useCompleted } from '../lib/progress'
 import { loadProfile } from '../lib/profile'
 import type { Comparison, Mood } from '../lib/profile'
@@ -52,7 +53,7 @@ export default function Journal() {
     for (const d of [pages[i - 1], pages[i + 1]]) if (d) new Image().src = dayArt(d)
   }, [day, pages])
   const header = (nav?: React.ReactNode) => <header className="jtop">
-    <button className="jback g-btn g-btn--cream" onClick={() => navigate(fromMap ? '/map' : '/', {replace:true})} aria-label={fromMap ? L('Zur Karte','Về bản đồ') : L('Zur Startseite','Về màn chính')}><ChevronLeft size={24} strokeWidth={3}/></button>
+    <button className="jback g-btn g-btn--cream" onClick={() => navigate(fromMap ? (day ? `/map?day=${day}` : '/map') : '/', {replace:true})} aria-label={fromMap ? L('Zur Karte','Về bản đồ') : L('Zur Startseite','Về màn chính')}><ChevronLeft size={24} strokeWidth={3}/></button>
     <h1 className="jtitle">{L('Tagebuch','Nhật ký')}</h1>
     {nav}
   </header>
@@ -141,6 +142,9 @@ export default function Journal() {
             {recordedDate && <time dateTime={recordedDate}>{dateline}</time>}
             <h2>{L(title.de,title.vi)}</h2>
             <p className="journal-story">{story}</p>
+            <Link className="jv3-place" to={`/map?day=${day}`} state={{ from: `/journal/${day}` }}>
+              <MapPin size={20} strokeWidth={2.6}/><b>{L(daySpot(day).de, daySpot(day).vi)}</b><span>{L('Auf der Karte','Xem trên bản đồ')}</span><ChevronRight size={18} strokeWidth={3}/>
+            </Link>
           </section>
           <section key={'mood-' + day} className="jv3-sec">
             <div className="jv3-ask"><img src={import.meta.env.BASE_URL + 'vestibu/sticker-guide.webp'} alt=""/><p>{L('Wie fühlst du dich heute?', 'Hôm nay bạn thấy thế nào?')}{!refl.mood && <small>{L('Tippe ein Gesicht an', 'Chạm vào một khuôn mặt để chọn')}</small>}</p></div>

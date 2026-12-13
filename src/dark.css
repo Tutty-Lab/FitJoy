@@ -174,3 +174,10 @@ html.dark :is(.guide-heading h2,.prep-speech strong) {color:#ffe0a1}
 .dark #journal .day-dialog header button { background: var(--d-raised); color: var(--d-text); border-color: var(--d-line); box-shadow: none; }
 .dark .language-picker button { background: rgb(88 204 2 / .18); color: #b7f28a; }
 .dark .language-picker > span { color: var(--d-text); }
+
+.dark #journal .jv3-place { background: var(--d-surface); box-shadow: 0 3px 0 #0a1216; color: var(--d-text); }
+.dark #journal .jv3-place span { color: var(--d-muted); }
+.dark .map-card { background: var(--d-surface); color: var(--d-text); }
+.dark .map-card :is(h2, .map-card-pic svg) { color: var(--d-text); }
+.dark .map-card :is(.map-card-text p, .map-card-x, .map-card-locked) { color: var(--d-muted); }
+.dark .map-card :is(.map-card-days button, .map-card-actions button):not(.is-main, [aria-pressed=true]) { background: rgb(255 255 255 / .1); color: var(--d-text); box-shadow: none; }

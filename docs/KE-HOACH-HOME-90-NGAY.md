@@ -66,7 +66,14 @@ Cùng một bối cảnh thì giữ đồ đạc giống nhau, chỉ đổi góc
 |---|---|---|
 | Nhà và bến cảng (1–30) | Dọc bờ phía nam | Nhà Vestibu (1), Bến cảng; khi phóng to: Cầu gỗ (14), Biển chỉ đường (18) |
 | Phố và rừng (31–60) | Vòng trong đảo, kết thúc ở khu rừng phía tây | Khu rừng; khi phóng to: Trạm xe buýt (34), Đá kê bước (42), Con suối (46), Điểm ngắm hải đăng (60) |
-| Bờ biển và hải đăng (61–90) | Dọc bờ tây và bắc tới hải đăng | Đường ven biển (73), Hải đăng (90) |
+| Bờ biển và hải đăng (61–90) | Dọc bờ tây và bắc tới hải đăng | Bờ biển (70), Hải đăng (90) |
+
+Đánh dấu và liên kết:
+
+- Biển địa danh có ảnh của ngày gần nhất đã tập ở đó, nơi chưa tới thì ảnh xám. Chạm vào biển sẽ hiện các ngày xảy ra ở nơi đó.
+- Số ngày hiện trên đường đi: cột mốc 10, 20… luôn hiện, các ngày khác hiện khi phóng to. Xanh là đã xong, vàng là hôm nay, cam là ngày đang xem.
+- Thẻ ở đáy cho biết ngày, tiêu đề, nơi chốn và nút Nhật ký / Tập. Nhật ký có dòng "Xem trên bản đồ" mở `/map?day=<số>`.
+- Nơi chốn của từng ngày nằm trong `DAY_SPOTS` ở `src/data/mapPlaces.ts`, phải khớp bảng ở mục 7.
 
 Còn thiếu:
 

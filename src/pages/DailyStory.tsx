@@ -1,8 +1,8 @@
 import Loader, { useImagesReady } from '../components/Loader'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import './home.css'
-import { SESSIONS_PER_DAY } from '../data/program'
+import { SESSIONS_PER_DAY, TEST_UNLOCK_ALL } from '../data/program'
 import { checkInToday, sessionsDone, useCompleted } from '../lib/progress'
 import { dayTitle } from '../data/story'
 import { homeInvite } from '../data/homeInvite'
@@ -14,7 +14,9 @@ const HEART = 'M12 21C7 17 3 13.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5C2
 export default function DailyStory() {
   const { current } = useCompleted()
   const navigate = useNavigate()
-  const day = current
+  // Development only: /?day=42 shows the Home screen of any day.
+  const preview = Number(useSearchParams()[0].get('day'))
+  const day = TEST_UNLOCK_ALL && preview >= 1 && preview <= 90 ? Math.floor(preview) : current
   const done = sessionsDone(day)
   const next = Math.min(SESSIONS_PER_DAY, done + 1)
   const full = done >= SESSIONS_PER_DAY

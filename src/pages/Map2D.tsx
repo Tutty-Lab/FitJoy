@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Check } from 'lucide-react'
-import DaySheet from '../components/DaySheet'
-import ChapterTreasure from '../components/ChapterTreasure'
+import MapDayCard, { useMapDay } from '../components/MapDayCard'
 import BackArrow from '../components/BackArrow'
 import CartoonNavIcon from '../components/CartoonNavIcon'
 import { regions } from '../data/story'
@@ -63,27 +62,13 @@ export default function Map2D() {
   const stops = useMemo(() => trailPoints(TOTAL_DAYS), [])
   const region = useMemo(() => regions.find(r => current >= r.start && current <= r.end) ?? regions[0], [current])
 
-  const [picked, setPicked] = useState<number | null>(null)
-  const [treasure, setTreasure] = useState<number | null>(null)
+  const { day: chosen, linked, setDay, back } = useMapDay()
 
   const statusOf = useCallback(
     (day: number): 'completed' | 'current' | 'locked' =>
       completed.includes(day) ? 'completed' : day === current || TEST_UNLOCK_ALL ? 'current' : 'locked',
     [completed, current],
   )
-  const chapterDone = useCallback(
-    (day: number) => { const c = Math.floor((day - 1) / 10); return Array.from({ length: 10 }, (_, i) => c * 10 + i + 1).every(d => completed.includes(d)) },
-    [completed],
-  )
-
-  const pick = (day: number) => {
-    const s = statusOf(day)
-    if (s === 'locked') return
-    if (day % 10 === 0 && chapterDone(day)) { setTreasure(Math.floor((day - 1) / 10)); return }
-    if (s === 'completed') { navigate(`/journal/${day}`, { state: { from: "/map" } }); return }
-    setPicked(day)
-  }
-
   // ---- pan / zoom on the island stage --------------------------------------
   const wrapRef = useRef<HTMLDivElement>(null)
   const [view, setView] = useState({ scale: 0.7, x: 0, y: 0 })
@@ -96,11 +81,12 @@ export default function Map2D() {
   }, [])
   useEffect(() => {
     const wrap = wrapRef.current!
-    setView(clamp({ scale: 0, x: 0, y: 0 }))
+    const stop = linked ? stops[linked - 1] : undefined // arriving from the journal: start at that day
+    setView(clamp(stop ? { scale: 1, x: (50 - stop.x) / 100 * ISLAND, y: (50 - stop.y) / 100 * ISLAND } : { scale: 0, x: 0, y: 0 }))
     const observer = new ResizeObserver(() => setView(clamp))
     observer.observe(wrap)
     return () => observer.disconnect()
-  }, [clamp])
+  }, [clamp]) // eslint-disable-line react-hooks/exhaustive-deps
   const onPointerDown = (e: React.PointerEvent) => {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     ;(e.target as Element).setPointerCapture(e.pointerId)
@@ -165,10 +151,9 @@ export default function Map2D() {
                 <button
                   key={day}
                   type="button"
-                  onClick={() => pick(day)}
-                  disabled={s === 'locked'}
+                  onClick={() => setDay(day)}
                   aria-label={L(`Tag ${day}`, `Ngày ${day}`) + (s === 'current' ? ', ' + L('heute', 'hôm nay') : s === 'completed' ? ', ' + L('erledigt', 'đã xong') : '')}
-                  className={`fj-pin ${s} ${chapter ? 'chapter' : ''}`}
+                  className={`fj-pin ${s} ${chapter ? 'chapter' : ''} ${day === chosen ? 'is-chosen' : ''}`}
                   style={{ left: `${p.x}%`, top: `${p.y}%` }}
                 >
                   <span className="fj-bubble">{s === 'completed' ? <Check strokeWidth={3.5} /> : day}</span>
@@ -192,12 +177,12 @@ export default function Map2D() {
       </div>
 
       {/* floating chrome */}
-      <button type="button" onClick={() => navigate('/')} aria-label={L('Zurück', 'Quay lại')}
+      <button type="button" onClick={() => navigate(back, { replace: back !== '/' })} aria-label={L('Zurück', 'Quay lại')}
         className="absolute top-[calc(env(safe-area-inset-top)+8px)] left-3 z-[20] grid size-11 place-items-center rounded-full bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]">
         <BackArrow />
       </button>
       <div className="absolute top-[calc(env(safe-area-inset-top)+8px)] right-3 z-[20] flex items-center gap-2">
-        <Link to="/journal" state={{ from: "/map" }} aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><CartoonNavIcon kind="journal" /></Link>
+        <Link to={completed.includes(chosen) ? `/journal/${chosen}` : "/journal"} state={{ from: "/map" }} aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><CartoonNavIcon kind="journal" /></Link>
       </div>
 
       <div className="fj-map-title">
@@ -205,8 +190,7 @@ export default function Map2D() {
         <p>{L(`Tag ${current} / ${TOTAL_DAYS}`, `Ngày ${current} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
       </div>
 
-      {picked !== null && <DaySheet day={picked} onClose={() => setPicked(null)} />}
-      {treasure !== null && <ChapterTreasure chapter={treasure} onClose={() => setTreasure(null)} />}
+      <MapDayCard day={chosen} onDay={setDay} onClose={linked ? () => setDay() : undefined} />
     </div>
   )
 }
@@ -218,7 +202,7 @@ const mapCss = `
 .fj-island-art{width:100%;height:100%;object-fit:contain;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 94%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 94%,transparent 100%);pointer-events:none}
 .fj-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fj-pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer}
-.fj-pin.locked{cursor:default}
+.fj-pin.is-chosen .fj-bubble{outline:4px solid #ff9600;outline-offset:2px}
 .fj-bubble{display:grid;place-items:center;width:34px;height:34px;border:2px solid #fff7e2;border-radius:50%;background:#f0e2c1;color:#405b50;font-size:14px;font-weight:800;box-shadow:0 3px 0 #867a5366}
 .fj-bubble svg{width:18px;height:18px}
 .fj-pin.done .fj-bubble{width:30px;height:30px;background:#dce7bf;color:#477254}

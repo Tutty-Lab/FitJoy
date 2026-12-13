@@ -243,3 +243,10 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 @keyframes journal-count { from { transform:translateY(var(--from)); opacity:0; } }
 @keyframes journal-rise { from { transform:translateY(14px); opacity:0; } }
 @keyframes journal-tick { from { transform:scale(.4); } }
+
+/* Where the day happened: opens the map at this day */
+#journal .jv3-place { display:flex; align-items:center; gap:6px; min-height:48px; margin-top:10px; padding:0 12px; border-radius:16px; background:#eaf7ff; color:#3c3c3c; font-size:1rem; box-shadow:0 3px 0 #cfe6f3; }
+#journal .jv3-place b { font-weight:800; }
+#journal .jv3-place span { margin-left:auto; color:#666; font-weight:700; font-size:.92rem; white-space:nowrap; }
+#journal .jv3-place svg { flex:none; color:#58a700; }
+#journal .jv3-place:active { transform:translateY(2px); box-shadow:0 1px 0 #cfe6f3; }

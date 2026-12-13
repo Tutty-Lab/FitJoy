@@ -24,7 +24,10 @@ export type BuildOpts = {
   onReady?: () => void
   completed?: number[]
   onPick?: (day: number) => void
-  places?: { text: string; main?: boolean; day?: number; at?: [number, number] }[]
+  places?: { text: string; main?: boolean; day?: number; at?: [number, number]; img?: string; seen?: boolean }[]
+  onPlace?: (index: number) => void
+  focusDay?: number // day to show close up once the island is ready
+  dayWord?: string
 }
 
 const onLand = (px: number, py: number, margin = 0.6) =>
@@ -116,6 +119,11 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const onUp = (e: PointerEvent) => {
     const start = downAt; downAt = null
     if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) return
+    // Signs ignore the pointer so the map can be dragged across them; a tap is matched here instead.
+    const inside = (el: HTMLElement) => { const b = el.getBoundingClientRect(); return e.clientX >= b.left - 4 && e.clientX <= b.right + 4 && e.clientY >= b.top - 6 && e.clientY <= b.bottom + 6 }
+    const tag = tags.find(t => t.shown && inside(t.el))
+    if (tag?.place !== undefined) { opts.onPlace?.(tag.place); return }
+    if (tag?.day) { opts.onPick?.(tag.day); return }
     const r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3()
     let best = 0, bestD = 22
     hitPts.forEach((p, i) => { v.copy(p).project(camera); const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height
@@ -138,20 +146,57 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   shadowTf.forEach((s, i) => { sm.compose(sv.set(s.x, s.y, s.z), sq, ss.set(s.r, s.r, s.r)); shadows.setMatrixAt(i, sm) })
   shadows.instanceMatrix.needsUpdate = true; decor.add(shadows)
 
-  // ---- story place names: HTML labels that follow their spot; minor ones only when zoomed in ----
-  const labels = (opts.places ?? []).map(place => {
-    const el = document.createElement('span'); el.className = `map-place${place.main ? ' is-main' : ''}`; el.textContent = place.text
-    host.appendChild(el)
+  // ---- ring around the chosen day ----
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.85, .13, 10, 40), new THREE.MeshBasicMaterial({ color: 0xff9600 }))
+  ring.rotation.x = Math.PI / 2; ring.visible = false; scene.add(ring)
+
+  // ---- signs: HTML tags that follow their spot. Earlier tags win when two would overlap. ----
+  type Tag = { el: HTMLElement; p: THREE.Vector3; minZoom: number; dy: number; w: number; h: number; shown: boolean; place?: number; day?: number }
+  const tags: Tag[] = []
+  const addTag = (cls: string, text: string, p: THREE.Vector3, more: Partial<Tag>, img?: string) => {
+    const el = document.createElement('span'); el.className = cls
+    if (img) { const pic = document.createElement('img'); pic.src = img; pic.alt = ''; el.appendChild(pic) }
+    el.appendChild(document.createTextNode(text)); host.appendChild(el)
+    const tag = { el, p, minZoom: 0, dy: 10, w: el.offsetWidth, h: el.offsetHeight, shown: false, ...more }
+    tags.push(tag); return tag
+  }
+  const word = opts.dayWord ?? ''
+  const selectedTag = addTag('map-day is-picked', `${word} 90`, dayPoint(day), { dy: -34 })
+  selectedTag.minZoom = Infinity
+  addTag('map-day is-today', `${word} ${day}`, vPos, { dy: 10, day })
+  const placeTags = (main: boolean) => (opts.places ?? []).forEach((place, i) => {
+    if (!!place.main !== main) return
     const p = place.at ? new THREE.Vector3(wx(place.at[0]), heightAt(wx(place.at[0]), wz(place.at[1])), wz(place.at[1])) : dayPoint(place.day ?? 1)
-    return { el, p, main: !!place.main }
+    addTag(`map-place${main ? ' is-main' : ''}${place.seen ? '' : ' is-ahead'}`, place.text, p, { place: i, minZoom: main ? 0 : 1.6, dy: place.day === day ? 36 : 10 }, place.img)
   })
+  const dayTag = (d: number, minZoom: number) => { if (d !== day) addTag(`map-day${done.has(d) ? ' is-done' : ''}`, String(d), dayPoint(d), { day: d, minZoom, dy: -11 }) }
+  placeTags(true)
+  for (let d = 10; d <= 90; d += 10) dayTag(d, 0)
+  placeTags(false)
+  for (let d = 1; d <= 90; d++) if (d % 10) dayTag(d, d % 5 ? 2.2 : 1.5)
+  // Web fonts can change the widths after the first measurement.
+  document.fonts?.ready.then(() => { for (const t of tags) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight } })
+
+  function select(d: number) {
+    const p = dayPoint(d); ring.position.set(p.x, p.y + .14, p.z); ring.visible = true
+    selectedTag.p = p; selectedTag.minZoom = d === day ? Infinity : 0; selectedTag.el.textContent = `${word} ${d}`
+    selectedTag.w = selectedTag.el.offsetWidth
+  }
+  if (opts.focusDay) select(opts.focusDay)
   const lv = new THREE.Vector3()
-  const updateLabels = () => {
+  const updateTags = () => {
     const w = host.clientWidth, h = host.clientHeight
-    for (const l of labels) {
-      lv.copy(l.p).project(camera)
-      l.el.style.opacity = l.main || camera.zoom > 1.35 ? '1' : '0'
-      l.el.style.transform = `translate(-50%, 10px) translate(${((lv.x + 1) / 2 * w).toFixed(1)}px, ${((1 - lv.y) / 2 * h).toFixed(1)}px)`
+    const taken: number[][] = []
+    for (const t of tags) {
+      lv.copy(t.p).project(camera)
+      let x = (lv.x + 1) / 2 * w - t.w / 2
+      const y = (1 - lv.y) / 2 * h + t.dy
+      const near = x + t.w > -t.w / 2 && x < w + t.w / 2 - t.w && y > 112 && y < h // below the title
+      if (t.place !== undefined) x = Math.max(6, Math.min(w - t.w - 6, x))
+      const box = [x, y, x + t.w, y + t.h]
+      t.shown = near && camera.zoom >= t.minZoom && !taken.some(b => box[0] < b[2] + 2 && box[2] > b[0] - 2 && box[1] < b[3] + 2 && box[3] > b[1] - 2)
+      if (t.shown) { taken.push(box); t.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` }
+      t.el.classList.toggle('is-shown', t.shown)
     }
   }
 
@@ -167,6 +212,10 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   type Pose = { p: THREE.Vector3; t: THREE.Vector3; z: number }
   const pose = (): Pose => ({ p: camera.position.clone(), t: controls.target.clone(), z: camera.zoom })
   const home = (): Pose => ({ p: new THREE.Vector3(4, 20, 25 + focusZ), t: new THREE.Vector3(0, 0, focusZ), z: 1 })
+  const closeUp = (d: number): Pose => {
+    const t = dayPoint(d); t.y = 0
+    return { p: new THREE.Vector3(t.x + 4, 20, t.z + 25), t, z: 2.6 }
+  }
   let tween: { from: Pose; to: Pose; t0: number; dur: number } | null = null
   const flyTo = (to: Pose, dur = 750) => {
     if (opts.reducedMotion) { camera.position.copy(to.p); controls.target.copy(to.t); camera.zoom = to.z; camera.updateProjectionMatrix(); controls.update(); return }
@@ -182,6 +231,8 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const onCamera=(event:Event)=>{
     const action=(event as CustomEvent<string>).detail
     if(action==='reset'){flyTo(home());return}
+    const picked=/^(day|select):(\d+)$/.exec(action)
+    if(picked){const d=Number(picked[2]);select(d);if(picked[1]==='day')flyTo(closeUp(d));return}
     const cur=pose();flyTo({...cur,z:THREE.MathUtils.clamp(camera.zoom*(action==='in'?1.3:1/1.3),controls.minZoom,controls.maxZoom)},350)
   }
   // Ready = first frame drawn and Vestibu loaded. Then a short intro: glide out from a close view to the whole island.
@@ -189,6 +240,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   function markReady() {
     if (readyDone) return; readyDone = true
     opts.onReady?.()
+    if (opts.focusDay) { flyTo(closeUp(opts.focusDay), 1400); return }
     if (!opts.reducedMotion) { const h = home(); camera.position.copy(h.p); controls.target.copy(h.t); camera.zoom = 1.9; camera.updateProjectionMatrix(); flyTo(h, 1400) }
   }
   const readyFallback = window.setTimeout(markReady, 5000)
@@ -203,7 +255,8 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if (!opts.reducedMotion) updateHarbor(t)
     if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 1.1 + Math.sin(t * 1.5) * 0.1
     renderer.render(scene, camera)
-    updateLabels()
+    if (ring.visible && !opts.reducedMotion) ring.scale.setScalar(1 + .14 * Math.sin(t * 3))
+    updateTags()
   }
   tick()
   const onVis = () => { if (document.hidden) { running = false; cancelAnimationFrame(raf) } else if (!running) { running = true; tick() } }
@@ -213,7 +266,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     running = false; cancelAnimationFrame(raf); window.clearTimeout(readyFallback); document.removeEventListener('visibilitychange', onVis)
     window.removeEventListener('fitjoy:map-camera',onCamera)
     renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp)
-    labels.forEach(l => l.el.remove())
+    tags.forEach(l => l.el.remove())
     releaseScenery()
     releaseExtra()
     ro.disconnect(); controls.dispose()

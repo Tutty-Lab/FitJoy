@@ -19,9 +19,12 @@ export function fitFrustum(camera: THREE.OrthographicCamera, w: number, h: numbe
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
   const extent = (axis: THREE.Vector3) => Math.abs(axis.x) * (6.7 * LAND_WIDTH_SCALE + FOREST_EXTENSION)
     + Math.abs(axis.z) * 15 * LAND_LENGTH_SCALE + Math.abs(axis.y) * 4
-  const halfW = 1.06 * Math.max(extent(right), aspect * extent(up))
+  // The island fits between the title and the day card, so it sits a little above the middle.
+  const top = 112, bottom = 176
+  const halfW = 1.06 * Math.max(extent(right), w / Math.max(200, h - top - bottom) * extent(up))
   const halfH = halfW / aspect
-  camera.left = -halfW; camera.right = halfW; camera.top = halfH; camera.bottom = -halfH
+  camera.left = -halfW; camera.right = halfW; const lift = halfH * (bottom - top) / h
+  camera.top = halfH - lift; camera.bottom = -halfH - lift
   camera.updateProjectionMatrix()
 }
 
