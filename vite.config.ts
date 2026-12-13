@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
       name: 'The Balance Code', short_name: 'The Balance Code', lang: 'de',
       description: 'Dein 90-Tage-Programm für mehr Gleichgewicht',
       start_url: '/', scope: '/', display: 'standalone',
-      background_color: '#fbf8f3', theme_color: '#fbf8f3',
+      background_color: '#f1fae8', theme_color: '#fbf8f3',
       icons: [
         { src: '/icon.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
         { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

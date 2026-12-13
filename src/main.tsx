@@ -29,6 +29,21 @@ async function boot() {
       </BrowserRouter>
     </StrictMode>,
   )
+  endIntro()
+}
+
+// One intro only: it stays up until the first screen has drawn and no loader is showing underneath.
+function endIntro() {
+  const intro = document.getElementById('boot')
+  if (!intro) return
+  const root = document.getElementById('root')!
+  const latest = Date.now() + 8000
+  const timer = setInterval(() => {
+    if (Date.now() < latest && (!root.querySelector('.route-enter')?.childElementCount || root.querySelector('.app-loader'))) return
+    clearInterval(timer)
+    intro.classList.add('out')
+    setTimeout(() => intro.remove(), 350)
+  }, 50)
 }
 
 boot()

@@ -15,18 +15,22 @@
     <link rel="preload" as="image" href="/vestibu/wave-cut.webp" />
     <title>The Balance Code</title>
     <style>
-      #boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fbf8f3}
-      #boot img{width:150px;height:150px;object-fit:contain;animation:boot-bob 1.6s ease-in-out infinite}
+      #boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f1fae8;z-index:9999;transition:opacity .3s ease}
+      #boot.out{opacity:0;pointer-events:none}
+      #boot b{font:900 26px/1.2 "Be Vietnam Pro",system-ui,sans-serif;color:#3c3c3c}
+      #boot img{width:180px;height:180px;object-fit:contain;animation:boot-bob 1.6s ease-in-out infinite}
       #boot i{display:block;width:140px;height:10px;border-radius:99px;background:#e5e5e5;overflow:hidden;position:relative}
       #boot i::after{content:"";position:absolute;inset:0;width:40%;border-radius:99px;background:#58cc02;animation:boot-bar 1.1s ease-in-out infinite}
       @keyframes boot-bob{50%{transform:translateY(-8px)}}
       @keyframes boot-bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-      @media (prefers-reduced-motion:reduce){#boot img,#boot i::after{animation:none}}
+      @media (prefers-reduced-motion:reduce){#boot img,#boot i::after{animation:none}#boot{transition:none}}
       @media (prefers-color-scheme:dark){html.dark #boot{background:#131f24}}
     </style>
   </head>
   <body>
-    <div id="root"><div id="boot" aria-hidden="true"><img src="/vestibu/wave-cut.webp" alt="" /><i></i></div></div>
+    <div id="root"></div>
+    <!-- The only intro: stays until the first screen is ready (see src/main.tsx) -->
+    <div id="boot" aria-hidden="true"><img src="/vestibu/wave-cut.webp" alt="" /><b>The Balance Code</b><i></i></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

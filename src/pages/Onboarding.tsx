@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Check, Clock, Ruler, Armchair } from 'lucide-react'
 type WelcomeLanguage = 'de' | 'en' | 'vi'
+import { useNavigate } from 'react-router-dom'
+import { lang } from '../lib/i18n'
 import { loadProfile, saveProfile } from '../lib/profile'
 import BackArrow from '../components/BackArrow'
 import './welcome-adventure.css'
@@ -11,6 +13,7 @@ const languages: [Language,string][] = [['de','Deutsch'],['en','English'],['vi',
 const actors = { lang: 'coach-character', island: 'done-character', kit: 'prep-character', safe: 'coach-character' }
 
 export default function Onboarding() {
+  const navigate = useNavigate()
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem('fitjoy.onboarding.lang') ?? localStorage.getItem('fitjoy.lang')
     return saved === 'vi' || saved === 'en' ? saved : 'de'
@@ -27,9 +30,12 @@ export default function Onboarding() {
     finish(loadProfile()?.checks?.start ? '/' : '/check/start')
   }
   function finish(to: string) {
+    const reload = language !== 'en' && language !== lang
     if (language !== 'en') localStorage.setItem('fitjoy.lang',language)
     saveProfile({gameOnboarded:true,onboarded:true,introSeen:true})
-    location.replace(to)
+    // Only a new app language needs a full restart (which shows the intro again).
+    if (reload) location.replace(to)
+    else navigate(to, { replace: true })
   }
   // "Later" skips the self-test for now, like leaving the test itself; it stays available under "Compare".
   function later() {

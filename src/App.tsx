@@ -2,7 +2,6 @@ import { syncWidget, widgetLaunchRoute } from './lib/widget'
 import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
-import Splash from './components/Splash'
 import Loader from './components/Loader'
 import DailyStory from './pages/DailyStory'
 import Journal from './pages/Journal'
@@ -71,7 +70,6 @@ export default function App() {
 
   return (
     <>
-    <Splash />
     <div key={pathname === '/' ? 'home' : 'page'} className="route-enter">
     <Routes>
       <Route path="/admin/*" element={<Suspense fallback={<Loader />}><AdminApp /></Suspense>} />
