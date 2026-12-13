@@ -1,6 +1,6 @@
 /* Self-test task screen — calm two-step layout in the V3 cartoon style. */
 .chk-screen{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100dvh;max-width:var(--app-frame-width,440px);margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 18px);color:#3c3c3c}
-.chk-screen::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,var(--app-frame-width,100%));transform:translateX(-50%);z-index:-1;background:radial-gradient(120% 60% at 50% 0%,#e3f4f1 0%,#eef3ea 45%,#f8ecd4 100%)}
+.chk-screen::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:min(100%,var(--app-frame-width,100%));transform:translateX(-50%);z-index:-1;background:linear-gradient(#e2f6cf 0%,#f1fae8 38%,#fbfdf8 100%)}
 
 .chk-head{display:flex;align-items:center;gap:12px;padding:4px 0 10px}
 .chk-track{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -26,14 +26,14 @@
 .chk-coach{display:flex;align-items:flex-end;gap:6px}
 .chk-coach .chk-actor{width:32%;max-width:124px;height:auto;filter:drop-shadow(0 6px 10px #0000001a)}
 .chk-bubble{flex:1;margin-bottom:22px}
-.chk-bubble small{color:#777777}
+.chk-bubble small{color:#58a700}
 .chk-bubble strong{color:#3c3c3c;font-size:17px}
 .chk-bubble p{color:#777777;font-size:15px}
 
 .chk-safe{margin:0 0 4px;font-size:15px;font-weight:700;color:#777777;text-align:center}
 
 /* record: chunky cartoon cards */
-.chk-cart{display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;border-radius:26px;background:#fff;box-shadow:0 6px 0 #e3d6b8}
+.chk-cart{display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;border-radius:26px;background:#fff;box-shadow:0 6px 0 #e5e5e5}
 .chk-cart-label{font-size:18px;font-weight:950;color:#3c3c3c}
 .chk-skip p{margin:0;font-size:17px;font-weight:800;color:#45555a}
 
