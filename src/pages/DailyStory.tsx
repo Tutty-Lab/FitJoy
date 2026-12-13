@@ -6,7 +6,7 @@ import { SESSIONS_PER_DAY } from '../data/program'
 import { checkInToday, sessionsDone, useCompleted } from '../lib/progress'
 import { dayTitle } from '../data/story'
 import { homeInvite } from '../data/homeInvite'
-import { homeArt } from '../data/dayArt'
+import { dayArt } from '../data/dayArt'
 import { L } from '../lib/i18n'
 
 const HEART = 'M12 21C7 17 3 13.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5C21 13.5 17 17 12 21Z'
@@ -37,10 +37,10 @@ export default function DailyStory() {
     resetTimer.current = setTimeout(() => setDetermined(false), 2600)
   }
 
-  const art = homeArt(day)
+  const art = dayArt(day)
   const artReady = useImagesReady([art])
   // fetch tomorrow's scene ahead so it opens at once (the service worker keeps it)
-  useEffect(() => { if (artReady && day < 90) new Image().src = homeArt(day + 1) }, [artReady, day])
+  useEffect(() => { if (artReady && day < 90) new Image().src = dayArt(day + 1) }, [artReady, day])
   return (
     <>
     {!artReady && <Loader />}

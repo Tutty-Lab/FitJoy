@@ -1,6 +1,6 @@
 # Kế hoạch hiển thị Home theo truyện 90 ngày
 
-Trạng thái (14.12.2026): chữ truyện, câu mời trên Home và bản đồ đã làm xong cho cả 90 ngày. Tranh riêng theo kiểu nhân vật đã chốt: đủ ngày 1–60, cùng ngày 88; 29 ngày còn lại chưa vẽ.
+Trạng thái (14.12.2026): chữ truyện, câu mời trên Home và bản đồ đã làm xong cho cả 90 ngày. Tranh riêng theo kiểu nhân vật đã chốt: đủ cả 90 ngày.
 Nguồn: `Vestibu_90_Tage_Begleitgeschichte Tage 7 u 11 (1).xlsx`, sheet "Vestibu · 90 Tagesfolgen" (lưu lần cuối 29.11.2026).
 
 ## 1. Tình trạng
@@ -10,8 +10,8 @@ Nguồn: `Vestibu_90_Tage_Begleitgeschichte Tage 7 u 11 (1).xlsx`, sheet "Vestib
 | Truyện tiếng Đức khớp Excel | Xong. 22 ngày từng là truyện cũ và 21 câu khẳng định khác Excel đã nhập lại (`storyDays.de.json`) |
 | Truyện tiếng Việt | Xong đủ 90 ngày (`storyDays.vi.json`), nhật ký đọc thẳng từ đây. 90 câu khẳng định đã dịch. Cần người đọc duyệt lại câu chữ |
 | Câu mời trên Home | Xong 90 câu Đức–Việt (`homeInvite.ts`) |
-| Nền Home | 61 ngày có cảnh riêng (1–60, 88); các ngày khác dùng cảnh hành lang trung tính (`home/days/neutral.webp`) |
-| Tranh nhật ký | 61 ngày dùng tranh mới; 29 ngày còn tranh cũ, sai nhân vật |
+| Nền Home | Xong. Đủ 90 ngày có cảnh riêng (`home/days/day1–90.webp`) |
+| Tranh nhật ký | Xong. Đủ 90 ngày dùng cùng tranh với Home |
 | "Mình làm được!" | Tim bay lên trên ảnh của ngày. Bỏ video chống cằm; video mới làm sau |
 | Bản đồ | Chấm ngày đi theo ba vùng của truyện, có tên địa danh |
 
@@ -76,17 +76,17 @@ Còn thiếu:
 
 ## 5. Nhật ký
 
-- Ngày có tranh mới: dùng cùng cảnh với Home, cắt vuông ở giữa. Thêm ngày mới bằng cách bỏ ảnh vào `public/home/days/` và thêm số ngày vào `src/data/dayArt.ts`.
+- Mỗi ngày dùng cùng cảnh với Home, cắt vuông ở giữa. Muốn đổi tranh thì thay file `public/home/days/day<số>.webp`.
 - Chữ tiếng Đức, tiếng Việt, tiêu đề và tranh phải cùng một truyện.
 
 ## 6. Thứ tự tiếp theo
 
 1. Duyệt phần chữ tiếng Việt.
-2. Vẽ 29 ngày còn lại: 61–90, trừ ngày 88.
+2. (Đã xong) Tranh riêng cho đủ 90 ngày.
 3. Thêm mô hình cho các địa danh còn thiếu trên bản đồ.
 4. Video "Mình làm được!" theo phong cách mới.
 
-Chi phí vẽ: 433 credit một ảnh (đã hết suất giảm 50%), tức khoảng 12.600 credit cho 29 ảnh, chưa tính ảnh phải vẽ lại.
+Chi phí vẽ: 433 credit một ảnh (đã hết suất giảm 50%), dùng khi cần vẽ lại một ngày.
 
 ## 7. Bảng 90 ngày
 

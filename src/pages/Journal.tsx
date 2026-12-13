@@ -7,7 +7,7 @@ import { bonusFor, TEST_UNLOCK_ALL } from '../data/program'
 import { dayTitle } from '../data/story'
 import { regionFor, regions } from '../data/story'
 import { dayStoryText } from '../data/storyDays'
-import { hasDayArt, journalArt } from '../data/dayArt'
+import { dayArt } from '../data/dayArt'
 import { reflectionOf, setComparison, setMood, useCompleted } from '../lib/progress'
 import { loadProfile } from '../lib/profile'
 import type { Comparison, Mood } from '../lib/profile'
@@ -50,7 +50,7 @@ export default function Journal() {
   useEffect(() => {
     if (day === undefined) return
     const i = pages.indexOf(day)
-    for (const d of [pages[i - 1], pages[i + 1]]) if (d) new Image().src = journalArt(d)
+    for (const d of [pages[i - 1], pages[i + 1]]) if (d) new Image().src = dayArt(d)
   }, [day, pages])
   const header = <header className="jtop">
     <button className="jback g-btn g-btn--cream" onClick={() => navigate(fromMap ? '/map' : '/', {replace:true})} aria-label={fromMap ? L('Zur Karte','Về bản đồ') : L('Zur Startseite','Về màn chính')}><ChevronLeft size={24} strokeWidth={3}/></button>
@@ -81,7 +81,7 @@ export default function Journal() {
   // The tapped day answers with a hop, then the sheet leaves and the new scene opens.
   const pick = (d: number) => {
     if (picked !== undefined) return
-    new Image().src = journalArt(d)
+    new Image().src = dayArt(d)
     setPicked(d)
     const wait = calm() ? 0 : 380
     setTimeout(closePicker, wait)
@@ -136,8 +136,8 @@ export default function Journal() {
               <button disabled={idx === pages.length-1} onClick={() => go(idx+1)} aria-label={L('Nächster Tag','Ngày sau')}><ChevronRight strokeWidth={3}/></button>
             </nav>
           <figure className="jv3-photo">
-            {prevDay && <img className="jv3-photo-old" src={journalArt(prevDay)} alt="" aria-hidden onError={e => { e.currentTarget.hidden = true }} />}
-            <img key={day} className={'jv3-photo-new' + (hasDayArt(day) ? ' is-day-art' : '') + (shownDay === day ? ' is-in' : '')} src={journalArt(day)} alt="" onLoad={() => setShownDay(day)}
+            {prevDay && <img className="jv3-photo-old" src={dayArt(prevDay)} alt="" aria-hidden onError={e => { e.currentTarget.hidden = true }} />}
+            <img key={day} className={'jv3-photo-new' + (shownDay === day ? ' is-in' : '')} src={dayArt(day)} alt="" onLoad={() => setShownDay(day)}
               onError={e => { if (!e.currentTarget.src.endsWith('/map/island.webp')) e.currentTarget.src = import.meta.env.BASE_URL + 'map/island.webp' }} />
           </figure>
           <section key={'story-' + day} className="jv3-sec">
