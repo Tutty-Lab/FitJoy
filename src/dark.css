@@ -155,7 +155,7 @@ html.dark :is(.guide-heading h2,.prep-speech strong) {color:#ffe0a1}
 .dark #journal { --ink: var(--d-text); background: var(--d-bg); color: var(--d-text); }
 .dark #journal :is(.jtitle, h2, .journal-story, .jv3-ask p, .jv3-q, .bubble) { color: var(--d-text); }
 .dark #journal :is(time, .date) { color: var(--d-muted); }
-.dark #journal .jback::before { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 3px 0 #0a1216; color: var(--d-text); }
+.dark #journal .jday, .dark #journal .jback::before { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 3px 0 #0a1216; color: var(--d-text); }
 .dark #journal .jback { color: var(--d-text); }
 .dark #journal .jv3-moods button { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 3px 0 #0a1216; }
 .dark #journal .jv3-moods span { color: var(--d-text); }

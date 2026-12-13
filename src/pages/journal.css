@@ -187,19 +187,14 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 /* Painted day scenes are 9:16: show the middle band where the action is */
 #journal .jv3-photo img { aspect-ratio:1/1; object-position:50% 56%; }
 
-/* Header: back, title and the day switcher in one row */
-#journal .jday { display:flex; align-items:center; margin-left:auto; border-radius:99px; background:linear-gradient(#7ee03a,#58cc02); box-shadow:0 3px 0 #58a700; color:#fff; }
-#journal .jday button { display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:99px; color:inherit; }
-#journal .jday .jday-pick { gap:4px; width:auto; padding:0 2px; font-size:1rem; font-weight:800; white-space:nowrap; }
-#journal .jday button:active:not(:disabled) { transform:scale(.94); }
+/* Header: back, title and the day button in one row; swiping the page turns to the next or previous day */
+#journal .jv3 { touch-action:pan-y pinch-zoom; }
+#journal .jday { position:relative; display:flex; align-items:center; gap:4px; height:38px; margin-left:auto; padding:0 10px 0 14px; border:2px solid #e5e5e5; border-radius:99px; background:#fff; box-shadow:0 3px 0 #e5e5e5; color:#3c3c3c; font-size:1rem; font-weight:800; white-space:nowrap; }
+#journal .jday::after { content:""; position:absolute; inset:-7px; }
+#journal .jday svg { color:#58a700; }
+#journal .jday:active { transform:translateY(2px); box-shadow:0 1px 0 #e5e5e5; }
 #journal .jtop { gap:8px; padding-bottom:12px; }
 #journal .jtitle { font-size:1.2rem; white-space:nowrap; }
-@media (max-width:374px) {
-  #journal .jtop { gap:4px; }
-  #journal .jtitle { font-size:1.05rem; }
-  #journal .jday button { width:38px; }
-  #journal .jday .jday-pick svg { display:none; }
-}
 
 /* Answers look like choices: raised white cards with an empty circle that turns into a green tick */
 #journal .jv3-sec .journal-story { margin:8px 0 0; }
@@ -230,9 +225,9 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
   #journal .day-grid .is-picked::after { content:""; position:absolute; inset:-2px; border-radius:50%; border:4px solid #58cc02; animation:journal-ring .38s ease-out both; }
   #journal .has-turned .jv3-photo-new { clip-path:circle(0 at 50% 50%); }
   #journal .has-turned .jv3-photo-new.is-in { animation:journal-spotlight .6s cubic-bezier(.4,0,.2,1) both; }
-  #journal .jday.has-turned .jday-pick span { display:inline-block; animation:journal-count .34s cubic-bezier(.3,1.4,.5,1) both; }
-  #journal .jday.is-next .jday-pick span { --from:14px; }
-  #journal .jday.is-prev .jday-pick span { --from:-14px; }
+  #journal .jday.has-turned span { display:inline-block; animation:journal-count .34s cubic-bezier(.3,1.4,.5,1) both; }
+  #journal .jday.is-next span { --from:14px; }
+  #journal .jday.is-prev span { --from:-14px; }
   #journal [aria-pressed=true] > .jv3-tick { animation:journal-tick .3s cubic-bezier(.3,1.5,.5,1); }
   #journal .has-turned .jv3-sec { animation:journal-rise .4s .18s ease-out backwards; }
   #journal .has-turned .jv3-sec + .jv3-sec { animation-delay:.28s; }

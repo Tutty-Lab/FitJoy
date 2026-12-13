@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import './journal.css'
-import { ChevronLeft, ChevronRight, ChevronDown, X, Gift } from 'lucide-react'
+import { ChevronLeft, ChevronDown, X, Gift } from 'lucide-react'
 import { bonusFor, TEST_UNLOCK_ALL } from '../data/program'
 import { dayTitle } from '../data/story'
 import { regionFor, regions } from '../data/story'
@@ -112,11 +112,9 @@ export default function Journal() {
     : dayLabel
   return (
     <main id="journal">{header(
-      <nav className={'jday is-' + dir + (prevDay ? ' has-turned' : '')} aria-label={L('Trainingstage','Ngày đã tập')}>
-        <button disabled={idx === 0} onClick={() => go(idx-1)} aria-label={L('Vorheriger Tag','Ngày trước')}><ChevronLeft size={20} strokeWidth={3.5}/></button>
-        <button className="jday-pick" aria-haspopup="dialog" onClick={() => { setRange(regions.findIndex(r => r.id === region.id)); picker.current?.showModal() }}><span key={day}>{dayLabel}</span><ChevronDown size={16} strokeWidth={3.5}/></button>
-        <button disabled={idx === pages.length-1} onClick={() => go(idx+1)} aria-label={L('Nächster Tag','Ngày sau')}><ChevronRight size={20} strokeWidth={3.5}/></button>
-      </nav>)}
+      <button className={'jday is-' + dir + (prevDay ? ' has-turned' : '')} aria-haspopup="dialog" aria-label={dayLabel + ' · ' + L('Tag wählen','Chọn ngày')} onClick={() => { setRange(regions.findIndex(r => r.id === region.id)); picker.current?.showModal() }}>
+        <span key={day}>{dayLabel}</span><ChevronDown size={18} strokeWidth={3.5}/>
+      </button>)}
 
       <dialog ref={picker} className="day-dialog" aria-labelledby="picker-title" onClick={e => { if (e.target === e.currentTarget) closePicker() }}>
         <section>
