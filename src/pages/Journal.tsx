@@ -44,6 +44,12 @@ export default function Journal() {
   const [picked, setPicked] = useState<number>()
   const touch = useRef<{ x: number; y: number } | null>(null)
 
+  // Warm the lazy map chunk while reading so returning opens directly at this day.
+  const hasPage = day !== undefined
+  useEffect(() => {
+    if (hasPage) void import('./MapScreen').catch(() => {})
+  }, [hasPage])
+
   const picker = useRef<HTMLDialogElement>(null)
   const [range, setRange] = useState(0)
   // Neighbouring pictures are fetched ahead so the reveal starts at once.

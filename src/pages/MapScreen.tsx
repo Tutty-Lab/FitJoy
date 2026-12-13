@@ -1,5 +1,6 @@
 import './map-screen.css'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import Loader from '../components/Loader'
 import { Link, useNavigate } from 'react-router-dom'
 import MapDayCard, { useMapDay } from '../components/MapDayCard'
 import BackArrow from '../components/BackArrow'
@@ -8,12 +9,12 @@ import { Scan } from 'lucide-react'
 import Map2D from './Map2D'
 import { regions } from '../data/story'
 import { dayArt } from '../data/dayArt'
-import { mapPlaces } from '../data/mapPlaces'
+import { dayPoints, mapPlaces, stops } from '../data/mapPlaces'
 import type { MapPlace } from '../data/mapPlaces'
 import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
+import IslandScene from '../components/map3d/IslandScene'
 
-const IslandScene = lazy(() => import('../components/map3d/IslandScene'))
 const TOTAL_DAYS = regions[regions.length - 1].end
 const BASE = import.meta.env.BASE_URL
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -30,7 +31,8 @@ function Map3D() {
   const navigate = useNavigate()
   const rm = useMemo(() => reduced(), [])
 
-  const region = useMemo(() => regions.find(r => current >= r.start && current <= r.end) ?? regions[0], [current])
+  const { day, linked, setDay, back } = useMapDay()
+  const region = regions.find(r => day >= r.start && day <= r.end) ?? regions[0]
 
   // Each sign shows the picture of the latest day seen there; places still ahead stay grey.
   const places = useMemo(() => mapPlaces.map(p => {
@@ -38,22 +40,23 @@ function Map3D() {
     return { ...p, text: L(p.name.de, p.name.vi), img: dayArt(seen[seen.length - 1] ?? p.days[0]), seen: seen.length > 0 || p.days.includes(current) }
   }), [completed, current])
 
-  const { day, linked, setDay, back } = useMapDay()
   const [place, setPlace] = useState<MapPlace>()
   const [ready, setReady] = useState(false)
   const camera = (detail: string) => window.dispatchEvent(new CustomEvent('fitjoy:map-camera', { detail }))
   const select = (d: number, at?: MapPlace, fly = true) => { setPlace(at); setDay(d); camera((fly ? 'day:' : 'select:') + d) }
   const pickPlace = (i: number) => {
-    const p = mapPlaces[i], seen = p.days.filter(d => completed.includes(d))
-    select(p.days.includes(current) ? current : seen[seen.length - 1] ?? p.days[0], p)
+    const p = mapPlaces[i]
+    // A sign always opens its physical landmark, even on a later return to the same room.
+    const [x,z] = stops[p.stop]
+    const distance = (d: number) => Math.hypot(dayPoints[d-1][0]-x, dayPoints[d-1][1]-z)
+    select(p.days.reduce((a,b) => distance(a) <= distance(b) ? a : b), p)
   }
   const close = () => { setPlace(undefined); setDay(); camera('reset'); camera('select:' + current) }
 
   return (
     <div className="fixed inset-0 overflow-hidden select-none bg-[#76c3c9]">
-      <Suspense fallback={null}>
-        <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={d => select(d, undefined, false)} places={places} onPlace={pickPlace} focusDay={linked} dayWord={L('Tag', 'Ngày')} />
-      </Suspense>
+      <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={d => select(d)} places={places} onPlace={pickPlace} focusDay={linked} dayWord={L('Tag', 'Ngày')} />
+      {!ready && <Loader />}
 
       {/* floating chrome */}
       <button type="button" onClick={() => navigate(back, { replace: back !== '/' })} aria-label={L('Zurück', 'Quay lại')}
@@ -67,15 +70,10 @@ function Map3D() {
 
       <div className="pointer-events-none absolute left-1/2 top-[calc(env(safe-area-inset-top)+58px)] z-10 -translate-x-1/2 text-center text-white" style={{ textShadow: '0 2px 6px rgba(0,0,0,.45)' }}>
         <h1 className="text-[26px] font-black leading-tight">{L('Vestibu-Insel', 'Đảo Vestibu')}</h1>
-        <p className="whitespace-nowrap text-sm font-bold opacity-95">{L(`Tag ${current} / ${TOTAL_DAYS}`, `Ngày ${current} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
+        <p className="whitespace-nowrap text-sm font-bold opacity-95">{L(`Tag ${day} / ${TOTAL_DAYS}`, `Ngày ${day} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
       </div>
 
       <MapDayCard day={day} place={place} onDay={d => select(d, place)} onClose={linked ? close : undefined} />
-      <div className={`map-loader ${ready ? 'is-done' : ''}`} aria-hidden={ready} role="status">
-        <img src={`${BASE}vestibu/coach-character.webp`} alt="" draggable={false} />
-        <b>{L('Die Insel lädt …', 'Đang tải đảo…')}</b>
-        <span className="map-loader-bar"><i /></span>
-      </div>
     </div>
   )
 }

@@ -60,26 +60,19 @@ Cùng một bối cảnh thì giữ đồ đạc giống nhau, chỉ đổi góc
 
 ## 4. Bản đồ
 
-90 ngày chia ba chặng, mỗi chặng 30 chấm cách đều nhau:
+Trên đảo 3D, 90 mốc nối tiếp nhau từ nhà Vestibu qua cảng, phố, rừng, bờ biển và hải đăng đến mũi bắc. Mỗi ngày có một mốc riêng. Vị trí trên đường thể hiện tiến độ. Địa điểm trong thẻ ngày và nhật ký theo nội dung truyện, kể cả khi nhân vật trở về nhà.
 
-| Vùng | Đường đi | Tên địa danh |
-|---|---|---|
-| Nhà và bến cảng (1–30) | Dọc bờ phía nam | Nhà Vestibu (1), Bến cảng; khi phóng to: Cầu gỗ (14), Biển chỉ đường (18) |
-| Phố và rừng (31–60) | Vòng trong đảo, kết thúc ở khu rừng phía tây | Khu rừng; khi phóng to: Trạm xe buýt (34), Đá kê bước (42), Con suối (46), Điểm ngắm hải đăng (60) |
-| Bờ biển và hải đăng (61–90) | Dọc bờ tây và bắc tới hải đăng | Bờ biển (70), Hải đăng (90) |
+| Khu vực | Cảnh trong truyện |
+|---|---|
+| Phía nam | Nhà Vestibu, cầu gỗ (14), biển chỉ đường trong vườn (18), bến cảng (25) |
+| Phố phía đông | Vỉa hè (33, 37, 54), trạm xe buýt (34), công viên (36) |
+| Rừng phía tây | Đá kê bước (42), bờ suối (46, 49, 53, 56) |
+| Bờ tây và mũi bắc | Điểm ngắm hải đăng (60), lối ven biển (63, 70), hải đăng (88). Mốc 90 ở mũi bắc, cảnh truyện ở bếp. |
 
-Đánh dấu và liên kết:
-
-- Biển địa danh có ảnh của ngày gần nhất đã tập ở đó, nơi chưa tới thì ảnh xám. Chạm vào biển sẽ hiện các ngày xảy ra ở nơi đó.
-- Số ngày hiện trên đường đi: cột mốc 10, 20… luôn hiện, các ngày khác hiện khi phóng to. Xanh là đã xong, vàng là hôm nay, cam là ngày đang xem.
-- Thẻ ở đáy cho biết ngày, tiêu đề, nơi chốn và nút Nhật ký / Tập. Nhật ký có dòng "Xem trên bản đồ" mở `/map?day=<số>`.
-- Nơi chốn của từng ngày nằm trong `DAY_SPOTS` ở `src/data/mapPlaces.ts`, phải khớp bảng ở mục 7.
-
-Còn thiếu:
-
-- Cầu gỗ, trạm xe buýt, suối và đá kê bước mới có tên, chưa có mô hình 3D.
-- Bến cảng nằm phía tây nam, còn chấm ngày 25 (bến thuyền) ở bờ đông.
-- Ngày 90 truyện về lại nhà, trên bản đồ kết thúc ở hải đăng.
+- Biển địa danh dùng ảnh của ngày gần nhất đã tập ở đó. Nơi chưa tới có ảnh xám.
+- Chấm vàng đánh dấu hôm nay, vòng cam đánh dấu ngày đang xem.
+- Nhật ký mở `/map?day=<số>`. Thẻ ngày trên bản đồ mở lại nhật ký của ngày đã tập.
+- `DAY_SPOTS`, `stopForDay` và `stops` trong `src/data/mapPlaces.ts` mô tả cảnh truyện và địa danh. Tuyến đường dùng `dayPoints`.
 
 ## 5. Nhật ký
 
@@ -90,7 +83,7 @@ Còn thiếu:
 
 1. Duyệt phần chữ tiếng Việt.
 2. (Đã xong) Tranh riêng cho đủ 90 ngày.
-3. Thêm mô hình cho các địa danh còn thiếu trên bản đồ.
+3. (Đã xong) Bổ sung mô hình địa danh trên đảo 3D.
 4. Video "Mình làm được!" theo phong cách mới.
 
 Chi phí vẽ: 433 credit một ảnh (đã hết suất giảm 50%), dùng khi cần vẽ lại một ngày.

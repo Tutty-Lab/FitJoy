@@ -64,35 +64,10 @@ function buildIslandSolid() {
   return geo
 }
 
-// Build the island block (+ a large matte floor that catches its soft shadow) and add to the scene.
+// Build the island block and add to the scene.
 export function createIsland(scene: THREE.Scene) {
   const island = new THREE.Mesh(buildIslandSolid(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }))
   island.castShadow = true; island.receiveShadow = true; scene.add(island)
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x4bd6e5, roughness: 1 }))
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.28; floor.receiveShadow = true; scene.add(floor)
-  // Shallow turquoise shelf and broken foam follow the actual coast contour.
-  const ring=(offset:number,width:number,color:number,opacity:number)=>{
-    const positions:number[]=[], indices:number[]=[]
-    for(let i=0;i<=220;i++){
-      const th=i/220*Math.PI*2, radius=coastAt(th)*1.055+offset
-      for(const r of [radius,radius+width])positions.push(Math.cos(th)*r,-.265,Math.sin(th)*r)
-      if(i<220){const k=i*2;indices.push(k,k+1,k+2,k+1,k+3,k+2)}
-    }
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals()
-    scene.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity,side:THREE.DoubleSide,depthWrite:false})))
-  }
-  ring(-.15,1.5,0x9de3d6,.7)
-  ring(.03,.075,0xf4ffef,.8)
-  ring(.7,.035,0xe0fff4,.45)
-  const rippleGeo=new THREE.TorusGeometry(.3,.018,5,28,Math.PI*1.3)
-  const rippleMat=new THREE.MeshBasicMaterial({color:0xd5faf0,transparent:true,opacity:.65})
-  for(let i=0;i<60;i++){
-    const angle=i*2.39996,rad=15+(i%9)*.75
-    const ripple=new THREE.Mesh(rippleGeo,rippleMat)
-    ripple.rotation.x=-Math.PI/2;ripple.rotation.z=angle
-    ripple.scale.setScalar(.7+(i%4)*.25)
-    ripple.position.set(Math.cos(angle)*rad,-.25,Math.sin(angle)*rad);scene.add(ripple)
-  }
   return island
 }

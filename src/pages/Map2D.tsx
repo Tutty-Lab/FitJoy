@@ -12,7 +12,6 @@ import { L } from '../lib/i18n'
 const TOTAL_DAYS = regions[regions.length - 1].end
 const BASE = import.meta.env.BASE_URL
 const ISLAND = 1500 // fixed island canvas (px) so 90 stops spread out; pan/zoom to explore
-const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // Trail fitted to the island art's cream road (public/map/island.webp), verified by rendering
 // the sampled path back onto the image: bottom dock path → up the central road (left of the
@@ -58,7 +57,6 @@ function trailPoints(n: number): { x: number; y: number }[] {
 export default function Map2D() {
   const { completed, current } = useCompleted()
   const navigate = useNavigate()
-  const rm = useMemo(() => reduced(), [])
   const stops = useMemo(() => trailPoints(TOTAL_DAYS), [])
   const region = useMemo(() => regions.find(r => current >= r.start && current <= r.end) ?? regions[0], [current])
 
@@ -165,10 +163,10 @@ export default function Map2D() {
             {/* Vestibu stands on today's stop */}
             {current >= 1 && current <= TOTAL_DAYS && (
               <img
-                src={`${BASE}vestibu/wave.jpg`}
+                src={`${BASE}vestibu/wave-cut.webp`}
                 alt="Vestibu"
                 draggable={false}
-                className={`fj-vestibu ${rm ? '' : 'idle'}`}
+                className="fj-vestibu"
                 style={{ left: `${stops[current - 1].x}%`, top: `${stops[current - 1].y}%` }}
               />
             )}
@@ -215,12 +213,9 @@ const mapCss = `
 .fj-pin.chapter.locked .fj-bubble::after{font-size:11px}
 .fj-pin.current .fj-bubble{width:48px;height:48px;background:#276f70;color:#fff9e9;font-size:19px;border:3px solid #fff2cc;box-shadow:0 4px 0 #1d5b5c,0 0 0 6px #fff3cc55}
 .fj-pin-label{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:#f9f2dcf5;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:800;color:#38564a;white-space:nowrap;box-shadow:0 2px 0 #867a5333}
-.fj-vestibu{position:absolute;width:17%;max-width:150px;transform:translate(-50%,-100%);border-radius:14px;filter:drop-shadow(0 3px 3px #344c4266);pointer-events:none;object-fit:contain}
-.fj-vestibu.idle{animation:fjfloat 3.2s ease-in-out infinite}
-@keyframes fjfloat{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,calc(-100% - 5px))}}
+.fj-vestibu{position:absolute;width:17%;max-width:120px;transform:translate(-50%,calc(-100% - 21px));border-radius:14px;filter:drop-shadow(0 3px 3px #344c4266);pointer-events:none;object-fit:contain}
 .fj-map-title{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);text-align:center;color:#063c43;z-index:10;pointer-events:none;text-shadow:0 1px 0 #ffffff66}
 .fj-map-title .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
 .fj-map-title h1{font-size:26px;font-weight:900;line-height:1.1;margin:1px 0}
 .fj-map-title p{font-size:12px;font-weight:700;opacity:.85}
-@media(prefers-reduced-motion:reduce){.fj-vestibu.idle{animation:none}}
 `

@@ -23,7 +23,7 @@ export function fitFrustum(camera: THREE.OrthographicCamera, w: number, h: numbe
   const top = 112, bottom = 176
   const halfW = 1.06 * Math.max(extent(right), w / Math.max(200, h - top - bottom) * extent(up))
   const halfH = halfW / aspect
-  camera.left = -halfW; camera.right = halfW; const lift = halfH * (bottom - top) / h
+  camera.left = -halfW; camera.right = halfW; const lift = halfH * (bottom - top) / (h * camera.zoom)
   camera.top = halfH - lift; camera.bottom = -halfH - lift
   camera.updateProjectionMatrix()
 }
@@ -38,17 +38,11 @@ export function createControls(camera: THREE.OrthographicCamera, dom: HTMLElemen
   controls.touches.TWO = THREE.TOUCH.DOLLY_PAN
   controls.mouseButtons.LEFT = THREE.MOUSE.PAN // drag with the mouse to roam the map (was locked)
   controls.target.set(...CAMERA_TARGET)
-  const islandHalfWidth = 6.7 * LAND_WIDTH_SCALE
-  const islandHalfLength = 15 * LAND_LENGTH_SCALE
   controls.addEventListener('change', () => {
+    // Include the harbour and northern headland beyond the original oval.
     const t = controls.target
-    // Bound the focus point on land independently of the viewport size.
-    const verticalLimit = islandHalfLength * 0.9
-    const cz = THREE.MathUtils.clamp(t.z, -verticalLimit, verticalLimit)
-    const coastWidth = islandHalfWidth * Math.sqrt(1 - (cz / islandHalfLength) ** 2)
-    const forestWidth = FOREST_EXTENSION * Math.max(0, 1 - ((cz + 4) / 11) ** 2) ** 2
-    const horizontalLimit = 0.9 * (coastWidth + forestWidth)
-    const cx = THREE.MathUtils.clamp(t.x, -horizontalLimit, horizontalLimit)
+    const cx = THREE.MathUtils.clamp(t.x, -18, 20)
+    const cz = THREE.MathUtils.clamp(t.z, -37, 40)
     camera.position.x += cx - t.x; camera.position.z += cz - t.z
     t.x = cx; t.z = cz
   })

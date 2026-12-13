@@ -102,7 +102,9 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
     if (i % 2 === 0) {
       const b = bush(0.55 + (i % 3) * 0.08)
       b.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
-      b.position.set(x * LAND_WIDTH_SCALE + 1.1, GROUND, z * LAND_LENGTH_SCALE + 0.7); b.rotation.y = i
+      const site = freeSpot(house.position.x + 1.1, house.position.z + .7, .6)
+      if (!site) return
+      b.position.set(site.x, GROUND, site.z); b.rotation.y = i
       group.add(b)
     }
   })
@@ -158,8 +160,6 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
     { file: 'lamp-post', folder: 'kenney-extra', h: 1.5, spots: [[1.4, 4.7, 0], [-1.5, 2.0, 0], [2.2, 7.4, 0], [1.9, -2.6, 0], [-0.4, -8.4, 0]] },
     { file: 'signpost', folder: 'kenney-extra', h: 1.1, spots: [[0.5, 6.9, -0.2], [1.1, -5.2, 0.3]] },
     { file: 'barrel-open', folder: 'kenney-extra', h: 0.7, spots: [[5.4, -8.2, 0.4], [4.8, -8.6, -0.3]] },
-    { file: 'fish', folder: 'kenney-extra', h: 0.3, spots: [[5.7, -8.9]] },
-    { file: 'cannon', folder: 'kenney-extra', h: 0.9, spots: [[6.0, 1.4, -0.9]] },
   ]
 
   // boats are collected so the sea loop can rock them gently
@@ -248,56 +248,6 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
   ]
   Promise.allSettled(jobs)
 
-  // ---- sea: a live, wind-rippled water surface, foam waves, drifting wind streaks, bobbing
-  // boats and circling seagulls. All animation is driven from the water's onBeforeRender. ----
-  const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
-  // An undulating, light-catching water sheet over Codex's flat floor (overlay, never edits it).
-  // Standard material so the moving surface normals sparkle under the key light = visible wind.
-  const SEG = 60
-  const waterGeo = new THREE.PlaneGeometry(150, 150, SEG, SEG)
-  const base = (waterGeo.attributes.position.array as Float32Array).slice() // rest positions
-  const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({
-    color: 0x2f94b8, transparent: true, opacity: 0.55, roughness: 0.35, metalness: 0, depthWrite: false,
-  }))
-  water.rotation.x = -Math.PI / 2; water.position.y = -0.26; water.renderOrder = -1
-  water.receiveShadow = true; group.add(water)
-  const pos = waterGeo.attributes.position as THREE.BufferAttribute
-  const rippleWater = (t: number) => {
-    for (let i = 0; i < pos.count; i++) {
-      const x = base[i * 3], y = base[i * 3 + 1]
-      const h = Math.sin(x * 0.35 + t * 1.1) * 0.12
-        + Math.cos(y * 0.28 - t * 0.9) * 0.1
-        + Math.sin((x + y) * 0.2 + t * 1.6) * 0.05
-      pos.setZ(i, h)
-    }
-    pos.needsUpdate = true
-    waterGeo.computeVertexNormals()
-  }
-  rippleWater(0) // give it shape even under reduced motion
-
-  // expanding foam rings scattered across the whole sea
-  const ringGeo = new THREE.RingGeometry(0.72, 0.9, 28)
-  const waves = Array.from({ length: 14 }, (_, i) => {
-    const a = i * 2.39996, r = 12.5 + (i % 6) * 1.6
-    const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xeafff8, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }))
-    m.rotation.x = -Math.PI / 2; m.position.set(Math.cos(a) * r, -0.248, Math.sin(a) * r); m.renderOrder = 2
-    group.add(m)
-    return { m, phase: (i / 14) * 2 + (i % 3) * 0.3 }
-  })
-
-  // thin wind streaks drifting across the sea (curved dashes blown in one direction)
-  const streakGeo = new THREE.TorusGeometry(0.9, 0.028, 4, 20, Math.PI * 0.8)
-  const streakMat = new THREE.MeshBasicMaterial({ color: 0xd8f6ef, transparent: true, opacity: 0.5, depthWrite: false })
-  const streaks = Array.from({ length: 9 }, (_, i) => {
-    const m = new THREE.Mesh(streakGeo, streakMat)
-    m.rotation.x = -Math.PI / 2; m.rotation.z = -0.5; m.renderOrder = 2; m.scale.setScalar(0.8 + (i % 3) * 0.4)
-    const z = -12 + (i * 3.1) % 24
-    m.position.set(-6 + (i * 2.6) % 20, -0.246, z) // resting spot (reduced motion keeps this)
-    group.add(m)
-    return { m, phase: (i / 9), z }
-  })
-
   // seagulls: tiny white chevrons circling above the sea
   const gullGeo = new THREE.BufferGeometry()
   gullGeo.setAttribute('position', new THREE.Float32BufferAttribute([
@@ -312,34 +262,21 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
     return { g, cx: (i - 2) * 3.5, cz: -2 + (i % 2) * 5, r: 5.5 + (i % 3) * 2, h: 6 + (i % 3), speed: 0.22 + i * 0.03, phase: i * 1.7 }
   })
 
-  if (!reduced) {
-    water.onBeforeRender = () => {
-      const t = performance.now() / 1000
-      rippleWater(t)
-      for (const b of boats) { b.obj.position.y = b.baseY + Math.sin(t * 0.9 + b.phase) * 0.08; b.obj.rotation.z = Math.sin(t * 0.7 + b.phase) * 0.05 }
-      for (const w of waves) {
-        const u = ((t * 0.25 + w.phase) % 1)
-        w.m.scale.setScalar(0.5 + u * 1.6)
-        ;(w.m.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - u)
-      }
-      for (const s of streaks) {
-        const u = ((t * 0.08 + s.phase) % 1)      // drift one way, then wrap around
-        s.m.position.set(-13 + u * 26, -0.246, s.z)
-        s.m.visible = u > 0.05 && u < 0.95         // fade out as it wraps
-      }
-      for (const s of gulls) {
-        const ang = s.phase + t * s.speed
-        s.g.position.set(s.cx + Math.cos(ang) * s.r, s.h + Math.sin(t * 1.3 + s.phase) * 0.5, s.cz + Math.sin(ang) * s.r)
-        s.g.rotation.y = Math.PI / 2 - ang
-      }
+  const update = (t: number) => {
+    for (const b of boats) {
+      b.obj.position.y = b.baseY + Math.sin(t * .9 + b.phase) * .08
+      b.obj.rotation.z = Math.sin(t * .7 + b.phase) * .05
     }
-  } else {
-    // static but present: fade the waves to a calm single state, park the gulls
-    gulls.forEach((s, i) => { const ang = s.phase; s.g.position.set(s.cx + Math.cos(ang) * s.r, s.h, s.cz + Math.sin(ang) * s.r); s.g.rotation.y = Math.PI / 2 - ang; void i })
+    for (const s of gulls) {
+      const ang = s.phase + t * s.speed
+      s.g.position.set(s.cx + Math.cos(ang) * s.r, s.h + Math.sin(t * 1.3 + s.phase) * .5, s.cz + Math.sin(ang) * s.r)
+      s.g.rotation.y = Math.PI / 2 - ang
+    }
   }
+  update(0)
 
   // disposer: drop every geometry/material this group created and detach it
-  return () => {
+  const dispose = () => {
     alive = false
     group.traverse(o => {
       const m = o as THREE.Mesh
@@ -349,4 +286,5 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
     })
     scene.remove(group)
   }
+  return { update, dispose }
 }

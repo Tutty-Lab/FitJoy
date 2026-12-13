@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react'
-// Shown while a screen's code or assets are still loading, instead of a blank white page.
+// Only index.html owns the splash. During navigation show a small progress bar.
 export default function Loader() {
-  return (
-    <div className="app-loader" role="status" aria-label="Loading">
-      <img src="/vestibu/wave-cut.webp" alt="" />
-      <i />
-    </div>
-  )
+  return <div className="app-loader" role="status" aria-label="Loading" />
 }
 
 const loaded = new Set<string>()

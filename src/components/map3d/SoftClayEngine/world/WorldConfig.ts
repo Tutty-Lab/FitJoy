@@ -1,3 +1,4 @@
+import { stops, dayPoints, type Point } from '../../../../data/mapPlaces'
 // WorldConfig — all the tunable data for the Soft Clay island in one place: palette, camera fit,
 // and the deliberate placement of every building, grove, bush, rock and path. Generators and the
 // WorldBuilder read from here so the composition can be adjusted without touching engine code.
@@ -37,7 +38,7 @@ export const COTTAGES: CottageDef[] = [
   {wall:0xf9e9cc,roof:0xf0875b,w:1.8,h:1.35,d:1.6,px:43,py:54,rot:Math.PI},
   {wall:0xffefd4,roof:0x62bdb0,w:2.2,h:1.6,d:1.7,px:65,py:55,rot:Math.PI},
 ]
-export const LIGHTHOUSE = { px: 57, py: 2, rot: -.1 }
+
 // Seeded bearings and reaches form unequal coves and headlands around the inhabited core.
 function shoreline(seed: number) {
   const random = () => {
@@ -71,27 +72,17 @@ export const promenade: [number,number][] = Array.from({length:33}, (_, i) => {
   const r = coastAt(angle) - 1.65
   return [50 + 100*r*Math.cos(angle)/(S*LAND_WIDTH_SCALE), 50 + 100*r*Math.sin(angle)/(S*LAND_LENGTH_SCALE)]
 })
-// Three legs, one per story region, 30 days each:
-// 1–30 home & harbour (promenade), 31–60 street & forest (inland loop), 61–90 coast path up to the lighthouse.
-const HARBOR_LEG: [number, number][] = [[50,99], ...promenade]
-const FOREST_LEG: [number, number][] = [
-  promenade[32],
-  [75,60],[63,64],[54,74],[42,79],[31,74],[29,65],[38,58],
-  [44,55],[36,52],[25,51],[20,44],
-]
-const coastPath: [number,number][] = Array.from({length:17}, (_, i) => {
-  const angle = -Math.PI + .12 + (Math.PI/2 - .02) * i/16
-  const r = coastAt(angle) - 1.65
-  return [50 + 100*r*Math.cos(angle)/(S*LAND_WIDTH_SCALE), 50 + 100*r*Math.sin(angle)/(S*LAND_LENGTH_SCALE)]
-})
-const COAST_LEG: [number, number][] = [[20,44], ...coastPath, [57,-8], [57,2]]
-export const PATHS: [number, number][][] = [
-  HARBOR_LEG, FOREST_LEG, COAST_LEG,
-  [[20,44],[26,37],[40,42],[51,39],[61,35],[67,29],[62,24],[55,20],[44,18],[40,11],[48,5],[57,2]],
-  [[50,99],[44,88],[42,79]],
-  [[38,58],[49,63],[63,64]],
-  [[61,35],[69,38],[74,33],[70,27],[67,29]],
-  [[55,20],[53,13],[57,2]],
+// Convert story paths to the percent grid used by the road and parcel generators.
+export const percent = ([x,z]: Point): Point => [50 + 100*x/(S*LAND_WIDTH_SCALE), 50 + 100*z/(S*LAND_LENGTH_SCALE)]
+const road = (...points: Point[]) => points.map(percent)
+export const PATHS: Point[][] = [
+  dayPoints.map(percent),
+  promenade,
+  road(stops.home, [3,19], [4,13], stops.street),
+  road([4,13], [-1,10], [-6,10], dayPoints[6]),
+  road([-6,10], [-6,4], dayPoints[39]),
+  road(dayPoints[37], [5,-8], dayPoints[55]),
+  road(dayPoints[55], [5,-16], dayPoints[75]),
 ]
 export const GROVES: [number, number, number][] = [
   [12,44,1.05],[18,51,.95],[23,42,1.2],[17,33,.9],[27,31,1.1],
@@ -102,7 +93,3 @@ export const GROVES: [number, number, number][] = [
 ]
 export const BUSHES: [number,number,number][] = [[33,51,.7],[61,42,.8],[43,18,.75],[62,76,.65]]
 export const ROCKS: [number,number,number][] = [[40,10,.8],[60,7,.7],[67,38,.55],[33,62,.65]]
-
-// Day dots ride on the sand roads (same curves as PATHS): 30 days evenly spaced on each leg,
-// so a forest day lies in the forest and the coast days run along the sea to the lighthouse.
-export const DAY_ROUTE = [HARBOR_LEG, FOREST_LEG, COAST_LEG]

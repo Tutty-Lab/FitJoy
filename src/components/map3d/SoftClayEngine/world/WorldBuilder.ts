@@ -1,12 +1,15 @@
 import * as THREE from 'three'
-import { LAND_WIDTH_SCALE, LAND_LENGTH_SCALE, BUSHES, COTTAGES, GROVES, LIGHTHOUSE, ROCKS, DAY_ROUTE } from './WorldConfig'
+import { LAND_WIDTH_SCALE, LAND_LENGTH_SCALE, BUSHES, COTTAGES, GROVES, percent, ROCKS } from './WorldConfig'
 import { createRenderer } from '../core/Renderer'
 import { createCamera, createControls, fitFrustum } from '../core/Camera'
 import { addLighting } from '../core/Lighting'
 import { applyAtmosphere } from '../core/PostProcessing'
+import { createWater } from '../materials/WaterMaterial'
 import { contactShadowTexture } from '../materials/ClayMaterial'
 import { coastAt, createIsland, heightAt, wx, wz } from '../generators/IslandGenerator'
 import { cottage } from '../generators/HouseGenerator'
+import { dayPoints, stops, stopForDay, type Stop } from '../../../../data/mapPlaces'
+import { storyScenery } from '../generators/StoryScenery'
 import { lighthouse } from '../generators/LighthouseGenerator'
 import { createHarbor } from '../generators/HarborGenerator'
 import { townDetails } from '../generators/TownDetails'
@@ -24,7 +27,7 @@ export type BuildOpts = {
   onReady?: () => void
   completed?: number[]
   onPick?: (day: number) => void
-  places?: { text: string; main?: boolean; day?: number; at?: [number, number]; img?: string; seen?: boolean }[]
+  places?: { text: string; main?: boolean; stop: Stop; img?: string; seen?: boolean }[]
   onPlace?: (index: number) => void
   focusDay?: number // day to show close up once the island is ready
   dayWord?: string
@@ -41,6 +44,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const camera = createCamera()
   addLighting(scene)
   createIsland(scene)
+  const updateWater = createWater(scene)
 
   // ---- decor: place generated objects on the terrain, each with a soft contact shadow ----
   const decor = new THREE.Group(); scene.add(decor)
@@ -56,9 +60,11 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   }
 
   // deliberate composition, driven by WorldConfig
-  place(lighthouse(), LIGHTHOUSE.px, LIGHTHOUSE.py, LIGHTHOUSE.rot)
+  place(lighthouse(), ...percent([stops.tower[0], stops.tower[1] - 1.6]), -.1)
+  place(cottage(0xffedcd, 0xe76648, 3.4, 2.1, 2.6), ...percent([stops.home[0], stops.home[1] - 2.5]))
   const updateHarbor = createHarbor(scene)
-  const {placeHouse:placeParcel, freeSpot} = createParcelPlacer(scene)
+  const {placeHouse:placeParcel, freeSpot, reserve} = createParcelPlacer(scene)
+  storyScenery(scene, reserve)
   townDetails(scene)
   // Waterfront, market street, and the two cottages at the forest edge.
   const homes = [
@@ -73,7 +79,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     house.scale.setScalar(index < 3 ? 1 : .84)
     if (placeParcel(house, x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE)) decor.add(house)
   })
-  const releaseExtra = addKenneyExtra(scene, placeParcel, freeSpot)
+  const extra = addKenneyExtra(scene, placeParcel, freeSpot)
   const releaseScenery = addKenneyScenery(scene, freeSpot)
   for (const [px, py, s] of BUSHES) { const pt=freeSpot(wx(px),wz(py),s); if(pt) { const obj=bush(s);obj.position.set(pt.x,heightAt(pt.x,pt.z),pt.z);decor.add(obj) } }
   for (const [px, py, s] of ROCKS) { const pt=freeSpot(wx(px),wz(py),s); if(pt) { const obj=rock(s);obj.position.set(pt.x,heightAt(pt.x,pt.z),pt.z);decor.add(obj) } }
@@ -87,33 +93,37 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   // Keep the town streets and square clear of random scatter.
 
   // ---- Vestibu (existing character) stands on the terrain near the village ----
-  let vestibu: THREE.Sprite | null = null
   const day = opts.current
-  const routes = DAY_ROUTE.map(r => new THREE.CatmullRomCurve3(r.map(([x, z]) => new THREE.Vector3(wx(x), 0, wz(z))), false, 'catmullrom', 0.5))
-  const dayPoint = (d: number) => {
-    const leg = Math.min(2, Math.floor((d - 1) / 30)), n = d - 1 - leg * 30
-    // the first leg includes both ends; later legs start one step after the previous one
-    const p = routes[leg].getPointAt(leg ? (n + 1) / 30 : n / 29); p.y = heightAt(p.x, p.z) + .04; return p
+  const point = (stop: Stop) => {
+    const [x,z] = stops[stop]
+    return new THREE.Vector3(x, heightAt(x,z) + (stop === 'bridge' || stop === 'stones' ? .25 : .04), z)
   }
+  const dayPoint = (d: number) => {
+    const [x,z] = dayPoints[d-1]
+    const stop = stopForDay(d)
+    const lift = stop === 'bridge' || stop === 'stones' ? .31 : stop === 'coast' || stop === 'lookout' ? .1 : .04
+    return new THREE.Vector3(x, heightAt(x,z) + lift, z)
+  }
+  const markers = dayPoints.map((_,i) => i+1)
   const vPos = dayPoint(day)
   shadowTf.push({x:vPos.x, y:vPos.y+.03, z:vPos.z, r:.65})
   // ---- one dot per day, real 3D discs on the ground (so Vestibu and scenery can stand in front) ----
   const done = new Set(opts.completed ?? [])
-  const dots = new THREE.InstancedMesh(new THREE.CylinderGeometry(.36, .36, .1, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }), 90)
+  const dots = new THREE.InstancedMesh(new THREE.CylinderGeometry(.36, .36, .1, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }), markers.length)
   // a soft dark rim under each dot so white dots read on the pale paths
-  const rims = new THREE.InstancedMesh(new THREE.CylinderGeometry(.5, .5, .05, 24), new THREE.MeshBasicMaterial({ color: 0x3c3c3c, transparent: true, opacity: .55, depthWrite: false }), 90)
+  const rims = new THREE.InstancedMesh(new THREE.CylinderGeometry(.5, .5, .05, 24), new THREE.MeshBasicMaterial({ color: 0x3c3c3c, transparent: true, opacity: .55, depthWrite: false }), markers.length)
   const dm = new THREE.Matrix4(), dc = new THREE.Color()
-  for (let d = 1; d <= 90; d++) {
+  markers.forEach((d, index) => {
     const p = dayPoint(d), k = d === day ? 1.6 : d % 10 === 0 ? 1.3 : 1
-    dm.makeScale(k, 1, k); dm.setPosition(p.x, p.y + .12, p.z); dots.setMatrixAt(d - 1, dm)
-    dm.setPosition(p.x, p.y + .08, p.z); rims.setMatrixAt(d - 1, dm)
-    dots.setColorAt(d - 1, dc.set(d === day ? 0xffc800 : done.has(d) ? 0x58cc02 : 0xffffff))
-  }
+    dm.makeScale(k, 1, k); dm.setPosition(p.x, p.y + .12, p.z); dots.setMatrixAt(index, dm)
+    dm.setPosition(p.x, p.y + .08, p.z); rims.setMatrixAt(index, dm)
+    dots.setColorAt(index, dc.set(d === day ? 0xffc800 : done.has(d) ? 0x58cc02 : 0xffffff))
+  })
   dots.instanceMatrix.needsUpdate = true; if (dots.instanceColor) dots.instanceColor.needsUpdate = true
   rims.instanceMatrix.needsUpdate = true; decor.add(rims, dots)
   dots.frustumCulled = rims.frustumCulled = false
   // a tap (not a drag) near a dot picks that day; generous screen radius so tiny dots are easy to hit
-  const hitPts = Array.from({ length: 90 }, (_, i) => dayPoint(i + 1))
+  const hitPts = markers.map(dayPoint)
   let downAt: { x: number; y: number } | null = null
   const onDown = (e: PointerEvent) => { downAt = { x: e.clientX, y: e.clientY } }
   const onUp = (e: PointerEvent) => {
@@ -127,16 +137,24 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     const r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3()
     let best = 0, bestD = 22
     hitPts.forEach((p, i) => { v.copy(p).project(camera); const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height
-      const dd = Math.hypot(sx - e.clientX, sy - e.clientY); if (dd < bestD) { bestD = dd; best = i + 1 } })
+      const dd = Math.hypot(sx - e.clientX, sy - e.clientY); if (dd < bestD) { bestD = dd; best = markers[i] } })
     if (best) opts.onPick?.(best)
   }
   renderer.domElement.addEventListener('pointerdown', onDown); renderer.domElement.addEventListener('pointerup', onUp)
-  new THREE.TextureLoader().load(opts.vestibuUrl, t => {
+  let disposed = false
+  const portrait = new THREE.TextureLoader().load(opts.vestibuUrl, t => {
+    if (disposed) { t.dispose(); return }
     t.colorSpace = THREE.SRGBColorSpace
-    vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }))
-    vestibu.scale.set(2.5, 2.5, 1); vestibu.position.set(vPos.x, vPos.y + 1.1, vPos.z); vestibu.renderOrder = 2; scene.add(vestibu)
-    markReady()
-  }, undefined, () => markReady())
+    const vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }))
+    // The feet in wave-cut.webp sit at 50% of the width, on the bottom edge.
+    vestibu.center.set(.5, 0)
+    vestibu.material.depthTest = false // keep the head visible in front of roofs and tree canopies
+    vestibu.scale.set(2.5, 2.5, 1)
+    vestibu.position.copy(vPos)
+    vestibu.position.y += .17
+    vestibu.renderOrder = 2
+    scene.add(vestibu)
+  })
 
   // all contact shadows as one InstancedMesh (single draw call)
   const shadowGeo = new THREE.PlaneGeometry(2, 2)
@@ -147,7 +165,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   shadows.instanceMatrix.needsUpdate = true; decor.add(shadows)
 
   // ---- ring around the chosen day ----
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(.85, .13, 10, 40), new THREE.MeshBasicMaterial({ color: 0xff9600 }))
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .095, 10, 40), new THREE.MeshBasicMaterial({ color: 0xff9600 }))
   ring.rotation.x = Math.PI / 2; ring.visible = false; scene.add(ring)
 
   // ---- signs: HTML tags that follow their spot. Earlier tags win when two would overlap. ----
@@ -161,23 +179,26 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     tags.push(tag); return tag
   }
   const word = opts.dayWord ?? ''
-  const selectedTag = addTag('map-day is-picked', `${word} 90`, dayPoint(day), { dy: -34 })
+  const selectedTag = addTag('map-day is-picked', `${word} 90`, dayPoint(day), { dy: 9 })
   selectedTag.minZoom = Infinity
   addTag('map-day is-today', `${word} ${day}`, vPos, { dy: 10, day })
   const placeTags = (main: boolean) => (opts.places ?? []).forEach((place, i) => {
     if (!!place.main !== main) return
-    const p = place.at ? new THREE.Vector3(wx(place.at[0]), heightAt(wx(place.at[0]), wz(place.at[1])), wz(place.at[1])) : dayPoint(place.day ?? 1)
-    addTag(`map-place${main ? ' is-main' : ''}${place.seen ? '' : ' is-ahead'}`, place.text, p, { place: i, minZoom: main ? 0 : 1.6, dy: place.day === day ? 36 : 10 }, place.img)
+    const p = point(place.stop)
+    if (place.stop === 'home') p.y += 2.2
+    addTag(`map-place${main ? ' is-main' : ''}${place.seen ? '' : ' is-ahead'}`, place.text, p, { place: i, minZoom: main ? 0 : 1.6, dy: 12 }, place.img)
   })
   const dayTag = (d: number, minZoom: number) => { if (d !== day) addTag(`map-day${done.has(d) ? ' is-done' : ''}`, String(d), dayPoint(d), { day: d, minZoom, dy: -11 }) }
+  for (const d of markers) if (d % 10 === 0) dayTag(d, 0)
   placeTags(true)
-  for (let d = 10; d <= 90; d += 10) dayTag(d, 0)
   placeTags(false)
-  for (let d = 1; d <= 90; d++) if (d % 10) dayTag(d, d % 5 ? 2.2 : 1.5)
+  for (const d of markers) if (d % 10 !== 0) dayTag(d, d % 5 === 0 ? 1.6 : 2.3)
   // Web fonts can change the widths after the first measurement.
   document.fonts?.ready.then(() => { for (const t of tags) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight } })
 
+  let selected = day
   function select(d: number) {
+    selected = d
     const p = dayPoint(d); ring.position.set(p.x, p.y + .14, p.z); ring.visible = true
     selectedTag.p = p; selectedTag.minZoom = d === day ? Infinity : 0; selectedTag.el.textContent = `${word} ${d}`
     selectedTag.w = selectedTag.el.offsetWidth
@@ -188,14 +209,35 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     const w = host.clientWidth, h = host.clientHeight
     const taken: number[][] = []
     for (const t of tags) {
+      if (camera.zoom < t.minZoom && !t.shown) continue
       lv.copy(t.p).project(camera)
       let x = (lv.x + 1) / 2 * w - t.w / 2
-      const y = (1 - lv.y) / 2 * h + t.dy
-      const near = x + t.w > -t.w / 2 && x < w + t.w / 2 - t.w && y > 112 && y < h // below the title
+      const place = t.place !== undefined ? opts.places?.[t.place] : undefined
+      const active = place && (t.p.distanceToSquared(selectedTag.p) < 2 || t.p.distanceToSquared(vPos) < 2)
+      const overview = camera.zoom < 1.6
+      let y = (1 - lv.y) / 2 * h + (place && active ? 39 : t.dy)
+      if (overview && t.day === 60) x -= 16
+      if (overview && place?.stop === 'tower') x += 51
+      if (overview && place?.stop === 'coast') { x -= 75; y -= 23 }
+      if (overview && place?.stop === 'brook') { x -= 103; y -= 16 }
+      if (!overview && place?.stop === 'home') y = (1-lv.y)/2*h - 46 - 13*camera.zoom
+      if (overview && place?.stop === 'home') {
+        y -= active ? 130 : 103
+      }
+      if (overview && place?.stop === 'harbor') y += 21
+      const near = lv.x >= -1 && lv.x <= 1 && y > 112 && y < h
       if (t.place !== undefined) x = Math.max(6, Math.min(w - t.w - 6, x))
-      const box = [x, y, x + t.w, y + t.h]
-      t.shown = near && camera.zoom >= t.minZoom && !taken.some(b => box[0] < b[2] + 2 && box[2] > b[0] - 2 && box[1] < b[3] + 2 && box[3] > b[1] - 2)
-      if (t.shown) { taken.push(box); t.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` }
+      const overlaps = (left: number, top: number) => taken.some(b =>
+        left < b[2]+3 && left+t.w > b[0]-3 && top < b[3]+3 && top+t.h > b[1]-3)
+      if (overview && place?.main && near && overlaps(x,y)) {
+        const offset = [1,-1].map(n => y+n*(t.h+4))
+          .find(top => top > 112 && top+t.h < h-165 && !overlaps(x,top))
+        if (offset !== undefined) y = offset
+      }
+      const duplicate = (selected !== day && t.day === selected) ||
+        (place?.main && place.stop === 'brook' && !overview)
+      t.shown = !duplicate && near && camera.zoom >= t.minZoom && !overlaps(x,y)
+      if (t.shown) { taken.push([x,y,x+t.w,y+t.h]); t.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` }
       t.el.classList.toggle('is-shown', t.shown)
     }
   }
@@ -207,18 +249,24 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const focusZ = 0
   const focus = () => { controls.target.set(0,0,focusZ); camera.position.set(4,20,25+focusZ); controls.update() }
   focus()
-  const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); fitFrustum(camera, w, h) }
+  let lastZoom = 0
+  const resize = () => {
+    const w = host.clientWidth, h = host.clientHeight
+    renderer.setSize(w, h)
+    fitFrustum(camera, w, h)
+    lastZoom = camera.zoom
+  }
   // Smooth camera moves: tween target, position and zoom instead of jumping.
   type Pose = { p: THREE.Vector3; t: THREE.Vector3; z: number }
   const pose = (): Pose => ({ p: camera.position.clone(), t: controls.target.clone(), z: camera.zoom })
   const home = (): Pose => ({ p: new THREE.Vector3(4, 20, 25 + focusZ), t: new THREE.Vector3(0, 0, focusZ), z: 1 })
   const closeUp = (d: number): Pose => {
-    const t = dayPoint(d); t.y = 0
-    return { p: new THREE.Vector3(t.x + 4, 20, t.z + 25), t, z: 2.6 }
+    const t = dayPoint(d); t.y = 1.2
+    return { p: new THREE.Vector3(t.x + 4, 20, t.z + 25), t, z: 5.2 }
   }
   let tween: { from: Pose; to: Pose; t0: number; dur: number } | null = null
   const flyTo = (to: Pose, dur = 750) => {
-    if (opts.reducedMotion) { camera.position.copy(to.p); controls.target.copy(to.t); camera.zoom = to.z; camera.updateProjectionMatrix(); controls.update(); return }
+    if (opts.reducedMotion || dur === 0) { camera.position.copy(to.p); controls.target.copy(to.t); camera.zoom = to.z; camera.updateProjectionMatrix(); controls.update(); return }
     tween = { from: pose(), to, t0: performance.now(), dur }
   }
   const stepTween = (now: number) => {
@@ -235,15 +283,8 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if(picked){const d=Number(picked[2]);select(d);if(picked[1]==='day')flyTo(closeUp(d));return}
     const cur=pose();flyTo({...cur,z:THREE.MathUtils.clamp(camera.zoom*(action==='in'?1.3:1/1.3),controls.minZoom,controls.maxZoom)},350)
   }
-  // Ready = first frame drawn and Vestibu loaded. Then a short intro: glide out from a close view to the whole island.
-  let readyDone = false
-  function markReady() {
-    if (readyDone) return; readyDone = true
-    opts.onReady?.()
-    if (opts.focusDay) { flyTo(closeUp(opts.focusDay), 1400); return }
-    if (!opts.reducedMotion) { const h = home(); camera.position.copy(h.p); controls.target.copy(h.t); camera.zoom = 1.9; camera.updateProjectionMatrix(); flyTo(h, 1400) }
-  }
-  const readyFallback = window.setTimeout(markReady, 5000)
+  // A deep link or journal return starts at its final pose on the very first frame.
+  if (opts.focusDay) flyTo(closeUp(opts.focusDay), 0)
   window.addEventListener('fitjoy:map-camera',onCamera)
   resize(); const ro = new ResizeObserver(resize); ro.observe(host)
 
@@ -252,23 +293,27 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if (!running) return
     raf = requestAnimationFrame(tick); stepTween(performance.now()); controls.update()
     const t = performance.now() / 1000
-    if (!opts.reducedMotion) updateHarbor(t)
-    if (!opts.reducedMotion && vestibu) vestibu.position.y = vPos.y + 1.1 + Math.sin(t * 1.5) * 0.1
+    if (!opts.reducedMotion) { updateHarbor(t); updateWater(t); extra.update(t) }
+    if (camera.zoom !== lastZoom) {
+      fitFrustum(camera, host.clientWidth, host.clientHeight)
+      lastZoom = camera.zoom
+    }
     renderer.render(scene, camera)
     if (ring.visible && !opts.reducedMotion) ring.scale.setScalar(1 + .14 * Math.sin(t * 3))
     updateTags()
   }
   tick()
+  opts.onReady?.()
   const onVis = () => { if (document.hidden) { running = false; cancelAnimationFrame(raf) } else if (!running) { running = true; tick() } }
   document.addEventListener('visibilitychange', onVis)
 
   return () => {
-    running = false; cancelAnimationFrame(raf); window.clearTimeout(readyFallback); document.removeEventListener('visibilitychange', onVis)
+    disposed = true; running = false; cancelAnimationFrame(raf); portrait.dispose(); document.removeEventListener('visibilitychange', onVis)
     window.removeEventListener('fitjoy:map-camera',onCamera)
     renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp)
     tags.forEach(l => l.el.remove())
     releaseScenery()
-    releaseExtra()
+    extra.dispose()
     ro.disconnect(); controls.dispose()
     scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mm = m.material as THREE.Material | THREE.Material[] | undefined; if (Array.isArray(mm)) mm.forEach(x => x.dispose()); else mm?.dispose() })
     renderer.dispose(); host.removeChild(renderer.domElement)

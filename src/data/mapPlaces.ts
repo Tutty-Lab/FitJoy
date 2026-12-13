@@ -30,21 +30,84 @@ const spotKey = (day: number) => DAY_SPOTS[day - 1] as Spot
 export const daySpot = (day: number): Copy => SPOTS[spotKey(day)]
 const daysAt = (keys: string) => Array.from({ length: 90 }, (_, i) => i + 1).filter(d => keys.includes(spotKey(d)))
 
-// Story places on the 3D map. `at` is a map position in percent; otherwise the sign stands at the day's dot.
-// `days` are the story days that happen there. Main places are always visible, the others appear when zoomed in.
-export type MapPlace = { day?: number; at?: [number, number]; main?: boolean; name: Copy; days: number[] }
+// World-space stops. Signs stay at the landmark, independent of the individual day markers.
+export type Point = [number, number]
+export const stops = {
+  home: [0, 23], garden: [-5, 26], harbor: [0, 33.4],
+  street: [10, 10], bus: [11, 7], park: [11, 0],
+  bridge: [-8, 20], stones: [-8, -9], brook: [-5, -13],
+  lookout: [-10, -19], coast: [-9, -28], tower: [2, -31],
+} satisfies Record<string, Point>
+export type Stop = keyof typeof stops
+export function stopForDay(day: number): Stop {
+  switch (spotKey(day)) {
+    case 'G': return 'garden'
+    case 'P': return 'harbor'
+    case 'V': return 'street'
+    case 'U': return 'bus'
+    case 'A': return 'park'
+    case 'R': return day === 14 ? 'bridge' : day === 42 ? 'stones' : 'brook'
+    case 'C': return day === 60 ? 'lookout' : 'coast'
+    case 'X': return 'tower'
+    default: return 'home'
+  }
+}
+
+export type MapPlace = { stop: Stop; main?: boolean; name: Copy; days: number[] }
 export const mapPlaces: MapPlace[] = [
-  { day: 1, main: true, name: { de: 'Vestibus Haus', vi: 'Nhà Vestibu' }, days: daysAt('KTLHDFWOSBG') },
-  { at: [42, 121], main: true, name: { de: 'Hafen', vi: 'Bến cảng' }, days: daysAt('P') },
-  { at: [29, 47], main: true, name: { de: 'Wald', vi: 'Khu rừng' }, days: daysAt('R') },
-  { day: 70, main: true, name: { de: 'Küste', vi: 'Bờ biển' }, days: daysAt('C') },
-  { day: 90, main: true, name: { de: 'Leuchtturm', vi: 'Hải đăng' }, days: daysAt('X') },
-  { day: 14, name: { de: 'Holzbrücke', vi: 'Cầu gỗ' }, days: [14] },
-  { day: 18, name: { de: 'Wegweiser', vi: 'Biển chỉ đường' }, days: [18] },
-  { day: 33, name: { de: 'Gehweg', vi: 'Vỉa hè' }, days: daysAt('V') },
-  { day: 34, name: { de: 'Haltestelle', vi: 'Trạm xe buýt' }, days: [34] },
-  { day: 36, name: { de: 'Park', vi: 'Công viên' }, days: [36] },
-  { day: 42, name: { de: 'Trittsteine', vi: 'Đá kê bước' }, days: [42] },
-  { day: 46, name: { de: 'Bach', vi: 'Con suối' }, days: [46] },
-  { day: 60, name: { de: 'Aussicht', vi: 'Điểm ngắm hải đăng' }, days: [60] },
+  { stop: 'home', main: true, name: { de: 'Vestibus Haus', vi: 'Nhà Vestibu' }, days: daysAt('KTLHDFWOSB') },
+  { stop: 'harbor', main: true, name: SPOTS.P, days: daysAt('P') },
+  { stop: 'brook', main: true, name: { de: 'Wald', vi: 'Khu rừng' }, days: daysAt('R') },
+  { stop: 'coast', main: true, name: SPOTS.C, days: daysAt('C') },
+  { stop: 'tower', main: true, name: SPOTS.X, days: daysAt('X') },
+  { stop: 'bridge', name: { de: 'Holzbrücke', vi: 'Cầu gỗ' }, days: [14] },
+  { stop: 'garden', name: { de: 'Wegweiser', vi: 'Biển chỉ đường' }, days: daysAt('G') },
+  { stop: 'street', name: SPOTS.V, days: daysAt('V') },
+  { stop: 'bus', name: SPOTS.U, days: daysAt('U') },
+  { stop: 'park', name: SPOTS.A, days: daysAt('A') },
+  { stop: 'stones', name: { de: 'Trittsteine', vi: 'Đá kê bước' }, days: [42] },
+  { stop: 'brook', name: { de: 'Bach', vi: 'Con suối' }, days: daysAt('R').filter(d => stopForDay(d) === 'brook') },
+  { stop: 'lookout', name: { de: 'Aussicht', vi: 'Điểm ngắm hải đăng' }, days: [60] },
 ]
+
+// The journey follows the island, even when a chapter returns to an indoor scene.
+// Fix landmark days first, then space the intervening days by distance along each leg.
+const itinerary: [number, Point, ...Point[]][] = [
+  [1, stops.home],
+  [14, [-2.9,23], [-3,15], [-8,12], [-12,15], [-11,20], stops.bridge],
+  [18, [-6,20], [-5.8,22], stops.garden],
+  [25, [-8,26], [-9,29], [-6,32], stops.harbor],
+  [33, [3,30.5], [7,27], [7.6,23], [12,16], stops.street],
+  [34, stops.bus],
+  [36, [6.5,5], [7,2], stops.park],
+  [42, [5,-2], [-3,-6], [-5,-9], stops.stones],
+  [46, [-11,-9], [-12,-6], [-12,-2.6]],
+  [49, [-15.4,-4], [-14,-11], [-11,-14]],
+  [53, [-8,-17], [-3,-17], [0,-12], stops.brook],
+  [56, [-3,-9], [2,-9], [3,-14]],
+  [60, [1,-18], [-4,-20], stops.lookout],
+  [63, [-10,-21], [-9,-24]],
+  [70, [-6,-23], [-3,-25], [-4,-28], stops.coast],
+  [76, [-9,-31], [-5,-32], [0,-28], [2,-23], [6,-20]],
+  [82, [9,-15], [12,-17], [11,-24]],
+  [88, [9,-28], [6,-31], stops.tower],
+  [90, [-1,-32], [-2,-34]],
+]
+export const dayPoints: Point[] = [itinerary[0][1]]
+for (const [end, ...waypoints] of itinerary.slice(1)) {
+  const points = [dayPoints[dayPoints.length-1], ...waypoints]
+  const lengths = [0]
+  for (let i = 1; i < points.length; i++) {
+    const [x,z] = points[i], [a,b] = points[i-1]
+    lengths.push(lengths[i-1] + Math.hypot(x-a,z-b))
+  }
+  const count = end-dayPoints.length
+  for (let step=1; step<count; step++) {
+    const distance = lengths[lengths.length-1] * step/count
+    const i = lengths.findIndex(n => n >= distance)
+    const t = (distance-lengths[i-1]) / (lengths[i]-lengths[i-1])
+    const [x,z] = points[i-1], [a,b] = points[i]
+    dayPoints.push([x+(a-x)*t, z+(b-z)*t])
+  }
+  dayPoints.push(points[points.length-1])
+}

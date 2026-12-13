@@ -150,8 +150,8 @@ html.dark :is(.guide-heading h2,.prep-speech strong) {color:#ffe0a1}
 .dark :is(.auth-in, .auth-field):focus-within, .dark .auth-in:focus { border-color: #58cc02; }
 .dark .auth-btn:disabled { background: var(--d-raised); color: var(--d-faint); box-shadow: 0 4px 0 #0a1216; }
 .dark .bg-\[\#f0f0f0\] { background-color: var(--d-raised); }
-.dark .app-loader, html.dark #boot { background: var(--d-bg); }
-.dark .app-loader i, html.dark #boot i { background: var(--d-raised); }
+html.dark #boot { background: var(--d-bg); }
+html.dark #boot i { background: var(--d-raised); }
 .dark #journal { --ink: var(--d-text); background: var(--d-bg); color: var(--d-text); }
 .dark #journal :is(.jtitle, h2, .journal-story, .jv3-ask p, .jv3-q, .bubble) { color: var(--d-text); }
 .dark #journal :is(time, .date) { color: var(--d-muted); }
