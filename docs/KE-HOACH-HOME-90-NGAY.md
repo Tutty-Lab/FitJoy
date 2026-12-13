@@ -1,6 +1,6 @@
 # Kế hoạch hiển thị Home theo truyện 90 ngày
 
-Trạng thái (12.12.2026): chữ truyện, câu mời trên Home và bản đồ đã làm xong cho cả 90 ngày. Tranh riêng mới có 5 ngày mẫu (2, 17, 33, 56, 88), 85 ngày còn lại chờ duyệt mẫu.
+Trạng thái (13.12.2026): chữ truyện, câu mời trên Home và bản đồ đã làm xong cho cả 90 ngày. Tranh riêng mới có 5 ngày mẫu (2, 17, 33, 56, 88), vẽ theo kiểu nhân vật đã chốt; 85 ngày còn lại chưa vẽ.
 Nguồn: `Vestibu_90_Tage_Begleitgeschichte Tage 7 u 11 (1).xlsx`, sheet "Vestibu · 90 Tagesfolgen" (lưu lần cuối 29.11.2026).
 
 ## 1. Tình trạng
@@ -17,7 +17,9 @@ Nguồn: `Vestibu_90_Tage_Begleitgeschichte Tage 7 u 11 (1).xlsx`, sheet "Vestib
 
 ## 2. Phong cách và nhân vật
 
-Giữ nguyên Vestibu đã duyệt (bốn vòng ốc tai, xoắn ốc bên phải, quần yếm xanh). Cảm giác quá cute đến từ chất 3D bóng, nên Home và nhật ký chuyển sang tranh màu nước 2D: nét chì mềm, giấy có vân, má gần như không hồng, nét mặt điềm tĩnh. Bản đồ vẫn là 3D.
+Đã chốt 13.12.2026 (mẫu chuẩn: cảnh ngày 2). Phim hoạt hình 2D: viền nâu đậm, da cam tươi, đổ bóng mềm. Lông mày xếch, cười nhếch tự tin, má chỉ hồng rất nhẹ. Đầu có bốn vòng hở (trên, giữa nhỏ, trái, phải) và một xoắn ốc kín bên phải; không thêm vòng, không có tai. Áo trắng, quần yếm xanh đậm, cúc đồng. Trong nhà: tường xanh cổ vịt, đồ gỗ ấm. Bản đồ vẫn là 3D.
+
+Khung hình: đỉnh đầu ở khoảng 33% chiều cao, chân hoặc khuỷu tay ở khoảng 78%. Cao hơn sẽ bị khung câu mời che.
 
 ## 3. Home mỗi ngày
 
@@ -79,12 +81,12 @@ Còn thiếu:
 
 ## 6. Thứ tự tiếp theo
 
-1. Duyệt 5 cảnh mẫu và phần chữ tiếng Việt.
+1. Duyệt phần chữ tiếng Việt.
 2. Vẽ 85 ngày còn lại theo vùng: 1–30, 31–60, 61–90.
 3. Thêm mô hình cho các địa danh còn thiếu trên bản đồ.
 4. Video "Mình làm được!" theo phong cách mới.
 
-Chi phí vẽ: 338 credit một ảnh theo giá niêm yết, tức khoảng 29.000 credit cho 85 ảnh, chưa tính ảnh phải vẽ lại. Mức giảm 50% chỉ còn áp dụng cho 27 ảnh.
+Chi phí vẽ: 216 credit một ảnh theo giá niêm yết (tính theo 10 ảnh gần nhất), tức khoảng 18.400 credit cho 85 ảnh, chưa tính ảnh phải vẽ lại. Mức giảm 50% chỉ còn áp dụng cho 16 ảnh.
 
 ## 7. Bảng 90 ngày
 
