@@ -72,10 +72,6 @@
 .g-clock-ring { transition: stroke-dashoffset 0.95s linear; }
 
 /* ---- Journal page flip ---- */
-@keyframes g-page-next { from { transform: translateX(14%) rotateY(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes g-page-prev { from { transform: translateX(-14%) rotateY(8deg); opacity: 0; } to { transform: none; opacity: 1; } }
-.g-page-next { animation: g-page-next 0.32s ease-out; }
-.g-page-prev { animation: g-page-prev 0.32s ease-out; }
 
 /* ---- Journal mood / choice chips ---- */
 .g-chip {
@@ -91,6 +87,5 @@
   .g-btn { transition: none; }
   .g-heart-fly, .g-wallet-bump { animation: none; }
   .g-clock-ring { transition: none; }
-  .g-page-next, .g-page-prev { animation: none; }
   .g-chip { transition: none; }
 }

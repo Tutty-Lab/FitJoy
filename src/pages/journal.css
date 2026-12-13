@@ -97,9 +97,6 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .jback svg { position:relative; width:18px; height:18px; }
 
 #journal .day-dialog { inset:auto 0 0; margin:0 auto; width:min(100%,var(--app-frame-width,100%)); max-width:none; border-radius:28px 28px 0 0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -10px 40px #103f4233; }
-#journal .day-dialog[open] { animation:journal-sheet-up .32s ease-out; }
-@keyframes journal-sheet-up { from { transform:translateY(100%); } to { transform:none; } }
-@media (prefers-reduced-motion:reduce) { #journal .day-dialog[open] { animation:none; } }
 #journal .day-dialog section::before { content:""; display:block; width:48px; height:6px; margin:-6px auto 12px; border-radius:99px; background:#cfe0d6; }
 #journal .day-dialog header button { background:#ffcc76; color:#5e3633; border:2px solid #ac703c; box-shadow:0 3px 0 #ac703c; }
 #journal .day-grid button { position:relative; }
@@ -202,3 +199,36 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .jv3-compare span { font-size:.8rem; }
 /* Painted day scenes are 9:16: show the middle band where the action is */
 #journal .jv3-photo img.is-day-art { aspect-ratio:1/1; object-position:50% 56%; }
+
+/* Choosing a day: bubbles pop up in a wave, the tapped one hops, then the new scene opens like a spotlight over the old one */
+#journal .jv3-photo { overflow:hidden; border-radius:24px; box-shadow:0 4px 0 #d6d6d6; }
+#journal .jv3-photo img { box-shadow:none; }
+#journal .jv3-photo .jv3-photo-old { position:absolute; inset:0; height:100%; }
+#journal .jv3-photo .jv3-photo-new { position:relative; }
+#journal .day-grid .is-picked { z-index:1; background:linear-gradient(#7ee03a,#58cc02); color:#fff; border-color:transparent; box-shadow:0 3px 0 #58a700; }
+@media (prefers-reduced-motion:no-preference) {
+  #journal .day-dialog[open] { animation:journal-sheet-in .34s cubic-bezier(.2,.9,.3,1) both; }
+  #journal .day-dialog[open]::backdrop { animation:journal-fade .3s ease-out both; }
+  #journal .day-dialog.is-closing { animation:journal-sheet-out .22s ease-in both; }
+  #journal .day-dialog.is-closing::backdrop { animation:journal-fade-out .22s ease-in both; }
+  #journal .day-dialog[open] .day-grid button { animation:journal-bubble .36s cubic-bezier(.3,1.5,.5,1) backwards; animation-delay:calc(60ms + var(--i) * 12ms); }
+  #journal .day-dialog[open] .day-grid .is-picked { animation:journal-hop .38s ease-out both; }
+  #journal .day-grid .is-picked::after { content:""; position:absolute; inset:-2px; border-radius:50%; border:4px solid #58cc02; animation:journal-ring .38s ease-out both; }
+  #journal .has-turned .jv3-photo-new { clip-path:circle(0 at 50% 50%); }
+  #journal .has-turned .jv3-photo-new.is-in { animation:journal-spotlight .6s cubic-bezier(.4,0,.2,1) both; }
+  #journal .has-turned .jv3-day span { display:inline-block; animation:journal-count .34s cubic-bezier(.3,1.4,.5,1) both; }
+  #journal .is-next .jv3-day span { --from:14px; }
+  #journal .is-prev .jv3-day span { --from:-14px; }
+  #journal .has-turned .jv3-sec { animation:journal-rise .4s .18s ease-out backwards; }
+  #journal .has-turned .jv3-sec + .jv3-sec { animation-delay:.28s; }
+}
+@keyframes journal-sheet-in { from { transform:translateY(60px); opacity:0; } }
+@keyframes journal-sheet-out { to { transform:translateY(60px); opacity:0; } }
+@keyframes journal-fade { from { opacity:0; } }
+@keyframes journal-fade-out { to { opacity:0; } }
+@keyframes journal-bubble { from { transform:scale(.3); opacity:0; } }
+@keyframes journal-hop { 35% { transform:translateY(-9px) scale(1.14); } 70% { transform:translateY(0) scale(.95,.92); } }
+@keyframes journal-ring { from { transform:scale(.9); opacity:.8; } to { transform:scale(1.7); opacity:0; } }
+@keyframes journal-spotlight { from { clip-path:circle(0 at 50% 50%); transform:scale(1.1); } to { clip-path:circle(75% at 50% 50%); transform:none; } }
+@keyframes journal-count { from { transform:translateY(var(--from)); opacity:0; } }
+@keyframes journal-rise { from { transform:translateY(14px); opacity:0; } }
