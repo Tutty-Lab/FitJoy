@@ -59,7 +59,6 @@
 #journal .day-grid [aria-current=date], #journal .chapter-choices [aria-pressed=true] { background:var(--highlight); border-color:var(--accent); color:var(--accent); }
 
 #journal .jtitle { display:flex; align-items:center; gap:9px; font-weight:900; }
-#journal .jtitle svg { width:34px; height:34px; }
 #journal .jback { padding:0; min-height:44px; box-shadow:0 3px 0 #d8bd76; }
 #journal .journey-picker .picker-trigger { min-height:38px; height:38px; padding:0 12px; color:#644800; border-radius:15px; box-shadow:0 3px 0 #dba022; }
 #journal .diary-photo img { border:3px solid #fffdf4; border-radius:20px; box-shadow:0 3px 0 #d8c69b; }
@@ -141,10 +140,6 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .jv3 { display:flex; flex-direction:column; gap:14px; }
 #journal .jv3-photo { position:relative; margin:0; }
 #journal .jv3-photo img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:24px; box-shadow:0 4px 0 #d6d6d6; }
-#journal .jv3-nav { position:absolute; left:10px; right:10px; bottom:10px; display:flex; align-items:center; justify-content:space-between; }
-#journal .jv3-nav button { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:#fff; color:#3c3c3c; box-shadow:0 3px 0 #d6d6d6; }
-#journal .jv3-nav .jv3-day { display:flex; gap:6px; width:auto; padding:0 18px; border-radius:99px; background:linear-gradient(#7ee03a,#58cc02); color:#fff; font-size:1.05rem; font-weight:800; box-shadow:0 3px 0 #58a700; }
-#journal .jv3-nav button:disabled { opacity:0; pointer-events:none; }
 #journal .jv3-card { background:#fff; border:2px solid #e5e5e5; border-radius:24px; box-shadow:0 4px 0 #d6d6d6; padding:16px; }
 #journal .jv3-card h2 { margin:2px 0 10px; }
 #journal .jv3-card .journal-story { margin:0; }
@@ -168,9 +163,6 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 
 /* V3b: flat, no cards; day switcher above the picture */
 #journal .jv3 { gap:16px; }
-#journal .jv3-nav { position:static; margin-bottom:-4px; }
-#journal .jv3-nav button:not(.jv3-day) { box-shadow:0 3px 0 #e5e5e5; border:2px solid #e5e5e5; }
-#journal .jv3-nav button:disabled { opacity:.3; pointer-events:none; }
 #journal .jv3-photo img { box-shadow:none; aspect-ratio:16/10; }
 #journal .jv3-sec { padding:0 2px; }
 #journal .jv3-sec + .jv3-sec { padding-top:18px; border-top:2px solid #ececec; }
@@ -179,10 +171,6 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .jv3-compare button { padding:8px 4px 10px; }
 /* V3c: tighter */
 #journal .jv3 { gap:12px; }
-#journal .jv3-nav { margin:0; }
-#journal .jv3-nav button { width:38px; height:38px; }
-#journal .jv3-nav button svg { width:18px; height:18px; }
-#journal .jv3-nav .jv3-day { height:38px; padding:0 14px; font-size:.95rem; }
 #journal .jv3-sec h2 { font-size:1.45rem; line-height:1.25; margin:0 0 6px; letter-spacing:-.01em; }
 #journal .jv3-sec .journal-story { font-size:1rem; line-height:1.55; }
 #journal .jv3-sec + .jv3-sec { padding-top:12px; }
@@ -191,7 +179,6 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .jv3-moods { margin-top:8px; }
 #journal .jv3-q { margin:14px 0 8px; padding-top:0; border-top:0; }
 /* V3d */
-#journal .jv3-nav { justify-content:flex-end; gap:8px; }
 #journal .jv3-sec + .jv3-sec { border-top:0; padding-top:4px; }
 #journal .jv3-compare { gap:6px; }
 #journal .jv3-compare button { padding:6px 4px 8px; gap:2px; border-radius:14px; border-width:2px; box-shadow:0 2px 0 #e5e5e5; }
@@ -199,6 +186,33 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .jv3-compare span { font-size:.8rem; }
 /* Painted day scenes are 9:16: show the middle band where the action is */
 #journal .jv3-photo img { aspect-ratio:1/1; object-position:50% 56%; }
+
+/* Header: back, title and the day switcher in one row */
+#journal .jday { display:flex; align-items:center; margin-left:auto; border-radius:99px; background:linear-gradient(#7ee03a,#58cc02); box-shadow:0 3px 0 #58a700; color:#fff; }
+#journal .jday button { display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:99px; color:inherit; }
+#journal .jday .jday-pick { gap:4px; width:auto; padding:0 2px; font-size:1rem; font-weight:800; white-space:nowrap; }
+#journal .jday button:active:not(:disabled) { transform:scale(.94); }
+#journal .jtop { gap:8px; padding-bottom:12px; }
+#journal .jtitle { font-size:1.2rem; white-space:nowrap; }
+@media (max-width:374px) {
+  #journal .jtop { gap:4px; }
+  #journal .jtitle { font-size:1.05rem; }
+  #journal .jday button { width:38px; }
+  #journal .jday .jday-pick svg { display:none; }
+}
+
+/* Answers look like choices: raised white cards with an empty circle that turns into a green tick */
+#journal .jv3-sec .journal-story { margin:8px 0 0; }
+#journal .jv3-ask { min-height:50px; }
+#journal .jv3-ask small { display:block; margin-top:2px; font-size:.9rem; font-weight:600; color:#777; }
+#journal .jv3-moods button { grid-template-rows:auto 1fr auto; align-items:center; padding:8px 2px; background:#fff; border-color:#e5e5e5; box-shadow:0 3px 0 #e5e5e5; }
+#journal .jv3-moods span { color:#3c3c3c; font-size:.78rem; }
+#journal .jv3-moods [aria-pressed=true] { background:#f2fbe9; border-color:#58cc02; box-shadow:0 3px 0 #58a700; }
+#journal :is(.jv3-moods,.jv3-compare) button:active { transform:translateY(2px); box-shadow:0 1px 0 #d6d6d6; }
+#journal .jv3-tick { display:block; width:22px; height:22px; margin-top:2px; border:2px solid #c4c4c4; border-radius:50%; background:#fff; }
+#journal [aria-pressed=true] > .jv3-tick { border-color:#58cc02; background:#58cc02 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat; }
+#journal .jv3-c-harder[aria-pressed=true] > .jv3-tick { border-color:#ff9600; background-color:#ff9600; }
+#journal .jv3-c-same[aria-pressed=true] > .jv3-tick { border-color:#1cb0f6; background-color:#1cb0f6; }
 
 /* Choosing a day: bubbles pop up in a wave, the tapped one hops, then the new scene opens like a spotlight over the old one */
 #journal .jv3-photo { overflow:hidden; border-radius:24px; box-shadow:0 4px 0 #d6d6d6; }
@@ -216,9 +230,10 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
   #journal .day-grid .is-picked::after { content:""; position:absolute; inset:-2px; border-radius:50%; border:4px solid #58cc02; animation:journal-ring .38s ease-out both; }
   #journal .has-turned .jv3-photo-new { clip-path:circle(0 at 50% 50%); }
   #journal .has-turned .jv3-photo-new.is-in { animation:journal-spotlight .6s cubic-bezier(.4,0,.2,1) both; }
-  #journal .has-turned .jv3-day span { display:inline-block; animation:journal-count .34s cubic-bezier(.3,1.4,.5,1) both; }
-  #journal .is-next .jv3-day span { --from:14px; }
-  #journal .is-prev .jv3-day span { --from:-14px; }
+  #journal .jday.has-turned .jday-pick span { display:inline-block; animation:journal-count .34s cubic-bezier(.3,1.4,.5,1) both; }
+  #journal .jday.is-next .jday-pick span { --from:14px; }
+  #journal .jday.is-prev .jday-pick span { --from:-14px; }
+  #journal [aria-pressed=true] > .jv3-tick { animation:journal-tick .3s cubic-bezier(.3,1.5,.5,1); }
   #journal .has-turned .jv3-sec { animation:journal-rise .4s .18s ease-out backwards; }
   #journal .has-turned .jv3-sec + .jv3-sec { animation-delay:.28s; }
 }
@@ -232,3 +247,4 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 @keyframes journal-spotlight { from { clip-path:circle(0 at 50% 50%); transform:scale(1.1); } to { clip-path:circle(75% at 50% 50%); transform:none; } }
 @keyframes journal-count { from { transform:translateY(var(--from)); opacity:0; } }
 @keyframes journal-rise { from { transform:translateY(14px); opacity:0; } }
+@keyframes journal-tick { from { transform:scale(.4); } }

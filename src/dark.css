@@ -155,11 +155,14 @@ html.dark :is(.guide-heading h2,.prep-speech strong) {color:#ffe0a1}
 .dark #journal { --ink: var(--d-text); background: var(--d-bg); color: var(--d-text); }
 .dark #journal :is(.jtitle, h2, .journal-story, .jv3-ask p, .jv3-q, .bubble) { color: var(--d-text); }
 .dark #journal :is(time, .date) { color: var(--d-muted); }
-.dark #journal .jv3-nav button:not(.jv3-day), .dark #journal .jback::before { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 3px 0 #0a1216; color: var(--d-text); }
+.dark #journal .jback::before { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 3px 0 #0a1216; color: var(--d-text); }
 .dark #journal .jback { color: var(--d-text); }
-.dark #journal .jv3-moods button { background: var(--d-surface); }
-.dark #journal .jv3-moods span { color: var(--d-muted); }
-.dark #journal .jv3-moods [aria-pressed=true] { background: rgb(88 204 2 / .2); }
+.dark #journal .jv3-moods button { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 3px 0 #0a1216; }
+.dark #journal .jv3-moods span { color: var(--d-text); }
+.dark #journal .jv3-moods [aria-pressed=true] span { color: #a4dd82; }
+.dark #journal .jv3-ask small { color: var(--d-muted); }
+.dark #journal [aria-pressed=false] > .jv3-tick { background: transparent; border-color: var(--d-muted); }
+.dark #journal .jv3-moods [aria-pressed=true] { background: rgb(88 204 2 / .2); border-color: #58cc02; }
 .dark #journal .jv3-compare button { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 2px 0 #0a1216; }
 .dark #journal .jv3-compare span { color: var(--d-text); }
 .dark #journal .jv3-c-harder[aria-pressed=true] { background: rgb(255 150 0 / .2); border-color: #ff9600; }

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import CartoonNavIcon from '../components/CartoonNavIcon'
 import './journal.css'
 import { ChevronLeft, ChevronRight, ChevronDown, X, Gift } from 'lucide-react'
 import { bonusFor, TEST_UNLOCK_ALL } from '../data/program'
@@ -52,13 +51,13 @@ export default function Journal() {
     const i = pages.indexOf(day)
     for (const d of [pages[i - 1], pages[i + 1]]) if (d) new Image().src = dayArt(d)
   }, [day, pages])
-  const header = <header className="jtop">
+  const header = (nav?: React.ReactNode) => <header className="jtop">
     <button className="jback g-btn g-btn--cream" onClick={() => navigate(fromMap ? '/map' : '/', {replace:true})} aria-label={fromMap ? L('Zur Karte','Về bản đồ') : L('Zur Startseite','Về màn chính')}><ChevronLeft size={24} strokeWidth={3}/></button>
-    <h1 className="jtitle"><CartoonNavIcon kind="journal"/>{L('Reisetagebuch','Nhật ký hành trình')}</h1>
-
+    <h1 className="jtitle">{L('Tagebuch','Nhật ký')}</h1>
+    {nav}
   </header>
   if (!pages.length || day === undefined) return (
-    <main id="journal" className="journal-opening">{header}
+    <main id="journal" className="journal-opening">{header()}
       <div className="book"><article className="page opening-page">
         <span className="date">{L('Tag 01','Ngày 01')} · {L(regionFor(1).name.de, regionFor(1).name.vi)}</span>
         <figure className="diary-photo"><img src={import.meta.env.BASE_URL + 'story/day1.webp'} alt="" /></figure>
@@ -112,7 +111,12 @@ export default function Journal() {
     ? date.toLocaleDateString(L('de-DE', 'vi-VN'), { day: 'numeric', month: 'long', year: 'numeric' })
     : dayLabel
   return (
-    <main id="journal">{header}
+    <main id="journal">{header(
+      <nav className={'jday is-' + dir + (prevDay ? ' has-turned' : '')} aria-label={L('Trainingstage','Ngày đã tập')}>
+        <button disabled={idx === 0} onClick={() => go(idx-1)} aria-label={L('Vorheriger Tag','Ngày trước')}><ChevronLeft size={20} strokeWidth={3.5}/></button>
+        <button className="jday-pick" aria-haspopup="dialog" onClick={() => { setRange(regions.findIndex(r => r.id === region.id)); picker.current?.showModal() }}><span key={day}>{dayLabel}</span><ChevronDown size={16} strokeWidth={3.5}/></button>
+        <button disabled={idx === pages.length-1} onClick={() => go(idx+1)} aria-label={L('Nächster Tag','Ngày sau')}><ChevronRight size={20} strokeWidth={3.5}/></button>
+      </nav>)}
 
       <dialog ref={picker} className="day-dialog" aria-labelledby="picker-title" onClick={e => { if (e.target === e.currentTarget) closePicker() }}>
         <section>
@@ -130,11 +134,6 @@ export default function Journal() {
       </dialog>
       <div className="book">
         <article className={'jv3 is-' + dir + (prevDay ? ' has-turned' : '')} onPointerDown={onDown} onPointerUp={onUp}>
-          <nav className="jv3-nav" aria-label={L('Trainingstage','Ngày đã tập')}>
-              <button disabled={idx === 0} onClick={() => go(idx-1)} aria-label={L('Vorheriger Tag','Ngày trước')}><ChevronLeft strokeWidth={3}/></button>
-              <button className="jv3-day" aria-haspopup="dialog" onClick={() => { setRange(regions.findIndex(r => r.id === region.id)); picker.current?.showModal() }}><span key={day}>{dayLabel}</span><ChevronDown size={18} strokeWidth={3}/></button>
-              <button disabled={idx === pages.length-1} onClick={() => go(idx+1)} aria-label={L('Nächster Tag','Ngày sau')}><ChevronRight strokeWidth={3}/></button>
-            </nav>
           <figure className="jv3-photo">
             {prevDay && <img className="jv3-photo-old" src={dayArt(prevDay)} alt="" aria-hidden onError={e => { e.currentTarget.hidden = true }} />}
             <img key={day} className={'jv3-photo-new' + (shownDay === day ? ' is-in' : '')} src={dayArt(day)} alt="" onLoad={() => setShownDay(day)}
@@ -146,13 +145,13 @@ export default function Journal() {
             <p className="journal-story">{story}</p>
           </section>
           <section key={'mood-' + day} className="jv3-sec">
-            <div className="jv3-ask"><img src={import.meta.env.BASE_URL + 'vestibu/sticker-guide.webp'} alt=""/><p>{L('Wie fühlst du dich heute?', 'Hôm nay bạn thấy thế nào?')}</p></div>
+            <div className="jv3-ask"><img src={import.meta.env.BASE_URL + 'vestibu/sticker-guide.webp'} alt=""/><p>{L('Wie fühlst du dich heute?', 'Hôm nay bạn thấy thế nào?')}{!refl.mood && <small>{L('Tippe ein Gesicht an', 'Chạm vào một khuôn mặt để chọn')}</small>}</p></div>
             <div className="jv3-moods">{MOODS.map(m => <button key={m.key} aria-pressed={refl.mood === m.key} onClick={() => setMood(day,m.key)}>
-              <img src={import.meta.env.BASE_URL + 'journal/' + m.key + '.svg'} alt=""/><span>{L(m.de,m.vi)}</span></button>)}</div>
+              <img src={import.meta.env.BASE_URL + 'journal/' + m.key + '.svg'} alt=""/><span>{L(m.de,m.vi)}</span><i className="jv3-tick" aria-hidden/></button>)}</div>
             {hasPrevDay && <>
               <p className="jv3-q">{L('Im Vergleich zum letzten Mal?', 'So với lần trước?')}</p>
               <div className="jv3-compare">{COMPARE.map(c => <button key={c.key} className={'jv3-c-' + c.key} aria-pressed={refl.comparison === c.key} onClick={() => setComparison(day,c.key)}>
-                <img src={import.meta.env.BASE_URL + 'journal/diff-' + c.key + '.webp'} alt=""/><span>{L(c.de,c.vi)}</span></button>)}</div>
+                <img src={import.meta.env.BASE_URL + 'journal/diff-' + c.key + '.webp'} alt=""/><span>{L(c.de,c.vi)}</span><i className="jv3-tick" aria-hidden/></button>)}</div>
             </>}
           </section>
         </article>
