@@ -1,6 +1,6 @@
 # Kế hoạch hiển thị Home theo truyện 90 ngày
 
-Trạng thái (13.12.2026): chữ truyện, câu mời trên Home và bản đồ đã làm xong cho cả 90 ngày. Tranh riêng mới có 5 ngày mẫu (2, 17, 33, 56, 88), vẽ theo kiểu nhân vật đã chốt; 85 ngày còn lại chưa vẽ.
+Trạng thái (14.12.2026): chữ truyện, câu mời trên Home và bản đồ đã làm xong cho cả 90 ngày. Tranh riêng theo kiểu nhân vật đã chốt: đủ ngày 1–30, cùng ngày 33, 56, 88; 57 ngày còn lại chưa vẽ.
 Nguồn: `Vestibu_90_Tage_Begleitgeschichte Tage 7 u 11 (1).xlsx`, sheet "Vestibu · 90 Tagesfolgen" (lưu lần cuối 29.11.2026).
 
 ## 1. Tình trạng
@@ -10,8 +10,8 @@ Nguồn: `Vestibu_90_Tage_Begleitgeschichte Tage 7 u 11 (1).xlsx`, sheet "Vestib
 | Truyện tiếng Đức khớp Excel | Xong. 22 ngày từng là truyện cũ và 21 câu khẳng định khác Excel đã nhập lại (`storyDays.de.json`) |
 | Truyện tiếng Việt | Xong đủ 90 ngày (`storyDays.vi.json`), nhật ký đọc thẳng từ đây. 90 câu khẳng định đã dịch. Cần người đọc duyệt lại câu chữ |
 | Câu mời trên Home | Xong 90 câu Đức–Việt (`homeInvite.ts`) |
-| Nền Home | 5 ngày có cảnh riêng; các ngày khác dùng cảnh hành lang trung tính (`home/days/neutral.webp`) |
-| Tranh nhật ký | 5 ngày dùng tranh mới; 85 ngày còn tranh cũ, sai nhân vật |
+| Nền Home | 33 ngày có cảnh riêng (1–30, 33, 56, 88); các ngày khác dùng cảnh hành lang trung tính (`home/days/neutral.webp`) |
+| Tranh nhật ký | 33 ngày dùng tranh mới; 57 ngày còn tranh cũ, sai nhân vật |
 | "Mình làm được!" | Tim bay lên trên ảnh của ngày. Bỏ video chống cằm; video mới làm sau |
 | Bản đồ | Chấm ngày đi theo ba vùng của truyện, có tên địa danh |
 
@@ -82,11 +82,11 @@ Còn thiếu:
 ## 6. Thứ tự tiếp theo
 
 1. Duyệt phần chữ tiếng Việt.
-2. Vẽ 85 ngày còn lại theo vùng: 1–30, 31–60, 61–90.
+2. Vẽ 57 ngày còn lại theo vùng: 31–60, rồi 61–90.
 3. Thêm mô hình cho các địa danh còn thiếu trên bản đồ.
 4. Video "Mình làm được!" theo phong cách mới.
 
-Chi phí vẽ: 216 credit một ảnh theo giá niêm yết (tính theo 10 ảnh gần nhất), tức khoảng 18.400 credit cho 85 ảnh, chưa tính ảnh phải vẽ lại. Mức giảm 50% chỉ còn áp dụng cho 16 ảnh.
+Chi phí vẽ: 433 credit một ảnh (đã hết suất giảm 50%), tức khoảng 24.700 credit cho 57 ảnh, chưa tính ảnh phải vẽ lại.
 
 ## 7. Bảng 90 ngày
 
