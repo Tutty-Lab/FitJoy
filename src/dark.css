@@ -181,3 +181,9 @@ html.dark #boot i { background: var(--d-raised); }
 .dark .map-card :is(h2, .map-card-pic svg) { color: var(--d-text); }
 .dark .map-card :is(.map-card-text p, .map-card-x, .map-card-locked) { color: var(--d-muted); }
 .dark .map-card :is(.map-card-days button, .map-card-actions button):not(.is-main, [aria-pressed=true]) { background: rgb(255 255 255 / .1); color: var(--d-text); box-shadow: none; }
+
+/* Home tools sit directly on the scene in dark mode. */
+.dark header .home-tool { background: transparent; box-shadow: none; }
+.dark header .home-tool svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45)); }
+.dark header #heart-wallet.home-tool { padding-inline: 4px; }
+.dark header .home-tool > span { color: white; text-shadow: 0 1px 3px #182d32, 0 0 5px #182d32; }

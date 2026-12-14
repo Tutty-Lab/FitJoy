@@ -55,7 +55,7 @@ function Map3D() {
 
   return (
     <div className="fixed inset-0 overflow-hidden select-none bg-[#76c3c9]">
-      <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={d => select(d)} places={places} onPlace={pickPlace} focusDay={linked} dayWord={L('Tag', 'Ngày')} />
+      <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={d => select(d)} places={places} onPlace={pickPlace} focusDay={linked} fromJournal={back.startsWith('/journal/')} dayWord={L('Tag', 'Ngày')} />
       {!ready && <Loader />}
 
       {/* floating chrome */}

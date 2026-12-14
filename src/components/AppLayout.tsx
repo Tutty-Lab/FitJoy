@@ -37,11 +37,11 @@ export default function AppLayout() {
             {home ? (
               // Journey + journal + account, on the right over the scene.
               <div className="flex items-center gap-2">
-                <HeartWallet className="h-11 rounded-2xl bg-white/90 px-3 shadow-[0_3px_0_#cbdbd9]" />
-                <Link to="/map" aria-label={L('Reise', 'Hành trình')} className="grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#cbdbd9] active:translate-y-[2px] active:shadow-[0_1px_0_#cbdbd9]"><CartoonNavIcon kind="journey" /></Link>
-                <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#cbdbd9] active:translate-y-[2px] active:shadow-[0_1px_0_#cbdbd9]"><CartoonNavIcon kind="journal" /></Link>
-                <Link to="/profile" aria-label={L('Konto & Einstellungen', 'Tài khoản & cài đặt')} className="rounded-full">
-                  <img src={avatar} alt="" className="size-10 rounded-full object-cover ring-2 ring-white/70" />
+                <HeartWallet className="home-tool h-11 rounded-2xl bg-white/90 px-3 shadow-[0_3px_0_#cbdbd9]" />
+                <Link to="/map" aria-label={L('Reise', 'Hành trình')} className="home-tool grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#cbdbd9] active:translate-y-[2px] active:shadow-[0_1px_0_#cbdbd9]"><CartoonNavIcon kind="journey" /></Link>
+                <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="home-tool grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#cbdbd9] active:translate-y-[2px] active:shadow-[0_1px_0_#cbdbd9]"><CartoonNavIcon kind="journal" /></Link>
+                <Link to="/profile" aria-label={L('Konto & Einstellungen', 'Tài khoản & cài đặt')} className="grid size-11 place-items-center rounded-full bg-[#58cc02] active:translate-y-[2px]">
+                  <img src={`${import.meta.env.BASE_URL}vestibu/avatar.webp`} alt="" className="w-9 drop-shadow-sm" />
                 </Link>
               </div>
             ) : (
