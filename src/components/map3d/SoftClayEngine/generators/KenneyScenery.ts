@@ -36,8 +36,8 @@ const scenery: Record<string, Placement[]> = {
   flag: [[-5.8,8,1.65],[5,-11.4,1.45]],
 }
 
-export function addKenneyScenery(scene: THREE.Scene, freeSpot: FreeSpot) {
-  const loader = new GLTFLoader()
+export function addKenneyScenery(scene: THREE.Scene, freeSpot: FreeSpot, manager: THREE.LoadingManager) {
+  const loader = new GLTFLoader(manager)
   let active = true
   const textures = new Set<THREE.Texture>()
   for (const [name, placements] of Object.entries(scenery)) {

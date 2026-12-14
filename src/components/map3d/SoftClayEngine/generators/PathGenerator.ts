@@ -6,8 +6,8 @@ import { coastAt, heightAt, wx, wz } from './IslandGenerator'
 // Gentle sand paths linking the buildings — flattened clay ribbons laid on the terrain, following
 // the curves defined in WorldConfig.
 export function createPaths(scene: THREE.Scene) {
-  const trail = clay(0xffdf99, 1)
-  const lane = clay(0xe7d7b0, 1)
+  const trail = clay(0xffcf79, 1)
+  const lane = clay(0xdac79a, 1)
   for (const [index, pts] of PATHS.entries()) {
     const primary = index === 0
     const v = pts.map(([px, py]) => new THREE.Vector3(wx(px), 0, wz(py)))
@@ -24,7 +24,7 @@ export function createParcelPlacer(scene: THREE.Scene) {
     return curve.getSpacedPoints(Math.ceil(curve.getLength() * 5))
   })
   const occupied: {x:number; z:number; radius:number}[] = []
-  const gravel = clay(0xe7d7b0, 1)
+  const gravel = clay(0xdac79a, 1)
   const placeHouse = (house: THREE.Object3D, x: number, z: number) => {
     const size = new THREE.Box3().setFromObject(house).getSize(new THREE.Vector3())
     const radius = Math.hypot(size.x,size.z) / 2
@@ -77,7 +77,10 @@ export function createParcelPlacer(scene: THREE.Scene) {
     }
   }
   const reserve = (x:number, z:number, radius:number) => occupied.push({x,z,radius})
-  return {placeHouse,freeSpot,reserve}
+  const clear = (x:number,z:number) =>
+    !road.some(p => (p.x-x)**2+(p.z-z)**2 < 1.45) &&
+    !occupied.some(p => (p.x-x)**2+(p.z-z)**2 < (p.radius+.36)**2)
+  return {placeHouse,freeSpot,reserve,clear}
 
 }
 

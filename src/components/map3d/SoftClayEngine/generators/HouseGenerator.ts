@@ -41,6 +41,8 @@ export function cottage(wallC: number, roofC: number, w = 1.7, h = 1.25, d = 1.5
       transform.makeRotationZ(-side * slope)
       for (let column = 0; column < columns; column++) {
         transform.setPosition(side * half * t, h + rise * (1 - t) + .085, -d / 2 + (column + .5) * d / columns)
+        const shade = .78 + .06*((row*7+column*3)%5)
+        tiles.setColorAt(index, new THREE.Color(shade,shade,shade))
         tiles.setMatrixAt(index++, transform)
       }
     }
@@ -71,5 +73,48 @@ export function cottage(wallC: number, roofC: number, w = 1.7, h = 1.25, d = 1.5
     detail(.08,h*.28,w*.24,sx*(w/2+.025),h*.58,z,0xd4e9df)
     detail(.1,.025,w*.25,sx*(w/2+.035),h*.58,z,0xfff3da)
   }
+  g.traverse(o => {
+    if (o instanceof THREE.Mesh) {
+      o.castShadow = true
+      o.receiveShadow = true
+    }
+  })
   return g
+}
+
+// Distinct silhouettes for the village school and hilltop chapel.
+export function civicHouse(chapel: boolean) {
+  const roof = chapel ? 0x287783 : 0xea6546
+  const wall = chapel ? 0xfff3d2 : 0xffcc68
+  const house = cottage(wall,roof,2.35,1.52,2)
+  const tower = new THREE.Mesh(roundedBox(.82,1.6,.82,.06,2),clay(wall))
+  tower.position.set(0,2.28,.38)
+  house.add(tower)
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(.78,chapel ? 1.5 : .65,4),clay(roof))
+  spire.rotation.y = Math.PI/4
+  spire.position.set(0,3.07+(chapel ? .75 : .325),.38)
+  house.add(spire)
+  const bronze = clay(0x385263)
+  if (chapel) {
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.28,10),clay(0xf6ac37))
+    bell.position.set(0,2.79,.83)
+    house.add(bell)
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),clay(0xffbd48))
+    finial.position.set(0,4.53,.38)
+    house.add(finial)
+  } else {
+    for (const [radius,z,mat] of [[.32,.81,bronze],[.263,.854,clay(0xfffaf1)]] as const) {
+      const clock = new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,.06,24),mat)
+      clock.rotation.x = Math.PI/2
+      clock.position.set(0,2.7,z)
+      house.add(clock)
+    }
+    for (const angle of [.7,-1.1]) {
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(.045,.2,.03),bronze)
+      hand.position.set(-.08*Math.sin(angle),2.7+.08*Math.cos(angle),.9)
+      hand.rotation.z = angle
+      house.add(hand)
+    }
+  }
+  return house
 }

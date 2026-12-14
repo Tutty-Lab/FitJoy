@@ -56,7 +56,10 @@ export function createWater(scene: THREE.Scene) {
         foam += (1.-smoothstep(.02,.12,crest))*smoothstep(-.5,1.5,swell);
         float glint = noise(p*vec2(.56,3.2) + vec2(time*.34,swell*.32));
         float drift = noise(p*.29 - vec2(.08*time,0.));
-        c += .004*swell + .036*(drift-.5) + .24*smoothstep(.82,.97,glint);
+        float shoal = noise(p*.76 + drift);
+        c += vec3(.05,.16,.105)*smoothstep(.45,.85,shoal)*(1.-smoothstep(1.,8.,d));
+        c *= .72+.28*smoothstep(.0,1.25,d);
+        c += .004*swell + .036*(drift-.5) + .18*smoothstep(.845,.99,glint);
         gl_FragColor = vec4(mix(c,vec3(.87,1.,.94),foam*.78),1.);
         #include <colorspace_fragment>
       }`,

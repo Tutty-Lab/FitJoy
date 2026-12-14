@@ -1,18 +1,20 @@
 import * as THREE from 'three'
 
-// Soft studio lighting: ambient hemisphere fill, a warm directional key with soft shadows, and a
-// cool fill from the opposite side — gentle, no crushed blacks or blown highlights.
+// Aim along the shorter axis of the shadow frustum and cover both headlands.
 export function addLighting(scene: THREE.Scene) {
-  scene.add(new THREE.HemisphereLight(0xfffbef, 0xffdfab, 1.5))
-  scene.add(new THREE.AmbientLight(0xfffbf2, 0.52))
-
-  const key = new THREE.DirectionalLight(0xffeed1, 1.9)
-  key.position.set(-14, 22, 12); key.castShadow = true
-  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; key.shadow.radius = 5
-  const sc = key.shadow.camera as THREE.OrthographicCamera
-  sc.left = -18; sc.right = 18; sc.top = 18; sc.bottom = -18; sc.near = 1; sc.far = 70
+  scene.add(new THREE.HemisphereLight(0xfff8ef, 0xb6d6ea, 1.08))
+  const key = new THREE.DirectionalLight(0xffedd4, 2.35)
+  key.position.set(-36, 54, 21)
+  key.castShadow = true
+  key.shadow.mapSize.set(2048, 2048)
+  key.shadow.bias = -.00018
+  key.shadow.normalBias = .025
+  Object.assign(key.shadow.camera, {
+    left: -41, right: 41, top: 31, bottom: -31, near: 12, far: 110,
+  })
+  key.shadow.camera.updateProjectionMatrix()
   scene.add(key)
-
-  const fill = new THREE.DirectionalLight(0xe5f8ff, 0.72)
-  fill.position.set(12, 10, -10); scene.add(fill)
+  const rim = new THREE.DirectionalLight(0xd4f5ff, .65)
+  rim.position.set(5, 6, -15)
+  scene.add(rim)
 }

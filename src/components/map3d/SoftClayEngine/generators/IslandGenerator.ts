@@ -14,7 +14,7 @@ const BASE_Y = -0.35
 // A chunky island block: a rolling grass top clipped to the organic coastline, thick stone cliff
 // sides and a bottom cap — one merged, vertex-coloured mesh so it reads as a solid handcrafted base.
 function buildIslandSolid() {
-  const AN = 110, RA = 22
+  const AN = 320, RA = 76
   const positions: number[] = [], colors: number[] = [], indices: number[] = []
   const col = new THREE.Color()
   const push = (x: number, y: number, z: number, c: THREE.Color) => { positions.push(x, y, z); colors.push(c.r, c.g, c.b) }
@@ -25,7 +25,8 @@ function buildIslandSolid() {
     for (let r = 0; r <= RA; r++) {
       const rad = coast * (r / RA)
       const x = Math.cos(th) * rad, z = Math.sin(th) * rad, y = heightAt(x, z)
-      terrainColor(y, x, z, col); col.lerp(new THREE.Color(0xf3dfb2), THREE.MathUtils.smoothstep(r / RA, .87, .97)); push(x, y, z, col)
+      terrainColor(coast-rad, x, z, col)
+      push(x, y, z, col)
     }
   }
   for (let a = 0; a < AN; a++) for (let r = 0; r < RA; r++) {
@@ -35,7 +36,7 @@ function buildIslandSolid() {
 
   // --- cliff side wall: coast edge down to BASE_Y, banded sand → stone ---
   const wallStart = positions.length / 3
-  const cTop = new THREE.Color(0xd9cdae), cLow = new THREE.Color(0x9a9079)
+  const cTop = new THREE.Color(0xf5c689), cLow = new THREE.Color(0x996546)
   for (let a = 0; a <= AN; a++) {
     const th = (a / AN) * Math.PI * 2, coast = coastAt(th)
     const x = Math.cos(th) * coast, z = Math.sin(th) * coast, yTop = heightAt(x, z)

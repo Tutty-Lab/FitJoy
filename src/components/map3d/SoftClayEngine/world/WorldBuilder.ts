@@ -16,6 +16,7 @@ import { townDetails } from '../generators/TownDetails'
 import { addKenneyScenery } from '../generators/KenneyScenery'
 import { addKenneyExtra } from '../generators/KenneyExtra'
 
+import { landscape } from '../generators/DetailGenerator'
 import { buildForest } from '../generators/TreeGenerator'
 import { bush, rock } from '../generators/VegetationGenerator'
 import { createPaths, createParcelPlacer } from '../generators/PathGenerator'
@@ -63,7 +64,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   place(lighthouse(), ...percent([stops.tower[0], stops.tower[1] - 1.6]), -.1)
   place(cottage(0xffedcd, 0xe76648, 3.4, 2.1, 2.6), ...percent([stops.home[0], stops.home[1] - 2.5]))
   const updateHarbor = createHarbor(scene)
-  const {placeHouse:placeParcel, freeSpot, reserve} = createParcelPlacer(scene)
+  const {placeHouse:placeParcel, freeSpot, reserve, clear} = createParcelPlacer(scene)
   storyScenery(scene, reserve)
   townDetails(scene)
   // Waterfront, market street, and the two cottages at the forest edge.
@@ -79,18 +80,21 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     house.scale.setScalar(index < 3 ? 1 : .84)
     if (placeParcel(house, x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE)) decor.add(house)
   })
-  const extra = addKenneyExtra(scene, placeParcel, freeSpot)
-  const releaseScenery = addKenneyScenery(scene, freeSpot)
+  // Static sun and land props. Refresh the depth map once more after GLBs finish.
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+  const manager = new THREE.LoadingManager(() => { renderer.shadowMap.needsUpdate = true })
+  const extra = addKenneyExtra(scene, placeParcel, freeSpot, manager)
+  const releaseScenery = addKenneyScenery(scene, freeSpot, manager)
   for (const [px, py, s] of BUSHES) { const pt=freeSpot(wx(px),wz(py),s); if(pt) { const obj=bush(s);obj.position.set(pt.x,heightAt(pt.x,pt.z),pt.z);decor.add(obj) } }
   for (const [px, py, s] of ROCKS) { const pt=freeSpot(wx(px),wz(py),s); if(pt) { const obj=rock(s);obj.position.set(pt.x,heightAt(pt.x,pt.z),pt.z);decor.add(obj) } }
-  // forest as two instanced draw calls (trunks + canopies) — chunky cube trees, a touch larger
-  const treeTf = GROVES.filter(([px, py]) => onLand(px, py) && homes.every(([x,z]) => Math.hypot(wx(px)-x*LAND_WIDTH_SCALE,wz(py)-z*LAND_LENGTH_SCALE) > 1.8)).flatMap(([px,py,s]) => { const pt=freeSpot(wx(px),wz(py),s); return pt ? [{...pt,y:heightAt(pt.x,pt.z),s:s*.9,rot:Math.random()*Math.PI*2}] : [] })
+  // Keep the tree layout stable across journal returns.
+  const treeTf = GROVES.filter(([px, py]) => onLand(px, py) && homes.every(([x,z]) => Math.hypot(wx(px)-x*LAND_WIDTH_SCALE,wz(py)-z*LAND_LENGTH_SCALE) > 1.8)).flatMap(([px,py,s]) => { const pt=freeSpot(wx(px),wz(py),s); return pt ? [{...pt,y:heightAt(pt.x,pt.z),s:s*.9,rot:px*1.6+py}] : [] })
   decor.add(buildForest(treeTf))
   for (const t of treeTf) shadowTf.push({ x: t.x, y: t.y + 0.03, z: t.z, r: t.s })
 
   createPaths(scene)
-  // flowers + pebbles scattered on the grass (two instanced draw calls)
-  // Keep the town streets and square clear of random scatter.
+  landscape(scene, freeSpot, clear)
 
   // ---- Vestibu (existing character) stands on the terrain near the village ----
   const day = opts.current
@@ -110,14 +114,14 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   // ---- one dot per day, real 3D discs on the ground (so Vestibu and scenery can stand in front) ----
   const done = new Set(opts.completed ?? [])
   const dots = new THREE.InstancedMesh(new THREE.CylinderGeometry(.36, .36, .1, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }), markers.length)
-  // a soft dark rim under each dot so white dots read on the pale paths
-  const rims = new THREE.InstancedMesh(new THREE.CylinderGeometry(.5, .5, .05, 24), new THREE.MeshBasicMaterial({ color: 0x3c3c3c, transparent: true, opacity: .55, depthWrite: false }), markers.length)
+  // Raised brass bases keep the inlaid day markers distinct from the sand.
+  const rims = new THREE.InstancedMesh(new THREE.CylinderGeometry(.46, .49, .10, 24), new THREE.MeshStandardMaterial({ color: 0xb77638, roughness: .72 }), markers.length)
   const dm = new THREE.Matrix4(), dc = new THREE.Color()
   markers.forEach((d, index) => {
     const p = dayPoint(d), k = d === day ? 1.6 : d % 10 === 0 ? 1.3 : 1
     dm.makeScale(k, 1, k); dm.setPosition(p.x, p.y + .12, p.z); dots.setMatrixAt(index, dm)
     dm.setPosition(p.x, p.y + .08, p.z); rims.setMatrixAt(index, dm)
-    dots.setColorAt(index, dc.set(d === day ? 0xffc800 : done.has(d) ? 0x58cc02 : 0xffffff))
+    dots.setColorAt(index, dc.set(d === day ? 0xffc800 : done.has(d) ? 0x58cc02 : 0xfffcf0))
   })
   dots.instanceMatrix.needsUpdate = true; if (dots.instanceColor) dots.instanceColor.needsUpdate = true
   rims.instanceMatrix.needsUpdate = true; decor.add(rims, dots)
@@ -171,6 +175,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   // ---- signs: HTML tags that follow their spot. Earlier tags win when two would overlap. ----
   type Tag = { el: HTMLElement; p: THREE.Vector3; minZoom: number; dy: number; w: number; h: number; shown: boolean; place?: number; day?: number }
   const tags: Tag[] = []
+  let tagsDirty = true
   const addTag = (cls: string, text: string, p: THREE.Vector3, more: Partial<Tag>, img?: string) => {
     const el = document.createElement('span'); el.className = cls
     if (img) { const pic = document.createElement('img'); pic.src = img; pic.alt = ''; el.appendChild(pic) }
@@ -194,10 +199,11 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   placeTags(false)
   for (const d of markers) if (d % 10 !== 0) dayTag(d, d % 5 === 0 ? 1.6 : 2.3)
   // Web fonts can change the widths after the first measurement.
-  document.fonts?.ready.then(() => { for (const t of tags) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight } })
+  document.fonts?.ready.then(() => { tagsDirty = true; for (const t of tags) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight } })
 
   let selected = day
   function select(d: number) {
+    tagsDirty = true
     selected = d
     const p = dayPoint(d); ring.position.set(p.x, p.y + .14, p.z); ring.visible = true
     selectedTag.p = p; selectedTag.minZoom = d === day ? Infinity : 0; selectedTag.el.textContent = `${word} ${d}`
@@ -244,14 +250,15 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
 
   // ---- controls, resize, loop ----
   const controls = createControls(camera, renderer.domElement)
-  // Frame the whole island (centred on the landmass), not the current day — the manual
-  // zoom/recentre controls were removed, so the default view shows everything.
+  controls.addEventListener('change', () => { tagsDirty = true })
+  // Start with an overview unless a day was requested.
   const focusZ = 0
   const focus = () => { controls.target.set(0,0,focusZ); camera.position.set(4,20,25+focusZ); controls.update() }
   focus()
   let lastZoom = 0
   const resize = () => {
     const w = host.clientWidth, h = host.clientHeight
+    tagsDirty = true
     renderer.setSize(w, h)
     fitFrustum(camera, w, h)
     lastZoom = camera.zoom
@@ -296,11 +303,12 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if (!opts.reducedMotion) { updateHarbor(t); updateWater(t); extra.update(t) }
     if (camera.zoom !== lastZoom) {
       fitFrustum(camera, host.clientWidth, host.clientHeight)
+      tagsDirty = true
       lastZoom = camera.zoom
     }
     renderer.render(scene, camera)
     if (ring.visible && !opts.reducedMotion) ring.scale.setScalar(1 + .14 * Math.sin(t * 3))
-    updateTags()
+    if (tagsDirty) { updateTags(); tagsDirty = false }
   }
   tick()
   opts.onReady?.()
@@ -312,6 +320,12 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     window.removeEventListener('fitjoy:map-camera',onCamera)
     renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp)
     tags.forEach(l => l.el.remove())
+    scene.traverse(o => {
+      if (o instanceof THREE.DirectionalLight) o.shadow.dispose()
+      if (o instanceof THREE.InstancedMesh) o.dispose()
+    })
+    shadowMat.map?.dispose()
+    if (scene.background instanceof THREE.Texture) scene.background.dispose()
     releaseScenery()
     extra.dispose()
     ro.disconnect(); controls.dispose()

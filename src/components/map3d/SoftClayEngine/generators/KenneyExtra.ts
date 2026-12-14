@@ -1,11 +1,9 @@
 import type { FreeSpot } from './PathGenerator'
-import schoolAsset from './assets/school.json'
-import chapelAsset from './assets/chapel.json'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { COTTAGES, PATHS, LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
 import { coastAt, heightAt, wx, wz } from '../generators/IslandGenerator'
-import { cottage } from '../generators/HouseGenerator'
+import { civicHouse, cottage } from '../generators/HouseGenerator'
 import { bush } from '../generators/VegetationGenerator'
 
 // Extra scenery that thickens the island into a proper little town + forest, built from free CC0
@@ -66,10 +64,10 @@ function loadProto(loader: GLTFLoader, url: string, targetH: number): Promise<TH
 
 type Spot = [x: number, z: number, rot?: number]
 
-export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Object3D, x: number, z: number) => boolean, freeSpot: FreeSpot) {
+export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Object3D, x: number, z: number) => boolean, freeSpot: FreeSpot, manager: THREE.LoadingManager) {
   const group = new THREE.Group()
   scene.add(group)
-  const loader = new GLTFLoader()
+  const loader = new GLTFLoader(manager)
   let alive = true
 
   const scatter = (proto: THREE.Object3D, spots: Spot[], jitterScale = 0) => {
@@ -92,7 +90,7 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
   const allHomes: [number, number][] = [...HOMES]
   EXTRA_HOMES.forEach(([x, z], i) => {
     const c = COTTAGES[(i + 4) % COTTAGES.length]
-    const house = i === 1 ? new THREE.ObjectLoader().parse(schoolAsset) : i === 5 ? new THREE.ObjectLoader().parse(chapelAsset) : cottage(c.wall, c.roof, c.w, c.h, c.d)
+    const house = i === 1 || i === 5 ? civicHouse(i === 5) : cottage(c.wall, c.roof, c.w, c.h, c.d)
     house.scale.setScalar(i === 1 || i === 5 ? 1 : .84)
     house.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
     if (!placeParcel(house, x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE)) return
@@ -241,6 +239,7 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
             g.position.set(pt.x,y,pt.z)
           }
           group.add(g)
+          if (p.file === 'boat-ship') g.traverse(o => { o.castShadow = false })
           if (p.file === 'boat-ship') boats.push({ obj: g, baseY: y, phase: k * 2.1 })
         })
       }),

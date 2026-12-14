@@ -1,17 +1,16 @@
 import * as THREE from 'three'
-import { PAL } from '../world/WorldConfig'
 
-// Vertex-coloured matte terrain surface.
-export const terrainMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 })
+const meadow = new THREE.Color(0x95d25c)
+const moss = new THREE.Color(0x4cad68)
+const clover = new THREE.Color(0x66ba59)
+const dune = new THREE.Color(0xffdf9b)
 
-const cSand = new THREE.Color(PAL.sand)
-const cGrass = new THREE.Color(PAL.grass)
-const cLight = new THREE.Color(PAL.foliageLight)
-const cDark = new THREE.Color(PAL.foliageDark)
-
-// Height-driven terrain colour: a wide sand beach low down, grass above, with gentle light/dark
-// variation on the slopes. Writes into `out` to avoid per-vertex allocations.
-export function terrainColor(y: number, x: number, z: number, out: THREE.Color) {
-  out.copy(cGrass)
-  out.lerp(cLight, 0.08 + 0.03 * Math.cos(x * .3 + z * .2))
+// Broad zones of cooler forest and sunny meadow, with a narrow sand fringe.
+export function terrainColor(inland: number, x: number, z: number, out: THREE.Color) {
+  const grove = Math.exp(-((x+7)**2/160 + (z+7)**2/140))
+  const blades = Math.sin(x*2.4+z)*Math.cos(z*1.7-x*.6)
+  const patches = .37 + .21*Math.sin(x*.8+Math.sin(z)) + .14*Math.cos(z*1.4+x*.35) + .09*blades
+  out.copy(meadow).lerp(clover,patches).lerp(moss,grove*.92)
+  const edge = inland + .26*Math.sin(z*1.3+x*.85)
+  out.lerp(dune,1-THREE.MathUtils.smoothstep(edge,.48,2.25))
 }

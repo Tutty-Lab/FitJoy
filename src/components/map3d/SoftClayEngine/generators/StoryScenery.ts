@@ -123,7 +123,8 @@ export function storyScenery(scene: THREE.Scene, reserve: Reserve) {
   oval(slate,fx-.54,1.23,fz+.45,.09,.06,.07)
   add(new THREE.CylinderGeometry(.35,.19,.26,14),teal,fx-.7,.15,fz+.8)
   oval(water,fx-.7,.29,fz+.8,.29,.02,.29)
-  const trees = [[ax-2.6,az-2],[ax+2.6,az-2],[-9,-5],[-10,-3],[-11,-11],[-9,-12],[-8,-14],[-5,-15.1],[1,-14],[-.5,-6]]
+  reserve(kx+.4,kz+2,1.6)
+  const trees = [[ax-2.6,az-2],[ax+2.6,az-2],[-6,-2],[-8,0],[-12.7,-12.2],[-9,-12],[-8,-14],[-5,-15.1],[1,-14],[-.5,-6]]
   scene.add(buildForest(trees.map(([x,z],i) => {
     reserve(x,z,1.35)
     return { x,z,y:heightAt(x,z),s:1.05+(i%3)*.13,rot:i }
