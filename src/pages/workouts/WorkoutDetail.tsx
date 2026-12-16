@@ -9,6 +9,7 @@ import { completeLesson, sessionsDone, useCompleted } from '../../lib/progress'
 import { affirmationFor, baseText, baseVideo, bonusesUpTo, categoryLabel, PRACTICE_SECONDS, PROGRAM_DAYS, SESSIONS_PER_DAY, type BonusExercise } from '../../data/program'
 import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlayer'
 import { loadProfile, saveProfile } from '../../lib/profile'
+import { homeEnglish } from '../../data/home.en'
 import { dayTitle, episodeFor, regionFor, storyBeat } from '../../data/story'
 import { Flame, Gem, Book, Pause, Play, FastForward, Gift, X, Home as HomeIcon } from 'lucide-react'
 import { L, lang, locale } from '../../lib/i18n'
@@ -253,7 +254,7 @@ export default function WorkoutDetail() {
   }
   const done = sessionsDone(day)
   const nextRoute = finished && day===90 && done>=SESSIONS_PER_DAY ? (loadProfile()?.checks?.end ? '/compare' : '/check/end') : done<SESSIONS_PER_DAY && day===current ? `/workouts/${day}?session=${done+1}` : '/'
-  const nextLabel = finished && day===90 && done>=SESSIONS_PER_DAY ? L('Zum abschließenden Selbsttest', 'Đến tự kiểm tra cuối hành trình') : done<SESSIONS_PER_DAY && day===current ? L(`Weiter zu Mal ${done+1}`, `Tập lần ${done+1}`) : L('Zurück zu Heute', 'Về Hôm nay')
+  const nextLabel = finished && day===90 && done>=SESSIONS_PER_DAY ? L('Zum abschließenden Selbsttest', 'Đến tự kiểm tra cuối hành trình') : done<SESSIONS_PER_DAY && day===current ? L(`Weiter zu Mal ${done+1}`, `Tập lần ${done+1}`, `Start round ${done+1}`) : L('Zurück zu Heute', 'Về Hôm nay')
   // First session today detours through the streak screen, which then forwards to nextRoute (legacy, off under HEARTS_ONLY).
   const continueTo = streakUp ? `/streak?up=1&next=${encodeURIComponent(nextRoute)}` : nextRoute
   // Celebration "home" button goes to Daily Story; day-90 finish still diverts to the closing self-test.
@@ -287,8 +288,8 @@ export default function WorkoutDetail() {
           <img src={sceneUrl} alt="" className="aspect-[4/3] w-full object-cover" />
           <figcaption className="space-y-3 p-5">
             <div className="flex gap-2 text-sm font-extrabold text-[#805523]"><span>{L('Tag', 'Ngày')} {day}</span><span>·</span><span>{L('Minute', 'Phút')} {session}/3</span></div>
-            <h1 className="text-3xl font-black leading-tight">{L(dayTitle(day).de, dayTitle(day).vi)}</h1>
-            <p className="text-lg leading-relaxed">{L(beat.de, beat.vi)}</p>
+            <h1 className="text-3xl font-black leading-tight">{L(dayTitle(day).de, dayTitle(day).vi, homeEnglish[day-1]?.[0])}</h1>
+            <p className="text-lg leading-relaxed">{L(beat.de, beat.vi, homeEnglish[day-1]?.[1])}</p>
           </figcaption>
         </figure>
       </>}
@@ -334,7 +335,7 @@ export default function WorkoutDetail() {
         <div className="prac-video">
           <VideoPlayer key={`${day}:practice`} ref={player} src={video} loop minimal defaultMuted onPlaybackChange={setRunning}
             overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
-              {!running && <button type="button" onClick={togglePlay} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[#e0a000] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
+              {!running && <button type="button" onClick={togglePlay} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[var(--ui-accent)] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
         </div>
         <div className="prac-coach">
           <img className="prac-actor" src="/vestibu/coach-character.webp" alt="" draggable={false} />
@@ -348,10 +349,10 @@ export default function WorkoutDetail() {
         <p className="prac-hint">{L('Übe im angenehmen Bereich. Halte dich bei Bedarf fest.', 'Tập trong mức dễ chịu. Bạn có thể vịn chỗ chắc chắn.')}</p>
         {/* Game controls: guide book · gold Play/Pause · teal fast-forward (demo only). No Stop button. */}
         <div className="mt-auto flex items-center justify-center gap-6">
-          <button type="button" onClick={openGuide} aria-label={L('Anleitung', 'Hướng dẫn')} className="grid size-14 place-items-center rounded-2xl bg-[#fbf4e4] text-[#8e682b] shadow-[0_4px_0_#d8c39a] active:translate-y-[3px] active:shadow-[0_1px_0_#d8c39a]"><Book size={26} /></button>
-          <button type="button" onClick={togglePlay} aria-label={running ? L('Pause', 'Tạm dừng') : L('Abspielen', 'Phát')} className="grid size-20 place-items-center rounded-full bg-gradient-to-b from-[#ffe27a] to-[#ffd23f] text-[#5a3d00] shadow-[0_6px_0_#e0a000] active:translate-y-[4px] active:shadow-[0_2px_0_#e0a000]">{running ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>
+          <button type="button" onClick={openGuide} aria-label={L('Anleitung', 'Hướng dẫn')} className="grid size-14 place-items-center rounded-2xl practice-control active:translate-y-[3px]"><Book size={26} /></button>
+          <button type="button" onClick={togglePlay} aria-label={running ? L('Pause', 'Tạm dừng') : L('Abspielen', 'Phát')} className="grid size-20 place-items-center rounded-full ui-action active:translate-y-[4px]">{running ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>
           {import.meta.env.DEV
-            ? <button type="button" onClick={() => { remainingMs.current = 0; setRemaining(0) }} aria-label={L('Vorspulen (Demo)', 'Tua nhanh (demo)')} className="grid size-14 place-items-center rounded-2xl bg-[#2aa3b3] text-white shadow-[0_4px_0_#0b4a54] active:translate-y-[3px] active:shadow-[0_1px_0_#0b4a54]"><FastForward size={24} fill="currentColor" /></button>
+            ? <button type="button" onClick={() => { remainingMs.current = 0; setRemaining(0) }} aria-label={L('Vorspulen (Demo)', 'Tua nhanh (demo)')} className="grid size-14 place-items-center rounded-2xl practice-control active:translate-y-[3px]"><FastForward size={24} fill="currentColor" /></button>
             : <span className="size-14" aria-hidden />}
         </div>
 
@@ -397,7 +398,7 @@ export default function WorkoutDetail() {
       <div className="prac-video">
         <VideoPlayer key={`${day}:bonus`} ref={player} src={video} loop minimal defaultMuted onPlaybackChange={setRunning}
           overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
-            {!running && <button type="button" onClick={() => player.current?.play()} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[#e0a000] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
+            {!running && <button type="button" onClick={() => player.current?.play()} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[var(--ui-accent)] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
       </div>
       <div className="prac-coach">
         <img className="prac-actor" src="/vestibu/coach-character.webp" alt="Vestibu" draggable={false} />
@@ -409,9 +410,9 @@ export default function WorkoutDetail() {
       </div>
       <div className="mt-auto flex items-center justify-center gap-6">
         <span className="size-14" aria-hidden />
-        <button type="button" onClick={() => running ? player.current?.pause() : player.current?.play()} aria-label={running ? L('Pause', 'Tạm dừng') : L('Abspielen', 'Phát')} className="grid size-20 place-items-center rounded-full bg-gradient-to-b from-[#ffe27a] to-[#ffd23f] text-[#5a3d00] shadow-[0_6px_0_#e0a000] active:translate-y-[4px] active:shadow-[0_2px_0_#e0a000]">{running ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>
+        <button type="button" onClick={() => running ? player.current?.pause() : player.current?.play()} aria-label={running ? L('Pause', 'Tạm dừng') : L('Abspielen', 'Phát')} className="grid size-20 place-items-center rounded-full ui-action active:translate-y-[4px]">{running ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>
         {import.meta.env.DEV
-          ? <button type="button" onClick={() => { remainingMs.current = 0; setRemaining(0) }} aria-label={L('Vorspulen (Demo)', 'Tua nhanh (demo)')} className="grid size-14 place-items-center rounded-2xl bg-[#2aa3b3] text-white shadow-[0_4px_0_#0b4a54] active:translate-y-[3px] active:shadow-[0_1px_0_#0b4a54]"><FastForward size={24} fill="currentColor" /></button>
+          ? <button type="button" onClick={() => { remainingMs.current = 0; setRemaining(0) }} aria-label={L('Vorspulen (Demo)', 'Tua nhanh (demo)')} className="grid size-14 place-items-center rounded-2xl practice-control active:translate-y-[3px]"><FastForward size={24} fill="currentColor" /></button>
           : <span className="size-14" aria-hidden />}
       </div>
     </section>}

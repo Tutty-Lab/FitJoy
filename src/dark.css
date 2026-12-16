@@ -9,11 +9,14 @@ html.dark {
   --d-bg: #10191e;
   --d-surface: #19262d;
   --d-raised: #22333c;
-  --d-line: rgb(255 255 255 / 0.07);
+  --d-line: #354952;
+  --d-shadow: 0 3px 0 #0a1216;
+  --d-selected: var(--ui-soft);
+  --d-lime: var(--ui-accent);
   --d-text: #edf4f6;
   --d-muted: #b6c7cf;
   --d-faint: #9bb0bc;
-  --d-green: #80d4dc;
+  --d-green: var(--ui-accent);
   --d-violet: #ffb18b;
   --d-orange: #ffb877;
   --color-canvas: var(--d-bg);
@@ -121,12 +124,12 @@ html.dark :is(.set-card,.coll2-card,.rem-card) :is(b,strong,h2,p),html.dark .set
 html.dark :is(.set-card,.rem-card) :is(small,label),html.dark .coll2-sub {color:var(--d-muted)}
 html.dark #journal {--ink:var(--d-text);--accent:#a4dd82;background:var(--d-bg)}
 html.dark #journal :is(.day-dialog,.day-dialog header,.day-grid button,.chapter-choices button,.ask .bubble,.compare) {background:var(--d-raised);color:var(--d-text)}
-html.dark #journal :is(.journal-story,time,.date,.day-dialog h2,.jtitle,.entry-heading h2) {color:var(--d-text)}
+html.dark #journal :is(.journal-story,time,.date) {color:var(--d-text)}
 html.dark #journal :is([aria-current=date],[aria-pressed=true]) {color:#bbf58d}
 html.dark #journal .compare svg {color:#86df44}
 html.dark .prep-scene {background:linear-gradient(var(--d-bg),var(--d-surface))}
 html.dark :is(.prep-speech,.guide-heading,.prep-scene + .workout-prep) {background:var(--d-raised);color:var(--d-text)}
-html.dark :is(.guide-heading h2,.prep-speech strong) {color:#ffe0a1}
+html.dark :is(.guide-heading h2,.prep-speech strong) {color:var(--ui-accent)}
 
 /* V3 screens (settings, reminders, journal, auth, loader): dark surfaces, light text, green stays green */
 .dark :is(.text-\[\#3c3c3c\]) { color: var(--d-text); }
@@ -140,50 +143,79 @@ html.dark :is(.guide-heading h2,.prep-speech strong) {color:#ffe0a1}
 .dark :is(.bg-\[\#ddf4ff\]) { background-color: rgb(28 176 246 / .18); }
 .dark :is(.bg-\[\#ece3ff\]) { background-color: rgb(139 92 246 / .2); }
 .dark :is(.bg-\[\#ffe3cc\]) { background-color: rgb(255 150 0 / .18); }
-.dark .set-hero { box-shadow: 0 5px 0 #3d7a00; }
+html.dark .set-logout { color:#ff9696; }
 .dark .rem-sel select { background: var(--d-raised); border-color: var(--d-line); color: var(--d-text); }
 .dark .rem-sel select option { background: var(--d-surface); color: var(--d-text); }
 .dark .rem-colon { color: var(--d-muted); }
 .dark .auth-page { background: var(--d-bg); }
 .dark .auth-title { color: var(--d-text); }
 .dark :is(.auth-in, .auth-field) { background: var(--d-raised); border-color: var(--d-line); color: var(--d-text); }
-.dark :is(.auth-in, .auth-field):focus-within, .dark .auth-in:focus { border-color: #58cc02; }
+.dark :is(.auth-in, .auth-field):focus-within, .dark .auth-in:focus { border-color: var(--ui-accent); }
 .dark .auth-btn:disabled { background: var(--d-raised); color: var(--d-faint); box-shadow: 0 4px 0 #0a1216; }
 .dark .bg-\[\#f0f0f0\] { background-color: var(--d-raised); }
 html.dark #boot { background: var(--d-bg); }
 html.dark #boot i { background: var(--d-raised); }
 .dark #journal { --ink: var(--d-text); background: var(--d-bg); color: var(--d-text); }
-.dark #journal :is(.jtitle, h2, .journal-story, .jv3-ask p, .jv3-q, .bubble) { color: var(--d-text); }
+.dark #journal :is(.journal-story, .bubble) { color: var(--d-text); }
 .dark #journal :is(time, .date) { color: var(--d-muted); }
 .dark #journal .jday, .dark #journal .jback::before { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 3px 0 #0a1216; color: var(--d-text); }
 .dark #journal .jback { color: var(--d-text); }
-.dark #journal .jv3-moods button { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 3px 0 #0a1216; }
-.dark #journal .jv3-moods span { color: var(--d-text); }
-.dark #journal .jv3-moods [aria-pressed=true] span { color: #a4dd82; }
-.dark #journal .jv3-ask small { color: var(--d-muted); }
-.dark #journal [aria-pressed=false] > .jv3-tick { background: transparent; border-color: var(--d-muted); }
-.dark #journal .jv3-moods [aria-pressed=true] { background: rgb(88 204 2 / .2); border-color: #58cc02; }
-.dark #journal .jv3-compare button { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 2px 0 #0a1216; }
-.dark #journal .jv3-compare span { color: var(--d-text); }
-.dark #journal .jv3-c-harder[aria-pressed=true] { background: rgb(255 150 0 / .2); border-color: #ff9600; }
-.dark #journal .jv3-c-same[aria-pressed=true] { background: rgb(28 176 246 / .2); border-color: #1cb0f6; }
-.dark #journal .jv3-c-easier[aria-pressed=true] { background: rgb(88 204 2 / .2); border-color: #58cc02; }
 .dark #journal .day-dialog { background: var(--d-surface); color: var(--d-text); }
 .dark #journal :is(.chapter-choices button, .day-grid button) { background: var(--d-raised); border-color: var(--d-line); color: var(--d-text); box-shadow: none; }
-.dark #journal .chapter-choices [aria-pressed=true] { background: rgb(88 204 2 / .25); }
+html.dark #journal .chapter-choices button[aria-pressed=true],
+html.dark #journal .day-grid button[aria-current=date] { background:var(--d-selected); color:var(--d-lime); border-color:var(--ui-accent); }
+html.dark #journal .day-grid button:not(:disabled) { box-shadow:var(--d-shadow); }
+html.dark #journal .day-grid button[aria-current=date] { box-shadow:inset 0 0 0 2px var(--ui-accent); }
+html.dark #journal .opening-page { background:var(--d-surface); border-color:var(--d-line); box-shadow:var(--d-shadow); }
 .dark #journal .day-dialog header button { background: var(--d-raised); color: var(--d-text); border-color: var(--d-line); box-shadow: none; }
-.dark .language-picker button { background: rgb(88 204 2 / .18); color: #b7f28a; }
+
 .dark .language-picker > span { color: var(--d-text); }
 
-.dark #journal .jv3-place { background: var(--d-surface); box-shadow: 0 3px 0 #0a1216; color: var(--d-text); }
-.dark #journal .jv3-place span { color: var(--d-muted); }
 .dark .map-card { background: var(--d-surface); color: var(--d-text); }
 .dark .map-card :is(h2, .map-card-pic svg) { color: var(--d-text); }
 .dark .map-card :is(.map-card-text p, .map-card-x, .map-card-locked) { color: var(--d-muted); }
 .dark .map-card :is(.map-card-days button, .map-card-actions button):not(.is-main, [aria-pressed=true]) { background: rgb(255 255 255 / .1); color: var(--d-text); box-shadow: none; }
 
-/* Home tools sit directly on the scene in dark mode. */
-.dark header .home-tool { background: transparent; box-shadow: none; }
-.dark header .home-tool svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45)); }
-.dark header #heart-wallet.home-tool { padding-inline: 4px; }
-.dark header .home-tool > span { color: white; text-shadow: 0 1px 3px #182d32, 0 0 5px #182d32; }
+/* Navigation, forms and shared cards */
+html.dark .app-frame { background:var(--d-bg); }
+html.dark .app-frame :is(header.sticky.bg-white\/95,.day-step-footer) { background:rgb(16 25 30 / .94); }
+html.dark :is(.cartoon-back,.cartoon-back.profile-back,.game-secondary,.game-choice,.ob-options button,.chk-chips button,.chk-notes-open) {
+  background:var(--d-raised); border-color:var(--d-line); color:var(--d-text); box-shadow:var(--d-shadow);
+}
+html.dark :is(.game-choice.selected,.ob-options button[aria-pressed=true],.chk-chips button[aria-pressed=true]) {
+  background:var(--d-selected); color:var(--d-lime); box-shadow:inset 0 0 0 2px var(--ui-accent);
+}
+
+html.dark :is([class~="shadow-[0_4px_0_#cfe7e5]"],[class~="shadow-[0_4px_0_#bfe0dd]"],[class~="shadow-[0_2px_0_#e5e5e5]"]) { box-shadow:var(--d-shadow); }
+html.dark :is(.ob-track,.chk-track i,.game-progress,.ob-flag,.chk-stepper label,.chk-primary:disabled) {
+  background:var(--d-raised); color:var(--d-muted); box-shadow:none;
+}
+
+
+/* Introduction, self-assessment and practice share the same coach panels. */
+html.dark :is(.fj-welcome.ob,.chk-screen,.ob-title,.chk-title h1,.chk-track span,.chk-dial strong,.chk-cart-label,.chk-skip p,.chk-stepper input,.chk-scale span:nth-child(2),.prac-head-title,.prac-title,.prep-popup .prep-title,.prep-dialog p:first-of-type,.prac-bubble strong,.bonus-info b) {
+  color:var(--d-text); text-shadow:none;
+}
+html.dark :is(.ob-note,.ob-later,.chk-safe,.chk-later,.chk-link,.chk-dial strong small,.chk-stepper small,.chk-scale,.prep-dialog p+p,.prac-bubble p,.prac-hint,.bonus-info p) { color:var(--d-muted); }
+html.dark :is(.chk-cart,.chk-dial,.chk-dial.is-goal,.prep-popup,.day-sheet,.intro-flow > figure,.bonus-info,.bonus-card,.bonus-card.landed,.duo-stat) {
+  background:var(--d-surface); color:var(--d-text); box-shadow:var(--d-shadow);
+}
+html.dark .chk-dial circle:first-child { stroke:var(--d-line); }
+html.dark :is(.game-speech,.game-speech.cheer,.prac-bubble,.prep-dialog,.prep-popup .prep-close) {
+  background:var(--d-raised); border-color:var(--d-line); color:var(--d-text); box-shadow:var(--d-shadow);
+}
+html.dark :is(.game-speech,.game-speech.speech-block)::before { background:var(--d-raised); border-color:var(--d-line); }
+html.dark .prep-world::before { background:#08141755; }
+html.dark :is(.prep-popup .prep-preview,.prac-video) { background:var(--d-bg); box-shadow:var(--d-shadow); }
+html.dark .prac-video::after { box-shadow:inset 0 0 0 3px var(--d-line); }
+html.dark :is(.guide-heading,.guide-strip .duo-step + .duo-step) { border-color:var(--d-line); }
+html.dark .prep-guide .guide-strip .duo-step + .duo-step { border-color:var(--d-line); }
+
+html.dark .auth-page :is([role=alert],.text-red-600) { color:#ff9696; }
+html.dark :is(.lucky-page,.streak-sheet,.treasure-body) { background:var(--d-bg); }
+html.dark :is(.lucky-close,.lucky-reward-card,.treasure-tile) {
+  background:var(--d-raised); color:var(--d-text); box-shadow:var(--d-shadow);
+}
+html.dark :is(.lucky-title,.lucky-reward-card h2,.treasure-ending) { color:var(--d-text); }
+html.dark :is(.lucky-sub,.lucky-reward-card .anl,.lucky-reward-card .lucky-later,.treasure-hint) { color:var(--d-muted); }
+html.dark :is(.treasure-link,.treasure-piece-kicker,.treasure-sub) { color:var(--d-lime); }

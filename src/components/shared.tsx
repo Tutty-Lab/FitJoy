@@ -6,13 +6,13 @@ import { L } from '../lib/i18n'
 
 // FitJoy-sized animated switch (Animate UI). Keeps the old on/onChange API used across screens.
 export function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
-  return <UiSwitch size="lg" checked={on} onCheckedChange={onChange} aria-label={label} className="data-checked:bg-[#58cc02] data-unchecked:bg-[#e5e5e5]" />
+  return <UiSwitch size="lg" checked={on} onCheckedChange={onChange} aria-label={label} className="data-checked:bg-[var(--ui-action)] data-unchecked:bg-[var(--ui-off)]" />
 }
 
 export function SubPage({ title, back, children }: { title: string; back: string; children: ReactNode }) {
   const navigate = useNavigate()
   return (
-    <div className="mx-auto min-h-dvh max-w-[440px] bg-white">
+    <div className="subpage mx-auto min-h-dvh max-w-[440px] bg-white">
       <header className="subpage-header sticky top-0 z-20 bg-[rgba(251,248,243,0.8)] pt-[env(safe-area-inset-top)] shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-[24px]">
         <div className="flex h-16 items-center gap-1 px-4">
           <button aria-label={L('Zurück', 'Quay lại')} onClick={() => navigate(back)} className="cartoon-back">

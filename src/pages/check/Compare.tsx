@@ -22,7 +22,7 @@ export default function Compare() {
       <img src={vestibuWelcome} alt="Vestibu" className="size-32 object-contain" />
       <h1 className="text-xl font-black">{L('Noch keine Ergebnisse', 'Chưa có kết quả')}</h1>
       <p className="text-slate-600">{L('Mach deinen Selbsttest – danach siehst du hier deine Werte.', 'Hãy làm bài tự kiểm tra – sau đó kết quả sẽ hiện ở đây.')}</p>
-      <Link to="/check/start" className="flex h-14 w-full items-center justify-center cursor-pointer rounded-2xl bg-[#58cc02] font-black tracking-wide text-white uppercase shadow-[0_5px_0_#58a700] transition-transform duration-150 active:translate-y-[3px] active:shadow-[0_2px_0_#58a700]">{L('Meinen Selbsttest starten', 'Bắt đầu bài tự kiểm tra')}</Link>
+      <Link to="/check/start" className="flex h-14 w-full items-center justify-center cursor-pointer rounded-2xl ui-action font-black tracking-wide text-white uppercase transition-transform duration-150 active:translate-y-[3px]">{L('Meinen Selbsttest starten', 'Bắt đầu bài tự kiểm tra')}</Link>
     </div>
   )
   return (
@@ -41,12 +41,12 @@ export default function Compare() {
       <div className={`${card} grid grid-cols-3 gap-2 text-center`}>
         <div />
         <div><p className="text-xs font-bold text-[#6f7472] uppercase">{L('Tag 1', 'Ngày 1')}</p><p className="font-bold text-brand-deep">{fmt(start?.date)}</p></div>
-        <div><p className="text-xs font-bold text-[#6f7472] uppercase">{L('Tag', 'Ngày')} {PROGRAM_DAYS}</p><p className="font-bold text-rust">{fmt(end?.date)}</p></div>
+        <div><p className="text-xs font-bold text-[#6f7472] uppercase">{L('Tag', 'Ngày')} {PROGRAM_DAYS}</p><p className="font-bold text-[var(--ui-ink)]">{fmt(end?.date)}</p></div>
         <p className="text-left text-sm font-semibold">{L('Sicherheit Ø', 'An toàn TB')}</p>
         <p className="text-2xl font-black text-brand-deep">{avgSafety(start)}</p>
-        <p className="text-2xl font-black text-rust">{avgSafety(end)}</p>
+        <p className="text-2xl font-black text-[var(--ui-ink)]">{avgSafety(end)}</p>
       </div>
-      {!start && <Link to="/check/start" className="flex h-14 items-center justify-center cursor-pointer rounded-2xl bg-[#58cc02] font-black tracking-wide text-white uppercase shadow-[0_5px_0_#58a700] transition-transform duration-150 active:translate-y-[3px] active:shadow-[0_2px_0_#58a700]">{L('Check starten', 'Bắt đầu kiểm tra')}</Link>}
+      {!start && <Link to="/check/start" className="flex h-14 items-center justify-center cursor-pointer rounded-2xl ui-action font-black tracking-wide text-white uppercase transition-transform duration-150 active:translate-y-[3px]">{L('Check starten', 'Bắt đầu kiểm tra')}</Link>}
       {groups.map(g => (
         <section key={g} className="flex flex-col gap-3">
           <SectionTitle>{groupLabel(g)}</SectionTitle>
@@ -66,10 +66,10 @@ export default function Compare() {
                   <span className="text-center text-xs font-bold text-[#6f7472]">{L('Tag', 'Ngày')} {PROGRAM_DAYS}</span>
                   <span className="text-[#3f4a4b]">{L('Wert', 'Kết quả')} ({taskText(t).unit})</span>
                   <span className="text-center font-bold text-brand-deep">{a.value || '–'}</span>
-                  <span className="text-center font-bold text-rust">{b.value || '–'}</span>
+                  <span className="text-center font-bold text-[var(--ui-ink)]">{b.value || '–'}</span>
                   <span className="text-[#3f4a4b]">{L('Sicherheit', 'An toàn')}</span>
                   <span className="text-center font-bold text-brand-deep">{a.safety ?? '–'}</span>
-                  <span className="text-center font-bold text-rust">{b.safety ?? '–'}</span>
+                  <span className="text-center font-bold text-[var(--ui-ink)]">{b.safety ?? '–'}</span>
                 </div>
                 {(a.notes.length > 0 || b.notes.length > 0 || a.comment || b.comment) && (
                   <p className="mt-2 text-xs text-[#6f7472]">

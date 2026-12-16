@@ -1,7 +1,8 @@
+import { homeEnglish } from '../data/home.en'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import './journal.css'
-import { ChevronLeft, ChevronDown, ChevronRight, MapPin, X, Gift } from 'lucide-react'
+import { ChevronLeft, ChevronDown, MapPin, X, Gift } from 'lucide-react'
 import { bonusFor, TEST_UNLOCK_ALL } from '../data/program'
 import { dayTitle } from '../data/story'
 import { regionFor, regions } from '../data/story'
@@ -143,23 +144,24 @@ export default function Journal() {
             {prevDay && <img className="jv3-photo-old" src={dayArt(prevDay)} alt="" aria-hidden onError={e => { e.currentTarget.hidden = true }} />}
             <img key={day} className={'jv3-photo-new' + (shownDay === day ? ' is-in' : '')} src={dayArt(day)} alt="" onLoad={() => setShownDay(day)}
               onError={e => { if (!e.currentTarget.src.endsWith('/map/island.webp')) e.currentTarget.src = import.meta.env.BASE_URL + 'map/island.webp' }} />
+            <Link className="entry-map" to={`/map?day=${day}`} state={{ from: `/journal/${day}` }}
+              aria-label={L(daySpot(day).de, daySpot(day).vi)+' · '+L('Auf der Karte','Xem trên bản đồ')}>
+              <MapPin size={16}/>{L(daySpot(day).de, daySpot(day).vi)}
+            </Link>
           </figure>
           <section key={'story-' + day} className="jv3-sec">
             {recordedDate && <time dateTime={recordedDate}>{dateline}</time>}
-            <h2>{L(title.de,title.vi)}</h2>
+            <h2>{L(title.de,title.vi, homeEnglish[day-1]?.[0])}</h2>
             <p className="journal-story">{story}</p>
-            <Link className="jv3-place" to={`/map?day=${day}`} state={{ from: `/journal/${day}` }}>
-              <MapPin size={20} strokeWidth={2.6}/><b>{L(daySpot(day).de, daySpot(day).vi)}</b><span>{L('Auf der Karte','Xem trên bản đồ')}</span><ChevronRight size={18} strokeWidth={3}/>
-            </Link>
           </section>
           <section key={'mood-' + day} className="jv3-sec">
-            <div className="jv3-ask"><img src={import.meta.env.BASE_URL + 'vestibu/sticker-guide.webp'} alt=""/><p>{L('Wie fühlst du dich heute?', 'Hôm nay bạn thấy thế nào?')}{!refl.mood && <small>{L('Tippe ein Gesicht an', 'Chạm vào một khuôn mặt để chọn')}</small>}</p></div>
-            <div className="jv3-moods">{MOODS.map(m => <button key={m.key} aria-pressed={refl.mood === m.key} onClick={() => setMood(day,m.key)}>
-              <img src={import.meta.env.BASE_URL + 'journal/' + m.key + '.svg'} alt=""/><span>{L(m.de,m.vi)}</span><i className="jv3-tick" aria-hidden/></button>)}</div>
+            <h3>{L('Wie fühlst du dich heute?', 'Hôm nay bạn thấy thế nào?')}</h3>
+            <div className="entry-moods">{MOODS.map(m => <button key={m.key} aria-pressed={refl.mood === m.key} onClick={() => setMood(day,m.key)}>
+              <img src={import.meta.env.BASE_URL + 'journal/' + m.key + '.svg'} alt=""/>{L(m.de,m.vi)}</button>)}</div>
             {hasPrevDay && <>
-              <p className="jv3-q">{L('Im Vergleich zum letzten Mal?', 'So với lần trước?')}</p>
-              <div className="jv3-compare">{COMPARE.map(c => <button key={c.key} className={'jv3-c-' + c.key} aria-pressed={refl.comparison === c.key} onClick={() => setComparison(day,c.key)}>
-                <img src={import.meta.env.BASE_URL + 'journal/diff-' + c.key + '.webp'} alt=""/><span>{L(c.de,c.vi)}</span><i className="jv3-tick" aria-hidden/></button>)}</div>
+              <h3>{L('Im Vergleich zum letzten Mal?', 'So với lần trước?')}</h3>
+              <div className="entry-compare">{COMPARE.map(c => <button key={c.key} aria-pressed={refl.comparison === c.key} onClick={() => setComparison(day,c.key)}>
+                {L(c.de,c.vi)}</button>)}</div>
             </>}
           </section>
         </article>

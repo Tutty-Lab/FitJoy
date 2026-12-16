@@ -70,7 +70,7 @@ function Map3D() {
 
       <div className="pointer-events-none absolute left-1/2 top-[calc(env(safe-area-inset-top)+58px)] z-10 -translate-x-1/2 text-center text-white" style={{ textShadow: '0 2px 6px rgba(0,0,0,.45)' }}>
         <h1 className="text-[26px] font-black leading-tight">{L('Vestibu-Insel', 'Đảo Vestibu')}</h1>
-        <p className="whitespace-nowrap text-sm font-bold opacity-95">{L(`Tag ${day} / ${TOTAL_DAYS}`, `Ngày ${day} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
+        <p className="whitespace-nowrap text-sm font-bold opacity-95">{L(`Tag ${day} / ${TOTAL_DAYS}`, `Ngày ${day} / ${TOTAL_DAYS}`, `Day ${day} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
       </div>
 
       <MapDayCard day={day} place={place} onDay={d => select(d, place)} onClose={linked ? close : undefined} />

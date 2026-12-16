@@ -1,8 +1,9 @@
+import { useId } from 'react'
+import { L } from '../lib/i18n'
 import { line, curveBasis } from 'd3-shape'
 
 // A phase picture assembled from a 30-piece jigsaw (6 x 5) — one piece per day of
-// the 30-day phase. Each completed day fills the next piece; finishing all 30 days
-// completes the picture. Piece outlines use d3-shape's curveBasis spline through the
+// the 30-day phase. Each completed day unlocks a piece for manual placement. Piece outlines use d3-shape's curveBasis spline through the
 // classic jigsaw control points, so tabs have the familiar narrow-neck / round-bulb shape.
 export const PHASE_DAY = [30, 60, 90] // representative scene for each phase
 const COLS = 6, ROWS = 5, CELL = 100
@@ -11,7 +12,7 @@ export const PIECES_PER_PHASE = COLS * ROWS // 30
 export const phaseOf = (chapter: number) => Math.floor(chapter / 3)
 // Completed program days (1..90) that fall inside a phase's 30-day window.
 export const filledForPhase = (phase: number, completed: number[]): number =>
-  completed.filter(d => d > phase * 30 && d <= phase * 30 + 30).length
+  new Set(completed.filter(d => d > phase * 30 && d <= phase * 30 + 30)).size
 
 type Pt = [number, number]
 const spline = line().curve(curveBasis)
@@ -55,28 +56,34 @@ function piecePath(r: number, c: number, s: ReturnType<typeof buildSeams>) {
   return edgeD(top, true) + edgeD(right, false) + edgeD(bottom, false) + edgeD(left, false) + 'Z'
 }
 
-export default function PuzzleBoard({ phase, filled, justPlaced = 0, whole = false }: { phase: number; filled: number; justPlaced?: number; whole?: boolean }) {
-  const img = `${import.meta.env.BASE_URL}story/day${PHASE_DAY[phase]}.webp`
-  // A finished picture is shown whole: no seams, no pieces.
-  if (whole) return <div className="puzzle-board"><svg viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`} className="jig-svg">
-    <image href={img} x="0" y="0" width={COLS * CELL} height={ROWS * CELL} preserveAspectRatio="xMidYMid slice" />
-  </svg></div>
-  const s = buildSeams()
-  const start = filled - justPlaced // first index of the pieces revealed this time
-  const pieces = []
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const i = r * COLS + c
-    pieces.push({ i, d: piecePath(r, c, s), id: `jig-${phase}-${i}`, have: i < filled, placed: i >= start && i < filled })
-  }
+const seams = buildSeams()
+const shapes = Array.from({ length: PIECES_PER_PHASE }, (_,i) => piecePath(Math.floor(i/COLS), i%COLS, seams))
+export const picture = (phase:number) => `${import.meta.env.BASE_URL}story/day${PHASE_DAY[phase]}.webp`
+
+export function Piece({ phase, index }: { phase:number; index:number }) {
+  const id = useId()
+  return <svg viewBox={`${index%COLS*CELL-32} ${Math.floor(index/COLS)*CELL-32} 164 164`} aria-hidden>
+    <defs><clipPath id={id}><path d={shapes[index]} /></clipPath></defs>
+    <image href={picture(phase)} width="600" height="500" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />
+    <path d={shapes[index]} className="jig-seam" />
+  </svg>
+}
+
+type Props = { phase:number; placed:number[]; hint?:number; onPlace?:(index:number)=>void; preview?:boolean }
+export default function PuzzleBoard({phase,placed,hint,onPlace,preview}:Props) {
+  const id = useId()
+  const finished = placed.length === PIECES_PER_PHASE
   return <div className="puzzle-board">
-    <svg viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`} className="jig-svg">
-      <defs>{pieces.map(p => <clipPath key={p.id} id={p.id}><path d={p.d} /></clipPath>)}</defs>
-      {pieces.map(p => p.have
-        ? <g key={p.i} className={`jig-piece ${p.placed ? 'just-placed' : ''}`} style={p.placed ? { animationDelay: `${(p.i - start) * 0.05}s` } : undefined}>
-            <image href={img} x="0" y="0" width={COLS * CELL} height={ROWS * CELL} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${p.id})`} />
-            <path d={p.d} className="jig-seam" />
-          </g>
-        : <path key={p.i} d={p.d} className="jig-empty" />)}
+    <svg viewBox="0 0 600 500" className="jig-svg" aria-hidden>
+      <defs><clipPath id={id}>{placed.map(i => <path key={i} d={shapes[i]} />)}</clipPath></defs>
+      <image href={picture(phase)} width="600" height="500" preserveAspectRatio="xMidYMid slice" opacity={preview || finished ? 1 : .25} />
+      {!preview && !finished && <>
+        <image href={picture(phase)} width="600" height="500" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />
+        {shapes.map((d,i) => <path key={i} d={d} className={placed.includes(i) ? 'jig-seam' : i === hint ? 'jig-hint' : 'jig-empty'} />)}
+      </>}
     </svg>
+    {onPlace && !finished && !preview && <div className="jig-slots">{shapes.map((_,i) =>
+      <button key={i} type="button" data-slot={i} disabled={placed.includes(i)} onClick={() => onPlace(i)}
+        aria-label={L(`Reihe ${Math.floor(i/COLS)+1}, Spalte ${i%COLS+1}`,`Hàng ${Math.floor(i/COLS)+1}, cột ${i%COLS+1}`,`Row ${Math.floor(i/COLS)+1}, column ${i%COLS+1}`)} />)}</div>}
   </div>
 }

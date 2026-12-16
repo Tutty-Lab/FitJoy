@@ -22,7 +22,7 @@ export function HeartWallet({ className }: { className?: string }) {
     <span
       id="heart-wallet"
       className={`inline-flex items-center gap-1 ${className ?? ''}`}
-      aria-label={L(`${total} Mut-Herzen`, `${total} tim quyết tâm`)}
+      aria-label={L(`${total} Mut-Herzen`, `${total} tim quyết tâm`, `${total} courage hearts`)}
     >
       <Heart size={26} />
       <span className="text-xl font-black text-[#c0393d] tabular-nums">{total}</span>

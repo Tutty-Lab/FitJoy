@@ -3,11 +3,16 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Flame } from 'lucide-react'
 import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
-import avatar from '../assets/profile/avatar.png'
 import { StreakSheet } from '../pages/Streak'
 import { SHOW_STREAK } from '../lib/flags'
 import { HeartWallet } from './game'
 import CartoonNavIcon from './CartoonNavIcon'
+
+function AccountLink() {
+  return <Link to="/profile" aria-label={L('Konto & Einstellungen', 'Tài khoản & cài đặt')} className="grid size-11 place-items-center rounded-full bg-[var(--ui-action)] active:translate-y-[2px]">
+    <img src={`${import.meta.env.BASE_URL}vestibu/avatar.webp`} alt="" className="w-9 drop-shadow-sm" />
+  </Link>
+}
 
 // No bottom navigation: a slim header with back arrow (off the map), streak and account icon.
 export default function AppLayout() {
@@ -18,10 +23,10 @@ export default function AppLayout() {
   const alive = streak > 0 // the streak is still running (today may not be done yet)
   const training = pathname.startsWith('/workouts/') || pathname.startsWith('/days/')
   const home = pathname === '/'
-  const titles: Record<string, string> = { '/profile': L('Einstellungen', 'Cài đặt'), '/reminders': L('Erinnerungen', 'Giờ nhắc tập'), '/collection': L('Bildersammlung', 'Bộ sưu tập tranh'), '/compare': L('Meine Ergebnisse', 'Kết quả của tôi') }
+  const titles: Record<string, string> = { '/profile': L('Einstellungen', 'Cài đặt'), '/reminders': L('Erinnerungen', 'Giờ nhắc tập'), '/collection': L('Spiele', 'Trò chơi', 'Games'), '/compare': L('Meine Ergebnisse', 'Kết quả của tôi') }
   const title = titles[pathname]
   return (
-    <div className="relative mx-auto min-h-dvh max-w-[var(--app-frame-width)] bg-white">
+    <div className="app-frame relative mx-auto min-h-dvh max-w-[var(--app-frame-width)] bg-white">
       {!training && (
         <header className={`z-30 pt-[env(safe-area-inset-top)] ${home ? 'absolute inset-x-0 top-0' : 'sticky top-0 bg-white/95 backdrop-blur'}`}>
           <div className="relative flex h-14 items-center justify-between gap-3 px-3">
@@ -37,12 +42,10 @@ export default function AppLayout() {
             {home ? (
               // Journey + journal + account, on the right over the scene.
               <div className="flex items-center gap-2">
-                <HeartWallet className="home-tool h-11 rounded-2xl bg-white/90 px-3 shadow-[0_3px_0_#cbdbd9]" />
-                <Link to="/map" aria-label={L('Reise', 'Hành trình')} className="home-tool grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#cbdbd9] active:translate-y-[2px] active:shadow-[0_1px_0_#cbdbd9]"><CartoonNavIcon kind="journey" /></Link>
-                <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="home-tool grid size-11 place-items-center rounded-2xl bg-[#f4f8f8] shadow-[0_3px_0_#cbdbd9] active:translate-y-[2px] active:shadow-[0_1px_0_#cbdbd9]"><CartoonNavIcon kind="journal" /></Link>
-                <Link to="/profile" aria-label={L('Konto & Einstellungen', 'Tài khoản & cài đặt')} className="grid size-11 place-items-center rounded-full bg-[#58cc02] active:translate-y-[2px]">
-                  <img src={`${import.meta.env.BASE_URL}vestibu/avatar.webp`} alt="" className="w-9 drop-shadow-sm" />
-                </Link>
+                <HeartWallet className="home-tool h-11 px-1" />
+                <Link to="/map" aria-label={L('Reise', 'Hành trình')} className="home-tool grid size-11 place-items-center active:translate-y-[2px]"><CartoonNavIcon kind="journey" /></Link>
+                <Link to="/journal" aria-label={L('Tagebuch', 'Nhật ký')} className="home-tool grid size-11 place-items-center active:translate-y-[2px]"><CartoonNavIcon kind="journal" /></Link>
+                <AccountLink />
               </div>
             ) : (
               <div className="flex items-center gap-2">
@@ -53,9 +56,7 @@ export default function AppLayout() {
                 ) : (
                   null
                 )}
-                {pathname !== '/profile' && <Link to="/profile" aria-label={L('Profil', 'Hồ sơ')} className="rounded-full">
-                  <img src={avatar} alt="" className="size-9 rounded-full object-cover ring-2 ring-mint" />
-                </Link>}
+                {pathname !== '/profile' && <AccountLink />}
               </div>
             )}
           </div>

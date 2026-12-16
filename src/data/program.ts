@@ -3,7 +3,7 @@ import { dayStory } from './storyDays'
 // vestibu-inhalte.json (regenerate with scripts/import-vestibu.py, no code changes needed).
 import content from './vestibu-inhalte.json'
 import contentVi from './vestibu-inhalte.vi.json'
-import { L, lang } from '../lib/i18n'
+import { L, lang, uiLang } from '../lib/i18n'
 
 export const PROGRAM_DAYS = 90
 export const SESSIONS_PER_DAY = 3
@@ -99,7 +99,7 @@ export function bonusesUpTo(day: number): BonusExercise[] {
   return [...seen.values()]
 }
 const categoryVi: Record<BonusCategory, string> = { Gleichgewicht: 'Thăng bằng', Wahrnehmung: 'Cảm nhận', Entspannung: 'Thư giãn', Bewegung: 'Vận động' }
-export const categoryLabel = (c: BonusCategory) => (lang === 'vi' ? categoryVi[c] ?? c : c)
+export const categoryLabel = (c: BonusCategory) => L(c, categoryVi[c] ?? c)
 
 export const baseText = lang === 'vi'
   ? {
@@ -111,6 +111,17 @@ export const baseText = lang === 'vi'
         'Giữ tư thế trong khi đọc to câu khẳng định của bạn.',
         'Từ từ trở về tư thế đứng/ngồi thẳng ban đầu.',
         'Đổi bên – luân phiên mỗi đầu gối hai lần.',
+      ],
+    }
+  : uiLang === 'en' ? {
+      title: 'Basic exercise',
+      steps: [
+        'Stand tall or sit upright on a sturdy chair with both feet on the floor.',
+        'Slowly raise one knee and gently tilt your head toward it.',
+        'Bring your head and knee closer only as far as feels comfortable.',
+        'Hold the position as you say your affirmation aloud.',
+        'Slowly return to your upright starting position.',
+        'Alternate sides, repeating twice with each knee.',
       ],
     }
   : { title: baseExercise.title, steps: baseExercise.steps }

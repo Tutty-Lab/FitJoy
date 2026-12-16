@@ -1,3 +1,4 @@
+import { homeEnglish } from '../data/home.en'
 import VestibuSticker from './VestibuSticker'
 import { Fragment, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -21,10 +22,10 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const steps = Array.from({ length: SESSIONS_PER_DAY }, (_, i) => i + 1)
   return <div className={`day-sheet-backdrop ${closing ? 'closing' : ''}`} onClick={close}>
-    <div className="day-sheet" role="dialog" aria-label={L(`Tag ${day}`, `Ngày ${day}`)} onClick={e => e.stopPropagation()}>
+    <div className="day-sheet" role="dialog" aria-label={L(`Tag ${day}`, `Ngày ${day}`, `Day ${day}`)} onClick={e => e.stopPropagation()}>
       <div className="day-sheet-grip" />
       <header className="flex items-start gap-3">
-        <h2 className="flex-1 text-2xl font-black leading-8">{L(dayTitle(day).de, dayTitle(day).vi)}</h2>
+        <h2 className="flex-1 text-2xl font-black leading-8">{L(dayTitle(day).de, dayTitle(day).vi, homeEnglish[day-1]?.[0])}</h2>
         <button type="button" aria-label={L('Schließen', 'Đóng')} onClick={close} className="grid size-11 shrink-0 place-items-center rounded-full text-slate-500"><X size={26} strokeWidth={2.6} /></button>
       </header>
 
@@ -35,7 +36,7 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
             {i > 0 && <span className="day-path-link" data-done={k <= done} />}
             <button type="button" className={`day-path-node ${isDone ? 'is-done' : isNext ? 'is-next' : 'is-locked'}`} disabled={!isDone && !isNext} onClick={() => go(k)}>
               <span className="day-path-dot">{isDone ? <Check size={24} strokeWidth={3} /> : isNext ? <Play size={20} fill="currentColor" /> : <Lock size={18} />}</span>
-              <span className="day-path-label">{L(`Mal ${k}`, `Lượt ${k}`)}</span>
+              <span className="day-path-label">{L(`Mal ${k}`, `Lượt ${k}`, `Round ${k}`)}</span>
             </button>
           </Fragment>
         })}
@@ -43,12 +44,12 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
 
       <div className="day-coach">
         <VestibuSticker moment="guide" className="w-20 shrink-0" />
-        <p className="game-speech font-bold leading-6" role="status">{L(storyBeat(day, 1).de, storyBeat(day, 1).vi)}</p>
+        <p className="game-speech font-bold leading-6" role="status">{L(storyBeat(day, 1).de, storyBeat(day, 1).vi, homeEnglish[day-1]?.[1])}</p>
       </div>
 
       <button type="button" className={`g-btn g-btn--block day-start ${done >= SESSIONS_PER_DAY ? 'g-btn--teal' : 'g-btn--gold'}`} onClick={() => go(done >= SESSIONS_PER_DAY ? SESSIONS_PER_DAY : next)}>
         <Play size={20} fill="currentColor" />
-        {done >= SESSIONS_PER_DAY ? L('Noch einmal üben', 'Tập lại') : L(`Mal ${next} starten`, `Bắt đầu Lượt ${next}`)}
+        {done >= SESSIONS_PER_DAY ? L('Noch einmal üben', 'Tập lại') : L(`Mal ${next} starten`, `Bắt đầu Lượt ${next}`, `Start round ${next}`)}
       </button>
     </div>
   </div>

@@ -150,7 +150,7 @@ export default function Map2D() {
                   key={day}
                   type="button"
                   onClick={() => setDay(day)}
-                  aria-label={L(`Tag ${day}`, `Ngày ${day}`) + (s === 'current' ? ', ' + L('heute', 'hôm nay') : s === 'completed' ? ', ' + L('erledigt', 'đã xong') : '')}
+                  aria-label={L(`Tag ${day}`, `Ngày ${day}`, `Day ${day}`) + (s === 'current' ? ', ' + L('heute', 'hôm nay') : s === 'completed' ? ', ' + L('erledigt', 'đã xong') : '')}
                   className={`fj-pin ${s} ${chapter ? 'chapter' : ''} ${day === chosen ? 'is-chosen' : ''}`}
                   style={{ left: `${p.x}%`, top: `${p.y}%` }}
                 >
@@ -185,7 +185,7 @@ export default function Map2D() {
 
       <div className="fj-map-title">
         <h1>{L('Vestibu-Insel', 'Đảo Vestibu')}</h1>
-        <p>{L(`Tag ${current} / ${TOTAL_DAYS}`, `Ngày ${current} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
+        <p>{L(`Tag ${current} / ${TOTAL_DAYS}`, `Ngày ${current} / ${TOTAL_DAYS}`, `Day ${current} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
       </div>
 
       <MapDayCard day={chosen} onDay={setDay} onClose={linked ? () => setDay() : undefined} />
@@ -200,7 +200,7 @@ const mapCss = `
 .fj-island-art{width:100%;height:100%;object-fit:contain;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 94%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 94%,transparent 100%);pointer-events:none}
 .fj-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fj-pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer}
-.fj-pin.is-chosen .fj-bubble{outline:4px solid #ff9600;outline-offset:2px}
+.fj-pin.is-chosen .fj-bubble{outline:4px solid #ffce76;outline-offset:2px}
 .fj-bubble{display:grid;place-items:center;width:34px;height:34px;border:2px solid #fff7e2;border-radius:50%;background:#f0e2c1;color:#405b50;font-size:14px;font-weight:800;box-shadow:0 3px 0 #867a5366}
 .fj-bubble svg{width:18px;height:18px}
 .fj-pin.done .fj-bubble{width:30px;height:30px;background:#dce7bf;color:#477254}
@@ -211,7 +211,7 @@ const mapCss = `
 .fj-pin.chapter .fj-bubble svg{display:none}
 .fj-pin.chapter .fj-bubble::after{content:'★';font-size:18px;color:#c98a1e}
 .fj-pin.chapter.locked .fj-bubble::after{font-size:11px}
-.fj-pin.current .fj-bubble{width:48px;height:48px;background:#276f70;color:#fff9e9;font-size:19px;border:3px solid #fff2cc;box-shadow:0 4px 0 #1d5b5c,0 0 0 6px #fff3cc55}
+.fj-pin.current .fj-bubble{width:48px;height:48px;background:var(--ui-action);color:var(--ui-action-ink);font-size:19px;border:3px solid #fff2cc;box-shadow:0 4px 0 var(--ui-edge),0 0 0 6px #fff3cc55}
 .fj-pin-label{position:absolute;top:34px;left:50%;transform:translateX(-50%);background:#f9f2dcf5;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:800;color:#38564a;white-space:nowrap;box-shadow:0 2px 0 #867a5333}
 .fj-vestibu{position:absolute;width:17%;max-width:120px;transform:translate(-50%,calc(-100% - 21px));border-radius:14px;filter:drop-shadow(0 3px 3px #344c4266);pointer-events:none;object-fit:contain}
 .fj-map-title{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);text-align:center;color:#063c43;z-index:10;pointer-events:none;text-shadow:0 1px 0 #ffffff66}

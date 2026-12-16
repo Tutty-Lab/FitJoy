@@ -1,3 +1,4 @@
+import { homeEnglish } from '../data/home.en'
 import Loader, { useImagesReady } from '../components/Loader'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -24,7 +25,7 @@ export default function DailyStory() {
   const teaser = homeInvite(day)
   const invite = full
     ? L('Du hast heute alle Minuten geschafft. Großartig!', 'Hôm nay bạn đã tập xong tất cả. Tuyệt vời!')
-    : L(teaser.de, teaser.vi)
+    : L(teaser.de, teaser.vi, homeEnglish[day-1]?.[1])
 
   // Self-encouragement: tap the button and little hearts rise over today's picture.
   const [determined, setDetermined] = useState(false)
@@ -52,7 +53,7 @@ export default function DailyStory() {
           <span>{L('Tag', 'Ngày')}</span>
           <b>{String(day).padStart(2, '0')}</b>
         </div>
-        <h1 className="home3-title">{L(title.de, title.vi)}</h1>
+        <h1 className="home3-title">{L(title.de, title.vi, homeEnglish[day-1]?.[0])}</h1>
         <div className="home3-prop is-min">
           <span>{L('Minute', 'Phút')}</span>
           <b>{done}<small>/{SESSIONS_PER_DAY}</small></b>

@@ -78,7 +78,7 @@ export default function BalanceCheck() {
     if (isStart) { setStage(6); window.scrollTo(0, 0) } else navigate('/compare', { replace: true })
   }
 
-  const shell = 'mx-auto flex min-h-dvh max-w-[440px] flex-col gap-5 p-6 pt-12'
+  const shell = 'check-intro mx-auto flex min-h-dvh max-w-[440px] flex-col gap-5 p-6 pt-12'
   const btnSecondary = claySecondary
   const Checklist = ({ items }: { items: [string, string][] }) => <ul className="space-y-3 rounded-[28px] bg-white p-5 border-2 border-mint shadow-[0_4px_0_#cfe7e5] text-[15px] leading-6">{items.map(([k, v]) => <li key={k}><b>{k}:</b> {v}</li>)}</ul>
 

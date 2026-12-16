@@ -1,3 +1,4 @@
+import { readPuzzle } from '../lib/puzzle'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
@@ -38,7 +39,7 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
       <button type="button" className="ladder-x treasure-xbtn" aria-label={L('Schließen', 'Đóng')} onClick={close}><X size={26} strokeWidth={2.6} /></button>
 
       <div className="treasure-hero">
-        <p className="treasure-eyebrow">{L(`Kapitel ${chapter + 1} · abgeschlossen`, `Chương ${chapter + 1} · đã hoàn thành`)}</p>
+        <p className="treasure-eyebrow">{L(`Kapitel ${chapter + 1} · abgeschlossen`, `Chương ${chapter + 1} · đã hoàn thành`, `Chapter ${chapter+1} complete`)}</p>
         <h1 className="treasure-heading">{info.title[lang]}</h1>
         <button type="button" className={`treasure-chest2 ${open ? 'is-open' : 'ready'}`} onClick={reveal} disabled={open}
           aria-label={open ? L('Schatz', 'Kho báu') : L('Truhe öffnen', 'Mở rương')}>
@@ -57,17 +58,17 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
           : (() => {
             const phase = phaseOf(chapter)
             const filled = filledForPhase(phase, completed)
-            const justPlaced = Math.min(10, filled) // this chapter's ten days
-            const complete = filled >= PIECES_PER_PHASE
+            const { placed } = readPuzzle(phase)
+            const complete = placed.length === PIECES_PER_PHASE
             return <>
               <p className="treasure-piece-kicker">{complete
                 ? L('Bild vollständig!', 'Bức tranh hoàn chỉnh!')
-                : L(`+10 Puzzleteile · ${filled}/${PIECES_PER_PHASE}`, `+10 mảnh ghép · ${filled}/${PIECES_PER_PHASE}`)}</p>
+                : L(`${filled}/${PIECES_PER_PHASE} Teile freigeschaltet`, `Đã mở ${filled}/${PIECES_PER_PHASE} mảnh`, `${filled}/${PIECES_PER_PHASE} pieces unlocked`)}</p>
               <div className={`puzzle-frame ${complete ? 'is-complete' : ''}`}>
-                <PuzzleBoard phase={phase} filled={filled} justPlaced={justPlaced} whole={complete} />
+                <PuzzleBoard phase={phase} placed={placed} />
               </div>
               <p className="treasure-ending">{info.ending[lang]}</p>
-              <button type="button" className="treasure-link" onClick={() => { setClosing(true); setTimeout(() => navigate('/collection', { state: { from: origin } }), 260) }}>{L('Alle Bilder ansehen', 'Xem bộ sưu tập')} →</button>
+              <button type="button" className="treasure-link" onClick={() => { setClosing(true); setTimeout(() => navigate('/collection', { state: { from: origin } }), 260) }}>{L('Zum Puzzle', 'Đến bàn ghép tranh')} →</button>
               <button type="button" className="treasure-cta done" onClick={close}>{L('Weiter', 'Tiếp tục')}</button>
             </>
           })()}

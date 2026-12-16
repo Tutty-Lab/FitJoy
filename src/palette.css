@@ -1,0 +1,140 @@
+/* Shared app colors. Artwork, hearts and safety indicators keep their own colors. */
+:root {
+  --ui-canvas: #f5f8f5;
+  --ui-card: #fff;
+  --ui-ink: #203c33;
+  --ui-heading: #3c3c3c;
+  --ui-muted: #546b63;
+  --ui-line: #dce7e0;
+  --ui-off: #a7b9b1;
+  --ui-soft: #e7f9d7;
+  --ui-accent: #356b09;
+  --ui-action: #58cc02;
+  --ui-action-ink: #fff;
+  --ui-action-shadow: 0 1px 2px #245800a6, 0 0 4px #24580050;
+  --ui-edge: #46a302;
+  --ui-hero: #89e219;
+  --ui-shadow: 0 2px 0 #173d2c12;
+}
+html.dark {
+  --ui-canvas: var(--d-bg);
+  --ui-card: var(--d-surface);
+  --ui-ink: var(--d-text);
+  --ui-heading: #fff;
+  --ui-muted: var(--d-muted);
+  --ui-line: var(--d-line);
+  --ui-off: #405660;
+  --ui-soft: #263f20;
+  --ui-accent: #a7ed65;
+  --ui-shadow: 0 2px 0 #08131655;
+}
+html body, html .app-frame, html .auth-page { background:var(--ui-canvas); color:var(--ui-ink); }
+html .app-frame :is(header.sticky.bg-white\/95,.day-step-footer) { background:var(--ui-canvas); }
+html :is(.set-card,.set-logout,.cartoon-back,.cartoon-back.profile-back,.rem-sel select,.auth-in,.auth-field) {
+  background:var(--ui-card); border-color:var(--ui-line); box-shadow:var(--ui-shadow);
+}
+html .set-hero, html.dark .set-hero, html .lotus-banner {
+  background:linear-gradient(110deg,var(--ui-hero),var(--ui-action));
+  box-shadow:var(--ui-shadow);
+}
+html .set-hero .text-white, html .lotus-banner, html .lotus-banner small,
+html .treasure-hero, html .treasure-eyebrow { color:var(--ui-action-ink); text-shadow:var(--ui-action-shadow); }
+html .set-hero .journey-count, html.dark .set-hero .journey-count {
+  background:#24580080; color:var(--ui-action-ink); box-shadow:none;
+}
+html .set-ico, html .language-picker button, html .practice-control, html .sign-out,
+html.dark .sign-out, html .map-card-actions button:not(.is-main) {
+  background:var(--ui-soft); color:var(--ui-accent); box-shadow:none;
+}
+.set-ico svg { width:22px; height:22px; stroke-width:2.2; }
+html .set-card:not(.rem-card)>*+* { border-top:1px solid var(--ui-line); }
+html .set-logout:not(.sign-out) { background:none; box-shadow:none; border-color:transparent; }
+html .rem-sel select { background:var(--ui-canvas); border-width:1px; }
+html .rem-sel select:focus, html .auth-in:focus, html .auth-field:focus-within { border-color:var(--ui-accent); }
+
+html .language-option[data-highlighted] { background:var(--ui-soft); }
+html :is(.cartoon-back,.auth-title,.set-row span:not(.set-ico),.language-picker > span) { color:var(--ui-ink); }
+html :is(.app-frame,.auth-page) [class~="text-[#777]"] { color:var(--ui-muted); }
+
+/* One action color, with a shorter lower edge while pressed. */
+html :is(.ui-action,.intro-flow .workout-action,.game-primary,.auth-btn,.ob-primary,.chk-primary,
+  .games .coll2-btn,.home3-cta,.map-card-actions .is-main,.bonus-spin-btn,.lucky-spin,.treasure-cta,
+  .lucky-reward-card .lucky-go,.chk-stepper button):not(:disabled),
+html #journal .opening-action {
+  background:var(--ui-action); color:var(--ui-action-ink); border-color:var(--ui-edge);
+  box-shadow:0 4px 0 var(--ui-edge); text-shadow:var(--ui-action-shadow);
+}
+html .game-primary:not(:disabled) { border-width:0; }
+html .game-primary:not(:disabled)::after { display:none; }
+html :is(.ui-action,.intro-flow .workout-action,.game-primary,.auth-btn,.ob-primary,.chk-primary,
+  .games .coll2-btn,.home3-cta,.map-card-actions .is-main,.bonus-spin-btn,.lucky-spin,.treasure-cta):not(:disabled):active {
+  transform:translateY(3px); box-shadow:0 1px 0 var(--ui-edge);
+}
+html .g-btn.g-btn--block:not(:disabled) {
+  --g-face:var(--ui-action); --g-face-top:var(--ui-action);
+  --g-edge:var(--ui-edge); --g-ink:var(--ui-action-ink); text-shadow:var(--ui-action-shadow);
+}
+html .done-screen .g-btn--gold:not(:disabled) {
+  --g-face:var(--ui-soft); --g-face-top:var(--ui-soft);
+  --g-edge:var(--ui-line); --g-ink:var(--ui-accent); text-shadow:none;
+}
+html :is(.game-progress>span,.chk-track b,.ob-track i) { background:var(--ui-action); }
+html .chk-dial circle:last-child { stroke:var(--ui-action); }
+html :is(.ob-options button[aria-pressed=true],.chk-chips button[aria-pressed=true]) {
+  background:var(--ui-soft); color:var(--ui-accent); box-shadow:inset 0 0 0 2px var(--ui-accent);
+}
+html .ob-options button[aria-pressed=true] .ob-flag { background:var(--ui-action); color:var(--ui-action-ink); }
+html .ob-options button>svg, html .chk-title .chk-kicker { color:var(--ui-accent); }
+html :is(.fj-welcome.ob,.chk-screen,.prac-screen,.bonus-screen)::before {
+  background:linear-gradient(var(--ui-soft),var(--ui-canvas) 65%);
+}
+html .done-screen::before { background:radial-gradient(ellipse at 50% 38%,var(--ui-soft),var(--ui-canvas) 72%); }
+html :is(.prep-popup,.prep-dialog,.intro-flow > figure,.prac-bubble,
+  .game-speech.cheer,.bonus-info,.bonus-card.landed,dialog.prep-guide[aria-labelledby]) {
+  background:var(--ui-card); color:var(--ui-ink); border-color:var(--ui-line); box-shadow:var(--ui-shadow);
+}
+html .prep-dialog::before { background:var(--ui-card); }
+html :is(.prep-popup .prep-title,.prep-dialog p:first-of-type,.prac-bubble strong,.prac-title,.prac-head-title,.guide-heading h2,.bonus-info b) {
+  color:var(--ui-ink); text-shadow:none;
+}
+html :is(.prac-hint,.prac-bubble p,.prep-dialog p+p,.bonus-info p,.ob-note,.chk-safe,.chk-link,.chk-later,.ob-later) { color:var(--ui-muted); }
+html :is(.prep-dialog small,.prac-bubble small,.prep-guide-link,.intro-flow figcaption > div,.bonus-info span) { color:var(--ui-accent); }
+html :is(.prep-popup .prep-close,.guide-heading,.guide-heading button,.guide-strip .duo-step b,.prep-guide .guide-strip .duo-step:nth-child(even) b) {
+  background:var(--ui-soft); border-color:var(--ui-line); color:var(--ui-accent); box-shadow:none; transform:none;
+}
+html .guide-heading button { background:var(--ui-card); }
+html .prep-guide .guide-strip .duo-step + .duo-step { border-color:var(--ui-line); }
+html .prac-video::after { box-shadow:inset 0 0 0 3px var(--ui-line); }
+html .prac-video { box-shadow:var(--ui-shadow); }
+
+html #journal { --accent:var(--ui-accent); --entry-line:var(--ui-line); --choice-bg:var(--ui-soft); --choice-ink:var(--ui-accent); }
+html #journal .jday, html #journal .jback::before { background:var(--ui-card); border-color:var(--ui-line); box-shadow:var(--ui-shadow); }
+html .treasure-hero { background:radial-gradient(circle at 50% 62%,var(--ui-action),var(--ui-hero)); }
+html :is(.treasure-link,.treasure-piece-kicker,.treasure-sub) { color:var(--ui-accent); }
+html .language-option[data-checked] { color:var(--ui-accent); }
+html .ui-action:disabled { color:var(--ui-ink); background:var(--ui-line); }
+html .g-btn:focus-visible, html button:focus-visible { outline-color:var(--ui-accent); }
+
+html .auth-page input::placeholder { color:var(--ui-muted); }
+html .chk-face b { color:var(--ui-action-ink); box-shadow:0 2px 0 var(--ui-edge); }
+html .chk-slider.is-unset .chk-face b { color:var(--ui-ink); background:var(--ui-soft); box-shadow:var(--ui-shadow); }
+html .map-card .map-card-days .is-done:not([aria-pressed=true]) { background:var(--ui-soft); color:var(--ui-accent); }
+html .prep-popup .prep-preview { background:var(--ui-canvas); box-shadow:var(--ui-shadow); }
+html .prep-dialog::before { box-shadow:none; }
+html .chk-stepper button:active { box-shadow:0 1px 0 var(--ui-edge); }
+html .chk-dial { box-shadow:0 4px 0 var(--ui-line),0 12px 24px #102a1c12; }
+html .chk-dial.is-goal { box-shadow:inset 0 0 0 12px var(--ui-soft),var(--ui-shadow); }
+html .auth-page .auth-field input { background:transparent; }
+html .map-card, html .map-place, html .map-day:not(.is-today,.is-done,.is-picked) { background:var(--ui-card); color:var(--ui-ink); }
+
+html .home3-prop.is-day span, html .map-day:is(.is-today,.is-done):not(.is-picked),
+html .fj-pin.current .fj-bubble, html .ob-options [aria-pressed=true] .ob-flag,
+html #journal .day-grid .is-picked, html:not(.dark) #journal .day-grid [aria-current=date] {
+  text-shadow:var(--ui-action-shadow);
+}
+
+/* Neutral titles on reading surfaces. Keep illustrated headers and banners separate. */
+html :is(#journal,.app-frame,.auth-page,.fj-welcome.ob,.chk-screen,.map-card,
+  .intro-flow,.game-dialog,.day-sheet,.subpage,.check-intro)
+  :is(h1,h2,h3):not(.treasure-heading) { color:var(--ui-heading); }
+html .games .picture-row strong { color:var(--ui-heading); }

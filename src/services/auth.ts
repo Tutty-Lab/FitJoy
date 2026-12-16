@@ -1,5 +1,6 @@
 import { L } from '../lib/i18n'
 import { api, apiEnabled, getToken, setToken } from '../lib/api'
+import { gameKey } from '../lib/puzzle'
 import { saveProfile } from '../lib/profile'
 import { reloadProgress } from '../lib/progress'
 import { applyTheme } from '../lib/theme'
@@ -54,6 +55,7 @@ export async function deleteAccount(): Promise<AuthResult> {
   try {
     if (apiEnabled && getToken()) await api('me', { method: 'DELETE' })
     setToken(null)
+    for (const game of ['memory', 'lotus', 'puzzle0', 'puzzle1', 'puzzle2']) localStorage.removeItem(gameKey(game))
     clearLocalUser()
     localStorage.removeItem('fitjoy.firedReminders')
     reloadProgress()

@@ -52,17 +52,17 @@ export function PracticeClock({ progress, label, size = 64 }: { progress: number
     <div className="relative inline-flex items-center justify-center" aria-label={label} role="timer">
       <svg width={size} height={size} viewBox="0 0 64 64">
         <ellipse cx="32" cy="60" rx="20" ry="4" fill="#0b4a54" opacity="0.15" />
-        <circle cx="32" cy="30" r="30" fill="#e0a000" />
-        <circle cx="32" cy="29" r="27" fill="#ffd23f" />
-        <path d="M9 18a27 27 0 0 1 46 0Z" fill="#ffe27a" opacity="0.6" />
-        <circle cx="32" cy="29" r={r} fill="none" stroke="#fffaf0" strokeWidth="5" opacity="0.6" />
+        <circle cx="32" cy="30" r="30" fill="var(--ui-edge)" />
+        <circle cx="32" cy="29" r="27" fill="var(--ui-card)" />
+        <path d="M9 18a27 27 0 0 1 46 0Z" fill="var(--ui-soft)" opacity="0.6" />
+        <circle cx="32" cy="29" r={r} fill="none" stroke="var(--ui-line)" strokeWidth="5" opacity="0.6" />
         <circle
-          cx="32" cy="29" r={r} fill="none" stroke="#13707e" strokeWidth="5" strokeLinecap="round"
+          cx="32" cy="29" r={r} fill="none" stroke="var(--ui-action)" strokeWidth="5" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - clamped)} transform="rotate(-90 32 29)"
           className="g-clock-ring"
         />
       </svg>
-      <span className="absolute text-[15px] font-black text-[#5a3d00] tabular-nums">{label}</span>
+      <span className="absolute text-[15px] font-black text-[var(--ui-ink)] tabular-nums">{label}</span>
     </div>
   )
 }

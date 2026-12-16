@@ -1,3 +1,4 @@
+import { homeEnglish } from '../data/home.en'
 import '../pages/map-screen.css'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -37,7 +38,7 @@ export default function MapDayCard({ day, place, onDay, onClose }: { day: number
   const chest = day % 10 === 0 && Array.from({ length: 10 }, (_, i) => chapter * 10 + i + 1).every(d => completed.includes(d))
   const title = dayTitle(day), spot = daySpot(day)
   return <>
-    <section className="map-card" aria-label={L(`Tag ${day}`, `Ngày ${day}`)}>
+    <section className="map-card" aria-label={L(`Tag ${day}`, `Ngày ${day}`, `Day ${day}`)}>
       {onClose && <button type="button" className="map-card-x" aria-label={L('Zurück zu heute', 'Về ngày hôm nay')} onClick={onClose}><X size={20} strokeWidth={3} /></button>}
       <div className="map-card-row">
         <span className={`map-card-pic${locked ? ' is-locked' : ''}`}>
@@ -45,12 +46,12 @@ export default function MapDayCard({ day, place, onDay, onClose }: { day: number
         </span>
         <div className="map-card-text">
           <p>{L('Tag', 'Ngày')} {day}{day === current && <b>{L('Heute', 'Hôm nay')}</b>}</p>
-          <h2>{L(title.de, title.vi)}</h2>
+          <h2>{L(title.de, title.vi, homeEnglish[day-1]?.[0])}</h2>
           <p><MapPin size={15} strokeWidth={2.6} />{L(spot.de, spot.vi)}</p>
         </div>
       </div>
       {place && place.days.length > 1 && <div className="map-card-days" ref={chips} aria-label={L(place.name.de, place.name.vi)}>
-        {place.days.map(d => <button type="button" key={d} aria-pressed={d === day} aria-label={L(`Tag ${d}`, `Ngày ${d}`)} className={completed.includes(d) ? 'is-done' : undefined} onClick={() => onDay(d)}>{d}</button>)}
+        {place.days.map(d => <button type="button" key={d} aria-pressed={d === day} aria-label={L(`Tag ${d}`, `Ngày ${d}`, `Day ${d}`)} className={completed.includes(d) ? 'is-done' : undefined} onClick={() => onDay(d)}>{d}</button>)}
       </div>}
       {locked ? <p className="map-card-locked">{L('Dieser Tag öffnet sich später.', 'Ngày này sẽ mở sau.')}</p> : <div className="map-card-actions">
         {done && <button type="button" className={day === current ? '' : 'is-main'} onClick={() => navigate(`/journal/${day}`, { state: { from: '/map' } })}><BookOpen size={20} strokeWidth={2.6} />{L('Tagebuch', 'Nhật ký')}</button>}

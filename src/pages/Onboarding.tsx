@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, Clock, Ruler, Armchair } from 'lucide-react'
 type WelcomeLanguage = 'de' | 'en' | 'vi'
 import { useNavigate } from 'react-router-dom'
-import { lang } from '../lib/i18n'
+import { uiLang } from '../lib/i18n'
 import { loadProfile, saveProfile } from '../lib/profile'
 import BackArrow from '../components/BackArrow'
 import './welcome-adventure.css'
@@ -15,7 +15,7 @@ const actors = { lang: 'coach-character', island: 'done-character', kit: 'prep-c
 export default function Onboarding() {
   const navigate = useNavigate()
   const [language, setLanguage] = useState<Language>(() => {
-    const saved = localStorage.getItem('fitjoy.onboarding.lang') ?? localStorage.getItem('fitjoy.lang')
+    const saved = localStorage.getItem('fitjoy.lang') ?? localStorage.getItem('fitjoy.onboarding.lang')
     return saved === 'vi' || saved === 'en' ? saved : 'de'
   })
   const [choosing, choose] = useState(true)
@@ -30,8 +30,8 @@ export default function Onboarding() {
     finish(loadProfile()?.checks?.start ? '/' : '/check/start')
   }
   function finish(to: string) {
-    const reload = language !== 'en' && language !== lang
-    if (language !== 'en') localStorage.setItem('fitjoy.lang',language)
+    const reload = language !== uiLang
+    localStorage.setItem('fitjoy.lang',language)
     saveProfile({gameOnboarded:true,onboarded:true,introSeen:true})
     // Only a new app language needs a full restart (which shows the intro again).
     if (reload) location.replace(to)

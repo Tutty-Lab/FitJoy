@@ -75,7 +75,7 @@ export default function SignUp() {
         <Field
           label="Full Name"
           aside={name.trim() && (
-            <span className="flex items-center gap-0.5 text-[11px] leading-4 font-medium tracking-[0.48px] text-[#58a700]">
+            <span className="flex items-center gap-0.5 text-[11px] leading-4 font-medium tracking-[0.48px] text-[var(--ui-accent)]">
               <ChevronRight aria-hidden="true" className="size-3" />{L('Profil bereit', 'Hồ sơ sẵn sàng')}
             </span>
           )}
@@ -123,7 +123,7 @@ export default function SignUp() {
             <input className={`${input} font-mono tracking-[1.6px]`} type={show2 ? 'text' : 'password'} value={pw2} onChange={e => setPw2(e.target.value)} autoComplete="new-password" required placeholder={L('Passwort bestätigen', 'Xác nhận mật khẩu')} aria-label={L('Passwort bestätigen', 'Xác nhận mật khẩu')} />
           </Field>
           {pw2 && (
-            <span className={`flex items-center gap-1 px-2 text-[11px] leading-6 ${match ? 'text-[#58a700]' : 'text-red-600'}`}>
+            <span className={`flex items-center gap-1 px-2 text-[11px] leading-6 ${match ? 'text-[var(--ui-accent)]' : 'text-red-600'}`}>
               {match && <img src={icMatch} alt="" className="size-[10.833px]" />}
               {match ? L('Passwörter stimmen überein', 'Mật khẩu khớp') : L('Passwörter stimmen nicht überein', 'Mật khẩu không khớp')}
             </span>
@@ -132,11 +132,11 @@ export default function SignUp() {
 
         <label className="flex cursor-pointer items-center gap-2.5 px-1 pt-1 text-sm leading-[17.5px] text-[#3f4a4b]">
           <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="size-5 shrink-0 rounded-md accent-[#58a700]" />
-          <span>{L('Ich stimme den ', 'Tôi đồng ý với ')}<a href="#" className="text-[#58a700] underline">{L('Nutzungsbedingungen', 'Điều khoản sử dụng')}</a>{L(' und der ', ' và ')}<Link to="/privacy" className="text-[#58a700] underline">{L('Datenschutzerklärung', 'Chính sách bảo mật')}</Link>{L(' zu', '')}</span>
+          <span>{L('Ich stimme den ', 'Tôi đồng ý với ')}<a href="#" className="text-[var(--ui-accent)] underline">{L('Nutzungsbedingungen', 'Điều khoản sử dụng')}</a>{L(' und der ', ' và ')}<Link to="/privacy" className="text-[var(--ui-accent)] underline">{L('Datenschutzerklärung', 'Chính sách bảo mật')}</Link>{L(' zu', '')}</span>
         </label>
 
         {error && <p role="alert" className="text-sm text-[#ba1a1a]">{error}</p>}
-        {notice && <p role="status" className="text-sm font-semibold text-[#58a700]">{notice}</p>}
+        {notice && <p role="status" className="text-sm font-semibold text-[var(--ui-accent)]">{notice}</p>}
         <button
           type="submit"
           disabled={!canSubmit || busy}
