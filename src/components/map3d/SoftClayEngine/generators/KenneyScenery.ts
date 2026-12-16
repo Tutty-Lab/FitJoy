@@ -1,3 +1,4 @@
+import { autumnTree } from '../materials/Autumn'
 import type { FreeSpot } from './PathGenerator'
 import { LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
 import * as THREE from 'three'
@@ -42,6 +43,7 @@ export function addKenneyScenery(scene: THREE.Scene, freeSpot: FreeSpot, manager
   const textures = new Set<THREE.Texture>()
   for (const [name, placements] of Object.entries(scenery)) {
     loader.load(import.meta.env.BASE_URL + 'map/kenney-platformer/' + name + '.glb', ({ scene: model }) => {
+      if (name.startsWith('tree')) autumnTree(model)
       model.traverse(node => {
         if (!(node instanceof THREE.Mesh)) return
         node.castShadow = node.receiveShadow = true

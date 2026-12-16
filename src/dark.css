@@ -171,7 +171,7 @@ html.dark #journal .opening-page { background:var(--d-surface); border-color:var
 
 .dark .language-picker > span { color: var(--d-text); }
 
-.dark .map-card { background: var(--d-surface); color: var(--d-text); }
+.dark .map-card { background: var(--ui-card); color: var(--ui-ink); }
 .dark .map-card :is(h2, .map-card-pic svg) { color: var(--d-text); }
 .dark .map-card :is(.map-card-text p, .map-card-x, .map-card-locked) { color: var(--d-muted); }
 .dark .map-card :is(.map-card-days button, .map-card-actions button):not(.is-main, [aria-pressed=true]) { background: rgb(255 255 255 / .1); color: var(--d-text); box-shadow: none; }

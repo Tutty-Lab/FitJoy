@@ -20,7 +20,7 @@ export function cottage(wallC: number, roofC: number, w = 1.7, h = 1.25, d = 1.5
   }
   const surround=new THREE.Mesh(arch(w*.34,h*.65,.06),clay(0xe4d0a8))
   surround.position.set(0,.02,d/2+.015);g.add(surround)
-  const door=new THREE.Mesh(arch(w*.27,h*.59,.045),clay(0x3f9290))
+  const door=new THREE.Mesh(arch(w*.27,h*.59,.045),clay(0x84482c))
   door.position.set(0,.025,d/2+.085);g.add(door)
   for(const sx of [-1,1]){
     const frame=new THREE.Mesh(arch(w*.25,h*.34,.06),clay(0xfbf0d2))
@@ -63,7 +63,7 @@ export function cottage(wallC: number, roofC: number, w = 1.7, h = 1.25, d = 1.5
     detail(.025,h*.27,.035,x,y,z,0xfff5db)
     detail(w*.25,.025,.035,x,y,z,0xfff5db)
     detail(w*.31,.05,.18,x,y-h*.16,z,0xc7946c)
-    for(const side of [-1,1])detail(.06,h*.3,.055,x+side*w*.15,y,z,0x81b5a4)
+    for(const side of [-1,1])detail(.06,h*.3,.055,x+side*w*.15,y,z,0xb37c4b)
     for(let i=0;i<3;i++){
       const flower=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),clay(i%2?0xffd576:0xf1a18d));flower.position.set(x+(i-1)*w*.085,y-h*.1,z+.04);g.add(flower)
     }
@@ -84,7 +84,7 @@ export function cottage(wallC: number, roofC: number, w = 1.7, h = 1.25, d = 1.5
 
 // Distinct silhouettes for the village school and hilltop chapel.
 export function civicHouse(chapel: boolean) {
-  const roof = chapel ? 0x287783 : 0xea6546
+  const roof = chapel ? 0x834831 : 0xaa5d2e
   const wall = chapel ? 0xfff3d2 : 0xffcc68
   const house = cottage(wall,roof,2.35,1.52,2)
   const tower = new THREE.Mesh(roundedBox(.82,1.6,.82,.06,2),clay(wall))

@@ -49,15 +49,15 @@ export function createWater(scene: THREE.Scene) {
       void main() {
         float swell = sin(p.x*.82 + p.y*.42 + time*.7) + sin(p.y*.94 - time*.5);
         float d = depthFromShore + .12*swell;
-        vec3 c = mix(vec3(.34,.84,.71),vec3(.062,.53,.58),smoothstep(.0,5.,d));
-        c = mix(c,vec3(.025,.275,.46),smoothstep(3.,22.,d));
+        vec3 c = mix(vec3(.68,.81,.69),vec3(.29,.54,.54),smoothstep(.0,5.,d));
+        c = mix(c,vec3(.145,.34,.39),smoothstep(3.,22.,d));
         float foam = 1.-smoothstep(.07,.23,abs(d-.26));
         float crest = abs(d-1.3-.35*sin(time+p.x*.34));
         foam += (1.-smoothstep(.02,.12,crest))*smoothstep(-.5,1.5,swell);
         float glint = noise(p*vec2(.56,3.2) + vec2(time*.34,swell*.32));
         float drift = noise(p*.29 - vec2(.08*time,0.));
         float shoal = noise(p*.76 + drift);
-        c += vec3(.05,.16,.105)*smoothstep(.45,.85,shoal)*(1.-smoothstep(1.,8.,d));
+        c += vec3(.09,.09,.055)*smoothstep(.45,.85,shoal)*(1.-smoothstep(1.,8.,d));
         c *= .72+.28*smoothstep(.0,1.25,d);
         c += .004*swell + .036*(drift-.5) + .18*smoothstep(.845,.99,glint);
         gl_FragColor = vec4(mix(c,vec3(.87,1.,.94),foam*.78),1.);

@@ -54,7 +54,7 @@ function Map3D() {
   const close = () => { setPlace(undefined); setDay(); camera('reset'); camera('select:' + current) }
 
   return (
-    <div className="fixed inset-0 overflow-hidden select-none bg-[#76c3c9]">
+    <div className="fixed inset-0 overflow-hidden select-none island-map">
       <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={d => select(d)} places={places} onPlace={pickPlace} focusDay={linked} fromJournal={back.startsWith('/journal/')} dayWord={L('Tag', 'Ngày')} />
       {!ready && <Loader />}
 
@@ -68,7 +68,7 @@ function Map3D() {
         <Link to={completed.includes(day) ? `/journal/${day}` : "/journal"} state={{ from: "/map" }} aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><CartoonNavIcon kind="journal" /></Link>
       </div>
 
-      <div className="pointer-events-none absolute left-1/2 top-[calc(env(safe-area-inset-top)+58px)] z-10 -translate-x-1/2 text-center text-white" style={{ textShadow: '0 2px 6px rgba(0,0,0,.45)' }}>
+      <div className="map-heading pointer-events-none absolute left-1/2 top-[calc(env(safe-area-inset-top)+58px)] z-10 -translate-x-1/2 text-center">
         <h1 className="text-[26px] font-black leading-tight">{L('Vestibu-Insel', 'Đảo Vestibu')}</h1>
         <p className="whitespace-nowrap text-sm font-bold opacity-95">{L(`Tag ${day} / ${TOTAL_DAYS}`, `Ngày ${day} / ${TOTAL_DAYS}`, `Day ${day} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
       </div>

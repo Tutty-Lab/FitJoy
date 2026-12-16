@@ -5,12 +5,12 @@ import { clay } from '../materials/ClayMaterial'
 // A soft sculpted bush.
 export function bush(s = 1) {
   const g = new THREE.Group()
-  const b = new THREE.Mesh(inflatedBall(0.5 * s, 2), clay(0x7fb67e))
+  const b = new THREE.Mesh(inflatedBall(0.5 * s, 2), clay(0xd38932))
   b.position.y = 0.34 * s; b.scale.set(1.2, 0.85, 1.2); g.add(b)
   return g
 }
 
-const GREYS = [0xb9b3a6, 0xa9a699, 0xc4bdad]
+const GREYS = [0xb59572, 0x997658, 0xcbb28e]
 
 // A rounded clay boulder.
 export function rock(s = 1) {

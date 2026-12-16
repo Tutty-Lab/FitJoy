@@ -11,8 +11,8 @@ type Reserve = (x: number, z: number, radius: number) => void
 // Fixed story props go in first. Later Kenney scenery fills only unoccupied parcels.
 export function storyScenery(scene: THREE.Scene, reserve: Reserve) {
   const batches = new Map<number, THREE.BufferGeometry[]>()
-  const wood = 0xae6843, honey = 0xedb766, teal = 0x247982, cream = 0xfff0cc
-  const red = 0xed6544, slate = 0x526978, water = 0x42bfd1, leaf = 0x689d4b
+  const wood = 0xae6843, honey = 0xedb766, teal = 0x7b4933, cream = 0xfff0cc
+  const red = 0xd46a32, slate = 0x87664c, water = 0x77afaf, leaf = 0xd78c2c
   const add = (geo: THREE.BufferGeometry, color: number, x: number, y: number, z: number) => {
     geo.translate(x, heightAt(x,z) + y, z)
     if (!batches.has(color)) batches.set(color, [])
@@ -68,7 +68,7 @@ export function storyScenery(scene: THREE.Scene, reserve: Reserve) {
   const [ux,uz] = stops.bus
   reserve(ux,uz-1.65,2.3)
   bench(ux,uz-1.5)
-  box(0x9cdad5,ux,1.16,uz-2,3,2.32,.12)
+  box(0xd9bd90,ux,1.16,uz-2,3,2.32,.12)
   for (const side of [-1,1]) box(teal,ux+side*1.48,1.2,uz-1.6,.15,2.4,.96)
   box(teal,ux,2.42,uz-1.55,3.7,.26,1.95)
   box(honey,ux,2.56,uz-1.55,3.4,.08,1.65)

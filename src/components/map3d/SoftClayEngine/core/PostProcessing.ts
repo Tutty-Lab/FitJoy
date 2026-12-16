@@ -1,11 +1,10 @@
 import * as THREE from 'three'
 
-// Studio-diorama atmosphere: a deep navy backdrop so the island reads as a handcrafted miniature on
-// a dark surface (a soft radial vignette keeps the centre a touch lighter). No fog.
+// Fade the horizon into the muted coastal water.
 function backdropTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 512
   const g = c.getContext('2d')!; const rg = g.createRadialGradient(256, 230, 40, 256, 256, 420)
-  rg.addColorStop(0, '#c1e9e6'); rg.addColorStop(1, '#83c9d0')
+  rg.addColorStop(0, '#d5e4d6'); rg.addColorStop(1, '#90b5b1')
   g.fillStyle = rg; g.fillRect(0, 0, 512, 512)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }

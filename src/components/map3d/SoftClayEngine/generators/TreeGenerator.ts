@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { clay } from '../materials/ClayMaterial'
 import { PAL } from '../world/WorldConfig'
 
-const GREENS = [0x4baf52, 0x92cf44, 0x2d9962, 0x73c34b]
+const CANOPY = [PAL.foliageDark, PAL.foliageLight, 0xd57c34, 0xf6ab25]
 
 // A unit tree (scale 1): a short trunk under a chunky rounded-cube canopy (a big cube plus a smaller
 // offset one), the stylized "box tree" look. Built once and reused as instanced geometry.
@@ -22,7 +22,7 @@ const unitFoliage = (() => {
     const colors = new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*3),3)
     for (let i=0; i<colors.count; i++) {
       const f = g.attributes.position.getY(i)/3
-      colors.setXYZ(i,.44+.76*f,.6+.48*f,.88-.33*f)
+      colors.setXYZ(i,.52+.65*f,.32+.78*f,.42+.58*f)
     }
     g.setAttribute('color',colors)
     return g
@@ -37,7 +37,7 @@ export function buildForest(transforms: TreeTransform[]) {
   const g = new THREE.Group()
   const n = transforms.length
   const trunks = new THREE.InstancedMesh(unitTrunk, clay(PAL.trunk), n)
-  const canopy = new THREE.InstancedMesh(unitFoliage, clay(0xffffff), n) // base white × per-instance green
+  const canopy = new THREE.InstancedMesh(unitFoliage, clay(0xffffff), n) // base white × per-instance foliage
   canopy.material.vertexColors = true
   trunks.castShadow = trunks.receiveShadow = true
   canopy.castShadow = canopy.receiveShadow = true
@@ -45,7 +45,7 @@ export function buildForest(transforms: TreeTransform[]) {
   transforms.forEach((t, i) => {
     m.makeTranslation(t.x, t.y, t.z).multiply(new THREE.Matrix4().makeRotationY(t.rot)).multiply(new THREE.Matrix4().makeScale(t.s, t.s, t.s))
     trunks.setMatrixAt(i, m); canopy.setMatrixAt(i, m)
-    canopy.setColorAt(i, col.setHex(GREENS[Math.abs(Math.round(t.x*7+t.z*31)) % GREENS.length]))
+    canopy.setColorAt(i, col.setHex(CANOPY[Math.abs(Math.round(t.x*7+t.z*31)) % CANOPY.length]))
   })
   trunks.instanceMatrix.needsUpdate = true; canopy.instanceMatrix.needsUpdate = true
   if (canopy.instanceColor) canopy.instanceColor.needsUpdate = true

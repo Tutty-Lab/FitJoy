@@ -1,13 +1,13 @@
 import * as THREE from 'three'
-import { PATHS } from '../world/WorldConfig'
+import { PAL, PATHS } from '../world/WorldConfig'
 import { clay } from '../materials/ClayMaterial'
 import { coastAt, heightAt, wx, wz } from './IslandGenerator'
 
 // Gentle sand paths linking the buildings — flattened clay ribbons laid on the terrain, following
 // the curves defined in WorldConfig.
 export function createPaths(scene: THREE.Scene) {
-  const trail = clay(0xffcf79, 1)
-  const lane = clay(0xdac79a, 1)
+  const trail = clay(PAL.trail, 1)
+  const lane = clay(PAL.lane, 1)
   for (const [index, pts] of PATHS.entries()) {
     const primary = index === 0
     const v = pts.map(([px, py]) => new THREE.Vector3(wx(px), 0, wz(py)))
@@ -24,7 +24,7 @@ export function createParcelPlacer(scene: THREE.Scene) {
     return curve.getSpacedPoints(Math.ceil(curve.getLength() * 5))
   })
   const occupied: {x:number; z:number; radius:number}[] = []
-  const gravel = clay(0xdac79a, 1)
+  const gravel = clay(PAL.lane, 1)
   const placeHouse = (house: THREE.Object3D, x: number, z: number) => {
     const size = new THREE.Box3().setFromObject(house).getSize(new THREE.Vector3())
     const radius = Math.hypot(size.x,size.z) / 2

@@ -9,7 +9,7 @@
 .map-place.is-main img { width:24px; height:24px; }
 .map-place.is-ahead img { filter:grayscale(1); opacity:.6; }
 .map-day { min-width:24px; padding:2px 6px; border-radius:99px; background:#fffdf7; font-size:13px; line-height:18px; text-align:center; box-shadow:0 2px 0 #00000026; }
-.map-day.is-done { background:var(--ui-action); color:var(--ui-action-ink); box-shadow:0 2px 0 var(--ui-edge); }
+.map-day.is-done { background:#ffe39a; color:#593014; box-shadow:0 2px 0 #ad7638; }
 .map-day.is-today { padding:3px 10px; background:var(--ui-action); color:var(--ui-action-ink); font-size:14px; box-shadow:0 0 0 2px #fff,0 3px 0 var(--ui-edge); }
 .map-day.is-picked { z-index:2; padding:3px 10px; background:#503500; color:#fff7da; font-size:14px; box-shadow:0 0 0 2px var(--ui-action),0 3px 0 #503500; }
 
@@ -37,3 +37,22 @@
 .map-card-actions .is-main { background:var(--ui-action); color:var(--ui-action-ink); box-shadow:0 4px 0 var(--ui-edge); }
 .map-card-actions button:active { transform:translateY(3px); box-shadow:0 1px 0 var(--ui-edge); }
 .map-card-locked { margin-top:10px; color:#777; font-size:16px; font-weight:700; text-align:center; }
+
+/* Map-only colors for both renderers. */
+.island-map {
+  --ui-card:#fff5dc; --ui-ink:#513017; --ui-heading:#45260f;
+  --ui-soft:#f5dfb0; --ui-accent:#774519; --map-caption:#785433;
+  background:#90b5b1;
+}
+.dark .island-map {
+  --ui-card:#38271e; --ui-ink:#fff0ce; --ui-heading:#fff5dc;
+  --ui-soft:#52391f; --ui-accent:#ffdb78; --map-caption:#e7cba8;
+}
+.island-map .map-heading {
+  color:var(--ui-ink); background:var(--ui-card); border-radius:18px; padding:6px 16px; width:max-content; max-width:94%; box-shadow:0 3px 0 #62371240; text-shadow:none;
+}
+html .island-map :is(button,a)[class~="bg-white/90"] {background:var(--ui-card);color:var(--ui-ink)}
+html .island-map .map-card {box-shadow:0 4px 0 #62371255,0 10px 24px #42200040}
+html .island-map .map-card :is(.map-card-text p,.map-card-x,.map-card-locked) {color:var(--map-caption)}
+html .island-map .map-card h2 {color:var(--ui-heading)}
+.island-map .map-card-pic {background:var(--ui-soft)}

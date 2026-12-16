@@ -1,3 +1,4 @@
+import { autumnTree } from '../materials/Autumn'
 import type { FreeSpot } from './PathGenerator'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -51,6 +52,7 @@ const far = (x: number, z: number, pts: [number, number][], d: number) =>
 function loadProto(loader: GLTFLoader, url: string, targetH: number): Promise<THREE.Object3D> {
   return new Promise((resolve, reject) => {
     loader.load(url, ({ scene: model }) => {
+      if (url.includes('/tree')) autumnTree(model)
       model.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
       const box = new THREE.Box3().setFromObject(model); const size = new THREE.Vector3(); box.getSize(size)
       const center = new THREE.Vector3(); box.getCenter(center)

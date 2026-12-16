@@ -29,7 +29,7 @@ export function landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:numb
   }
 
   const bluff = batch(new THREE.DodecahedronGeometry(1,0),160,true)
-  const slate = [0x75889a,0x92a4a8,0xb5b6ab,0x667d88]
+  const slate = [0x987259,0xbf9c79,0xd2b797,0x80604a]
   for (let i=0;i<17;i++) {
     const angle = i*2.39996 + .32
     if (Math.abs(angle%(Math.PI*2)-Math.PI/2)<.24) continue // keep the port open
@@ -47,13 +47,13 @@ export function landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:numb
   const trunk = batch(new THREE.CylinderGeometry(.12,.19,.84,7),60,true)
   const pine = (x:number,y:number,z:number,s:number) => {
     trunk(x,y+.42*s,z,s,s,s,0x875a43)
-    fir(x,y,z,s,s,s,rand()>.5 ? 0x268365 : 0x379e63)
+    fir(x,y,z,s,s,s,rand()>.5 ? 0x96522e : 0xb77a32)
   }
   for (const [x,z] of [[1,3],[14,4],[8,-8],[3,-24],[-10,5]]) {
     const pt = freeSpot(x,z,2.15)
     if (!pt) continue
     const y = heightAt(pt.x,pt.z), h = .95+rand()*.68
-    hill(pt.x,y-.16,pt.z,2.08,h,2.08,0x6fbd52)
+    hill(pt.x,y-.16,pt.z,2.08,h,2.08,0xe6ac46)
     pine(pt.x-.6,y+h-.34,pt.z,.86)
     pine(pt.x+.7,y+h-.35,pt.z-.42,.58)
   }
@@ -74,7 +74,7 @@ export function landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:numb
     for (let j=0;j<3;j++) {
       const px=x+rand()*.68-.34, pz=z+rand()*.68-.34
       const y=heightAt(px,pz), s=.68+rand()*.57
-      tuft(px,y,pz,s,s,s,j===0 ? 0x519e41 : 0x76b941)
+      tuft(px,y,pz,s,s,s,j===0 ? 0xac7029 : 0xe39220)
       if (i%3 === 0) bloom(px,y+.26*s,pz,.1*s,.086*s,.1*s,color)
     }
   }

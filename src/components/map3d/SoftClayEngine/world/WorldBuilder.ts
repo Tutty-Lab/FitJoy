@@ -62,7 +62,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
 
   // deliberate composition, driven by WorldConfig
   place(lighthouse(), ...percent([stops.tower[0], stops.tower[1] - 1.6]), -.1)
-  place(cottage(0xffedcd, 0xe76648, 3.4, 2.1, 2.6), ...percent([stops.home[0], stops.home[1] - 2.5]))
+  place(cottage(0xffedcd, 0xad5830, 3.4, 2.1, 2.6), ...percent([stops.home[0], stops.home[1] - 2.5]))
   const updateHarbor = createHarbor(scene)
   const {placeHouse:placeParcel, freeSpot, reserve, clear} = createParcelPlacer(scene)
   storyScenery(scene, reserve)
@@ -121,7 +121,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     const p = dayPoint(d), k = d === day ? 1.6 : d % 10 === 0 ? 1.3 : 1
     dm.makeScale(k, 1, k); dm.setPosition(p.x, p.y + .12, p.z); dots.setMatrixAt(index, dm)
     dm.setPosition(p.x, p.y + .08, p.z); rims.setMatrixAt(index, dm)
-    dots.setColorAt(index, dc.set(d === day ? 0xffc800 : done.has(d) ? 0x58cc02 : 0xfffcf0))
+    dots.setColorAt(index, dc.set(d === day ? 0xffc800 : done.has(d) ? 0xf8bd38 : 0xfffcf0))
   })
   dots.instanceMatrix.needsUpdate = true; if (dots.instanceColor) dots.instanceColor.needsUpdate = true
   rims.instanceMatrix.needsUpdate = true; decor.add(rims, dots)
@@ -169,7 +169,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   shadows.instanceMatrix.needsUpdate = true; decor.add(shadows)
 
   // ---- ring around the chosen day ----
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .095, 10, 40), new THREE.MeshBasicMaterial({ color: 0xff9600 }))
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .095, 10, 40), new THREE.MeshBasicMaterial({ color: 0x854224 }))
   ring.rotation.x = Math.PI / 2; ring.visible = false; scene.add(ring)
 
   // ---- signs: HTML tags that follow their spot. Earlier tags win when two would overlap. ----
