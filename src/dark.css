@@ -34,7 +34,7 @@ html.dark body { background: var(--d-bg); color: var(--d-text); }
 .dark :is(.bg-white\/35, .bg-white\/30) { background-color: rgb(25 38 45 / 0.55); }
 
 /* Tints: same hue as light mode, as low-alpha washes so they glow instead of looking muddy */
-.dark :is(.bg-mint, .bg-emerald-50, .bg-\[rgba\(111\,251\,190\,0\.2\)\], .bg-\[rgba\(111\,251\,190\,0\.25\)\], .bg-\[rgba\(111\,251\,190\,0\.3\)\], .bg-\[rgba\(111\,251\,190\,0\.4\)\], .bg-\[rgba\(209\,250\,229\,0\.8\)\], .bg-\[rgba\(0\,108\,73\,0\.1\)\], .bg-\[rgba\(78\,222\,163\,0\.3\)\]) { background-color: rgb(67 183 196 / 0.16); }
+.dark :is(.bg-mint, .bg-emerald-50, .bg-\[rgba\(111\,251\,190\,0\.2\)\], .bg-\[rgba\(111\,251\,190\,0\.25\)\], .bg-\[rgba\(111\,251\,190\,0\.3\)\], .bg-\[rgba\(111\,251\,190\,0\.4\)\], .bg-\[rgba\(209\,250\,229\,0\.8\)\], .bg-\[rgba\(0\,108\,73\,0\.1\)\], .bg-\[rgba\(78\,222\,163\,0\.3\)\]) { background-color: var(--ui-soft); }
 .dark :is(.bg-\[\#ffece1\], .bg-purple-100, .bg-indigo-100, .bg-\[rgba\(233\,221\,255\,0\.3\)\], .bg-\[rgba\(233\,221\,255\,0\.4\)\], .bg-\[rgba\(233\,221\,255\,0\.5\)\], .bg-\[rgba\(238\,242\,255\,0\.5\)\]) { background-color: rgb(238 122 63 / 0.18); }
 .dark :is(.bg-\[\#ffdcc5\], .bg-\[rgba\(255\,220\,197\,0\.4\)\], .bg-\[rgba\(255\,220\,197\,0\.6\)\]) { background-color: rgb(239 137 51 / 0.16); }
 .dark :is(.bg-amber-100, .bg-amber-200, .bg-\[rgba\(254\,243\,199\,0\.8\)\], .bg-\[rgba\(254\,243\,199\,0\.9\)\], .bg-\[rgba\(255\,251\,235\,0\.7\)\], .bg-\[rgba\(253\,230\,138\,0\.7\)\]) { background-color: rgb(245 158 11 / 0.15); }
@@ -122,10 +122,10 @@ html.dark {
 html.dark :is(.set-card,.rem-time,.language-sheet,.coll2-card,.workout-prep,.prep-guide,.practice-guide-sheet) {background:var(--d-surface);color:var(--d-text);border-color:var(--d-line);box-shadow:0 3px var(--d-bg)}
 html.dark :is(.set-card,.coll2-card,.rem-card) :is(b,strong,h2,p),html.dark .set-row {color:var(--d-text)}
 html.dark :is(.set-card,.rem-card) :is(small,label),html.dark .coll2-sub {color:var(--d-muted)}
-html.dark #journal {--ink:var(--d-text);--accent:#a4dd82;background:var(--d-bg)}
+html.dark #journal {--ink:var(--d-text);--accent:var(--ui-accent);background:var(--d-bg)}
 html.dark #journal :is(.day-dialog,.day-dialog header,.day-grid button,.chapter-choices button,.ask .bubble,.compare) {background:var(--d-raised);color:var(--d-text)}
 html.dark #journal :is(.journal-story,time,.date) {color:var(--d-text)}
-html.dark #journal :is([aria-current=date],[aria-pressed=true]) {color:#bbf58d}
+html.dark #journal :is([aria-current=date],[aria-pressed=true]) {color:var(--ui-accent)}
 html.dark #journal .compare svg {color:#86df44}
 html.dark .prep-scene {background:linear-gradient(var(--d-bg),var(--d-surface))}
 html.dark :is(.prep-speech,.guide-heading,.prep-scene + .workout-prep) {background:var(--d-raised);color:var(--d-text)}

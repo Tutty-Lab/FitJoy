@@ -131,7 +131,7 @@ export default function SignUp() {
         </div>
 
         <label className="flex cursor-pointer items-center gap-2.5 px-1 pt-1 text-sm leading-[17.5px] text-[#3f4a4b]">
-          <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="size-5 shrink-0 rounded-md accent-[#58a700]" />
+          <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="size-5 shrink-0 rounded-md accent-[var(--ui-action)]" />
           <span>{L('Ich stimme den ', 'Tôi đồng ý với ')}<a href="#" className="text-[var(--ui-accent)] underline">{L('Nutzungsbedingungen', 'Điều khoản sử dụng')}</a>{L(' und der ', ' và ')}<Link to="/privacy" className="text-[var(--ui-accent)] underline">{L('Datenschutzerklärung', 'Chính sách bảo mật')}</Link>{L(' zu', '')}</span>
         </label>
 

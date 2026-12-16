@@ -137,8 +137,8 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .mood-scale .choice{font-size:clamp(.72rem,3vw,.85rem)}
 
 /* Daily entry */
-#journal { --entry-line:#dde4de; --choice-bg:#dff3df; --choice-ink:#145842; }
-.dark #journal { --entry-line:var(--d-line); --choice-bg:#234f43; --choice-ink:#b4f5cf; }
+#journal { --entry-line:#dde4de; --choice-bg:var(--ui-soft); --choice-ink:var(--ui-accent); }
+.dark #journal { --entry-line:var(--d-line); --choice-bg:var(--ui-soft); --choice-ink:var(--ui-accent); }
 #journal .jv3 { display:grid; gap:16px; }
 #journal .jv3-photo { position:relative; margin:0; overflow:hidden; border-radius:18px; }
 #journal .jv3-photo img { display:block; width:100%; height:clamp(150px,24dvh,235px); object-fit:cover; object-position:50% 45%; }

@@ -1,20 +1,19 @@
 /* Shared app colors. Artwork, hearts and safety indicators keep their own colors. */
 :root {
-  --ui-canvas: #f5f8f5;
+  --ui-canvas: #fcfaf5;
   --ui-card: #fff;
-  --ui-ink: #203c33;
+  --ui-ink: #302b22;
   --ui-heading: #000000;
-  --ui-muted: #546b63;
-  --ui-line: #dce7e0;
-  --ui-off: #a7b9b1;
-  --ui-soft: #e7f9d7;
-  --ui-accent: #356b09;
-  --ui-action: #58cc02;
-  --ui-action-ink: #fff;
-  --ui-action-shadow: 0 1px 2px #245800a6, 0 0 4px #24580050;
-  --ui-edge: #46a302;
-  --ui-hero: #89e219;
-  --ui-shadow: 0 2px 0 #173d2c12;
+  --ui-muted: #685f50;
+  --ui-line: #e9e3d7;
+  --ui-off: #b5b2aa;
+  --ui-soft: #fff2c2;
+  --ui-accent: #795000;
+  --ui-action: #ffd23f;
+  --ui-action-ink: #402b05;
+  --ui-edge: #dc9f09;
+  --ui-hero: #ffe784;
+  --ui-shadow: 0 2px 0 #54361214;
 }
 html.dark {
   --ui-canvas: var(--d-bg);
@@ -24,8 +23,8 @@ html.dark {
   --ui-muted: var(--d-muted);
   --ui-line: var(--d-line);
   --ui-off: #405660;
-  --ui-soft: #263f20;
-  --ui-accent: #a7ed65;
+  --ui-soft: #423720;
+  --ui-accent: #ffdb72;
   --ui-shadow: 0 2px 0 #08131655;
 }
 html body, html .app-frame, html .auth-page { background:var(--ui-canvas); color:var(--ui-ink); }
@@ -38,9 +37,9 @@ html .set-hero, html.dark .set-hero, html .trail-banner {
   box-shadow:var(--ui-shadow);
 }
 html .set-hero .text-white, html .trail-banner, html .trail-banner small,
-html .treasure-hero, html .treasure-eyebrow { color:var(--ui-action-ink); text-shadow:var(--ui-action-shadow); }
+html .treasure-hero, html .treasure-eyebrow { color:var(--ui-action-ink); text-shadow:none; }
 html .set-hero .journey-count, html.dark .set-hero .journey-count {
-  background:#24580080; color:var(--ui-action-ink); box-shadow:none;
+  background:#ffffff80; color:var(--ui-action-ink); box-shadow:none;
 }
 html .set-ico, html .language-picker button, html .practice-control, html .sign-out,
 html.dark .sign-out, html .map-card-actions button:not(.is-main) {
@@ -62,7 +61,7 @@ html :is(.ui-action,.intro-flow .workout-action,.game-primary,.auth-btn,.ob-prim
   .lucky-reward-card .lucky-go,.chk-stepper button):not(:disabled),
 html #journal .opening-action {
   background:var(--ui-action); color:var(--ui-action-ink); border-color:var(--ui-edge);
-  box-shadow:0 4px 0 var(--ui-edge); text-shadow:var(--ui-action-shadow);
+  box-shadow:0 4px 0 var(--ui-edge); text-shadow:none;
 }
 html .game-primary:not(:disabled) { border-width:0; }
 html .game-primary:not(:disabled)::after { display:none; }
@@ -72,7 +71,7 @@ html :is(.ui-action,.intro-flow .workout-action,.game-primary,.auth-btn,.ob-prim
 }
 html .g-btn.g-btn--block:not(:disabled) {
   --g-face:var(--ui-action); --g-face-top:var(--ui-action);
-  --g-edge:var(--ui-edge); --g-ink:var(--ui-action-ink); text-shadow:var(--ui-action-shadow);
+  --g-edge:var(--ui-edge); --g-ink:var(--ui-action-ink); text-shadow:none;
 }
 html .done-screen .g-btn--gold:not(:disabled) {
   --g-face:var(--ui-soft); --g-face-top:var(--ui-soft);
@@ -127,14 +126,13 @@ html .chk-dial.is-goal { box-shadow:inset 0 0 0 12px var(--ui-soft),var(--ui-sha
 html .auth-page .auth-field input { background:transparent; }
 html .map-card, html .map-place, html .map-day:not(.is-today,.is-done,.is-picked) { background:var(--ui-card); color:var(--ui-ink); }
 
-html .home3-prop.is-day span, html .map-day:is(.is-today,.is-done):not(.is-picked),
-html .fj-pin.current .fj-bubble, html .ob-options [aria-pressed=true] .ob-flag,
-html #journal .day-grid .is-picked, html:not(.dark) #journal .day-grid [aria-current=date] {
-  text-shadow:var(--ui-action-shadow);
-}
-
 /* Neutral titles on reading surfaces. Keep illustrated headers and banners separate. */
 html :is(#journal,.app-frame,.auth-page,.fj-welcome.ob,.chk-screen,.map-card,
   .intro-flow,.game-dialog,.day-sheet,.subpage,.check-intro)
   :is(h1,h2,h3):not(.treasure-heading) { color:var(--ui-heading); }
 html .games .picture-row strong { color:var(--ui-heading); }
+
+html .bg-brand.text-white { color:var(--ui-action-ink); }
+html [data-slot="switch"][data-checked] { background:var(--ui-action); border-color:var(--ui-edge); }
+html [data-slot="switch"][data-checked] [data-slot="switch-thumb"] { background:var(--ui-action-ink); }
+html .language-menu { border-color:var(--ui-line); color:var(--ui-ink); }

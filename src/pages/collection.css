@@ -17,7 +17,7 @@
 .picture-row strong {font-size:15px;font-weight:800}
 .picture-row:enabled>svg {color:var(--accent)}
 .picture-row:enabled:active {background:var(--tint)}
-.games .coll2-btn {margin:7px 0 4px;min-height:42px;background:#57c919;color:#12390a;box-shadow:0 3px #3d9810;padding:6px}
+.games .coll2-btn {margin:7px 0 4px;min-height:42px;padding:6px}
 .game-dialog {width:min(94vw,430px);max-height:92dvh;overflow:auto;margin:auto;background:var(--panel);color:var(--ink);padding:16px;border:none;border-radius:24px;overscroll-behavior:contain;box-shadow:0 14px 70px #031d3066}
 .game-dialog::backdrop {background:#031b27af}
 .game-dialog header button {display:grid;place-items:center;flex:none}

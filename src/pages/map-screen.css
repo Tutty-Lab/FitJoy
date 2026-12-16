@@ -11,7 +11,7 @@
 .map-day { min-width:24px; padding:2px 6px; border-radius:99px; background:#fffdf7; font-size:13px; line-height:18px; text-align:center; box-shadow:0 2px 0 #00000026; }
 .map-day.is-done { background:var(--ui-action); color:var(--ui-action-ink); box-shadow:0 2px 0 var(--ui-edge); }
 .map-day.is-today { padding:3px 10px; background:var(--ui-action); color:var(--ui-action-ink); font-size:14px; box-shadow:0 0 0 2px #fff,0 3px 0 var(--ui-edge); }
-.map-day.is-picked { z-index:2; padding:3px 10px; background:#ffda90; color:#493311; font-size:14px; box-shadow:0 2px 0 #ad7723; }
+.map-day.is-picked { z-index:2; padding:3px 10px; background:#503500; color:#fff7da; font-size:14px; box-shadow:0 0 0 2px var(--ui-action),0 3px 0 #503500; }
 
 /* Card of the chosen day */
 .map-card { position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 14px); z-index:20; width:min(calc(100% - 24px),420px); transform:translateX(-50%); padding:12px; border-radius:24px; background:#fff; color:#3c3c3c; box-shadow:0 4px 0 #00000022,0 10px 26px #0b4a5433; }
@@ -31,7 +31,7 @@
 .map-card-days::-webkit-scrollbar { display:none; }
 .map-card-days button { flex:none; min-width:44px; height:44px; border-radius:50%; background:#f2f2f2; color:#777; font-size:16px; font-weight:800; }
 .map-card-days .is-done { background:var(--ui-soft); color:var(--ui-accent); }
-.map-card-days [aria-pressed=true] { background:#ffda90; color:#493311; }
+.map-card-days [aria-pressed=true] { background:#503500; color:#fff7da; }
 .map-card-actions { display:flex; gap:8px; margin-top:10px; }
 .map-card-actions button { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; height:48px; border-radius:16px; background:#f2f2f2; color:#3c3c3c; font-size:17px; font-weight:800; box-shadow:0 4px 0 #d9d9d9; }
 .map-card-actions .is-main { background:var(--ui-action); color:var(--ui-action-ink); box-shadow:0 4px 0 var(--ui-edge); }
