@@ -33,11 +33,11 @@ html .app-frame :is(header.sticky.bg-white\/95,.day-step-footer) { background:va
 html :is(.set-card,.set-logout,.cartoon-back,.cartoon-back.profile-back,.rem-sel select,.auth-in,.auth-field) {
   background:var(--ui-card); border-color:var(--ui-line); box-shadow:var(--ui-shadow);
 }
-html .set-hero, html.dark .set-hero, html .lotus-banner {
+html .set-hero, html.dark .set-hero, html .trail-banner {
   background:linear-gradient(110deg,var(--ui-hero),var(--ui-action));
   box-shadow:var(--ui-shadow);
 }
-html .set-hero .text-white, html .lotus-banner, html .lotus-banner small,
+html .set-hero .text-white, html .trail-banner, html .trail-banner small,
 html .treasure-hero, html .treasure-eyebrow { color:var(--ui-action-ink); text-shadow:var(--ui-action-shadow); }
 html .set-hero .journey-count, html.dark .set-hero .journey-count {
   background:#24580080; color:var(--ui-action-ink); box-shadow:none;
