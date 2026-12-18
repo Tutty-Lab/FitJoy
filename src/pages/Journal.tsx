@@ -163,6 +163,7 @@ export default function Journal() {
             {hasPrevDay && <>
               <h3>{L('Im Vergleich zum letzten Mal?', 'So với lần trước?')}</h3>
               <div className="entry-compare">{COMPARE.map(c => <button key={c.key} aria-pressed={refl.comparison === c.key} onClick={() => setComparison(day,c.key)}>
+                <img src={import.meta.env.BASE_URL + 'journal/' + c.key + '.svg'} alt=""/>
                 {L(c.de,c.vi)}</button>)}</div>
             </>}
           </section>

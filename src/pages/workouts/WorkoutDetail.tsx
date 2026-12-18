@@ -110,7 +110,7 @@ function BonusBox({ pool, picked, onPick }: { pool: BonusExercise[]; picked: Bon
       {isOpen && <span className="bonus-rays" aria-hidden />}
       {phase === 'burst' && !picked && <span className="bonus-sparks" aria-hidden>{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ ['--a' as string]: `${i * 36}deg`, ['--d' as string]: `${i % 2 ? 92 : 120}px` }} />)}</span>}
       <span className="bonus-chest-art"><img src={`${import.meta.env.BASE_URL}rewards/bonus-chest-${isOpen ? 'open' : 'closed'}.webp`} alt="" draggable={false} /></span>
-      {phase === 'idle' && !picked && <span className="bonus-chest-q" aria-hidden>?</span>}
+      
     </button>
     {picked
       ? <div className="bonus-card landed">

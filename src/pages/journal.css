@@ -215,3 +215,4 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 /* Shorter picture: 4:5 crop around Vestibu, full width */
 #journal .jv3-photo { width:100%; }
 #journal .jv3-photo img { aspect-ratio:4/5; max-height:52dvh; object-position:50% 58%; }
+#journal .entry-compare img { width:32px; height:32px; }
