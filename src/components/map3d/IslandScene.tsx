@@ -13,7 +13,10 @@ export default function IslandScene({ current, vestibuUrl, reducedMotion, onRead
     let dispose: (() => void) | undefined
     let arrival: Animation | undefined
     const finishArrival = () => arrival?.cancel()
-    const frame = requestAnimationFrame(() => {
+    // Build after the loading screen has been painted, so tapping the map shows the loader at once instead of freezing.
+    let timer = 0
+    const frame = requestAnimationFrame(() => { timer = window.setTimeout(build, 30) })
+    function build() {
       dispose = buildWorld(host, { current, vestibuUrl, reducedMotion, onReady: () => readyRef.current?.(), completed, onPick: d => pickRef.current?.(d), places, onPlace: i => placeRef.current?.(i), focusDay: focusRef.current, dayWord })
       // Composite the first rendered pose and its labels together. Asset decoding
       // can stall WebGL frames, but the browser can still ease out to native scale.
@@ -26,13 +29,14 @@ export default function IslandScene({ current, vestibuUrl, reducedMotion, onRead
         host.addEventListener('wheel', finishArrival, { capture: true, once: true, passive: true })
         window.addEventListener('fitjoy:map-camera', finishArrival, { once: true })
       }
-    })
+    }
     return () => {
       finishArrival()
       host.removeEventListener('pointerdown', finishArrival, true)
       host.removeEventListener('wheel', finishArrival, true)
       window.removeEventListener('fitjoy:map-camera', finishArrival)
       cancelAnimationFrame(frame)
+      clearTimeout(timer)
       dispose?.()
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
