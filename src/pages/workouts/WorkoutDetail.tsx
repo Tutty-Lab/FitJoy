@@ -224,7 +224,7 @@ export default function WorkoutDetail() {
     }
   }, [remaining, stage, day, session])
 
-  if (!Number.isInteger(day) || day < 1 || day > PROGRAM_DAYS || statusOf(day) === 'locked') return <Navigate to="/" replace />
+  if (!Number.isInteger(day) || day < 1 || day > PROGRAM_DAYS || (statusOf(day) === 'locked' && !new URLSearchParams(location.search).get('bonus'))) return <Navigate to="/" replace />
 
   const start = (next: 'practice' | 'bonus') => {
     unlockGameAudio()
