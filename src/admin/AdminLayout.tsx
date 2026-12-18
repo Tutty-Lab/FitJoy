@@ -43,8 +43,8 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="admin-lang mt-auto px-3 pb-2"><LanguagePicker compact /></div>
-        <button onClick={signOut} className="mt-auto flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#ba1a1a] hover:bg-red-50">
+        <div className="admin-lang mt-auto border-t border-slate-100 px-3 pt-4 pb-2"><LanguagePicker compact /></div>
+        <button onClick={signOut} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#ba1a1a] hover:bg-red-50">
           <LogOut aria-hidden="true" className="size-[18px]" />
           {L('Abmelden', 'Đăng xuất')}
         </button>
