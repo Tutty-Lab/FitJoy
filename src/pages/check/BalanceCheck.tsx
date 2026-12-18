@@ -155,6 +155,6 @@ export default function BalanceCheck() {
 
   return <CheckTask key={page} index={page} last={lastPage} entry={entries[tasks[page].id] ?? emptyEntry()}
     update={patch => update(tasks[page].id, patch)} leave={leave}
-    back={() => { if (page > 0) { setPage(page - 1); window.scrollTo(0, 0) } else leave() }}
+    back={() => { if (page > 0) { setPage(page - 1); window.scrollTo(0, 0) } else if ((window.history.state?.idx ?? 0) > 0) navigate(-1); else navigate('/onboarding', { replace: true }) }}
     next={() => { if (!lastPage) { setPage(page + 1); window.scrollTo(0, 0) } else setFinishing(true) }} />
 }

@@ -1,7 +1,7 @@
 import LanguagePicker from '../components/LanguagePicker'
 import { useCompleted } from '../lib/progress'
 import { useState, type ReactNode } from 'react'
-import { LogOut, Flag, Puzzle, CirclePlay, Bell, AlarmClock, Volume2, Moon, Info, CalendarCheck } from 'lucide-react'
+import { LogOut, Flag, Puzzle, CirclePlay, Gift, Bell, AlarmClock, Volume2, Moon, Info, CalendarCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Switch } from '../components/shared'
 import { loadProfile, saveProfile } from '../lib/profile'
@@ -74,6 +74,7 @@ export default function Profile() {
         <Row to="/compare" icon={<Flag />} title={L('Meine Ergebnisse', 'Kết quả của tôi')} />
         <Row to="/collection" icon={<Puzzle />} title={L('Spiele & Puzzle', 'Trò chơi & ghép tranh', 'Games & puzzles')} />
         <Row to="/onboarding" icon={<CirclePlay />} title={L('Einführung ansehen', 'Xem lại giới thiệu')} />
+        <Row to="/workouts/30?bonus=1" icon={<Gift />} title={L('Bonus-Truhe ausprobieren', 'Thử mở rương quà')} />
       </Group>
 
       <Group title={L('Benachrichtigungen', 'Thông báo')}>

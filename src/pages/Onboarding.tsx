@@ -63,10 +63,10 @@ export default function Onboarding() {
       </div>
       <h1 className="ob-title">{title}</h1>
       {choosing ? <div className="ob-options">{languages.map(([id,name])=><button key={id} aria-pressed={language===id} onClick={()=>setLanguage(id)}><span className="ob-flag">{id.toUpperCase()}</span>{name}{language===id && <Check size={22} strokeWidth={3.5}/>}</button>)}</div>
-      : step===3 ? <><div className="ob-options">{[[Clock,t('30 ruhige Minuten','30 quiet minutes','30 phút yên tĩnh')],[Ruler,t('3 Meter freie Fläche','3 metres of clear space','3 mét không gian trống')],[Armchair,t('Ein stabiler Stuhl','A sturdy chair','Một chiếc ghế chắc chắn')]].map(([icon,label])=>{const Icon=icon as typeof Clock;const id=String(Icon.displayName);return <button key={id} aria-pressed={kit.includes(id)} onClick={()=>setKit(kit.includes(id)?kit.filter(x=>x!==id):[...kit,id])}><span className="ob-flag"><Icon size={22} strokeWidth={2.6}/></span>{String(label)}{kit.includes(id) && <Check size={22} strokeWidth={3.5}/>}</button>})}</div><p className="ob-note">{t('18 Aufgaben. Du kannst Pausen machen.','18 tasks. Take breaks when you need them.','18 phần, bạn có thể nghỉ giữa chừng.')}</p></>
+      : step===3 ? <><div className="ob-options">{[[Clock,t('30 ruhige Minuten','30 quiet minutes','30 phút yên tĩnh')],[Ruler,t('3 Meter freie Fläche','3 metres of clear space','3 mét không gian trống')],[Armchair,t('Ein stabiler Stuhl','A sturdy chair','Một chiếc ghế chắc chắn')]].map(([icon,label])=>{const Icon=icon as typeof Clock;const id=String(Icon.displayName);return <button key={id} aria-pressed={kit.includes(id)} onClick={()=>setKit(kit.includes(id)?kit.filter(x=>x!==id):[...kit,id])}><span className="ob-flag"><Icon size={22} strokeWidth={2.6}/></span>{String(label)}{kit.includes(id) && <Check size={22} strokeWidth={3.5}/>}</button>})}</div></>
       : null}
     </div>
-    <footer className="ob-foot"><button className="ob-primary" onClick={next}>{step===4&&!choosing?t('Selbsttest starten','Start self-test','Bắt đầu tự kiểm tra'):t('Weiter','Continue','Tiếp tục')}</button>
+    <footer className="ob-foot"><button className="ob-primary" onClick={next} disabled={!choosing && step===3 && kit.length<3}>{step===4&&!choosing?t('Selbsttest starten','Start self-test','Bắt đầu tự kiểm tra'):t('Weiter','Continue','Tiếp tục')}</button>
       {!choosing && step===3 && <button className="ob-later" onClick={later}>{t('Test später machen','Do the test later','Làm bài kiểm tra sau')}</button>}</footer>
   </main>
 }

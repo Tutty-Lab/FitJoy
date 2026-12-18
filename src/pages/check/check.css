@@ -81,3 +81,5 @@
   .chk-body>:nth-child(4){animation-delay:.18s}
   .chk-dial.is-on{animation:none}
 }
+.chk-face svg .ey{fill:#4a3420}
+.chk-face svg .mo{stroke:#4a3420;stroke-width:3.5}

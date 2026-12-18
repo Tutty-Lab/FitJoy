@@ -28,6 +28,8 @@ const COMPARE: { key: Comparison; de: string; vi: string }[] = [
 ]
 
 export default function Journal() {
+  // Load the map code early so the map opens at once from the place button.
+  useEffect(() => { void import('./MapScreen') }, [])
   const { day: dayParam } = useParams()
   const { completed } = useCompleted()
   const navigate = useNavigate()

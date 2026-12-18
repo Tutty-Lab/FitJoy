@@ -95,3 +95,4 @@
 .ob-bubble,.chk-bubble{background:#fff;border:2px solid #e5e5e5;color:#3c3c3c;box-shadow:0 4px 0 #e5e5e5}
 .ob-bubble small,.chk-bubble small{font-size:13px;letter-spacing:.02em;color:var(--ui-edge)}
 .ob-head .cartoon-back,.chk-head .cartoon-back{color:#777;border-color:#e5e5e5}
+.ob-primary:disabled{background:#e5e5e5;color:#afafaf;box-shadow:0 5px 0 #cfcfcf;cursor:default}

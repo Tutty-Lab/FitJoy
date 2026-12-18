@@ -162,6 +162,8 @@ export default function WorkoutDetail() {
   useEffect(() => {
     setIntro(firstIntro); setRemaining(PRACTICE_SECONDS); remainingMs.current = PRACTICE_SECONDS * 1000; setRunning(false); setNewDiscovery(false); setSkipBonus(false); spokeHold.current = false; wasCompleted.current = completed.includes(day)
     if (injectedBonus) { setBonusPick(injectedBonus); setStage('bonus') }
+    // ?bonus=1 opens the reward chest straight away, so testers and reviewers can see it.
+    else if (new URLSearchParams(location.search).get('bonus')) { setStage('bonusSpin'); setBonusPick(null) }
     else { setStage('instructions'); setBonusPick(null) }
   }, [day, session, firstIntro]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

@@ -125,24 +125,22 @@ export default function CheckTask({ index, entry, update, next, back, leave, las
 function SafetySlider({ value, onChange }: { value: number | null; onChange: (v: number) => void }) {
   const v = value ?? 5
   const set = value !== null
-  const hue = Math.round(2 + (v - 1) * 10.5) // red → yellow → fresh green, always coloured
-  const smile = (v - 5) * 2.4 // mouth curve
-  return <div className={`chk-slider ${set ? '' : 'is-unset'}`} style={{ ['--pct' as string]: `${((v - 1) / 9) * 100}%`, ['--face' as string]: `hsl(${hue} 88% 62%)`, ['--face-d' as string]: `hsl(${hue} 70% 46%)` }}>
+  const hue = Math.round(28 + (v - 1) * 7) // warm orange → sunny yellow → soft green
+  const smile = (v - 4) * 1.4 // gentle mouth curve, never a deep frown
+  return <div className={`chk-slider ${set ? '' : 'is-unset'}`} style={{ ['--pct' as string]: `${((v - 1) / 9) * 100}%`, ['--face' as string]: `hsl(${hue} 85% 66%)`, ['--face-d' as string]: `hsl(${hue} 65% 50%)` }}>
     <div className="chk-face" aria-hidden="true">
       <svg viewBox="0 0 80 80">
         <ellipse cx="40" cy="74" rx="22" ry="4" fill="#0b4a54" opacity=".15" />
         <circle cx="40" cy="38" r="32" fill="var(--face-d)" />
         <circle cx="40" cy="35" r="30" fill="var(--face)" />
         <ellipse cx="29" cy="20" rx="10" ry="5" fill="#fff" opacity=".55" transform="rotate(-25 29 20)" />
-        <ellipse cx="20" cy="45" rx="6" ry="3.5" fill="#ff7a8a" opacity=".55" />
-        <ellipse cx="60" cy="45" rx="6" ry="3.5" fill="#ff7a8a" opacity=".55" />
-        {v <= 3 && <><path d="M21 24 L33 28" className="br" /><path d="M59 24 L47 28" className="br" /></>}
-        <ellipse cx="30" cy="35" rx="5" ry={v >= 8 ? 3 : 6} className="ey" />
-        <ellipse cx="50" cy="35" rx="5" ry={v >= 8 ? 3 : 6} className="ey" />
-        {v < 8 && <><circle cx="31.5" cy="32.5" r="1.8" fill="#fff" /><circle cx="51.5" cy="32.5" r="1.8" fill="#fff" /></>}
-        {v >= 8
-          ? <path d="M27 46 Q40 62 53 46 Z" fill="#7a2e1e" stroke="#7a2e1e" strokeWidth="3" strokeLinejoin="round" />
-          : <path d={`M28 ${51 - smile} Q40 ${51 + smile} 52 ${51 - smile}`} className="mo" />}
+        <ellipse cx="20" cy="45" rx="5" ry="3" fill="#ff8f8f" opacity=".4" />
+        <ellipse cx="60" cy="45" rx="5" ry="3" fill="#ff8f8f" opacity=".4" />
+        
+        <ellipse cx="30" cy="35" rx="5" ry={5} className="ey" />
+        <ellipse cx="50" cy="35" rx="5" ry={5} className="ey" />
+        {<><circle cx="31.5" cy="32.5" r="1.8" fill="#fff" /><circle cx="51.5" cy="32.5" r="1.8" fill="#fff" /></>}
+        <path d={`M30 ${50 - smile / 2} Q40 ${50 + smile} 50 ${50 - smile / 2}`} className="mo" />
       </svg>
       <b>{set ? v : '?'}</b>
     </div>

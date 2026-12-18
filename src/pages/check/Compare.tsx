@@ -21,7 +21,6 @@ export default function Compare() {
     <div className="flex min-h-[calc(100dvh-90px)] flex-col items-center justify-center gap-4 px-6 pb-16 text-center">
       <img src={vestibuWelcome} alt="Vestibu" className="size-32 object-contain" />
       <h1 className="text-xl font-black">{L('Noch keine Ergebnisse', 'Chưa có kết quả')}</h1>
-      <p className="text-slate-600">{L('Mach deinen Selbsttest – danach siehst du hier deine Werte.', 'Hãy làm bài tự kiểm tra – sau đó kết quả sẽ hiện ở đây.')}</p>
       <Link to="/check/start" className="flex h-14 w-full items-center justify-center cursor-pointer rounded-2xl ui-action font-black tracking-wide text-white uppercase transition-transform duration-150 active:translate-y-[3px]">{L('Meinen Selbsttest starten', 'Bắt đầu bài tự kiểm tra')}</Link>
     </div>
   )

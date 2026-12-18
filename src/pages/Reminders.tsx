@@ -51,7 +51,7 @@ export default function Reminders() {
       <section className="set-hero">
         <img src="/vestibu/coach-character.webp" alt="" className="set-hero-art" />
         <div className="min-w-0">
-          <p className="text-[19px] leading-6 font-extrabold text-white">{L('3 × 1 Minute am Tag', '3 lần × 1 phút mỗi ngày')}</p>
+          <p className="text-[19px] leading-6 font-extrabold text-white">{L('3 × 1 Minute am Tag', 'Mỗi ngày tập 3 lần, mỗi lần 1 phút')}</p>
         </div>
       </section>
 
