@@ -1,10 +1,12 @@
+import { dayTexts } from './dayTexts'
+import { homeEnglish } from './home.en'
 import { chapterFor } from './storyChapters'
 import { storyScenes } from './storyScenes'
 export { chapterFor, storyChapters } from './storyChapters'
 import { storyMid } from './storyMid'
 import { storyEnd } from './storyEnd'
 import { companionBeat, companionTitle } from './companionStory'
-export type Copy = { de: string; vi: string }
+export type Copy = { de: string; vi: string; en?: string }
 export type Region = { id: 'harbor' | 'forest' | 'lighthouse'; start: number; end: number; name: Copy; mission: Copy }
 export const regions: Region[] = [
   { id:'harbor', start:1, end:30, name:{de:'Zuhause & Hafen',vi:'Nhà và bến cảng'}, mission:{de:'Wir sammeln kleine Momente im Alltag – ganz ohne Eile.',vi:'Mình góp nhặt những khoảnh khắc nhỏ hằng ngày, không vội vã.'} },
@@ -63,5 +65,8 @@ export function storyBeat(day: number, session: number): Copy {
 
 // Day title: customer companion title when available, otherwise the harbor episode title.
 export function dayTitle(day: number): Copy {
-  return companionTitle(day) ?? episodeFor(day).title
+  const base = companionTitle(day) ?? episodeFor(day).title, o = dayTexts(day).title
+  return { de: o?.de || base.de, vi: o?.vi || base.vi, en: o?.en || homeEnglish[day - 1]?.[0] }
 }
+// Text as written in Excel/data, without admin changes (for the admin editor).
+export const baseDayTitle = (day: number): Copy => ({ ...(companionTitle(day) ?? episodeFor(day).title), en: homeEnglish[day - 1]?.[0] })

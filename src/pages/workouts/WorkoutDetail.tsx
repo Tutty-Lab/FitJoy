@@ -290,7 +290,7 @@ export default function WorkoutDetail() {
           <img src={sceneUrl} alt="" className="aspect-[4/3] w-full object-cover" />
           <figcaption className="space-y-3 p-5">
             <div className="flex gap-2 text-sm font-extrabold text-[#805523]"><span>{L('Tag', 'Ngày')} {day}</span><span>·</span><span>{L('Minute', 'Phút')} {session}/3</span></div>
-            <h1 className="text-3xl font-black leading-tight">{L(dayTitle(day).de, dayTitle(day).vi, homeEnglish[day-1]?.[0])}</h1>
+            <h1 className="text-3xl font-black leading-tight">{L(dayTitle(day).de, dayTitle(day).vi, dayTitle(day).en)}</h1>
             <p className="text-lg leading-relaxed">{L(beat.de, beat.vi, homeEnglish[day-1]?.[1])}</p>
           </figcaption>
         </figure>

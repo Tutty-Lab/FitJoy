@@ -1,3 +1,4 @@
+import type { DayTexts } from '../data/dayTexts'
 import { baseWorkouts, CATALOG_KEY, type Workout } from '../data/workouts'
 import { pushCatalog } from './remote'
 import type { ProgramDay } from '../data/program'
@@ -47,7 +48,7 @@ export function resetWorkout(day: number) {
 }
 
 // Gleichgewichts-Code: per-day text overrides (day 1–90) and program settings (day 0) share the same store.
-type DayPatch = Partial<Pick<ProgramDay, 'begruessung' | 'affirmation' | 'bonusImpuls' | 'bonusUebung'>> & { video?: string }
+type DayPatch = Partial<Pick<ProgramDay, 'begruessung' | 'affirmation' | 'bonusImpuls' | 'bonusUebung'>> & { video?: string; texts?: DayTexts }
 
 export function getDayOverride(day: number): DayPatch {
   return (read()[day] ?? {}) as DayPatch
@@ -56,7 +57,7 @@ export function getDayOverride(day: number): DayPatch {
 // Replaces the day's override; fields equal to the Excel text are dropped so a later re-import still shows through.
 export function saveDay(day: number, patch: DayPatch) {
   const o = read()
-  const programKeys = ['begruessung', 'affirmation', 'bonusImpuls', 'bonusUebung', 'video']
+  const programKeys = ['begruessung', 'affirmation', 'bonusImpuls', 'bonusUebung', 'video', 'texts']
   // Keep unrelated legacy fields (old lesson model) out of the way; only program fields are written.
   const clean = Object.fromEntries(Object.entries(patch).filter(([k, v]) => programKeys.includes(k) && v !== undefined && v !== ''))
   if (Object.keys(clean).length === 0) delete o[day]

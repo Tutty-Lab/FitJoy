@@ -25,7 +25,7 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
     <div className="day-sheet" role="dialog" aria-label={L(`Tag ${day}`, `Ngày ${day}`, `Day ${day}`)} onClick={e => e.stopPropagation()}>
       <div className="day-sheet-grip" />
       <header className="flex items-start gap-3">
-        <h2 className="flex-1 text-2xl font-black leading-8">{L(dayTitle(day).de, dayTitle(day).vi, homeEnglish[day-1]?.[0])}</h2>
+        <h2 className="flex-1 text-2xl font-black leading-8">{L(dayTitle(day).de, dayTitle(day).vi, dayTitle(day).en)}</h2>
         <button type="button" aria-label={L('Schließen', 'Đóng')} onClick={close} className="grid size-11 shrink-0 place-items-center rounded-full text-slate-500"><X size={26} strokeWidth={2.6} /></button>
       </header>
 

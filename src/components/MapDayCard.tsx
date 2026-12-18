@@ -46,7 +46,7 @@ export default function MapDayCard({ day, place, onDay, onClose }: { day: number
         </span>
         <div className="map-card-text">
           <p>{L('Tag', 'Ngày')} {day}{day === current && <b>{L('Heute', 'Hôm nay')}</b>}</p>
-          <h2>{L(title.de, title.vi, homeEnglish[day-1]?.[0])}</h2>
+          <h2>{L(title.de, title.vi, title.en)}</h2>
           <p><MapPin size={15} strokeWidth={2.6} />{L(spot.de, spot.vi)}</p>
         </div>
       </div>

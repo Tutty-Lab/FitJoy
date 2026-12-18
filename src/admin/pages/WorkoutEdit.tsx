@@ -5,7 +5,13 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { baseExercise, baseVideo, bonusExercises, bonusFor, dayContent, excelDay, PROGRAM_DAYS, type ProgramDay } from '../../data/program'
 import { getDayOverride, saveDay } from '../../services/catalog'
 import { api } from '../../lib/api'
-import { L } from '../../lib/i18n'
+import { L, uiLang } from '../../lib/i18n'
+import { baseDayTitle } from '../../data/story'
+import { baseHomeInvite } from '../../data/homeInvite'
+import { baseDayStory } from '../../data/storyDays'
+import { dayArt } from '../../data/dayArt'
+import type { DayTexts, TextKey, TextLang } from '../../data/dayTexts'
+import { BookOpen, Home, Dumbbell, RotateCcw } from 'lucide-react'
 
 const field = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand'
 type Form = Pick<ProgramDay, 'begruessung' | 'affirmation' | 'bonusImpuls'> & { bonusUebung: string }
@@ -20,6 +26,70 @@ function Label({ text, hint, children }: { text: string; hint?: ReactNode; child
   )
 }
 
+const LANGS: { code: TextLang; name: string }[] = [{ code: 'de', name: 'Deutsch' }, { code: 'vi', name: 'Tiếng Việt' }, { code: 'en', name: 'English' }]
+type Tx = Record<TextKey, Record<TextLang, string>>
+const KEYS: TextKey[] = ['title', 'invite', 'story']
+function baseText(day: number, k: TextKey, lang: TextLang) {
+  const c = k === 'title' ? baseDayTitle(day) : k === 'invite' ? baseHomeInvite(day) : baseDayStory(day)
+  return (c as Record<string, string | undefined>)[lang] ?? ''
+}
+function loadTx(day: number): Tx {
+  const o = (getDayOverride(day).texts ?? {}) as DayTexts
+  const one = (k: TextKey) => Object.fromEntries(LANGS.map(l => [l.code, o[k]?.[l.code] ?? baseText(day, k, l.code)])) as Record<TextLang, string>
+  return { title: one('title'), invite: one('invite'), story: one('story') }
+}
+
+// One text the user sees: label, where it shows, the text box and a way back to the original.
+function TextField({ label, where, value, original, rows = 2, onChange, onFocus }: { label: string; where: string; value: string; original: string; rows?: number; onChange: (v: string) => void; onFocus: () => void }) {
+  const edited = value !== original
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-sm font-bold text-[#3c3c3c]">{label}{edited && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">{L('Geändert', 'Đã sửa')}</span>}</span>
+        {edited && <button type="button" onClick={() => onChange(original)} className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#3c3c3c]"><RotateCcw className="size-3.5" aria-hidden="true" />{L('Original', 'Bản gốc')}</button>}
+      </div>
+      <span className="-mt-1 text-xs text-slate-500">{where}</span>
+      <textarea rows={rows} className={field} value={value} placeholder={original || L('Leer', 'Trống')} onFocus={onFocus} onChange={e => onChange(e.target.value)} />
+    </div>
+  )
+}
+
+// Phone-sized copy of the Home screen and the journal page, so the admin sees where each text lands.
+function Preview({ day, tx, lang, screen, setScreen }: { day: number; tx: Tx; lang: TextLang; screen: 'home' | 'journal'; setScreen: (s: 'home' | 'journal') => void }) {
+  const t = (k: TextKey) => tx[k][lang] || tx[k].de
+  const word = { de: ['Tag', 'Weiter', 'Tagebuch'], vi: ['Ngày', 'Tiếp tục', 'Nhật ký'], en: ['Day', 'Continue', 'Journal'] }[lang]
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div role="tablist" className="flex rounded-lg border border-slate-200 bg-white p-0.5">
+        {(['home', 'journal'] as const).map(s => <button key={s} role="tab" type="button" aria-selected={screen === s} onClick={() => setScreen(s)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${screen === s ? 'bg-[#58cc02] text-white' : 'text-slate-600'}`}>{s === 'home' ? L('Startseite', 'Màn Home') : L('Tagebuch', 'Nhật ký')}</button>)}
+      </div>
+      <div className="relative h-[560px] w-[290px] overflow-hidden rounded-[36px] border-[8px] border-[#1f2937] bg-[#fbf8f1] shadow-xl">
+        {screen === 'home' ? (
+          <div className="flex h-full flex-col bg-cover bg-center px-4 pt-6 pb-5" style={{ backgroundImage: `url('${dayArt(day)}')` }}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="rounded-xl bg-white/90 px-2 py-1 text-center leading-none shadow"><span className="block text-[9px] font-bold uppercase text-slate-500">{word[0]}</span><b className="text-lg">{String(day).padStart(2, '0')}</b></div>
+              <h3 className="flex-1 text-center text-[17px] leading-tight font-black text-[#3c3c3c] [text-shadow:0_1px_0_#fff]">{t('title')}</h3>
+              <div className="w-9" />
+            </div>
+            <p className="mx-auto mt-3 rounded-2xl bg-white/90 px-3 py-2 text-center text-[13px] font-semibold text-[#3c3c3c] shadow">{t('invite')}</p>
+            <div className="flex-1" />
+            <div className="rounded-[14px] bg-[#58cc02] py-3 text-center text-[15px] font-black text-white uppercase shadow-[0_4px_0_#58a700]">{word[1]}</div>
+          </div>
+        ) : (
+          <div className="h-full overflow-y-auto">
+            <img src={dayArt(day)} alt="" className="aspect-[4/5] max-h-[300px] w-full object-cover object-[50%_58%]" />
+            <div className="p-4">
+              <p className="text-[11px] font-bold text-slate-500 uppercase">{word[2]} · {word[0]} {day}</p>
+              <h3 className="mt-1 text-lg leading-tight font-black text-[#3c3c3c]">{t('title')}</h3>
+              <p className="mt-2 text-[13px] leading-6 whitespace-pre-line text-[#3c3c3c]">{t('story')}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 // /admin/workouts/0 = base exercise video (all days); /admin/workouts/1–90 = day texts and bonus.
 export default function WorkoutEdit() {
   const day = Number(useParams().day)
@@ -31,11 +101,15 @@ export default function WorkoutEdit() {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
   const [uploading, setUploading] = useState(false)
-  useEffect(() => { setF(load()); setVideo(baseVideo()); setSaved(false); setError('') }, [day]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [tx, setTx] = useState<Tx>(() => loadTx(day || 1))
+  const [lang, setLang] = useState<TextLang>(uiLang === 'vi' ? 'vi' : uiLang === 'en' ? 'en' : 'de')
+  const [screen, setScreen] = useState<'home' | 'journal'>('home')
+  useEffect(() => { setF(load()); setTx(loadTx(day || 1)); setVideo(baseVideo()); setSaved(false); setError('') }, [day]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!Number.isInteger(day) || day < 0 || day > PROGRAM_DAYS) return <Navigate to="/admin/workouts" replace />
 
   const xl = excelDay(day || 1)
   const set = (k: keyof Form, v: string) => { setF({ ...f, [k]: v }); setSaved(false) }
+  const setT = (k: TextKey, v: string) => { setTx({ ...tx, [k]: { ...tx[k], [lang]: v } }); setSaved(false) }
   const blockStart = Math.floor((day - 1) / 3) * 3 + 1
   const effectiveBonus = bonusFor(day || 1)
 
@@ -48,6 +122,14 @@ export default function WorkoutEdit() {
         affirmation: f.affirmation !== xl.affirmation ? f.affirmation : undefined,
         bonusImpuls: f.bonusImpuls !== xl.bonusImpuls ? f.bonusImpuls : undefined,
         bonusUebung: f.bonusUebung !== (xl.bonusUebung ?? '') ? f.bonusUebung : undefined,
+        texts: (() => {
+          const out: DayTexts = {}
+          for (const k of KEYS) for (const { code } of LANGS) {
+            const v = tx[k][code].trim()
+            if (v && v !== baseText(day, k, code)) out[k] = { ...out[k], [code]: v }
+          }
+          return Object.keys(out).length ? out : undefined
+        })(),
       })
       setSaved(true); setError('')
     } catch (e) { setError(e instanceof Error ? e.message : L('Speichern fehlgeschlagen', 'Lưu thất bại')) } finally { setSaving(false) }
@@ -55,7 +137,7 @@ export default function WorkoutEdit() {
 
   async function reset() {
     await saveDay(day, {})
-    setF(load()); setVideo(baseVideo()); setSaved(true)
+    setF(load()); setTx(loadTx(day)); setVideo(baseVideo()); setSaved(true)
   }
 
   async function uploadVideo(file: File) {
@@ -75,12 +157,12 @@ export default function WorkoutEdit() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link to="/admin/workouts" className="text-sm font-semibold text-[#13707e]"><ArrowLeft aria-hidden="true" className="mr-2 inline size-4" />{L('Programm', 'Chương trình')}</Link>
-          <h1 className="text-xl font-semibold tracking-tight">{isBase ? L(`Basisübung · ${baseExercise.title}`, `Bài nền · ${baseExercise.title}`) : L(`Tag ${day} · ${xl.phase}`, `Ngày ${day} · ${xl.phase}`)}</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{isBase ? L(`Basisübung · ${baseExercise.title}`, `Bài nền · ${baseExercise.title}`) : L(`Tag ${day}`, `Ngày ${day}`)}</h1>
         </div>
         <div className="flex gap-2">
           {!isBase && day > 1 && <Link className={buttonVariants({ variant: 'outline' })} to={`/admin/workouts/${day - 1}`}>← {L(`Tag ${day - 1}`, `Ngày ${day - 1}`)}</Link>}
           {!isBase && day < PROGRAM_DAYS && <Link className={buttonVariants({ variant: 'outline' })} to={`/admin/workouts/${day + 1}`}>{L(`Tag ${day + 1}`, `Ngày ${day + 1}`)} →</Link>}
-          <Button variant="outline" onClick={reset} disabled={saving}>{L('Auf Excel zurücksetzen', 'Khôi phục theo Excel')}</Button>
+          <Button variant="outline" onClick={reset} disabled={saving}>{L('Alles zurücksetzen', 'Khôi phục bản gốc')}</Button>
           <Button disabled={saving || uploading} onClick={save}>{saving ? L('Speichern…', 'Đang lưu…') : saved ? L('Gespeichert', 'Đã lưu') : L('Änderungen speichern', 'Lưu thay đổi')}</Button>
         </div>
       </div>
@@ -103,30 +185,53 @@ export default function WorkoutEdit() {
           </div>
         </section>
       ) : (
-        <section className="grid items-start gap-5 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-2">
-          <div className="flex flex-col gap-4">
-            <Label text="Tägliche Begrüßung (Vestibu)" hint={changed('begruessung') && L('Überschreibt Excel', 'Ghi đè Excel')}><textarea rows={3} className={field} value={f.begruessung} onChange={e => set('begruessung', e.target.value)} /></Label>
-            <p className="text-sm text-slate-500">{L('Eigene Texte werden in beiden Sprachen wortwörtlich angezeigt. Es gibt keine automatische Übersetzung.', 'Văn bản tùy chỉnh hiển thị nguyên văn ở cả hai ngôn ngữ. Không tự động dịch.')}</p>
-            <Label text="Deine Affirmation" hint={!f.affirmation ? L('Leer – die App zeigt eine Beispiel-Affirmation.', 'Để trống – app sẽ hiện affirmation mẫu.') : changed('affirmation') && L('Überschreibt Excel', 'Ghi đè Excel')}><textarea rows={2} className={field} value={f.affirmation} onChange={e => set('affirmation', e.target.value)} /></Label>
-            <Label text="Bonus-Minuten Impuls" hint={changed('bonusImpuls') && L('Überschreibt Excel', 'Ghi đè Excel')}><input className={field} value={f.bonusImpuls} onChange={e => set('bonusImpuls', e.target.value)} /></Label>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold text-slate-500">{L('Sprache der Texte', 'Ngôn ngữ đang sửa')}</span>
+              <div role="tablist" className="flex rounded-lg border border-slate-200 bg-white p-0.5">
+                {LANGS.map(l => <button key={l.code} role="tab" type="button" aria-selected={lang === l.code} onClick={() => setLang(l.code)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${lang === l.code ? 'bg-[#13707e] text-white' : 'text-slate-600'}`}>{l.name}{KEYS.some(k => tx[k][l.code] !== baseText(day, k, l.code)) && <span className="ml-1.5 inline-block size-1.5 rounded-full bg-amber-500 align-middle" />}</button>)}
+              </div>
+            </div>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col gap-4">
+              <h2 className="flex items-center gap-2 text-base font-bold"><Home className="size-[18px] text-[#58cc02]" aria-hidden="true" />{L('Startseite', 'Màn Home')}</h2>
+              <TextField label={L('Titel des Tages', 'Tiêu đề ngày')} where={L('Große Überschrift oben auf dem Bild.', 'Chữ to ở đầu màn, nằm trên tranh.')} value={tx.title[lang]} original={baseText(day, 'title', lang)} rows={1} onFocus={() => setScreen('home')} onChange={v => setT('title', v)} />
+              <TextField label={L('Frage von Vestibu', 'Câu hỏi của Vestibu')} where={L('Kurze Zeile unter dem Titel, lädt zum Üben ein.', 'Dòng ngắn dưới tiêu đề, mời người dùng tập.')} value={tx.invite[lang]} original={baseText(day, 'invite', lang)} rows={2} onFocus={() => setScreen('home')} onChange={v => setT('invite', v)} />
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col gap-4">
+              <h2 className="flex items-center gap-2 text-base font-bold"><BookOpen className="size-[18px] text-[#1cb0f6]" aria-hidden="true" />{L('Tagebuch', 'Nhật ký')}</h2>
+              <TextField label={L('Geschichte des Tages', 'Truyện của ngày')} where={L('Erscheint unter dem Bild, nachdem alle Minuten geschafft sind. Titel wie oben.', 'Hiện dưới tranh sau khi tập xong cả ngày. Tiêu đề lấy như ở trên.')} value={tx.story[lang]} original={baseText(day, 'story', lang)} rows={8} onFocus={() => setScreen('journal')} onChange={v => setT('story', v)} />
+              {lang === 'en' && !baseText(day, 'story', 'en') && <p className="-mt-2 text-xs text-slate-500">{L('Ohne englischen Text zeigt die App die deutsche Geschichte.', 'Chưa có bản tiếng Anh thì app hiện bản tiếng Đức.')}</p>}
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col gap-4">
+              <h2 className="flex items-center gap-2 text-base font-bold"><Dumbbell className="size-[18px] text-[#ff9600]" aria-hidden="true" />{L('Bonusübung', 'Bài bonus')}</h2>
+              <Label text={L(`Tag ${blockStart}–${blockStart + 2}`, `Ngày ${blockStart}–${blockStart + 2}`)} hint={day === blockStart ? L('Gilt für alle drei Tage.', 'Áp dụng cho cả ba ngày.') : <Link to={`/admin/workouts/${blockStart}`} className="underline">{L(`An Tag ${blockStart} ändern`, `Sửa ở ngày ${blockStart}`)}</Link>}>
+                <select className={field} disabled={day !== blockStart} value={day === blockStart ? f.bonusUebung : effectiveBonus?.id ?? ''} onChange={e => set('bonusUebung', e.target.value)}>
+                  <option value="">{L('Automatisch', 'Tự động')}</option>
+                  {(['Gleichgewicht', 'Wahrnehmung', 'Entspannung', 'Bewegung'] as const).map(k => (
+                    <optgroup key={k} label={k}>{bonusExercises.filter(b => b.kategorie === k).map(b => <option key={b.id} value={b.id}>{b.titel}</option>)}</optgroup>
+                  ))}
+                </select>
+              </Label>
+              {(() => { const b = bonusExercises.find(x => x.id === f.bonusUebung) ?? effectiveBonus; return b && (
+                <div className="rounded-xl bg-slate-50 p-4 text-sm">
+                  <p className="font-semibold">{b.titel} <span className="ml-1 rounded-full bg-mint px-2 py-0.5 text-xs text-brand-deep">{b.kategorie}</span></p>
+                  <p className="mt-2 text-slate-600">{b.anleitung}</p>
+                </div>) })()}
+              <details className="text-sm">
+                <summary className="cursor-pointer font-semibold text-slate-500">{L('Weitere Texte (Tagesrückblick)', 'Văn bản khác (xem lại ngày)')}</summary>
+                <div className="mt-3 flex flex-col gap-4">
+                  <Label text={L('Begrüßung von Vestibu', 'Lời chào của Vestibu')} hint={changed('begruessung') && L('Geändert', 'Đã sửa')}><textarea rows={3} className={field} value={f.begruessung} onChange={e => set('begruessung', e.target.value)} /></Label>
+                  <Label text={L('Impuls für Bonus-Minuten', 'Gợi ý phút bonus')} hint={changed('bonusImpuls') && L('Geändert', 'Đã sửa')}><input className={field} value={f.bonusImpuls} onChange={e => set('bonusImpuls', e.target.value)} /></Label>
+                </div>
+              </details>
+            </section>
           </div>
-          <div className="flex flex-col gap-4">
-            <Label text={L(`Bonusübung · Block Tag ${blockStart}–${blockStart + 2}`, `Bài bonus · khối ngày ${blockStart}–${blockStart + 2}`)} hint={day === blockStart ? L('Die erste gültige Wahl im Block gilt für alle drei Tage.', 'Lựa chọn hợp lệ đầu tiên trong khối áp dụng cho cả ba ngày.') : <Link to={`/admin/workouts/${blockStart}`} className="underline">{L(`Bonus an Tag ${blockStart} für alle drei Tage bearbeiten.`, `Sửa bonus ở ngày ${blockStart} cho cả ba ngày.`)}</Link>}>
-              <select className={field} disabled={day !== blockStart} value={day === blockStart ? f.bonusUebung : effectiveBonus?.id ?? ''} onChange={e => set('bonusUebung', e.target.value)}>
-                <option value="">{L('— Nicht gewählt (Block-Wahl / Platzhalter) —', '— Chưa chọn (dùng khối / tạm) —')}</option>
-                {(['Gleichgewicht', 'Wahrnehmung', 'Entspannung', 'Bewegung'] as const).map(k => (
-                  <optgroup key={k} label={k}>{bonusExercises.filter(b => b.kategorie === k).map(b => <option key={b.id} value={b.id}>{b.titel}{b.nr !== 'ohne Nummer' ? ` (#${b.nr})` : ''}</option>)}</optgroup>
-                ))}
-              </select>
-            </Label>
-            {(() => { const b = bonusExercises.find(x => x.id === f.bonusUebung) ?? effectiveBonus; return b && (
-              <div className="rounded-xl bg-slate-50 p-4 text-sm">
-                <p className="font-semibold">{b.titel} <span className="ml-1 rounded-full bg-mint px-2 py-0.5 text-xs text-brand-deep">{b.kategorie}</span></p>
-                {!f.bonusUebung && <p className="mt-1 text-xs text-amber-700">{L('Wird aktuell Nutzern gezeigt (für diesen Tag nicht gewählt).', 'Đang hiển thị cho người dùng (chưa chọn cho ngày này).')}</p>}
-                <p className="mt-2 text-slate-600">{b.anleitung}</p>
-              </div>) })()}
-          </div>
-        </section>
+          <div className="lg:sticky lg:top-6"><Preview day={day} tx={tx} lang={lang} screen={screen} setScreen={setScreen} /></div>
+        </div>
       )}
     </div>
   )

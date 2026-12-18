@@ -1,3 +1,5 @@
+import { dayTexts } from './dayTexts'
+import { homeEnglish } from './home.en'
 import type { Copy } from './story'
 
 // One short teaser per day for Home. It points at the everyday moment of the day's story
@@ -94,8 +96,12 @@ const rows: [de: string, vi: string][] = [
   ['Woran merkst du, dass du dich bewegst?', 'Nhờ đâu bạn biết mình đang chuyển động?'],
   ['Wie am ersten Tag. Fällt es dir auf?', 'Như ngày đầu tiên. Bạn có nhận ra không?'],
 ]
-export const homeInvite = (day: number): Copy => {
+export const baseHomeInvite = (day: number): Copy => {
   const [de, vi] = rows[Math.min(rows.length, Math.max(1, Math.floor(day))) - 1]
-  return { de, vi }
+  return { de, vi, en: homeEnglish[day - 1]?.[1] }
+}
+export const homeInvite = (day: number): Copy => {
+  const b = baseHomeInvite(day), o = dayTexts(day).invite
+  return { de: o?.de || b.de, vi: o?.vi || b.vi, en: o?.en || b.en }
 }
 export const homeInviteCount = rows.length

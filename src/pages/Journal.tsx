@@ -153,7 +153,7 @@ export default function Journal() {
           </figure>
           <section key={'story-' + day} className="jv3-sec">
             {recordedDate && <time dateTime={recordedDate}>{dateline}</time>}
-            <h2>{L(title.de,title.vi, homeEnglish[day-1]?.[0])}</h2>
+            <h2>{L(title.de, title.vi, title.en)}</h2>
             <p className="journal-story">{story}</p>
           </section>
           <section key={'mood-' + day} className="jv3-sec">
