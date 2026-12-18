@@ -44,10 +44,10 @@ export default function MemberDetail() {
       <p className="text-sm text-slate-500">{d.login} · {L('Beigetreten', 'Tham gia')} {d.joined}{d.organization ? ' · ' + d.organization : ''} · {d.validUntil ? L('Zugang bis ', 'Truy cập đến ') + d.validUntil : L('Kein Ablauf', 'Không hết hạn')}</p>
     </div>
 
-    <div className="grid gap-3 md:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {[[L('Tage geschafft', 'Ngày đã tập'), `${d.days.length}/90`], [L('Übungseinheiten', 'Lượt tập'), d.sessions], [L('Aktive Tage', 'Ngày hoạt động'), d.activeDates.length],
         [L('Ø Stimmung', 'Cảm xúc TB'), moods.length ? avg.toFixed(1) + ' / 5' : '—']].map(([label, value]) =>
-        <div key={String(label)} className={card}><p className="text-sm text-slate-500">{label}</p><p className="pt-1 text-3xl font-black tabular-nums">{value}</p></div>)}
+        <div key={String(label)} className={card}><p className="truncate text-sm text-slate-500">{label}</p><p className="whitespace-nowrap pt-1 text-2xl font-black tabular-nums">{value}</p></div>)}
     </div>
 
     <section className={card}>
