@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 // Only index.html owns the splash. During navigation show a small progress bar.
 export default function Loader() {
   return <div className="app-loader" role="status" aria-label="Loading">
-    <img className="app-loader-mascot" src="/vestibu/coach-character.webp" alt="" draggable={false} />
-    <span className="app-loader-dots" aria-hidden><i /><i /><i /></span>
+    <img className="app-loader-mascot" src="/vestibu/wave-cut.webp" alt="" draggable={false} />
+    <b className="app-loader-name">The Balance Code</b>
+    <i className="app-loader-bar" aria-hidden />
   </div>
 }
 

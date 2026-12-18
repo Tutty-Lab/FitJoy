@@ -77,3 +77,10 @@ function Map3D() {
     </div>
   )
 }
+
+// Every 3D model the island uses. Fetching them once puts them in the app's image/model cache,
+// so the first visit to the map does not wait for downloads.
+const MAP_MODELS = ['map/kenney-extra/barrel-open.glb','map/kenney-extra/boat-ship.glb','map/kenney-extra/campfire.glb','map/kenney-extra/cannon.glb','map/kenney-extra/fish.glb','map/kenney-extra/lamp-post.glb','map/kenney-extra/lounge-chair.glb','map/kenney-extra/pot-stew.glb','map/kenney-extra/rock-flat-grass.glb','map/kenney-extra/rock-flat.glb','map/kenney-extra/rock-formation.glb','map/kenney-extra/rock.glb','map/kenney-extra/signpost.glb','map/kenney-extra/tent.glb','map/kenney-platformer/arrow.glb','map/kenney-platformer/arrows.glb','map/kenney-platformer/barrel.glb','map/kenney-platformer/chest.glb','map/kenney-platformer/crate-item.glb','map/kenney-platformer/crate-strong.glb','map/kenney-platformer/crate.glb','map/kenney-platformer/fence-corner-curved.glb','map/kenney-platformer/fence-low-corner-curved.glb','map/kenney-platformer/fence-low-corner.glb','map/kenney-platformer/fence-low-straight.glb','map/kenney-platformer/fence-rope.glb','map/kenney-platformer/fence-straight.glb','map/kenney-platformer/flag.glb','map/kenney-platformer/flowers-tall.glb','map/kenney-platformer/flowers.glb','map/kenney-platformer/grass.glb','map/kenney-platformer/hedge-corner.glb','map/kenney-platformer/hedge.glb','map/kenney-platformer/ladder.glb','map/kenney-platformer/mushrooms.glb','map/kenney-platformer/plant.glb','map/kenney-platformer/poles.glb','map/kenney-platformer/rocks.glb','map/kenney-platformer/sign.glb','map/kenney-platformer/stones.glb','map/kenney-platformer/tree-pine-small.glb','map/kenney-platformer/tree-pine.glb','map/kenney-platformer/tree.glb',]
+export function preloadMapModels() {
+  for (const f of MAP_MODELS) void fetch(import.meta.env.BASE_URL + f, { priority: 'low' } as RequestInit).catch(() => {})
+}

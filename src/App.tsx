@@ -53,9 +53,14 @@ export default function App() {
   const navigate = useNavigate()
   // Warm up the map code while the app is idle, so opening the map later is quick.
   useEffect(() => {
-    const t = window.setTimeout(() => { void import('./pages/MapScreen') }, 2500)
+    // Only once the person is inside the app (not on login or intro), and only when the phone is idle.
+    if (pathname !== '/' && !pathname.startsWith('/journal')) return
+    const idle = (cb: () => void) => 'requestIdleCallback' in window ? window.requestIdleCallback(cb, { timeout: 8000 }) : globalThis.setTimeout(cb, 4000)
+    const t = window.setTimeout(() => idle(() => {
+      void import('./pages/MapScreen').then(m => m.preloadMapModels?.())
+    }), 3000)
     return () => window.clearTimeout(t)
-  }, [])
+  }, [pathname])
   useEffect(() => {
     const openStreak = () => navigate('/?streak=1')
     window.addEventListener('fitjoy:streak', openStreak)
