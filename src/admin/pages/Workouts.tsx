@@ -7,7 +7,6 @@ import { L as tr } from '../../lib/i18n'
 import { baseExercise, baseVideo, bonusFor, dayContent, PROGRAM_DAYS } from '../../data/program'
 import { L } from '../../lib/i18n'
 
-import { getDayOverride } from '../../services/catalog'
 
 const phases = ['Alle', 'P1', 'P2', 'P3'] as const
 
@@ -19,7 +18,7 @@ export default function Workouts() {
     const day = i + 1
     const c = dayContent(day)
     const t = dayTitle(day), inv = homeInvite(day)
-    return { day, c, title: tr(t.de, t.vi, t.en), invite: tr(inv.de, inv.vi, inv.en), bonus: bonusFor(day), edited: Object.keys(getDayOverride(day)).length > 0 }
+    return { day, c, title: tr(t.de, t.vi, t.en), invite: tr(inv.de, inv.vi, inv.en), bonus: bonusFor(day) }
   }), [])
   const shown = rows.filter(r =>
     (phase === 'Alle' || r.c.phase.startsWith(phase)) &&
@@ -57,7 +56,7 @@ export default function Workouts() {
           <tbody>
             {shown.map(r => (
               <tr key={r.day} className={`border-t border-slate-100 align-top hover:bg-slate-50 ${(r.day - 1) % 3 === 0 ? 'border-t-slate-300' : ''}`}>
-                <td className="px-4 py-3 whitespace-nowrap"><span className="font-semibold tabular-nums">{L(`Tag ${r.day}`, `Ngày ${r.day}`)}</span>{r.edited && <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">{L('Geändert', 'Đã sửa')}</span>}</td>
+                <td className="px-4 py-3 whitespace-nowrap"><span className="font-semibold tabular-nums">{L(`Tag ${r.day}`, `Ngày ${r.day}`)}</span></td>
                 <td className="max-w-56 px-4 py-3 font-semibold"><p className="line-clamp-2">{r.title}</p></td>
                 <td className="max-w-72 px-4 py-3 text-slate-600"><p className="line-clamp-2">{r.invite}</p></td>
                 <td className="px-4 py-3">{r.bonus?.titel}<p className="text-xs text-slate-500">{r.bonus?.kategorie}</p></td>

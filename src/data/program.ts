@@ -101,27 +101,30 @@ export function bonusesUpTo(day: number): BonusExercise[] {
 const categoryVi: Record<BonusCategory, string> = { Gleichgewicht: 'Thăng bằng', Wahrnehmung: 'Cảm nhận', Entspannung: 'Thư giãn', Bewegung: 'Vận động' }
 export const categoryLabel = (c: BonusCategory) => L(c, categoryVi[c] ?? c)
 
-export const baseText = lang === 'vi'
-  ? {
-      title: 'Bài tập cơ bản',
-      steps: [
+// Base exercise steps per language; the admin can replace them (catalog day 0 → steps).
+export const baseStepsOriginal: Record<'de' | 'vi' | 'en', string[]> = {
+  de: baseExercise.steps,
+  vi: [
         'Đứng thẳng hoặc ngồi thẳng trên một chiếc ghế chắc chắn, hai bàn chân đặt trên sàn.',
         'Nâng chậm một đầu gối, đồng thời nghiêng đầu nhẹ nhàng về phía đầu gối đó.',
         'Đưa đầu và đầu gối lại gần nhau chỉ trong mức còn dễ chịu.',
         'Giữ tư thế trong khi đọc to câu khẳng định của bạn.',
         'Từ từ trở về tư thế đứng/ngồi thẳng ban đầu.',
         'Đổi bên – luân phiên mỗi đầu gối hai lần.',
-      ],
-    }
-  : uiLang === 'en' ? {
-      title: 'Basic exercise',
-      steps: [
+  ],
+  en: [
         'Stand tall or sit upright on a sturdy chair with both feet on the floor.',
         'Slowly raise one knee and gently tilt your head toward it.',
         'Bring your head and knee closer only as far as feels comfortable.',
         'Hold the position as you say your affirmation aloud.',
         'Slowly return to your upright starting position.',
         'Alternate sides, repeating twice with each knee.',
-      ],
-    }
-  : { title: baseExercise.title, steps: baseExercise.steps }
+  ],
+}
+const baseTitles = { de: baseExercise.title, vi: 'Bài tập cơ bản', en: 'Basic exercise' }
+const textLang = () => (uiLang === 'vi' ? 'vi' : uiLang === 'en' ? 'en' : 'de') as 'de' | 'vi' | 'en'
+export const baseSteps = (l: 'de' | 'vi' | 'en') => { const o = (readOverrides()[0] as { steps?: Partial<Record<string, string[]>> } | undefined)?.steps?.[l]; return o?.length ? o : baseStepsOriginal[l] }
+export const baseText = {
+  get title() { return baseTitles[textLang()] },
+  get steps() { return baseSteps(textLang()) },
+}

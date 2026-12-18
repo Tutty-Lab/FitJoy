@@ -1,8 +1,6 @@
-import { Button, buttonVariants } from '../../components/ui/button'
-import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { baseExercise, baseVideo, bonusExercises, bonusFor, dayContent, excelDay, PROGRAM_DAYS, type ProgramDay } from '../../data/program'
+import { baseSteps, baseStepsOriginal, baseExercise, baseVideo, bonusExercises, bonusFor, dayContent, excelDay, PROGRAM_DAYS, type ProgramDay } from '../../data/program'
 import { getDayOverride, saveDay } from '../../services/catalog'
 import { api } from '../../lib/api'
 import { L, uiLang } from '../../lib/i18n'
@@ -12,7 +10,7 @@ import { baseDayStory } from '../../data/storyDays'
 import { dayArt } from '../../data/dayArt'
 import { baseDaySpot } from '../../data/mapPlaces'
 import type { DayTexts, TextKey, TextLang } from '../../data/dayTexts'
-import { BookOpen, Home, Dumbbell, MapPin, RotateCcw } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Home, Dumbbell, MapPin, Plus, RotateCcw, Trash2 } from 'lucide-react'
 
 const field = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand'
 type Form = Pick<ProgramDay, 'begruessung' | 'affirmation' | 'bonusImpuls'> & { bonusUebung: string }
@@ -122,6 +120,7 @@ export default function WorkoutEdit() {
   const [tx, setTx] = useState<Tx>(() => loadTx(day || 1))
   const [lang, setLang] = useState<TextLang>(uiLang === 'vi' ? 'vi' : uiLang === 'en' ? 'en' : 'de')
   const [screen, setScreen] = useState<Screen>('home')
+  const [steps, setSteps] = useState(() => ({ de: baseSteps('de'), vi: baseSteps('vi'), en: baseSteps('en') }))
   useEffect(() => { setF(load()); setTx(loadTx(day || 1)); setVideo(baseVideo()); setSaved(false); setError('') }, [day]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!Number.isInteger(day) || day < 0 || day > PROGRAM_DAYS) return <Navigate to="/admin/workouts" replace />
 
@@ -134,7 +133,10 @@ export default function WorkoutEdit() {
   async function save() {
     setSaving(true)
     try {
-      if (isBase) await saveDay(0, { ...getDayOverride(0), video: video === baseExercise.video ? undefined : video })
+      if (isBase) {
+        const changedSteps = Object.fromEntries(LANGS.map(l => [l.code, steps[l.code].map(x => x.trim()).filter(Boolean)]).filter(([c, v]) => JSON.stringify(v) !== JSON.stringify(baseStepsOriginal[c as TextLang])))
+        await saveDay(0, { ...getDayOverride(0), video: video === baseExercise.video ? undefined : video, steps: Object.keys(changedSteps).length ? changedSteps : undefined })
+      }
       else await saveDay(day, {
         begruessung: f.begruessung !== xl.begruessung ? f.begruessung : undefined,
         affirmation: f.affirmation !== xl.affirmation ? f.affirmation : undefined,
@@ -153,11 +155,6 @@ export default function WorkoutEdit() {
     } catch (e) { setError(e instanceof Error ? e.message : L('Speichern fehlgeschlagen', 'Lưu thất bại')) } finally { setSaving(false) }
   }
 
-  async function reset() {
-    await saveDay(day, {})
-    setF(load()); setTx(loadTx(day)); setVideo(baseVideo()); setSaved(true)
-  }
-
   async function uploadVideo(file: File) {
     if (file.size > 100 * 1024 * 1024) return setError(L('Das Video muss kleiner als 100 MB sein', 'Video phải nhỏ hơn 100 MB'))
     setUploading(true); setError('')
@@ -173,28 +170,44 @@ export default function WorkoutEdit() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link to="/admin/workouts" className="text-sm font-semibold text-[#13707e]"><ArrowLeft aria-hidden="true" className="mr-2 inline size-4" />{L('Programm', 'Chương trình')}</Link>
-          <h1 className="text-xl font-semibold tracking-tight">{isBase ? L(`Basisübung · ${baseExercise.title}`, `Bài nền · ${baseExercise.title}`) : L(`Tag ${day}`, `Ngày ${day}`)}</h1>
+        <div className="flex items-center gap-3">
+          <Link to="/admin/workouts" aria-label={L('Zurück zum Programm', 'Về Chương trình')} className="grid size-10 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"><ChevronLeft className="size-5" aria-hidden="true" /></Link>
+          <h1 className="text-xl font-semibold tracking-tight">{isBase ? L('Basisübung · alle Tage', 'Bài nền · mọi ngày') : L(`Tag ${day}`, `Ngày ${day}`)}</h1>
         </div>
-        <div className="flex gap-2">
-          {!isBase && day > 1 && <Link className={buttonVariants({ variant: 'outline' })} to={`/admin/workouts/${day - 1}`}>← {L(`Tag ${day - 1}`, `Ngày ${day - 1}`)}</Link>}
-          {!isBase && day < PROGRAM_DAYS && <Link className={buttonVariants({ variant: 'outline' })} to={`/admin/workouts/${day + 1}`}>{L(`Tag ${day + 1}`, `Ngày ${day + 1}`)} →</Link>}
-          <Button variant="outline" onClick={reset} disabled={saving}>{L('Alles zurücksetzen', 'Khôi phục bản gốc')}</Button>
-          <Button disabled={saving || uploading} onClick={save}>{saving ? L('Speichern…', 'Đang lưu…') : saved ? L('Gespeichert', 'Đã lưu') : L('Änderungen speichern', 'Lưu thay đổi')}</Button>
+        <div className="flex items-center gap-2">
+          {!isBase && <div className="flex h-10 items-center rounded-xl border border-slate-200 bg-white">
+            <Link aria-label={L('Vorheriger Tag', 'Ngày trước')} aria-disabled={day <= 1} to={`/admin/workouts/${Math.max(1, day - 1)}`} className={`grid h-full w-10 place-items-center rounded-l-xl hover:bg-slate-50 ${day <= 1 ? 'pointer-events-none opacity-30' : ''}`}><ChevronLeft className="size-5" aria-hidden="true" /></Link>
+            <span className="min-w-14 border-x border-slate-200 px-2 text-center text-sm font-semibold tabular-nums text-slate-600">{day} / {PROGRAM_DAYS}</span>
+            <Link aria-label={L('Nächster Tag', 'Ngày sau')} aria-disabled={day >= PROGRAM_DAYS} to={`/admin/workouts/${Math.min(PROGRAM_DAYS, day + 1)}`} className={`grid h-full w-10 place-items-center rounded-r-xl hover:bg-slate-50 ${day >= PROGRAM_DAYS ? 'pointer-events-none opacity-30' : ''}`}><ChevronRight className="size-5" aria-hidden="true" /></Link>
+          </div>}
+          <button type="button" disabled={saving || uploading} onClick={save} className="h-10 rounded-xl bg-[#58cc02] px-5 text-sm font-bold text-white shadow-[0_3px_0_#58a700] active:translate-y-[2px] active:shadow-[0_1px_0_#58a700] disabled:opacity-60">{saving ? L('Speichern…', 'Đang lưu…') : saved ? L('Gespeichert', 'Đã lưu') : L('Speichern', 'Lưu')}</button>
         </div>
       </div>
       {error && <p role="alert" className="text-sm text-[#ba1a1a]">{error}</p>}
 
       {isBase ? (
-        <section className="grid items-start gap-5 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-2">
-          <div className="flex flex-col gap-2 text-sm">
-            <p className="text-xs font-bold tracking-[0.48px] text-[#6f7472] uppercase">{L('Anleitung (gleich für alle 90 Tage)', 'Hướng dẫn (giống nhau cả 90 ngày)')}</p>
-            <ol className="list-decimal space-y-1 pl-5">{baseExercise.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
-            <p className="text-xs text-slate-500">{L('Der Text ist im Kundenbriefing festgelegt; ändere ihn in src/data/program.ts.', 'Văn bản do brief khách hàng quy định; sửa tại src/data/program.ts.')}</p>
+        <section className="grid items-start gap-5 rounded-xl border border-slate-200 bg-white p-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold tracking-[0.48px] text-[#6f7472] uppercase">{L('Anleitung', 'Hướng dẫn')}</p>
+              <div role="tablist" className="flex rounded-lg border border-slate-200 bg-white p-0.5">
+                {LANGS.map(l => <button key={l.code} role="tab" type="button" aria-selected={lang === l.code} onClick={() => setLang(l.code)} className={`rounded-md px-2.5 py-1 text-xs font-semibold ${lang === l.code ? 'bg-[#13707e] text-white' : 'text-slate-600'}`}>{l.name}</button>)}
+              </div>
+            </div>
+            <ol className="flex flex-col gap-2">
+              {steps[lang].map((st, i) => <li key={i} className="flex items-start gap-2">
+                <span className="mt-2 grid size-6 shrink-0 place-items-center rounded-full bg-[#58cc02] text-xs font-bold text-white">{i + 1}</span>
+                <textarea rows={2} className={field} value={st} onChange={e => { const next = [...steps[lang]]; next[i] = e.target.value; setSteps({ ...steps, [lang]: next }); setSaved(false) }} />
+                <button type="button" aria-label={L('Schritt löschen', 'Xoá bước')} onClick={() => { setSteps({ ...steps, [lang]: steps[lang].filter((_, k) => k !== i) }); setSaved(false) }} className="mt-2 rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-[#ba1a1a]"><Trash2 className="size-4" aria-hidden="true" /></button>
+              </li>)}
+            </ol>
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={() => { setSteps({ ...steps, [lang]: [...steps[lang], ''] }); setSaved(false) }} className="flex items-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-semibold text-[#13707e] hover:bg-slate-50"><Plus className="size-4" aria-hidden="true" />{L('Schritt hinzufügen', 'Thêm bước')}</button>
+              {JSON.stringify(steps[lang]) !== JSON.stringify(baseStepsOriginal[lang]) && <button type="button" onClick={() => { setSteps({ ...steps, [lang]: baseStepsOriginal[lang] }); setSaved(false) }} className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#3c3c3c]"><RotateCcw className="size-3.5" aria-hidden="true" />{L('Original', 'Bản gốc')}</button>}
+            </div>
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-xs font-bold tracking-[0.48px] text-[#6f7472] uppercase">{L('Video (für jeden Tag verwendet)', 'Video (dùng cho mọi ngày)')}</span>
+            <span className="text-xs font-bold tracking-[0.48px] text-[#6f7472] uppercase">{L('Video', 'Video')}</span>
             <label className="relative flex h-10 cursor-pointer items-center justify-center rounded-xl border border-dashed border-slate-300 px-3 text-sm font-semibold text-[#13707e] hover:bg-mint focus-within:ring-2 focus-within:ring-brand">
               {uploading ? L('Wird hochgeladen…', 'Đang tải lên…') : L('Video ersetzen', 'Thay video')}
               <input aria-label={L('Video hochladen', 'Tải video lên')} type="file" accept="video/mp4,video/webm,video/quicktime" disabled={uploading} onChange={e => { const file = e.target.files?.[0]; if (file) void uploadVideo(file); e.currentTarget.value = '' }} className="absolute inset-0 cursor-pointer opacity-0" />
