@@ -23,7 +23,7 @@ function FunnelChart({ data }: { data: { day: number; members: number }[] }) {
   return <Card className="bg-white">
     <CardHeader><CardTitle>{L('Programm-Teilnahme', 'Mức tham gia chương trình')}</CardTitle></CardHeader>
     <CardContent>
-      <ChartContainer config={{ members: { label: L('Mitglieder', 'Thành viên'), color: '#1a8a99' } }} className="h-[220px] w-full">
+      <ChartContainer config={{ members: { label: L('Mitglieder', 'Thành viên'), color: '#f5b82e' } }} className="h-[220px] w-full">
         <AreaChart accessibilityLayer data={data} margin={{ left: -20, right: 12, top: 12 }}>
           <defs><linearGradient id="participationFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--color-members)" stopOpacity={0.35}/><stop offset="100%" stopColor="var(--color-members)" stopOpacity={0.03}/></linearGradient></defs>
           <CartesianGrid vertical={false}/>
@@ -62,7 +62,7 @@ export default function Dashboard() {
       <div className="grid items-start gap-4 xl:grid-cols-[1.2fr_1fr]">
         <FunnelChart data={stats.funnel} />
         <Card className="bg-white">
-          <CardHeader><div className="flex items-center justify-between gap-3"><CardTitle>{L('Neueste Mitglieder', 'Thành viên mới nhất')}</CardTitle><Link to="/admin/users" className="text-xs font-medium text-brand-deep hover:underline">{L('Alle ansehen', 'Xem tất cả')}</Link></div></CardHeader>
+          <CardHeader><div className="flex items-center justify-between gap-3"><CardTitle>{L('Neueste Mitglieder', 'Thành viên mới nhất')}</CardTitle><Link to="/admin/users" className="text-xs font-medium text-[#c98a00] hover:underline">{L('Alle ansehen', 'Xem tất cả')}</Link></div></CardHeader>
           <CardContent>
             <Table><TableHeader><TableRow><TableHead>{L('Mitglied', 'Thành viên')}</TableHead><TableHead className="text-right">{L('Tage', 'Ngày')}</TableHead><TableHead className="text-right">{L('Beigetreten', 'Tham gia')}</TableHead></TableRow></TableHeader>
               <TableBody>{recent.map(m => <TableRow key={m.id}><TableCell className="max-w-40"><p className="truncate font-medium">{m.name || '—'}</p>{m.email && <p className="truncate text-xs text-slate-500">{m.email}</p>}</TableCell><TableCell className="text-right"><Badge variant="outline">{m.completed}/90</Badge></TableCell><TableCell className="text-right text-xs text-slate-500">{m.joined}</TableCell></TableRow>)}

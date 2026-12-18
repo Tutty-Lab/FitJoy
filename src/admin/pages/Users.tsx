@@ -38,7 +38,7 @@ export default function Users() {
           onChange={e => setQ(e.target.value)}
           placeholder={L('Name oder Benutzername suchen', 'Tìm tên hoặc tên đăng nhập')}
           aria-label={L('Mitglieder suchen', 'Tìm thành viên')}
-          className="h-10 min-w-56 flex-1 rounded-lg border border-slate-200 bg-white px-4 text-sm outline-none focus:ring-2 focus:ring-brand"
+          className="h-10 min-w-56 flex-1 rounded-lg border border-slate-200 bg-white px-4 text-sm outline-none focus:ring-2 focus:ring-[#f5b82e]"
         />
         <select value={sort} onChange={e => setSort(e.target.value as Sort)} aria-label={L('Sortieren nach', 'Sắp xếp theo')} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm">
           <option value="joined">{L('Neueste', 'Mới nhất')}</option>
@@ -63,13 +63,13 @@ export default function Users() {
             {rows.map(m => (
               <tr key={m.id} className="border-t border-slate-100 hover:bg-slate-50">
                 <td className="px-4 py-3">
-                  <Link to={`/admin/users/${m.id}`} className="font-semibold text-brand-deep hover:underline">{m.name}</Link>
+                  <Link to={`/admin/users/${m.id}`} className="font-semibold text-[#c98a00] hover:underline">{m.name}</Link>
                   <div className="text-[#6f7472]">{m.email}</div>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
                     <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-brand" style={{ width: `${(m.completed / 90) * 100}%` }} />
+                      <div className="h-full rounded-full bg-[#ffd23f]" style={{ width: `${(m.completed / 90) * 100}%` }} />
                     </div>
                     {m.completed}/90
                   </div>

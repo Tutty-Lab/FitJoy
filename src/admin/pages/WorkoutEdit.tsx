@@ -12,7 +12,7 @@ import { baseDaySpot } from '../../data/mapPlaces'
 import type { DayTexts, TextKey, TextLang } from '../../data/dayTexts'
 import { BookOpen, ChevronLeft, ChevronRight, Home, Dumbbell, MapPin, Plus, RotateCcw, Trash2 } from 'lucide-react'
 
-const field = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand'
+const field = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#f5b82e]'
 type Form = Pick<ProgramDay, 'begruessung' | 'affirmation' | 'bonusImpuls'> & { bonusUebung: string }
 
 function Label({ text, hint, children }: { text: string; hint?: ReactNode; children: ReactNode }) {
@@ -191,7 +191,7 @@ export default function WorkoutEdit() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-bold tracking-[0.48px] text-[#6f7472] uppercase">{L('Anleitung', 'Hướng dẫn')}</p>
               <div role="tablist" className="flex rounded-lg border border-slate-200 bg-white p-0.5">
-                {LANGS.map(l => <button key={l.code} role="tab" type="button" aria-selected={lang === l.code} onClick={() => setLang(l.code)} className={`rounded-md px-2.5 py-1 text-xs font-semibold ${lang === l.code ? 'bg-[#13707e] text-white' : 'text-slate-600'}`}>{l.name}</button>)}
+                {LANGS.map(l => <button key={l.code} role="tab" type="button" aria-selected={lang === l.code} onClick={() => setLang(l.code)} className={`rounded-md px-2.5 py-1 text-xs font-semibold ${lang === l.code ? 'bg-[#ffd23f] text-[#3c3c3c]' : 'text-slate-600'}`}>{l.name}</button>)}
               </div>
             </div>
             <ol className="flex flex-col gap-2">
@@ -202,13 +202,13 @@ export default function WorkoutEdit() {
               </li>)}
             </ol>
             <div className="flex items-center gap-3">
-              <button type="button" onClick={() => { setSteps({ ...steps, [lang]: [...steps[lang], ''] }); setSaved(false) }} className="flex items-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-semibold text-[#13707e] hover:bg-slate-50"><Plus className="size-4" aria-hidden="true" />{L('Schritt hinzufügen', 'Thêm bước')}</button>
+              <button type="button" onClick={() => { setSteps({ ...steps, [lang]: [...steps[lang], ''] }); setSaved(false) }} className="flex items-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-semibold text-[#c98a00] hover:bg-slate-50"><Plus className="size-4" aria-hidden="true" />{L('Schritt hinzufügen', 'Thêm bước')}</button>
               {JSON.stringify(steps[lang]) !== JSON.stringify(baseStepsOriginal[lang]) && <button type="button" onClick={() => { setSteps({ ...steps, [lang]: baseStepsOriginal[lang] }); setSaved(false) }} className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#3c3c3c]"><RotateCcw className="size-3.5" aria-hidden="true" />{L('Original', 'Bản gốc')}</button>}
             </div>
           </div>
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-xs font-bold tracking-[0.48px] text-[#6f7472] uppercase">{L('Video', 'Video')}</span>
-            <label className="relative flex h-10 cursor-pointer items-center justify-center rounded-xl border border-dashed border-slate-300 px-3 text-sm font-semibold text-[#13707e] hover:bg-mint focus-within:ring-2 focus-within:ring-brand">
+            <label className="relative flex h-10 cursor-pointer items-center justify-center rounded-xl border border-dashed border-slate-300 px-3 text-sm font-semibold text-[#c98a00] hover:bg-mint focus-within:ring-2 focus-within:ring-[#f5b82e]">
               {uploading ? L('Wird hochgeladen…', 'Đang tải lên…') : L('Video ersetzen', 'Thay video')}
               <input aria-label={L('Video hochladen', 'Tải video lên')} type="file" accept="video/mp4,video/webm,video/quicktime" disabled={uploading} onChange={e => { const file = e.target.files?.[0]; if (file) void uploadVideo(file); e.currentTarget.value = '' }} className="absolute inset-0 cursor-pointer opacity-0" />
             </label>
@@ -221,7 +221,7 @@ export default function WorkoutEdit() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold text-slate-500">{L('Sprache der Texte', 'Ngôn ngữ đang sửa')}</span>
               <div role="tablist" className="flex rounded-lg border border-slate-200 bg-white p-0.5">
-                {LANGS.map(l => <button key={l.code} role="tab" type="button" aria-selected={lang === l.code} onClick={() => setLang(l.code)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${lang === l.code ? 'bg-[#13707e] text-white' : 'text-slate-600'}`}>{l.name}{KEYS.some(k => tx[k][l.code] !== baseText(day, k, l.code)) && <span className="ml-1.5 inline-block size-1.5 rounded-full bg-amber-500 align-middle" />}</button>)}
+                {LANGS.map(l => <button key={l.code} role="tab" type="button" aria-selected={lang === l.code} onClick={() => setLang(l.code)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${lang === l.code ? 'bg-[#ffd23f] text-[#3c3c3c]' : 'text-slate-600'}`}>{l.name}{KEYS.some(k => tx[k][l.code] !== baseText(day, k, l.code)) && <span className="ml-1.5 inline-block size-1.5 rounded-full bg-amber-500 align-middle" />}</button>)}
               </div>
             </div>
 
@@ -254,7 +254,7 @@ export default function WorkoutEdit() {
               </Label>
               {(() => { const b = bonusExercises.find(x => x.id === f.bonusUebung) ?? effectiveBonus; return b && (
                 <div className="rounded-xl bg-slate-50 p-4 text-sm">
-                  <p className="font-semibold">{b.titel} <span className="ml-1 rounded-full bg-mint px-2 py-0.5 text-xs text-brand-deep">{b.kategorie}</span></p>
+                  <p className="font-semibold">{b.titel} <span className="ml-1 rounded-full bg-mint px-2 py-0.5 text-xs text-[#c98a00]">{b.kategorie}</span></p>
                   <p className="mt-2 text-slate-600">{b.anleitung}</p>
                 </div>) })()}
               <details className="text-sm">

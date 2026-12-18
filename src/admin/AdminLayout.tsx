@@ -16,7 +16,7 @@ const nav = [
 
 const linkClass = (isActive: boolean) =>
   `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-    isActive ? 'bg-[#13707e] text-white shadow-sm' : 'text-[#3f4a4b] hover:bg-[#e7f1ef]'
+    isActive ? 'bg-[#ffd23f] text-[#3c3c3c] shadow-sm' : 'text-[#3f4a4b] hover:bg-[#e7f1ef]'
   }`
 
 export default function AdminLayout() {
@@ -31,7 +31,7 @@ export default function AdminLayout() {
         <div className="mb-7 flex items-center gap-3 px-2">
           <div className="grid size-11 place-items-center rounded-2xl bg-[#e7f1ef]"><img src={mascot} alt="" className="size-8" /></div>
           <div>
-            <div className="text-sm leading-5 font-black text-[#13707e]">The Balance Code</div>
+            <div className="text-sm leading-5 font-black text-[#c98a00]">The Balance Code</div>
             <div className="text-xs leading-4 font-semibold text-[#8a908e]">{L('Admin-Konsole', 'Bảng quản trị')}</div>
           </div>
         </div>
@@ -53,9 +53,9 @@ export default function AdminLayout() {
       <div className="min-w-0 flex-1">
         {/* Compact top nav for narrow screens */}
         <header className="sticky top-0 z-20 flex items-center gap-2 overflow-x-auto border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
-          <span className="mr-1 text-sm font-black whitespace-nowrap text-[#13707e]">The Balance Code</span>
+          <span className="mr-1 text-sm font-black whitespace-nowrap text-[#c98a00]">The Balance Code</span>
           {nav.map(n => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${isActive ? 'bg-[#13707e] text-white' : 'bg-[#eef2f1] text-[#3f4a4b]'}`}>
+            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${isActive ? 'bg-[#ffd23f] text-[#3c3c3c]' : 'bg-[#eef2f1] text-[#3f4a4b]'}`}>
               {n.label}
             </NavLink>
           ))}

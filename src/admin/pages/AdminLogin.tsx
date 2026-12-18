@@ -5,7 +5,7 @@ import { apiEnabled } from '../../lib/api'
 import { L } from '../../lib/i18n'
 import mascot from '../../assets/home/mascot.png'
 
-const field = 'h-12 rounded-2xl bg-[#f3f6f5] px-4 text-base outline-none focus:ring-2 focus:ring-brand'
+const field = 'h-12 rounded-2xl bg-[#f3f6f5] px-4 text-base outline-none focus:ring-2 focus:ring-[#f5b82e]'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
@@ -51,7 +51,7 @@ export default function AdminLogin() {
           className={field}
         />
         {error && <p role="alert" className="-mt-2 text-sm text-[#ba1a1a]">{error}</p>}
-        <button disabled={busy} className="h-12 rounded-full bg-brand font-bold text-white disabled:opacity-60">{busy ? L('Anmelden…', 'Đang đăng nhập…') : L('Anmelden', 'Đăng nhập')}</button>
+        <button disabled={busy} className="h-12 rounded-full bg-[#ffd23f] font-bold text-white disabled:opacity-60">{busy ? L('Anmelden…', 'Đang đăng nhập…') : L('Anmelden', 'Đăng nhập')}</button>
       </form>
     </div>
   )

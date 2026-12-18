@@ -84,7 +84,7 @@ export default function MemberEditor({ member, onClose, onSaved }: { member: Edi
           {password ? <div className="flex items-center gap-2">
             <input className={`${input} font-mono tracking-wider`} value={password} onChange={e => setPassword(e.target.value)} aria-label={L('Neues Passwort', 'Mật khẩu mới')} />
             <button type="button" onClick={() => { void navigator.clipboard.writeText(password).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }) }} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"><Copy className="size-4" />{copied ? L('Kopiert', 'Đã chép') : L('Kopieren', 'Chép')}</button>
-          </div> : <button type="button" onClick={() => setPassword(newPassword())} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 text-sm font-bold text-[#13707e] hover:bg-slate-50"><Sparkles className="size-4" />{L('Neues Passwort erstellen', 'Tạo mật khẩu mới')}</button>}
+          </div> : <button type="button" onClick={() => setPassword(newPassword())} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 text-sm font-bold text-[#c98a00] hover:bg-slate-50"><Sparkles className="size-4" />{L('Neues Passwort erstellen', 'Tạo mật khẩu mới')}</button>}
           {password && <p className="text-xs text-slate-500">{L('Gilt nach dem Speichern. Gib es dem Mitglied weiter.', 'Có hiệu lực sau khi lưu. Hãy gửi cho thành viên.')}</p>}
         </Section>
         {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-[#ba1a1a]">{error}</p>}

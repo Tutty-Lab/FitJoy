@@ -40,7 +40,7 @@ export default function Workouts() {
 
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label="Phase" className="flex rounded-lg border border-slate-200 bg-white p-0.5">
-          {phases.map(p => <button key={p} type="button" aria-pressed={phase === p} onClick={() => setPhase(p)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${phase === p ? 'bg-[#13707e] text-white' : 'text-slate-600'}`}>{p === 'Alle' ? L('Alle', 'Tất cả') : p}</button>)}
+          {phases.map(p => <button key={p} type="button" aria-pressed={phase === p} onClick={() => setPhase(p)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${phase === p ? 'bg-[#ffd23f] text-[#3c3c3c]' : 'text-slate-600'}`}>{p === 'Alle' ? L('Alle', 'Tất cả') : p}</button>)}
         </div>
         <label className="relative">
           <Search aria-hidden="true" className="absolute top-2.5 left-2.5 size-4 text-slate-400" />
@@ -60,7 +60,7 @@ export default function Workouts() {
                 <td className="max-w-56 px-4 py-3 font-semibold"><p className="line-clamp-2">{r.title}</p></td>
                 <td className="max-w-72 px-4 py-3 text-slate-600"><p className="line-clamp-2">{r.invite}</p></td>
                 <td className="px-4 py-3">{r.bonus?.titel}<p className="text-xs text-slate-500">{r.bonus?.kategorie}</p></td>
-                <td className="px-4 py-3 text-right"><Link to={`/admin/workouts/${r.day}`} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-brand-deep">{L('Bearbeiten', 'Sửa')}</Link></td>
+                <td className="px-4 py-3 text-right"><Link to={`/admin/workouts/${r.day}`} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-[#c98a00]">{L('Bearbeiten', 'Sửa')}</Link></td>
               </tr>
             ))}
             {shown.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-500">{L('Keine Tage gefunden.', 'Không có ngày nào khớp.')}</td></tr>}

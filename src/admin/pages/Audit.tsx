@@ -63,7 +63,7 @@ export default function Audit() {
   return <div className="flex flex-col gap-5">
     <h1 className="text-xl font-semibold tracking-tight">{L('Protokoll', 'Nhật ký')}</h1>
     <div role="group" className="flex w-fit flex-wrap rounded-lg border border-slate-200 bg-white p-0.5">
-      {filters.map(([k, label]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${kind === k ? 'bg-[#13707e] text-white' : 'text-slate-600'}`}>{label}</button>)}
+      {filters.map(([k, label]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${kind === k ? 'bg-[#ffd23f] text-[#3c3c3c]' : 'text-slate-600'}`}>{label}</button>)}
     </div>
     {error && <p role="alert" className="text-sm text-[#ba1a1a]">{error}</p>}
     {groups.map(g => <section key={g.label} className="flex flex-col gap-2">
