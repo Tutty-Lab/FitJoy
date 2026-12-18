@@ -195,3 +195,20 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 @keyframes journal-spotlight { from { clip-path:circle(0 at 50% 50%); transform:scale(1.1); } to { clip-path:circle(75% at 50% 50%); transform:none; } }
 @keyframes journal-count { from { transform:translateY(var(--from)); opacity:0; } }
 @keyframes journal-rise { from { transform:translateY(14px); opacity:0; } }
+
+/* One button style for every answer: raised white card, green when chosen */
+#journal :is(.entry-moods, .entry-compare) button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-height:48px; padding:8px 2px; border:2px solid #e5e5e5; border-radius:16px; background:#fff; box-shadow:0 3px 0 #e5e5e5; color:var(--ui-ink); font-weight:750; }
+#journal .entry-moods { gap:6px; margin:0 0 18px; }
+#journal .entry-compare { gap:6px; }
+#journal :is(.entry-moods, .entry-compare) button:active { transform:translateY(2px); box-shadow:0 1px 0 #e5e5e5; }
+#journal .jv3-sec :is(.entry-moods, .entry-compare) button[aria-pressed=true] { background:#eaf9dc; border-color:#58cc02; box-shadow:0 3px 0 #58a700; color:#3c6e00; }
+.dark #journal :is(.entry-moods, .entry-compare) button { background:var(--d-surface); border-color:var(--d-line); box-shadow:0 3px 0 #0a1216; color:var(--d-text); }
+.dark #journal .jv3-sec :is(.entry-moods, .entry-compare) button[aria-pressed=true] { background:rgb(88 204 2 / .2); border-color:#58cc02; color:#b7f28a; }
+
+/* Map link: a bright button, not a dark caption */
+#journal .entry-map { padding:8px 14px 8px 10px; background:#1cb0f6; color:#fff; font-size:14px; font-weight:800; box-shadow:0 3px 0 #1899d6; }
+#journal .entry-map::before { content:""; }
+
+/* Scenes are 9:16: show the whole picture */
+#journal .jv3-photo img { height:auto; aspect-ratio:9/16; object-fit:cover; }
+#journal .jv3-photo { width:min(100%, 360px); justify-self:center; }

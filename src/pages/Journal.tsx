@@ -2,7 +2,7 @@ import { homeEnglish } from '../data/home.en'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import './journal.css'
-import { ChevronLeft, ChevronDown, MapPin, X, Gift } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronDown, MapPin, X, Gift } from 'lucide-react'
 import { bonusFor, TEST_UNLOCK_ALL } from '../data/program'
 import { dayTitle } from '../data/story'
 import { regionFor, regions } from '../data/story'
@@ -146,7 +146,7 @@ export default function Journal() {
               onError={e => { if (!e.currentTarget.src.endsWith('/map/island.webp')) e.currentTarget.src = import.meta.env.BASE_URL + 'map/island.webp' }} />
             <Link className="entry-map" to={`/map?day=${day}`} state={{ from: `/journal/${day}` }}
               aria-label={L(daySpot(day).de, daySpot(day).vi)+' · '+L('Auf der Karte','Xem trên bản đồ')}>
-              <MapPin size={16}/>{L(daySpot(day).de, daySpot(day).vi)}
+              <MapPin size={17} strokeWidth={2.6}/>{L(daySpot(day).de, daySpot(day).vi)}<ChevronRight size={16} strokeWidth={3}/>
             </Link>
           </figure>
           <section key={'story-' + day} className="jv3-sec">
