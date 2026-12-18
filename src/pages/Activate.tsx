@@ -25,7 +25,6 @@ export default function Activate() {
    {error&&<p role="alert" className="text-sm text-[#ba1a1a]">{error}</p>}
    <button className="auth-btn" disabled={busy||!code.trim()}>{busy?L('Wird aktiviert…', 'Đang kích hoạt…'):L('Aktivieren', 'Kích hoạt')}</button>
   </form>
-  <p className="text-center text-sm text-[#777]">{L('Den Code bekommst du von deiner Organisation.', 'Mã do tổ chức của bạn cấp.')}</p>
   <Link to="/profile" className="flow-back">{L('Konto', 'Tài khoản')}</Link>
   <LanguagePicker />
  </div>
