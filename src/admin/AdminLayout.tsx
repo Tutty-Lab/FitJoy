@@ -1,3 +1,4 @@
+import LanguagePicker from '../components/LanguagePicker'
 import './admin.css'
 import { Building2, LayoutDashboard, Users, Play, ScrollText, LogOut } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
@@ -42,6 +43,7 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
+        <div className="admin-lang mt-auto px-3 pb-2"><LanguagePicker compact /></div>
         <button onClick={signOut} className="mt-auto flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#ba1a1a] hover:bg-red-50">
           <LogOut aria-hidden="true" className="size-[18px]" />
           {L('Abmelden', 'Đăng xuất')}
@@ -57,6 +59,7 @@ export default function AdminLayout() {
               {n.label}
             </NavLink>
           ))}
+          <div className="admin-lang shrink-0"><LanguagePicker compact /></div>
           <button type="button" className="shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold text-[#ba1a1a]" onClick={signOut}>{L('Abmelden', 'Đăng xuất')}</button>
         </header>
         <main id="admin-content" className="mx-auto max-w-6xl p-4 md:p-8">

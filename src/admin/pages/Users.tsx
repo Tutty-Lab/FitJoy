@@ -41,7 +41,7 @@ export default function Users() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">{L('Mitglieder', 'Thành viên')}</h1>
-        <p className="text-sm text-slate-500">{L('Alle Teilnehmenden, ihr Fortschritt und ihre Serie.', 'Tất cả người tham gia, tiến độ và chuỗi ngày của họ.')}</p>
+        
       </div>
 
       {message && <p role="status" className="text-sm text-[#13707e]">{message}</p>}

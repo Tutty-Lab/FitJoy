@@ -21,6 +21,7 @@ export type Profile = {
   heartEvents?: string[]
   /** V3 voluntary daily reflection: mood + comparison, keyed by program day (1..90). */
   reflections?: Record<number, DayReflection>
+  puzzles?: Record<number, { order: number[]; placed: number[] }>
   /** Milestone days whose lucky-wheel spin has been claimed. */
   spins?: number[]
   /** Chapter indices (0-8) whose treasure chest has been opened. */

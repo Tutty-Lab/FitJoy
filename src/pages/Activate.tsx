@@ -14,15 +14,19 @@ export default function Activate() {
   catch(e) {setError(e instanceof Error?e.message:L('Aktivierung fehlgeschlagen', 'Kích hoạt không thành công'))}
   finally {setBusy(false)}
  }
- return <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col gap-5 bg-white px-5 py-16">
- <LanguagePicker />
- <h1 className="text-2xl font-bold">{L('Einladungscode eingeben', 'Nhập mã mời')}</h1>
- <form onSubmit={submit} className="flex flex-col gap-4 rounded-[28px] bg-white p-6 border-2 border-mint shadow-[0_4px_0_#cfe7e5]">
- <label className="text-sm font-semibold">{L('Einladungscode', 'Mã mời')}<input aria-label={L('Einladungscode', 'Mã mời')} value={code} onChange={e=>setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} required maxLength={100} className="mt-2 w-full rounded-xl bg-canvas p-3 font-mono" /></label>
- {error&&<p role="alert" className="text-sm text-red-600">{error}</p>}
- <button disabled={busy||!code.trim()} className="cursor-pointer rounded-2xl bg-brand-deep font-black tracking-wide text-white uppercase shadow-[0_4px_0_#0b4a54] transition-transform duration-150 active:translate-y-[3px] active:shadow-[0_1px_0_#0b4a54] p-3 disabled:opacity-50">{busy?L('Wird aktiviert…', 'Đang kích hoạt…'):L('Aktivieren', 'Kích hoạt')}</button>
- </form>
- <p className="text-sm text-slate-600">{L('Kein Code? Frag deine Organisation nach einer Einladung.', 'Chưa có mã? Hãy xin lời mời từ tổ chức của bạn.')}</p>
- <Link to="/profile" className="flow-back">{L('Profil und Konto', 'Hồ sơ và tài khoản')}</Link>
- </main>
+ // Same look as login: Vestibu, one big field, one yellow button.
+ return <div className="auth-page stagger">
+  <section className="auth-hero">
+   <img src="/vestibu/wave-cut.webp" alt="Vestibu" className="auth-hero-art" />
+   <h1 className="auth-title">{L('Einladungscode eingeben', 'Nhập mã kích hoạt')}</h1>
+  </section>
+  <form onSubmit={submit} className="auth-form">
+   <input className="auth-in font-mono tracking-wider uppercase" aria-label={L('Einladungscode', 'Mã kích hoạt')} placeholder="XXXX-XXXX-XXXX" value={code} onChange={e=>setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} required maxLength={100} />
+   {error&&<p role="alert" className="text-sm text-[#ba1a1a]">{error}</p>}
+   <button className="auth-btn" disabled={busy||!code.trim()}>{busy?L('Wird aktiviert…', 'Đang kích hoạt…'):L('Aktivieren', 'Kích hoạt')}</button>
+  </form>
+  <p className="text-center text-sm text-[#777]">{L('Den Code bekommst du von deiner Organisation.', 'Mã do tổ chức của bạn cấp.')}</p>
+  <Link to="/profile" className="flow-back">{L('Konto', 'Tài khoản')}</Link>
+  <LanguagePicker />
+ </div>
 }

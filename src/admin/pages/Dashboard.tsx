@@ -49,7 +49,7 @@ export default function Dashboard() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">{L('Übersicht', 'Tổng quan')}</h1>
-        <p className="text-sm text-slate-500">{L('Mitglieder, Aktivität und Programm-Fortschritt auf einen Blick.', 'Thành viên, hoạt động và tiến độ chương trình trong một màn hình.')}</p>
+        
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

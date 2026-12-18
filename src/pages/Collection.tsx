@@ -3,7 +3,7 @@ import { Check, Lock, ChevronRight, Play } from 'lucide-react'
 import { picture, filledForPhase, PIECES_PER_PHASE, PHASE_DAY } from '../components/PuzzleBoard'
 import WayHome from '../components/WayHome'
 import { GameDialog, Jigsaw } from '../components/CollectionGames'
-import { gameKey, newPuzzle, readPuzzle, type Puzzle } from '../lib/puzzle'
+import { newPuzzle, readPuzzle, savePuzzle, type Puzzle } from '../lib/puzzle'
 import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
 import './collection.css'
@@ -22,7 +22,7 @@ export default function Collection() {
   function save(i:number,next:Puzzle){
     setGames(games.map((game,index)=>index===i ? next : game))
     try {
-      localStorage.setItem(gameKey('puzzle'+i),JSON.stringify(next))
+      savePuzzle(i,next)
       setError(false)
     } catch {setError(true)}
   }

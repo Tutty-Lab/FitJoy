@@ -1,4 +1,4 @@
-import { loadProfile } from './profile'
+import { loadProfile, saveProfile } from './profile'
 
 export function shuffle<T>(items:T[]) {
   const copy = [...items]
@@ -19,10 +19,17 @@ export function newPuzzle():Puzzle {
 }
 export function readPuzzle(phase:number):Puzzle {
   try {
-    const data = JSON.parse(localStorage.getItem(gameKey('puzzle'+phase)) || 'null')
+    // The server copy (inside the synced profile) wins; the old device-only copy is the fallback.
+    const data = (loadProfile()?.puzzles?.[phase] as Puzzle | undefined) ?? JSON.parse(localStorage.getItem(gameKey('puzzle'+phase)) || 'null')
     if (Array.isArray(data?.order) && data.order.length === 30 && new Set(data.order).size === 30 &&
         data.order.every((n:number)=>Number.isInteger(n) && n>=0 && n<30) && Array.isArray(data.placed) &&
         new Set(data.placed).size === data.placed.length && data.placed.every((n:number)=>data.order.includes(n))) return data
   } catch { /* No stored puzzle. */ }
   return newPuzzle()
+}
+
+// Saved in the profile, which is mirrored to the server, so progress follows the account to any device.
+export function savePuzzle(phase:number, puzzle:Puzzle) {
+  saveProfile({ puzzles: { ...(loadProfile()?.puzzles ?? {}), [phase]: puzzle } })
+  try { localStorage.setItem(gameKey('puzzle'+phase), JSON.stringify(puzzle)) } catch { /* profile copy is enough */ }
 }
