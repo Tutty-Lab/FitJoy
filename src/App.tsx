@@ -36,7 +36,6 @@ function StreakRoute() {
 function CheckRoute() {
   const {phase}=useParams()
   if (phase !== "start" && phase !== "end") return <Navigate to="/" replace />
-  if (import.meta.env.PROD && checks?.[phase]) return <Navigate to="/compare" replace />
   return <BalanceCheck key={phase}/>
 }
 
