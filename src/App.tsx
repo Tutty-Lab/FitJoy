@@ -51,6 +51,11 @@ function RequireAuth({ onboarded }: { onboarded?: boolean }) {
 export default function App() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  // Warm up the map code while the app is idle, so opening the map later is quick.
+  useEffect(() => {
+    const t = window.setTimeout(() => { void import('./pages/MapScreen') }, 2500)
+    return () => window.clearTimeout(t)
+  }, [])
   useEffect(() => {
     const openStreak = () => navigate('/?streak=1')
     window.addEventListener('fitjoy:streak', openStreak)

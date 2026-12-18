@@ -31,7 +31,8 @@ export default defineConfig(({ mode }) => {
       ],
     },
     workbox: {
-      globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+      globPatterns: ['**/*.{js,css,html,png,svg,woff2}', 'map/**/*.{glb,webp}'],
+      maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       navigateFallbackDenylist: [/^\/api(?:\/|$)/],
       cleanupOutdatedCaches: true,
       skipWaiting: true,
