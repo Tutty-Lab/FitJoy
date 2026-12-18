@@ -16,7 +16,22 @@ export default route(
       await sql`insert into audit_events(actor_id,action,entity_type,entity_id) values(${session?.sub},${input.password ? 'user.password_reset' : 'user.updated'},'user',${input.id})`
       return { ok: true }
     },
-    async GET() {
+    async GET(req, res) {
+      // One member in full: what they did each day, how it felt, and their self-test results.
+      const id = String(req.query.id ?? '')
+      if (id) {
+        if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: 'Invalid id' })
+        const [user] = await sql`select u.id, coalesce(u.username, u.email) as login, u.name, u.role, to_char(u.created_at, 'YYYY-MM-DD') as joined, u.data,
+          o.name as organization, to_char(e.valid_until, 'YYYY-MM-DD') as valid_until
+          from users u left join entitlements e on e.user_id = u.id left join organizations o on o.id = e.organization_id where u.id = ${id}::uuid`
+        if (!user) return res.status(404).json({ error: 'User not found' })
+        const days = await sql`select day, to_char(completed_at, 'YYYY-MM-DD') as date from completions where user_id = ${id}::uuid order by day`
+        const active = await sql`select to_char(date, 'YYYY-MM-DD') as date from activity_days where user_id = ${id}::uuid order by date`
+        const d = (user.data ?? {}) as Record<string, unknown>
+        return { id: user.id, login: user.login, name: user.name, role: user.role, joined: user.joined, organization: user.organization, validUntil: user.valid_until,
+          days, activeDates: active.map(r => r.date), reflections: d.reflections ?? {}, checks: d.checks ?? {},
+          reminders: { times: d.reminderTimes ?? [], on: d.reminders ?? [] }, sessions: Array.isArray(d.lessonCompletions) ? d.lessonCompletions.length : 0 }
+      }
       return sql`
         select u.id, coalesce(u.username, u.email) as email, u.name, u.data->>'goal' as goal, to_char(u.created_at, 'YYYY-MM-DD') as joined,
           (select count(*)::int from completions c where c.user_id = u.id) as completed,

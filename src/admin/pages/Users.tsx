@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { Button } from '../../components/ui/button'
 import { useMemo, useState } from 'react'
@@ -81,7 +82,7 @@ export default function Users() {
             {rows.map(m => (
               <tr key={m.id} className="border-t border-slate-100 hover:bg-slate-50">
                 <td className="px-4 py-3">
-                  <div className="font-semibold">{m.name}</div>
+                  <Link to={`/admin/users/${m.id}`} className="font-semibold text-brand-deep hover:underline">{m.name}</Link>
                   <div className="text-[#6f7472]">{m.email}</div>
                 </td>
                 <td className="px-4 py-3">

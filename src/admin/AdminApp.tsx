@@ -4,6 +4,7 @@ import AdminLayout from './AdminLayout'
 import Licenses from './pages/Licenses'
 import Dashboard from './pages/Dashboard'
 import Users from './pages/Users'
+import MemberDetail from './pages/MemberDetail'
 import Workouts from './pages/Workouts'
 import WorkoutEdit from './pages/WorkoutEdit'
 import Audit from './pages/Audit'
@@ -26,6 +27,7 @@ export default function AdminApp() {
           <Route path="organizations/:id" element={<OrganizationDetail />} />
           <Route path="audit" element={<Audit />} />
           <Route path="users" element={<Users />} />
+          <Route path="users/:id" element={<MemberDetail />} />
           <Route path="workouts" element={<Workouts />} />
           <Route path="workouts/:day" element={<WorkoutEdit />} />
         </Route>
