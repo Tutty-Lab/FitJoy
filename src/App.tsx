@@ -68,7 +68,7 @@ export default function App() {
 
   return (
     <>
-    <div key={pathname === '/' ? 'home' : 'page'} className="route-enter">
+    <div key={pathname.split('/')[1] || 'home'} className="route-enter">
     <Routes>
       <Route path="/admin/*" element={<Suspense fallback={<Loader />}><AdminApp /></Suspense>} />
       <Route path="/login" element={<Login />} />

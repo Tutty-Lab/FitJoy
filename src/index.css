@@ -1227,3 +1227,20 @@ dialog.prep-guide {inset:auto 0 0;margin:0 auto;width:100%;max-width:var(--app-f
 body:has(#boot) .app-loader{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.app-loader::after{animation:none;width:100%}}
 .language-picker > span{font-size:17px;font-weight:700;color:#3c3c3c}
+
+/* Loading: Vestibu bobbing in the middle with three dots, plus the thin bar on top */
+.app-loader{inset:0;height:auto;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--ui-bg,#fbf9f4);z-index:60;animation:loader-in .3s .15s ease-out backwards}
+.app-loader::after{position:fixed;top:0;left:0}
+.app-loader-mascot{width:120px;height:auto;animation:loader-bob 1.2s ease-in-out infinite}
+.app-loader-dots{display:flex;gap:8px}
+.app-loader-dots i{width:10px;height:10px;border-radius:50%;background:#ffd23f;animation:loader-dot 1s ease-in-out infinite}
+.app-loader-dots i:nth-child(2){animation-delay:.15s}.app-loader-dots i:nth-child(3){animation-delay:.3s}
+@keyframes loader-in{from{opacity:0}}
+@keyframes loader-bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+@keyframes loader-dot{50%{transform:translateY(-6px);opacity:.5}}
+
+/* Every screen slides in softly */
+.route-enter{animation:route-in .38s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes route-in{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.app-loader,.app-loader-mascot,.app-loader-dots i,.route-enter{animation:none!important}}
+.dark .app-loader{background:var(--d-bg,#0f1a1e)}
