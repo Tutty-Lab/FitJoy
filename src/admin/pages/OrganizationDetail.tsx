@@ -87,7 +87,7 @@ export default function OrganizationDetail() {
     </section>
 
     <section className={`${card} flex flex-col gap-3`}>
-      <IssueCodes organizationId={d.organization.id} onIssued={reload} />
+      <IssueCodes organizationId={d.organization.id} organizationName={d.organization.name} onIssued={reload} />
       {d.batches.map(b => <LicenseBatchDetails key={`${b.id}-${revision}`} id={b.id} inline onChanged={reload} />)}
     </section>
   </div>
