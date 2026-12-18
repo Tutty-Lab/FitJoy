@@ -24,12 +24,26 @@ export default route({
    from organizations o left join entitlements e on e.organization_id=o.id and (e.valid_until is null or e.valid_until>now())
    left join license_batches b on b.organization_id=o.id group by o.id order by o.created_at desc`
  },
+ // Rename, and/or set the access end for every member of the organization at once ('YYYY-MM-DD' or null = no end).
  async PATCH(req,res,session) {
-  const {id,name}=body<{id?:string;name?:string}>(req)
-  if(!id||!/^[0-9a-f-]{36}$/i.test(id)||typeof name!=='string'||!name.trim()||name.length>120) return res.status(400).json({error:'Invalid organization name'})
-  const [org]=await sql`update organizations set name=${name.trim()} where id=${id}::uuid returning id,name`
+  const {id,name,validUntil}=body<{id?:string;name?:string;validUntil?:string|null}>(req)
+  if(!id||!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({error:'Invalid organization'})
+  const [org]=await sql`select id,name from organizations where id=${id}::uuid`
   if(!org) return res.status(404).json({error:'Organization not found'})
-  await sql`insert into audit_events(actor_id,organization_id,action,entity_type,entity_id,metadata) values(${session!.sub},${id}::uuid,'organization.updated','organization',${id}::uuid,${JSON.stringify({name:org.name})}::jsonb)`
-  return {organization:org}
+  if(name!==undefined){
+   if(typeof name!=='string'||!name.trim()||name.length>120) return res.status(400).json({error:'Invalid organization name'})
+   if(name.trim()!==org.name){
+    await sql`update organizations set name=${name.trim()} where id=${id}::uuid`
+    await sql`insert into audit_events(actor_id,organization_id,action,entity_type,entity_id,metadata) values(${session!.sub},${id}::uuid,'organization.updated','organization',${id}::uuid,${JSON.stringify({name:name.trim()})}::jsonb)`
+   }
+  }
+  if(validUntil!==undefined){
+   if(validUntil!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(validUntil)) return res.status(400).json({error:'Invalid date'})
+   const rows=validUntil===null
+    ? await sql`update entitlements set valid_until=null where organization_id=${id}::uuid returning user_id`
+    : await sql`update entitlements set valid_until=${validUntil+'T23:59:59Z'}::timestamptz where organization_id=${id}::uuid returning user_id`
+   await sql`insert into audit_events(actor_id,organization_id,action,entity_type,entity_id,metadata) values(${session!.sub},${id}::uuid,'organization.access','organization',${id}::uuid,${JSON.stringify({validUntil,count:rows.length})}::jsonb)`
+  }
+  return {ok:true}
  }
 },{auth:'admin'})

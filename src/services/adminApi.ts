@@ -15,6 +15,9 @@ export type Member = {
   sessions?: number // base-exercise sessions done (up to 3 per day)
   streak: number
   demo: boolean
+  organization?: string
+  validUntil?: string | null // access end; null = no end
+  hasAccess?: boolean
 }
 
 const FIRST = ['Minh Anh', 'Bảo Ngọc', 'Quốc Huy', 'Thu Trang', 'Gia Hân', 'Đức Anh', 'Lan Chi', 'Hoàng Nam', 'Khánh Linh', 'Tuấn Kiệt', 'Mai Phương', 'Thành Đạt', 'Ngọc Hà', 'Phúc An', 'Yến Nhi', 'Minh Khoa']
@@ -83,7 +86,7 @@ function deviceMember(): Member | null {
 
 // Real members from the API (admin-only endpoint).
 async function remoteMembers(): Promise<Member[]> {
-  const rows = await api<{ id: string; email: string; name: string; joined: string; completed: number; sessions?: number; dates: string[] }[]>('admin/members')
+  const rows = await api<{ id: string; email: string; name: string; joined: string; completed: number; sessions?: number; dates: string[]; organization?: string; valid_until?: string | null; has_access?: boolean }[]>('admin/members')
   return rows.map(r => {
     const set = new Set(r.dates)
     const d = new Date()
@@ -94,6 +97,7 @@ async function remoteMembers(): Promise<Member[]> {
       d.setDate(d.getDate() - 1)
     }
     return {
+      organization: r.organization ?? undefined, validUntil: r.valid_until ?? null, hasAccess: !!r.has_access,
       id: r.id,
       name: r.name || r.email,
       email: r.email,

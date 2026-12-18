@@ -1,4 +1,5 @@
-import { ArrowLeft } from 'lucide-react'
+import { ChevronLeft, Pencil } from 'lucide-react'
+import MemberEditor from '../MemberEditor'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../../lib/api'
@@ -27,7 +28,9 @@ export default function MemberDetail() {
   const { id } = useParams()
   const [d, setD] = useState<Detail | null>(null)
   const [error, setError] = useState('')
-  useEffect(() => { if (id) api<Detail>('admin/members?id=' + id).then(setD).catch(e => setError(e.message)) }, [id])
+  const [editing, setEditing] = useState(false)
+  const [rev, setRev] = useState(0)
+  useEffect(() => { if (id) api<Detail>('admin/members?id=' + id).then(setD).catch(e => setError(e.message)) }, [id, rev])
   if (error) return <p className="text-red-600">{error}</p>
   if (!d) return <p className="text-slate-500">{L('Wird geladen…', 'Đang tải…')}</p>
 
@@ -38,10 +41,14 @@ export default function MemberDetail() {
   const count = (k: string) => compares.filter(c => c === k).length
 
   return <div className="flex flex-col gap-6">
-    <Link to="/admin/users" className="text-sm font-semibold text-brand-deep"><ArrowLeft aria-hidden className="mr-2 inline size-4" />{L('Mitglieder', 'Thành viên')}</Link>
-    <div>
+    {editing && <MemberEditor member={{ id: d.id, name: d.name, login: d.login, organization: d.organization, validUntil: d.validUntil ?? null, hasAccess: !!d.organization }} onClose={() => setEditing(false)} onSaved={() => setRev(n => n + 1)} />}
+    <div className="flex items-start gap-3">
+      <Link to="/admin/users" aria-label={L('Zurück zu Mitgliedern', 'Về danh sách thành viên')} className="grid size-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"><ChevronLeft className="size-5" aria-hidden="true" /></Link>
+      <div className="min-w-0 flex-1">
       <h1 className="text-xl font-semibold tracking-tight">{d.name || d.login}</h1>
       <p className="text-sm text-slate-500">{d.login} · {L('Beigetreten', 'Tham gia')} {d.joined}{d.organization ? ' · ' + d.organization : ''} · {d.validUntil ? L('Zugang bis ', 'Truy cập đến ') + d.validUntil : L('Kein Ablauf', 'Không hết hạn')}</p>
+      </div>
+      <button type="button" onClick={() => setEditing(true)} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50"><Pencil className="size-4" aria-hidden="true" />{L('Bearbeiten', 'Sửa')}</button>
     </div>
 
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

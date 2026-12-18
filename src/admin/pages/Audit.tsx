@@ -29,6 +29,9 @@ function describe(e: Event): { icon: LucideIcon; tone: string; kind: Kind; text:
     case 'invitation.revoked': return { icon: XCircle, tone: red, kind: 'codes', text: <>{actor} {L('hat', 'đã thu hồi')} <B>{L('einen Code', 'một mã')}</B> {L('von', 'của')} {org}{L(' widerrufen', '')}.</> }
     case 'invitation.redeemed': return { icon: UserCheck, tone: green, kind: 'members', text: <>{actor} {L('ist mit einem Code von', 'đã kích hoạt tài khoản bằng mã của')} {org}{L(' beigetreten', '')}.</> }
     case 'user.password_reset': return { icon: KeyRound, tone: amber, kind: 'members', text: <>{actor} {L('hat das Passwort von', 'đã đặt lại mật khẩu cho')} {member}{L(' zurückgesetzt', '')}.</> }
+    case 'user.locked': return { icon: XCircle, tone: red, kind: 'members', text: <>{actor} {L('hat das Konto von', 'đã khoá tài khoản của')} {member}{L(' gesperrt', '')}.</> }
+    case 'user.access': return { icon: UserCheck, tone: green, kind: 'members', text: <>{actor} {L('hat den Zugang von', 'đã đổi hạn truy cập của')} {member} {m.validUntil ? L(`bis ${m.validUntil} gesetzt`, `thành đến ${m.validUntil}`) : L('ohne Ablauf gesetzt', 'thành không hết hạn')}.</> }
+    case 'organization.access': return { icon: Building2, tone: blue, kind: 'org', text: <>{actor} {L('hat den Zugang aller', 'đã đổi hạn truy cập của')} <B>{L(`${n} Mitglieder`, `${n} thành viên`)}</B> {L('von', 'trong')} {org} {m.validUntil ? L(`bis ${m.validUntil} gesetzt`, `thành đến ${m.validUntil}`) : L('ohne Ablauf gesetzt', 'thành không hết hạn')}.</> }
     case 'user.updated': return { icon: UserCog, tone: amber, kind: 'members', text: <>{actor} {L('hat die Daten von', 'đã sửa thông tin của')} {member}{L(' geändert', '')}.</> }
     default: return { icon: UserCog, tone: 'bg-slate-100 text-slate-600', kind: 'org', text: <>{actor} · {e.action}</> }
   }
