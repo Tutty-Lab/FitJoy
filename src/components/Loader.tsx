@@ -1,11 +1,13 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useState } from 'react'
-// Only index.html owns the splash. During navigation show a small progress bar.
+// Loading screen for lazy screens: same look as the boot splash in index.html.
 export default function Loader() {
-  return <div className="app-loader" role="status" aria-label="Loading">
-    <img className="app-loader-mascot" src="/vestibu/wave-cut.webp" alt="" draggable={false} />
+  // Rendered on <body> so the screen fade-in never hides it (no blank white flash).
+  return createPortal(<div className="app-loader" role="status" aria-label="Loading">
+    <img className="app-loader-mascot" src="/vestibu/wave-cut.webp" alt="" draggable={false} decoding="sync" />
     <b className="app-loader-name">The Balance Code</b>
     <i className="app-loader-bar" aria-hidden />
-  </div>
+  </div>, document.body)
 }
 
 const loaded = new Set<string>()
