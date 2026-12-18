@@ -147,8 +147,8 @@ export default function Journal() {
             <img key={day} className={'jv3-photo-new' + (shownDay === day ? ' is-in' : '')} src={dayArt(day)} alt="" onLoad={() => setShownDay(day)}
               onError={e => { if (!e.currentTarget.src.endsWith('/map/island.webp')) e.currentTarget.src = import.meta.env.BASE_URL + 'map/island.webp' }} />
             <Link className="entry-map" to={`/map?day=${day}`} state={{ from: `/journal/${day}` }}
-              aria-label={L(daySpot(day).de, daySpot(day).vi)+' · '+L('Auf der Karte','Xem trên bản đồ')}>
-              <MapPin size={17} strokeWidth={2.6}/>{L(daySpot(day).de, daySpot(day).vi)}<ChevronRight size={16} strokeWidth={3}/>
+              aria-label={L(daySpot(day).de, daySpot(day).vi, daySpot(day).en)+' · '+L('Auf der Karte','Xem trên bản đồ')}>
+              <MapPin size={17} strokeWidth={2.6}/>{L(daySpot(day).de, daySpot(day).vi, daySpot(day).en)}<ChevronRight size={16} strokeWidth={3}/>
             </Link>
           </figure>
           <section key={'story-' + day} className="jv3-sec">

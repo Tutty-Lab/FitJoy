@@ -1,4 +1,5 @@
 import type { Copy } from './story'
+import { dayTexts } from './dayTexts'
 
 // Where each day's scene happens (see docs/KE-HOACH-HOME-90-NGAY.md, chapter 7).
 const SPOTS = {
@@ -27,7 +28,9 @@ const DAY_SPOTS =
   'HLVUBAVHOL' + 'TRTHORHORH' + 'KKRVTRTWLC' + // 31–60
   'TLCSDDSLKC' + 'SDDSSWTTHO' + 'LLKTKLHXTK'   // 61–90
 const spotKey = (day: number) => DAY_SPOTS[day - 1] as Spot
-export const daySpot = (day: number): Copy => SPOTS[spotKey(day)]
+export const baseDaySpot = (day: number): Copy => SPOTS[spotKey(day)]
+// Place name of the day; the admin can rename it per language (Program → day → Map).
+export const daySpot = (day: number): Copy => { const b = baseDaySpot(day), o = dayTexts(day).spot; return { de: o?.de || b.de, vi: o?.vi || b.vi, en: o?.en } }
 const daysAt = (keys: string) => Array.from({ length: 90 }, (_, i) => i + 1).filter(d => keys.includes(spotKey(d)))
 
 // World-space stops. Signs stay at the landmark, independent of the individual day markers.

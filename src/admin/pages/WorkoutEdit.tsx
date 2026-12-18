@@ -10,8 +10,9 @@ import { baseDayTitle } from '../../data/story'
 import { baseHomeInvite } from '../../data/homeInvite'
 import { baseDayStory } from '../../data/storyDays'
 import { dayArt } from '../../data/dayArt'
+import { baseDaySpot } from '../../data/mapPlaces'
 import type { DayTexts, TextKey, TextLang } from '../../data/dayTexts'
-import { BookOpen, Home, Dumbbell, RotateCcw } from 'lucide-react'
+import { BookOpen, Home, Dumbbell, MapPin, RotateCcw } from 'lucide-react'
 
 const field = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand'
 type Form = Pick<ProgramDay, 'begruessung' | 'affirmation' | 'bonusImpuls'> & { bonusUebung: string }
@@ -28,15 +29,16 @@ function Label({ text, hint, children }: { text: string; hint?: ReactNode; child
 
 const LANGS: { code: TextLang; name: string }[] = [{ code: 'de', name: 'Deutsch' }, { code: 'vi', name: 'Tiếng Việt' }, { code: 'en', name: 'English' }]
 type Tx = Record<TextKey, Record<TextLang, string>>
-const KEYS: TextKey[] = ['title', 'invite', 'story']
+type Screen = 'home' | 'journal' | 'map'
+const KEYS: TextKey[] = ['title', 'invite', 'story', 'spot']
 function baseText(day: number, k: TextKey, lang: TextLang) {
-  const c = k === 'title' ? baseDayTitle(day) : k === 'invite' ? baseHomeInvite(day) : baseDayStory(day)
+  const c = k === 'title' ? baseDayTitle(day) : k === 'invite' ? baseHomeInvite(day) : k === 'spot' ? baseDaySpot(day) : baseDayStory(day)
   return (c as Record<string, string | undefined>)[lang] ?? ''
 }
 function loadTx(day: number): Tx {
   const o = (getDayOverride(day).texts ?? {}) as DayTexts
   const one = (k: TextKey) => Object.fromEntries(LANGS.map(l => [l.code, o[k]?.[l.code] ?? baseText(day, k, l.code)])) as Record<TextLang, string>
-  return { title: one('title'), invite: one('invite'), story: one('story') }
+  return { title: one('title'), invite: one('invite'), story: one('story'), spot: one('spot') }
 }
 
 // One text the user sees: label, where it shows, the text box and a way back to the original.
@@ -55,13 +57,13 @@ function TextField({ label, where, value, original, rows = 2, onChange, onFocus 
 }
 
 // Phone-sized copy of the Home screen and the journal page, so the admin sees where each text lands.
-function Preview({ day, tx, lang, screen, setScreen }: { day: number; tx: Tx; lang: TextLang; screen: 'home' | 'journal'; setScreen: (s: 'home' | 'journal') => void }) {
+function Preview({ day, tx, lang, screen, setScreen }: { day: number; tx: Tx; lang: TextLang; screen: Screen; setScreen: (s: Screen) => void }) {
   const t = (k: TextKey) => tx[k][lang] || tx[k].de
-  const word = { de: ['Tag', 'Weiter', 'Tagebuch'], vi: ['Ngày', 'Tiếp tục', 'Nhật ký'], en: ['Day', 'Continue', 'Journal'] }[lang]
+  const word = { de: ['Tag', 'Weiter', 'Tagebuch', 'Üben'], vi: ['Ngày', 'Tiếp tục', 'Nhật ký', 'Tập'], en: ['Day', 'Continue', 'Journal', 'Practice'] }[lang]
   return (
     <div className="flex flex-col items-center gap-3">
       <div role="tablist" className="flex rounded-lg border border-slate-200 bg-white p-0.5">
-        {(['home', 'journal'] as const).map(s => <button key={s} role="tab" type="button" aria-selected={screen === s} onClick={() => setScreen(s)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${screen === s ? 'bg-[#58cc02] text-white' : 'text-slate-600'}`}>{s === 'home' ? L('Startseite', 'Màn Home') : L('Tagebuch', 'Nhật ký')}</button>)}
+        {(['home', 'journal', 'map'] as const).map(s => <button key={s} role="tab" type="button" aria-selected={screen === s} onClick={() => setScreen(s)} className={`rounded-md px-3 py-1.5 text-sm font-semibold ${screen === s ? 'bg-[#58cc02] text-white' : 'text-slate-600'}`}>{s === 'home' ? L('Startseite', 'Màn Home') : s === 'map' ? L('Karte', 'Bản đồ') : L('Tagebuch', 'Nhật ký')}</button>)}
       </div>
       <div className="relative h-[560px] w-[290px] overflow-hidden rounded-[36px] border-[8px] border-[#1f2937] bg-[#fbf8f1] shadow-xl">
         {screen === 'home' ? (
@@ -75,11 +77,27 @@ function Preview({ day, tx, lang, screen, setScreen }: { day: number; tx: Tx; la
             <div className="flex-1" />
             <div className="rounded-[14px] bg-[#58cc02] py-3 text-center text-[15px] font-black text-white uppercase shadow-[0_4px_0_#58a700]">{word[1]}</div>
           </div>
+        ) : screen === 'map' ? (
+          <div className="relative h-full bg-[#8fd3e8]">
+            <img src={import.meta.env.BASE_URL + 'map/island.webp'} alt="" className="absolute inset-0 h-full w-full object-cover opacity-90" />
+            <div className="absolute inset-x-3 bottom-4 rounded-2xl bg-white p-3 shadow-[0_4px_0_#e5e5e5]">
+              <div className="flex gap-3">
+                <img src={dayArt(day)} alt="" className="size-16 rounded-xl object-cover" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-slate-500">{word[0]} {day}</p>
+                  <h3 className="text-[15px] leading-tight font-black text-[#3c3c3c]">{t('title')}</h3>
+                  <p className="mt-0.5 flex items-center gap-1 text-[12px] font-semibold text-[#1cb0f6]"><MapPin className="size-3.5" aria-hidden="true" />{t('spot')}</p>
+                </div>
+              </div>
+              <div className="mt-3 rounded-[12px] bg-[#58cc02] py-2 text-center text-[13px] font-black text-white uppercase shadow-[0_3px_0_#58a700]">{word[3]}</div>
+            </div>
+          </div>
         ) : (
           <div className="h-full overflow-y-auto">
             <img src={dayArt(day)} alt="" className="aspect-[4/5] max-h-[300px] w-full object-cover object-[50%_58%]" />
             <div className="p-4">
               <p className="text-[11px] font-bold text-slate-500 uppercase">{word[2]} · {word[0]} {day}</p>
+              <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#1cb0f6] px-2.5 py-1 text-[11px] font-bold text-white"><MapPin className="size-3" aria-hidden="true" />{t('spot')}</p>
               <h3 className="mt-1 text-lg leading-tight font-black text-[#3c3c3c]">{t('title')}</h3>
               <p className="mt-2 text-[13px] leading-6 whitespace-pre-line text-[#3c3c3c]">{t('story')}</p>
             </div>
@@ -103,7 +121,7 @@ export default function WorkoutEdit() {
   const [uploading, setUploading] = useState(false)
   const [tx, setTx] = useState<Tx>(() => loadTx(day || 1))
   const [lang, setLang] = useState<TextLang>(uiLang === 'vi' ? 'vi' : uiLang === 'en' ? 'en' : 'de')
-  const [screen, setScreen] = useState<'home' | 'journal'>('home')
+  const [screen, setScreen] = useState<Screen>('home')
   useEffect(() => { setF(load()); setTx(loadTx(day || 1)); setVideo(baseVideo()); setSaved(false); setError('') }, [day]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!Number.isInteger(day) || day < 0 || day > PROGRAM_DAYS) return <Navigate to="/admin/workouts" replace />
 
@@ -204,6 +222,11 @@ export default function WorkoutEdit() {
               <h2 className="flex items-center gap-2 text-base font-bold"><BookOpen className="size-[18px] text-[#1cb0f6]" aria-hidden="true" />{L('Tagebuch', 'Nhật ký')}</h2>
               <TextField label={L('Geschichte des Tages', 'Truyện của ngày')} where={L('Erscheint unter dem Bild, nachdem alle Minuten geschafft sind. Titel wie oben.', 'Hiện dưới tranh sau khi tập xong cả ngày. Tiêu đề lấy như ở trên.')} value={tx.story[lang]} original={baseText(day, 'story', lang)} rows={8} onFocus={() => setScreen('journal')} onChange={v => setT('story', v)} />
               {lang === 'en' && !baseText(day, 'story', 'en') && <p className="-mt-2 text-xs text-slate-500">{L('Ohne englischen Text zeigt die App die deutsche Geschichte.', 'Chưa có bản tiếng Anh thì app hiện bản tiếng Đức.')}</p>}
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col gap-4">
+              <h2 className="flex items-center gap-2 text-base font-bold"><MapPin className="size-[18px] text-[#1cb0f6]" aria-hidden="true" />{L('Karte', 'Bản đồ')}</h2>
+              <TextField label={L('Ort des Tages', 'Địa điểm của ngày')} where={L('Steht auf der Karte unter dem Titel und als Knopf im Tagebuch.', 'Hiện trên thẻ ngày ở bản đồ và nút xanh trong nhật ký.')} value={tx.spot[lang]} original={baseText(day, 'spot', lang)} rows={1} onFocus={() => setScreen('map')} onChange={v => setT('spot', v)} />
             </section>
 
             <section className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col gap-4">

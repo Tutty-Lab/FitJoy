@@ -47,7 +47,7 @@ export default function MapDayCard({ day, place, onDay, onClose }: { day: number
         <div className="map-card-text">
           <p>{L('Tag', 'Ngày')} {day}{day === current && <b>{L('Heute', 'Hôm nay')}</b>}</p>
           <h2>{L(title.de, title.vi, title.en)}</h2>
-          <p><MapPin size={15} strokeWidth={2.6} />{L(spot.de, spot.vi)}</p>
+          <p><MapPin size={15} strokeWidth={2.6} />{L(spot.de, spot.vi, spot.en)}</p>
         </div>
       </div>
       {place && place.days.length > 1 && <div className="map-card-days" ref={chips} aria-label={L(place.name.de, place.name.vi)}>
