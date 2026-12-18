@@ -213,6 +213,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   const lv = new THREE.Vector3()
   const updateTags = () => {
     const w = host.clientWidth, h = host.clientHeight
+    if (!w || !h) return // detached while kept in memory
     const taken: number[][] = []
     for (const t of tags) {
       if (camera.zoom < t.minZoom && !t.shown) continue
@@ -312,10 +313,11 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   }
   tick()
   opts.onReady?.()
-  const onVis = () => { if (document.hidden) { running = false; cancelAnimationFrame(raf) } else if (!running) { running = true; tick() } }
+  let paused = false
+  const onVis = () => { if (document.hidden || paused) { running = false; cancelAnimationFrame(raf) } else if (!running) { running = true; tick() } }
   document.addEventListener('visibilitychange', onVis)
 
-  return () => {
+  const dispose = () => {
     disposed = true; running = false; cancelAnimationFrame(raf); portrait.dispose(); document.removeEventListener('visibilitychange', onVis)
     window.removeEventListener('fitjoy:map-camera',onCamera)
     renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp)
@@ -332,4 +334,8 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mm = m.material as THREE.Material | THREE.Material[] | undefined; if (Array.isArray(mm)) mm.forEach(x => x.dispose()); else mm?.dispose() })
     renderer.dispose(); host.removeChild(renderer.domElement)
   }
+  // Kept in memory between visits: stop drawing while the map is closed, start again when it opens.
+  const pause = () => { paused = true; running = false; cancelAnimationFrame(raf) }
+  const resume = () => { paused = false; if (!running) { running = true; resize(); tick() } }
+  return Object.assign(dispose, { pause, resume })
 }

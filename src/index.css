@@ -1256,3 +1256,4 @@ body:has(#boot) .app-loader{visibility:hidden}
 .dark .app-loader{background:#131f24}.dark .app-loader-name{color:#e8eef0}
 @media (prefers-reduced-motion:reduce){.app-loader-mascot,.app-loader-bar::after{animation:none}}
 @keyframes boot-bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.route-enter:has(.island-map){animation:none} /* the map has its own loader; fading would flash a blank page */
