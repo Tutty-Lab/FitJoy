@@ -73,7 +73,7 @@ export default function Profile() {
       <Group title={L('Gleichgewicht', 'Thăng bằng')}>
         <Row to="/compare" icon={<Flag />} title={L('Meine Ergebnisse', 'Kết quả của tôi')} />
         <Row to="/collection" icon={<Puzzle />} title={L('Spiele & Puzzle', 'Trò chơi & ghép tranh', 'Games & puzzles')} />
-        {import.meta.env.DEV && <Row to="/onboarding" icon={<CirclePlay />} title={L('Einführung ansehen', 'Xem lại giới thiệu')} />}
+        <Row to="/onboarding" icon={<CirclePlay />} title={L('Einführung ansehen', 'Xem lại giới thiệu')} />
       </Group>
 
       <Group title={L('Benachrichtigungen', 'Thông báo')}>
