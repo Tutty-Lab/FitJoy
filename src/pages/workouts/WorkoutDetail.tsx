@@ -1,3 +1,4 @@
+import { bonusVideo } from '../../data/bonusVideos'
 import SessionCoach from '../../components/SessionCoach'
 import VestibuSticker from '../../components/VestibuSticker'
 import BackArrow from '../../components/BackArrow'
@@ -404,7 +405,7 @@ export default function WorkoutDetail() {
 
     {stage === 'bonus' && bonusPick && <section className="practice-stage prac-screen bonus-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
       <div className="prac-video">
-        <VideoPlayer key={`${day}:bonus`} ref={player} src={video} loop minimal defaultMuted onPlaybackChange={setRunning}
+        <VideoPlayer key={`${day}:bonus:${bonusPick.id}`} ref={player} src={bonusVideo(bonusPick.id)?.src ?? video} poster={bonusVideo(bonusPick.id)?.poster ?? poster} loop minimal defaultMuted onPlaybackChange={setRunning}
           overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={L(`${remaining} Sek.`, `${remaining} giây`, `${remaining} sec`)} /></div>
             {!running && <button type="button" onClick={() => player.current?.play()} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[var(--ui-accent)] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
       </div>
