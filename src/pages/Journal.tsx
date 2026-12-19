@@ -30,6 +30,9 @@ const COMPARE: { key: Comparison; de: string; vi: string }[] = [
 export default function Journal() {
   // Load the map code early so the map opens at once from the place button.
   useEffect(() => { void import('./MapScreen') }, [])
+  const [toast, setToast] = useState('')
+  const toastTimer = useRef<number | undefined>(undefined)
+  const saved = (msg: string) => { setToast(msg); window.clearTimeout(toastTimer.current); toastTimer.current = window.setTimeout(() => setToast(''), 2200) }
   const { day: dayParam } = useParams()
   const { completed } = useCompleted()
   const navigate = useNavigate()
@@ -158,18 +161,18 @@ export default function Journal() {
           </section>
           <section key={'mood-' + day} className="jv3-sec">
             <h3>{L('Wie fühlst du dich heute?', 'Hôm nay bạn thấy thế nào?')}</h3>
-            <div className="entry-moods">{MOODS.map(m => <button key={m.key} aria-pressed={refl.mood === m.key} onClick={() => setMood(day,m.key)}>
+            <div className="entry-moods">{MOODS.map(m => <button key={m.key} aria-pressed={refl.mood === m.key} onClick={() => { setMood(day,m.key); saved(L('Gespeichert – danke!','Đã lưu – cảm ơn bạn!')) }}>
               <img src={import.meta.env.BASE_URL + 'journal/' + m.key + '.svg'} alt=""/>{L(m.de,m.vi)}</button>)}</div>
             {hasPrevDay && <>
               <h3>{L('Im Vergleich zum letzten Mal?', 'So với lần trước?')}</h3>
-              <div className="entry-compare">{COMPARE.map(c => <button key={c.key} aria-pressed={refl.comparison === c.key} onClick={() => setComparison(day,c.key)}>
+              <div className="entry-compare">{COMPARE.map(c => <button key={c.key} aria-pressed={refl.comparison === c.key} onClick={() => { setComparison(day,c.key); saved(L('Gut gemacht – notiert!','Tuyệt – đã ghi lại!')) }}>
                 <img src={import.meta.env.BASE_URL + 'journal/diff-' + c.key + '.webp'} alt=""/>
                 {L(c.de,c.vi)}</button>)}</div>
             </>}
           </section>
         </article>
       </div>
-
+      {toast && <div key={toast} className="game-toast journal-toast" role="status"><img src={import.meta.env.BASE_URL + 'vestibu/sticker-guide.webp'} alt="" draggable={false}/><p>{toast}</p></div>}
     </main>
   )
 }

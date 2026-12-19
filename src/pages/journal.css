@@ -147,7 +147,7 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .jv3-sec h2 { font-size:1.4rem; line-height:1.25; margin:0 0 6px; }
 #journal .jv3-sec time { font-size:.82rem; display:block; margin-bottom:4px; }
 #journal .jv3-sec .journal-story { margin:0; font-size:1rem; line-height:1.55; }
-#journal .jv3-sec + .jv3-sec { border-top:1px solid var(--entry-line); padding-top:16px; }
+#journal .jv3-sec + .jv3-sec { padding-top:16px; }
 #journal .jv3-sec h3 { font-size:1rem; font-weight:800; margin:0 0 10px; }
 #journal .entry-moods { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin:0 -5px 18px; gap:2px; }
 #journal .entry-moods button { display:flex; flex-direction:column; align-items:center; gap:5px; padding:6px 1px; font-size:clamp(.71rem,3vw,.82rem); font-weight:650; line-height:1.25; text-wrap:balance; border-radius:14px; }
@@ -217,3 +217,8 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .jv3-photo img { aspect-ratio:4/5; max-height:52dvh; object-position:50% 58%; }
 #journal .entry-compare img { width:32px; height:32px; }
 #journal .entry-compare img { width:44px; height:44px; object-fit:contain; }
+
+#journal .jv3-sec :is(.entry-moods, .entry-compare) button[aria-pressed=true] img { animation:journal-pick .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes journal-pick { 0%{transform:scale(.7) rotate(-8deg)} 60%{transform:scale(1.2) rotate(6deg)} 100%{transform:none} }
+.journal-toast { border:0; border-radius:20px; box-shadow:0 4px 0 #b9e6dc, 0 10px 30px #0e556025; pointer-events:none; }
+@media (prefers-reduced-motion: reduce) { #journal .jv3-sec button[aria-pressed=true] img { animation:none; } }
