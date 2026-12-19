@@ -837,6 +837,82 @@
   "am-arbeitsplatz": {
    "titel": "Tại chỗ làm việc",
    "anleitung": "Ngồi xuống và đặt hai bàn chân trên sàn. Thả lỏng vai. Giữ đầu thẳng trên thân và thả lỏng hai tay. Thở bình thường và cảm nhận mặt ghế. Xoay vai chậm, nhỏ ra sau, rồi ra trước và về. Đặt tay thả lỏng. Cảm nhận ghế, sàn và lưng."
+  },
+  "haende-auflegen": {
+   "titel": "Đặt tay lên đùi",
+   "anleitung": "Đặt hai tay lên đùi. Cảm nhận sức ép, hơi ấm và sức nặng của tay, không thay đổi gì cả. Sau đó ấn nhẹ tay xuống rồi thả lỏng."
+  },
+  "ohren": {
+   "titel": "Đôi tai",
+   "anleitung": "Dùng ngón cái và ngón trỏ vuốt nhẹ dọc vành tai ngoài, từ trên xuống dưới. Xoa nhẹ hai vành tai giữa ngón cái và các ngón khác, không kéo. Hạ tay xuống và cảm nhận."
+  },
+  "gegenstaende-bewusst-fuehlen": {
+   "titel": "Cảm nhận đồ vật",
+   "anleitung": "Cầm một đồ vật trong tay. Cảm nhận bề mặt, độ ấm lạnh và sức nặng của nó. Từ từ xoay đồ vật giữa các ngón tay rồi đổi tay. Để ý xem nó cho cảm giác thế nào."
+  },
+  "mini-massage-der-haende": {
+   "titel": "Xoa bóp tay nhẹ",
+   "anleitung": "Dùng tay phải nắm lấy ngón cái tay trái. Xoa nhẹ ngón cái rồi lần lượt các ngón khác giữa ngón cái và ngón trỏ, không ấn mạnh. Đổi tay. Cuối cùng vuốt nhẹ lòng bàn tay. Đặt tay xuống thả lỏng và cảm nhận hơi ấm."
+  },
+  "handgelenke-drehen": {
+   "titel": "Xoay cổ tay",
+   "anleitung": "Đưa hai tay thả lỏng ra trước người. Từ từ lật lòng bàn tay lên rồi úp xuống. Cho chuyển động nhỏ dần. Cảm nhận chuyển động ở cẳng tay và cổ tay. Đặt tay lên đùi."
+  },
+  "ausklingen-lassen": {
+   "titel": "Lắng lại",
+   "anleitung": "Ngồi thoải mái. Lắng nghe một âm thanh xung quanh trong vài nhịp thở. Chuyển sự chú ý sang một âm thanh khác rồi quay lại. Sau đó để mọi âm thanh cùng có mặt và thở đều."
+  },
+  "beine-ausstreichen": {
+   "titel": "Vuốt dọc chân",
+   "anleitung": "Dùng hai tay vuốt chậm trên đùi, từ trên xuống dưới rồi ngược lại. Cảm nhận hơi ấm của tay. Sau đó để tay nghỉ."
+  },
+  "haende-ausschuetteln": {
+   "titel": "Rũ tay",
+   "anleitung": "Thả lỏng hai tay. Rũ tay nhẹ nhàng, không mạnh. Sau đó giữ tay thật yên và cảm nhận sự khác biệt."
+  },
+  "ellenbogen-nach-hinten": {
+   "titel": "Đưa khuỷu tay ra sau",
+   "anleitung": "Đứng hoặc ngồi. Gập hai tay. Từ từ kéo khuỷu tay ra sau rồi về lại. Cảm nhận xương bả vai chuyển động. Hạ tay xuống và cảm nhận vị trí của tay."
+  },
+  "tasche-absetzen": {
+   "titel": "Đặt túi xuống",
+   "anleitung": "Cầm một chiếc túi hoặc một vật nhẹ trong một tay. Từ từ hạ tay xuống rồi nâng lên. Đổi tay. Cảm nhận cơ thể phản ứng với sức nặng thế nào."
+  },
+  "haende-verschraenken": {
+   "titel": "Đan tay",
+   "anleitung": "Đan nhẹ các ngón tay vào nhau. Ép hai tay vào nhau nhẹ nhàng rồi thả lỏng. Mở tay ra và rũ nhẹ."
+  },
+  "eine-hand-bewegt-sich-eine-bleibt": {
+   "titel": "Một tay động, một tay yên",
+   "anleitung": "Giữ tay phải yên. Chỉ di chuyển tay trái chậm lên xuống. Đổi tay. Để ý xem tay đang nghỉ có giữ yên không."
+  },
+  "geraeuschquelle-suchen": {
+   "titel": "Tìm nguồn âm thanh",
+   "anleitung": "Đứng yên. Lắng nghe một âm thanh và từ từ quay đầu về phía nó. Quay về giữa. Không cần tìm chính xác nguồn âm, chỉ cần cảm nhận hướng."
+  },
+  "haende-umeinander": {
+   "titel": "Tay xoay quanh nhau",
+   "anleitung": "Đưa hai tay ra trước, đối diện nhau. Từ từ xoay hai tay quanh nhau như đang ôm một quả bóng lớn. Đổi chiều."
+  },
+  "kontakt-wechseln": {
+   "titel": "Đổi tay chạm",
+   "anleitung": "Chạm vào mép bàn, trước bằng tay phải, rồi tay trái, rồi cả hai tay. Sau đó rời tay ra. Mỗi lần đứng yên một chút."
+  },
+  "haende-gegen-tisch": {
+   "titel": "Ấn tay xuống bàn",
+   "anleitung": "Đứng trước một chiếc bàn. Đặt hai lòng bàn tay lên mặt bàn. Ấn nhẹ xuống đến khi cảm nhận rõ sự tiếp xúc. Giữ một chút rồi thả. Từ từ dồn lực sang tay phải nhiều hơn, về giữa, sang tay trái rồi về giữa."
+  },
+  "hand-malt-spirale": {
+   "titel": "Tay vẽ vòng xoắn",
+   "anleitung": "Nâng tay phải lên. Từ từ vẽ một vòng xoắn nhỏ trong không trung. Mắt nhìn theo tay. Đổi sang tay trái. Giữ chuyển động nhỏ và chậm."
+  },
+  "fingerspreizen": {
+   "titel": "Xòe ngón tay",
+   "anleitung": "Đặt hai tay lên đùi. Từ từ xòe các ngón tay rồi khép lại. Sau đó gõ nhẹ lần lượt từng đầu ngón tay lên vải."
+  },
+  "umgebung-hoeren": {
+   "titel": "Nghe xung quanh",
+   "anleitung": "Ngồi xuống. Lắng nghe trước tiên âm thanh bên trái, rồi bên phải, rồi phía trước và phía sau. Giữ đầu yên, chỉ cảm nhận hướng của âm thanh."
   }
  }
 }
