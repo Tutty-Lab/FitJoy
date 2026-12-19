@@ -222,3 +222,23 @@ html.dark :is(.treasure-link,.treasure-piece-kicker,.treasure-sub) { color:var(-
 
 /* Toasts must stand out from the dark page */
 .dark .game-toast:not(.journal-toast) { background:var(--d-raised); color:var(--d-text); border-color:#58cc02; box-shadow:0 10px 30px rgb(0 0 0 / .5); }
+
+/* Components with hard-coded light surfaces (found by the CSS sweep) */
+.dark :is(.ob-bubble, .chk-bubble) { background: var(--d-surface); border-color: var(--d-line); box-shadow: 0 4px 0 #0a1216; color: var(--d-text); }
+.dark :is(.ob-bubble, .chk-bubble) strong { color: var(--d-text); }
+.dark .chk-bubble p { color: var(--d-muted); }
+.dark .g-bubble { background: var(--d-raised); color: var(--d-text); box-shadow: 0 4px 0 #0a1216, 0 6px 14px rgb(0 0 0 / .3); }
+.dark .g-bubble::after { background: var(--d-raised); box-shadow: 0 4px 0 #0a1216; }
+.dark .streak-hero { background: var(--d-surface); color: var(--d-muted); }
+.dark .streak-hero.lit { background: #3a2a17; }
+.dark .game-week > div { color: var(--d-faint); }
+.dark .game-week > div > span:last-child { background: var(--d-raised); color: var(--d-faint); }
+.dark .game-week > div > span.active:last-child { background: #4a2f12 !important; color: #ffb877 !important; }
+.dark .game-week .is-today { color: var(--d-green); }
+.dark .day-sheet-grip { background: var(--d-line); }
+.dark :is(.game-primary, .ob-primary):disabled { background: var(--d-raised); color: var(--d-faint); box-shadow: 0 4px 0 #0a1216; }
+.dark .map-spot-card { background: var(--d-surface); color: var(--d-text); }
+.dark .map-landmark-message { background: var(--d-surface); color: var(--d-text); border-color: #8a6d2a; }
+.dark .adventure-map-title > a { background: var(--d-surface); border-color: var(--d-line); color: var(--d-text); }
+.dark .adventure-day { background: var(--d-raised); color: var(--d-text); }
+.dark .ob-flag:not([aria-pressed=true]):not(.is-on) { box-shadow: inset 0 0 0 2px var(--d-line); }
