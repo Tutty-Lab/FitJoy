@@ -91,7 +91,7 @@ export const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPl
         src={src}
         poster={poster}
         playsInline
-        preload="metadata"
+        preload="auto"
         muted={muted}
         loop={loop}
         onClick={toggle}

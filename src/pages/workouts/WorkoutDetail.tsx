@@ -6,10 +6,12 @@ import { playGameSound, unlockGameAudio } from '../../lib/gameAudio'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { completeLesson, sessionsDone, useCompleted } from '../../lib/progress'
-import { affirmationFor, baseText, baseVideo, bonusesUpTo, categoryLabel, PRACTICE_SECONDS, PROGRAM_DAYS, SESSIONS_PER_DAY, type BonusExercise } from '../../data/program'
+import { affirmationFor, baseExercise, baseText, baseVideo, bonusesUpTo, categoryLabel, PRACTICE_SECONDS, PROGRAM_DAYS, SESSIONS_PER_DAY, type BonusExercise } from '../../data/program'
 import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlayer'
 import { loadProfile, saveProfile } from '../../lib/profile'
 import { homeEnglish } from '../../data/home.en'
+import { homeInvite } from '../../data/homeInvite'
+import { dayArt } from '../../data/dayArt'
 import { dayTitle, episodeFor, regionFor, storyBeat } from '../../data/story'
 import { Flame, Gem, Book, Pause, Play, FastForward, Gift, X, Home as HomeIcon } from 'lucide-react'
 import { L, lang, locale } from '../../lib/i18n'
@@ -137,6 +139,8 @@ export default function WorkoutDetail() {
   }, [day, location.search])
   const affirmation = affirmationFor(day)
   const video = baseVideo()
+  // First frame shown before the video plays, so the box is never blank.
+  const poster = video === baseExercise.video ? '/videos/workout-sample.webp' : undefined
   // Reward wheel draws a bonus exercise from any day up to today.
   const bonusPool = useMemo(() => bonusesUpTo(day), [day])
   const bonus = bonusPool.length > 0
@@ -287,11 +291,11 @@ export default function WorkoutDetail() {
     {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
       {intro_ === 0 && <>
         <figure className="overflow-hidden rounded-3xl bg-[#fff8e9]">
-          <img src={sceneUrl} alt="" className="aspect-[4/3] w-full object-cover" />
+          <img src={dayArt(day)} alt="" className="aspect-[4/3] w-full object-cover" />
           <figcaption className="space-y-3 p-5">
             <div className="flex gap-2 text-sm font-extrabold text-[#805523]"><span>{L('Tag', 'Ngày')} {day}</span><span>·</span><span>{L('Minute', 'Phút')} {session}/3</span></div>
             <h1 className="text-3xl font-black leading-tight">{L(dayTitle(day).de, dayTitle(day).vi, dayTitle(day).en)}</h1>
-            <p className="text-lg leading-relaxed">{L(beat.de, beat.vi, homeEnglish[day-1]?.[1])}</p>
+            <p className="text-lg leading-relaxed">{L(homeInvite(day).de, homeInvite(day).vi, homeInvite(day).en)}</p>
           </figcaption>
         </figure>
       </>}
@@ -307,7 +311,7 @@ export default function WorkoutDetail() {
             <BackArrow />
           </button>
           <h1 className="prep-title">{L('Bereit zum Üben?', 'Sẵn sàng tập luyện?')}</h1>
-          <div className="prep-preview">{video && <video key={video} src={video} controls playsInline preload="metadata" aria-label={L('Übungsvorschau', 'Xem trước động tác')} onError={e => { e.currentTarget.hidden = true }} />}</div>
+          <div className="prep-preview">{video && <video key={video} src={video} poster={poster} controls playsInline preload="auto" aria-label={L('Übungsvorschau', 'Xem trước động tác')} onError={e => { e.currentTarget.hidden = true }} />}</div>
           <div className="prep-actions">
             <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>
             <button type="button" aria-haspopup="dialog" onClick={() => prepGuide.current?.showModal()} className="prep-guide-link flex min-h-10 items-center justify-center gap-2 font-bold">
@@ -335,8 +339,8 @@ export default function WorkoutDetail() {
       const openGuide = () => { player.current?.pause(); try { window.speechSynthesis?.cancel() } catch { /* noop */ } setGuideOpen(true) }
       return <section className="practice-stage prac-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
         <div className="prac-video">
-          <VideoPlayer key={`${day}:practice`} ref={player} src={video} loop minimal defaultMuted onPlaybackChange={setRunning}
-            overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
+          <VideoPlayer key={`${day}:practice`} ref={player} src={video} poster={poster} loop minimal defaultMuted onPlaybackChange={setRunning}
+            overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={L(`${remaining} Sek.`, `${remaining} giây`, `${remaining} sec`)} /></div>
               {!running && <button type="button" onClick={togglePlay} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[var(--ui-accent)] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
         </div>
         <div className="prac-coach">
@@ -353,9 +357,8 @@ export default function WorkoutDetail() {
         <div className="mt-auto flex items-center justify-center gap-6">
           <button type="button" onClick={openGuide} aria-label={L('Anleitung', 'Hướng dẫn')} className="grid size-14 place-items-center rounded-2xl practice-control active:translate-y-[3px]"><Book size={26} /></button>
           <button type="button" onClick={togglePlay} aria-label={running ? L('Pause', 'Tạm dừng') : L('Abspielen', 'Phát')} className="grid size-20 place-items-center rounded-full ui-action active:translate-y-[4px]">{running ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>
-          {import.meta.env.DEV
-            ? <button type="button" onClick={() => { remainingMs.current = 0; setRemaining(0) }} aria-label={L('Vorspulen (Demo)', 'Tua nhanh (demo)')} className="grid size-14 place-items-center rounded-2xl practice-control active:translate-y-[3px]"><FastForward size={24} fill="currentColor" /></button>
-            : <span className="size-14" aria-hidden />}
+          {/* Test: skip to the end of the minute (also on prod, for customer review). */}
+          <button type="button" onClick={() => { remainingMs.current = 0; setRemaining(0) }} aria-label={L('Überspringen (Test)', 'Bỏ qua (test)')} title={L('Überspringen (Test)', 'Bỏ qua (test)')} className="grid size-14 place-items-center rounded-2xl practice-control active:translate-y-[3px]"><FastForward size={24} fill="currentColor" /></button>
         </div>
 
         <dialog ref={stopDialog} className="prep-guide max-h-[80dvh] overflow-auto bg-white p-5 backdrop:bg-black/40" aria-labelledby="stop-practice" onClose={() => { if (resumeAfterStop.current) player.current?.play() }}>
@@ -399,7 +402,7 @@ export default function WorkoutDetail() {
     {stage === 'bonus' && bonusPick && <section className="practice-stage prac-screen bonus-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
       <div className="prac-video">
         <VideoPlayer key={`${day}:bonus`} ref={player} src={video} loop minimal defaultMuted onPlaybackChange={setRunning}
-          overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
+          overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={L(`${remaining} Sek.`, `${remaining} giây`, `${remaining} sec`)} /></div>
             {!running && <button type="button" onClick={() => player.current?.play()} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[var(--ui-accent)] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
       </div>
       <div className="prac-coach">

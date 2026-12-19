@@ -1274,3 +1274,13 @@ body:has(#boot) .app-loader{visibility:hidden}
   :is(.coll2, .day-step-content, #journal .jv3, .ob-stage, .ob-options, .bonus-screen, .chk-cart) > *,
   :is(.ob-actor, .bonus-actor, .set-hero-art, .day-step-content img:first-child, .map-card, .set-hero) { animation:none !important; }
 }
+
+/* Exercise countdown */
+.practice-clock { position: relative; display: grid; place-items: center; border-radius: 9999px; box-shadow: 0 4px 0 rgba(0,0,0,.12), 0 6px 16px rgba(11,74,84,.18); }
+.practice-clock svg { position: absolute; inset: 0; }
+.practice-clock-text { position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1; font-variant-numeric: tabular-nums; }
+.practice-clock-text b { font-size: 26px; font-weight: 900; }
+.practice-clock-text small { margin-top: 2px; font-size: 11px; font-weight: 800; opacity: .6; text-transform: lowercase; }
+.practice-clock.is-ending { animation: clock-pulse 1s ease-in-out infinite; }
+@keyframes clock-pulse { 50% { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .practice-clock.is-ending { animation: none; } }
