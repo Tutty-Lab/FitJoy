@@ -15,7 +15,7 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
   const done = sessionsDone(day), next = Math.min(SESSIONS_PER_DAY, done + 1)
   const close = () => { setClosing(true); setTimeout(onClose, 260) }
   // From the map: open on the full-screen day picture first (Home already shows it, so Home skips it).
-  const go = (session: number) => navigate(`/workouts/${day}?session=${session}`)
+  const go = (session: number) => navigate(`/workouts/${day}?session=${session}`, { state: { from: `/map?day=${day}` } })
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
     window.addEventListener('keydown', esc)

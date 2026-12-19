@@ -160,7 +160,8 @@ export default function WorkoutDetail() {
   const [guideOpen, setGuideOpen] = useState(false)
   const spokeHold = useRef(false)
   // Leaving a session always goes straight back to Home (Daily Story).
-  const returnTo = '/'
+  const fromState = (location.state as { from?: unknown } | null)?.from
+  const returnTo = typeof fromState === 'string' && fromState.startsWith('/map') ? fromState : '/'
 
   // Arriving from the lucky wheel with a won bonus: jump straight into its 60-second practice.
   const injectedBonus = (location.state as { bonus?: BonusExercise } | null)?.bonus ?? null
