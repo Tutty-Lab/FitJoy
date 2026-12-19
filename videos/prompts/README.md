@@ -9,12 +9,14 @@ về `Downloads/<thư-mục>/NNN_prompt.mp4` (NNN là số thứ tự dòng, b�
 
 | File | Nội dung | Số dòng |
 |---|---|---|
-| `base-exercise.txt` | Bài tập cơ bản (video tập chính, lặp 60 giây). 3 phiên bản để chọn: **đứng**, **ngồi trên ghế**, và một phiên bản studio. | 3 |
+| `base-exercise.txt` | Bài tập cơ bản (video tập chính, lặp 60 giây). 2 dòng: **đứng** (→ `workout-sample.mp4`) và **ngồi trên ghế** (→ `workout-sample-seated.mp4`). | 2 |
 | `bonus-exercises.txt` | 30 bài tập bonus — đúng 30 bài thực sự xuất hiện trong chương trình 90 ngày, theo **thứ tự ngày đầu tiên** người dùng gặp bài đó. | 30 |
 
 > **Lưu ý về con số 30:** File dữ liệu `vestibu-inhalte.json` có 74 bài bonus, nhưng chương
 > trình 90 ngày chỉ dùng **30** bài (mỗi khối 3 ngày đổi một bài, 30 khối). Danh sách 30 bài
 > dưới đây được tính đúng theo logic trong `src/data/program.ts`. Chỉ cần tạo video cho 30 bài này.
+
+> **Spec nhân vật (đã chốt):** một **demonstrator trung tính** — không tuổi, sắc tộc hay cá tính; áo trơn sáng + quần tối; **cùng một phòng sáng + cùng một cái ghế** trong mọi clip. Khung **16:9**. Mỗi clip một động tác, **khung hình đầu đã ở tư thế bắt đầu** (app dùng làm ảnh poster), **không chữ/logo**, mắt mở, và khi có lúc đứng một chân thì một tay vịn lưng ghế.
 
 ## Thứ tự video `bonus-exercises.txt`
 
