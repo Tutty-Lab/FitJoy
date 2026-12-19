@@ -6,7 +6,7 @@ import { playGameSound, unlockGameAudio } from '../../lib/gameAudio'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { completeLesson, sessionsDone, useCompleted } from '../../lib/progress'
-import { affirmationFor, baseExercise, baseText, baseVideo, bonusesUpTo, categoryLabel, PRACTICE_SECONDS, PROGRAM_DAYS, SESSIONS_PER_DAY, type BonusExercise } from '../../data/program'
+import { affirmationFor, baseExercise, baseText, baseVideo, bonusKind, bonusPoolFor, categoryLabel, PRACTICE_SECONDS, PROGRAM_DAYS, SESSIONS_PER_DAY, type BonusExercise } from '../../data/program'
 import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlayer'
 import { loadProfile, saveProfile } from '../../lib/profile'
 import { homeEnglish } from '../../data/home.en'
@@ -141,8 +141,9 @@ export default function WorkoutDetail() {
   const video = baseVideo()
   // First frame shown before the video plays, so the box is never blank.
   const poster = video === baseExercise.video ? '/videos/workout-sample.webp' : undefined
-  // Reward wheel draws a bonus exercise from any day up to today.
-  const bonusPool = useMemo(() => bonusesUpTo(day), [day])
+  // Today's bonus slot: a fixed exercise, a favourite pick, or a game draw (see bonusPoolFor).
+  const bonusPool = useMemo(() => bonusPoolFor(day), [day])
+  const fixedBonus = bonusKind(day) === 'uebung' ? bonusPool[0] ?? null : null
   const bonus = bonusPool.length > 0
   const [bonusPick, setBonusPick] = useState<BonusExercise | null>(null)
   const [stage, setStage] = useState<Stage>('instructions')
@@ -385,7 +386,7 @@ export default function WorkoutDetail() {
         <p className="game-speech cheer speech-block done-speech" role="status">{stage==='bonusDone'?L('Bonus geschafft! Dein Gleichgewicht dankt dir.','Bài bonus xong rồi! Thăng bằng của bạn cảm ơn bạn đó.'):L('Super gemacht! Du wirst jeden Tag sicherer.','Tuyệt vời! Mỗi ngày bạn lại vững vàng hơn.')}</p>
       </div>
       <div className="flex flex-col gap-2">
-        {stage === 'done' && bonus && <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={()=>setStage('bonusSpin')}><Gift size={22}/> {L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
+        {stage === 'done' && bonus && <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={()=>{ if (fixedBonus) { setBonusPick(fixedBonus); start('bonus') } else setStage('bonusSpin') }}><Gift size={22}/> {L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
         <Link className="g-btn g-btn--teal g-btn--block" to={celebrateHome} replace><HomeIcon size={22}/> {finalCheck90 ? nextLabel : L('Zur Startseite','Về màn chính')}</Link>
       </div>
     </section>}

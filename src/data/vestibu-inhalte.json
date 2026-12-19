@@ -1240,6 +1240,567 @@
    "kategorie": "Entspannung",
    "titel": "Am Arbeitsplatz",
    "anleitung": "Setz dich hin und stelle beide Füße auf den Boden. Lass die Schultern locker. Richte den Kopf über dem Oberkörper aus und löse die Hände. Atme normal und spüre den Sitzkontakt. Kreise die Schultern langsam und klein nach hinten, dann nach vorne und zurück. Lege die Hände locker ab. Spüre Stuhl, Boden und Rücken."
+  },
+  {
+   "id": "haende-auflegen",
+   "nr": "N635",
+   "kategorie": "Ergänzung",
+   "titel": "Hände auflegen",
+   "anleitung": "Lege beide Hände auf deine Oberschenkel. Spüre Druck, Wärme und Gewicht, ohne etwas zu verändern. Drücke die Hände dann leicht nach unten und löse den Druck."
+  },
+  {
+   "id": "ohren",
+   "nr": "N337",
+   "kategorie": "Ergänzung",
+   "titel": "Ohren",
+   "anleitung": "Streiche mit Daumen und Zeigefinger sanft am äußeren Ohrrand von oben nach unten entlang. Reibe beide Ohrmuscheln leicht zwischen Daumen und Fingern, ohne zu ziehen. Lass die Hände sinken und spüre nach."
+  },
+  {
+   "id": "gegenstaende-bewusst-fuehlen",
+   "nr": "N279",
+   "kategorie": "Ergänzung",
+   "titel": "Gegenstände bewusst fühlen",
+   "anleitung": "Nimm einen Gegenstand in die Hand. Spüre seine Oberfläche, Temperatur und sein Gewicht. Drehe ihn langsam zwischen den Fingern und wechsle die Hand. Nimm wahr, wie er sich anfühlt."
+  },
+  {
+   "id": "mini-massage-der-haende",
+   "nr": "N281",
+   "kategorie": "Ergänzung",
+   "titel": "Mini-Massage der Hände",
+   "anleitung": "Umschließe mit der rechten Hand den linken Daumen. Massiere ihn und dann die anderen Finger sanft zwischen Daumen und Zeigefinger, ohne zu drücken. Wechsle die Hand. Streiche abschließend über die Handflächen. Lege die Hände locker ab und spüre ihre Wärme."
+  },
+  {
+   "id": "handgelenke-drehen",
+   "nr": "N555",
+   "kategorie": "Ergänzung",
+   "titel": "Handgelenke drehen",
+   "anleitung": "Halte beide Hände locker vor den Körper. Drehe die Handflächen langsam nach oben und nach unten. Lass die Bewegung kleiner werden. Nimm die Bewegung in Unterarmen und Handgelenken wahr. Lege die Hände auf die Oberschenkel."
+  },
+  {
+   "id": "ausklingen-lassen",
+   "nr": "N293",
+   "kategorie": "Ergänzung",
+   "titel": "ausklingen lassen",
+   "anleitung": "Setz dich bequem hin. Höre einige Atemzüge lang auf ein Geräusch in deiner Umgebung. Richte die Aufmerksamkeit auf ein anderes Geräusch und wieder zurück. Lass anschließend alle Geräusche gleichzeitig da sein und atme ruhig."
+  },
+  {
+   "id": "beine-ausstreichen",
+   "nr": "N361",
+   "kategorie": "Ergänzung",
+   "titel": "Beine ausstreichen",
+   "anleitung": "Streiche mit beiden Händen langsam über die Oberschenkel, von oben nach unten und zurück. Spüre die Wärme deiner Hände. Lass sie anschließend ruhen."
+  },
+  {
+   "id": "haende-ausschuetteln",
+   "nr": "N645",
+   "kategorie": "Ergänzung",
+   "titel": "Hände ausschütteln",
+   "anleitung": "Lass beide Hände locker. Schüttle sie sanft aus, ohne kräftige Bewegungen. Halte sie anschließend ganz still und spüre den Unterschied."
+  },
+  {
+   "id": "ellenbogen-nach-hinten",
+   "nr": "N589",
+   "kategorie": "Ergänzung",
+   "titel": "Ellenbogen nach hinten",
+   "anleitung": "Steh oder sitz. Beuge beide Arme. Ziehe die Ellenbogen langsam nach hinten und zurück. Nimm die Bewegung der Schulterblätter wahr. Lass die Arme sinken und spüre ihre Position."
+  },
+  {
+   "id": "tasche-absetzen",
+   "nr": "N663",
+   "kategorie": "Ergänzung",
+   "titel": "Tasche absetzen",
+   "anleitung": "Nimm eine Tasche oder einen leichten Gegenstand in eine Hand. Senke den Arm langsam und hebe ihn wieder. Wechsle die Hand. Spüre, wie dein Körper auf das Gewicht reagiert."
+  },
+  {
+   "id": "haende-verschraenken",
+   "nr": "N677",
+   "kategorie": "Ergänzung",
+   "titel": "Hände verschränken",
+   "anleitung": "Verschränke locker die Finger. Drücke die Hände leicht gegeneinander und löse den Druck. Öffne die Hände und schüttle sie aus."
+  },
+  {
+   "id": "eine-hand-bewegt-sich-eine-bleibt",
+   "nr": "N709",
+   "kategorie": "Ergänzung",
+   "titel": "Eine Hand bewegt sich, eine bleibt",
+   "anleitung": "Halte die rechte Hand ruhig. Bewege nur die linke langsam auf und ab. Wechsle die Hände. Nimm wahr, ob die jeweils ruhige Hand still bleibt."
+  },
+  {
+   "id": "geraeuschquelle-suchen",
+   "nr": "N625",
+   "kategorie": "Ergänzung",
+   "titel": "Geräuschquelle suchen",
+   "anleitung": "Steh ruhig. Höre auf ein Geräusch und drehe den Kopf langsam in Richtung der Geräuschquelle. Komm zurück zur Mitte. Du musst die Quelle nicht genau finden. Nimm die Richtung wahr."
+  },
+  {
+   "id": "haende-umeinander",
+   "nr": "N653",
+   "kategorie": "Ergänzung",
+   "titel": "Hände umeinander",
+   "anleitung": "Halte die Hände voreinander. Führe sie langsam umeinander herum, als würdest du einen großen Ball halten. Wechsle die Richtung."
+  },
+  {
+   "id": "kontakt-wechseln",
+   "nr": "N633",
+   "kategorie": "Ergänzung",
+   "titel": "Kontakt wechseln",
+   "anleitung": "Berühre eine Tischkante zuerst mit der rechten Hand, dann mit der linken und anschließend mit beiden Händen. Löse dann den Kontakt. Bleibe jeweils kurz stehen."
+  },
+  {
+   "id": "haende-gegen-tisch",
+   "nr": "N547",
+   "kategorie": "Ergänzung",
+   "titel": "Hände gegen Tisch",
+   "anleitung": "Stell dich vor einen Tisch. Lege beide Handflächen auf die Tischplatte. Drücke leicht nach unten, bis du den Kontakt deutlich spürst. Halte kurz und löse. Verlagere den Druck langsam mehr auf die rechte Hand, zur Mitte, auf die linke Hand und zurück zur Mitte."
+  },
+  {
+   "id": "hand-malt-spirale",
+   "nr": "N649",
+   "kategorie": "Ergänzung",
+   "titel": "Hand malt Spirale",
+   "anleitung": "Hebe die rechte Hand. Zeichne langsam eine kleine Spirale in die Luft. Folge der Hand mit den Augen. Wechsle zur linken Hand. Halte die Bewegung klein und langsam."
+  },
+  {
+   "id": "fingerspreizen",
+   "nr": "N593",
+   "kategorie": "Ergänzung",
+   "titel": "Fingerspreizen",
+   "anleitung": "Lege die Hände auf die Oberschenkel. Spreize die Finger langsam und schließe sie wieder. Tippe dann mit den Fingerkuppen leicht nacheinander auf den Stoff."
+  },
+  {
+   "id": "umgebung-hoeren",
+   "nr": "N629",
+   "kategorie": "Ergänzung",
+   "titel": "Umgebung hören",
+   "anleitung": "Setz dich hin. Höre zuerst auf etwas links von dir, dann rechts, dann vor dir und hinter dir. Lass den Kopf ruhig und nimm nur die Richtung der Geräusche wahr."
+  }
+ ],
+ "bonusPlan": [
+  {
+   "tag": 1,
+   "art": "uebung",
+   "id": "mitte"
+  },
+  {
+   "tag": 2,
+   "art": "uebung",
+   "id": "gesicht-und-haende"
+  },
+  {
+   "tag": 3,
+   "art": "uebung",
+   "id": "kopf-drehen-ohne-schultern"
+  },
+  {
+   "tag": 4,
+   "art": "uebung",
+   "id": "schultern-heben-und-loesen"
+  },
+  {
+   "tag": 5,
+   "art": "uebung",
+   "id": "haende-auflegen"
+  },
+  {
+   "tag": 6,
+   "art": "uebung",
+   "id": "ohren"
+  },
+  {
+   "tag": 7,
+   "art": "lieblings"
+  },
+  {
+   "tag": 8,
+   "art": "uebung",
+   "id": "gegenstaende-bewusst-fuehlen"
+  },
+  {
+   "tag": 9,
+   "art": "uebung",
+   "id": "rechts-und-links"
+  },
+  {
+   "tag": 10,
+   "art": "uebung",
+   "id": "mini-massage-der-haende"
+  },
+  {
+   "tag": 11,
+   "art": "spiel"
+  },
+  {
+   "tag": 12,
+   "art": "uebung",
+   "id": "weitblick"
+  },
+  {
+   "tag": 13,
+   "art": "uebung",
+   "id": "fuesse-aktivieren"
+  },
+  {
+   "tag": 14,
+   "art": "lieblings"
+  },
+  {
+   "tag": 15,
+   "art": "uebung",
+   "id": "pendeln"
+  },
+  {
+   "tag": 16,
+   "art": "uebung",
+   "id": "entspannte-schultern"
+  },
+  {
+   "tag": 17,
+   "art": "uebung",
+   "id": "handgelenke-drehen"
+  },
+  {
+   "tag": 18,
+   "art": "spiel"
+  },
+  {
+   "tag": 19,
+   "art": "uebung",
+   "id": "ausklingen-lassen"
+  },
+  {
+   "tag": 20,
+   "art": "uebung",
+   "id": "guter-stand"
+  },
+  {
+   "tag": 21,
+   "art": "lieblings"
+  },
+  {
+   "tag": 22,
+   "art": "uebung",
+   "id": "fernblick"
+  },
+  {
+   "tag": 23,
+   "art": "uebung",
+   "id": "beine-ausstreichen"
+  },
+  {
+   "tag": 24,
+   "art": "uebung",
+   "id": "kaffeepause"
+  },
+  {
+   "tag": 25,
+   "art": "spiel"
+  },
+  {
+   "tag": 26,
+   "art": "uebung",
+   "id": "haende-ausschuetteln"
+  },
+  {
+   "tag": 27,
+   "art": "uebung",
+   "id": "finger-streichen"
+  },
+  {
+   "tag": 28,
+   "art": "lieblings"
+  },
+  {
+   "tag": 29,
+   "art": "uebung",
+   "id": "seitenschritt"
+  },
+  {
+   "tag": 30,
+   "art": "uebung",
+   "id": "ellenbogen-nach-hinten"
+  },
+  {
+   "tag": 31,
+   "art": "uebung",
+   "id": "fussspitze-nach-innen"
+  },
+  {
+   "tag": 32,
+   "art": "spiel"
+  },
+  {
+   "tag": 33,
+   "art": "uebung",
+   "id": "grosse-und-kleine-schritte"
+  },
+  {
+   "tag": 34,
+   "art": "uebung",
+   "id": "knie-nach-innen-und-aussen"
+  },
+  {
+   "tag": 35,
+   "art": "lieblings"
+  },
+  {
+   "tag": 36,
+   "art": "uebung",
+   "id": "aufstehen-aus-dem-sitzen"
+  },
+  {
+   "tag": 37,
+   "art": "uebung",
+   "id": "grosse-sanfte-kurve"
+  },
+  {
+   "tag": 38,
+   "art": "uebung",
+   "id": "tasche-absetzen"
+  },
+  {
+   "tag": 39,
+   "art": "spiel"
+  },
+  {
+   "tag": 40,
+   "art": "uebung",
+   "id": "hand-auf-brustkorb"
+  },
+  {
+   "tag": 41,
+   "art": "uebung",
+   "id": "haende-verschraenken"
+  },
+  {
+   "tag": 42,
+   "art": "lieblings"
+  },
+  {
+   "tag": 43,
+   "art": "uebung",
+   "id": "eine-hand-bewegt-sich-eine-bleibt"
+  },
+  {
+   "tag": 44,
+   "art": "uebung",
+   "id": "geraeuschquelle-suchen"
+  },
+  {
+   "tag": 45,
+   "art": "uebung",
+   "id": "am-arbeitsplatz"
+  },
+  {
+   "tag": 46,
+   "art": "spiel"
+  },
+  {
+   "tag": 47,
+   "art": "uebung",
+   "id": "fersen-auseinander-fersen-zusammen"
+  },
+  {
+   "tag": 48,
+   "art": "uebung",
+   "id": "haende-umeinander"
+  },
+  {
+   "tag": 49,
+   "art": "lieblings"
+  },
+  {
+   "tag": 50,
+   "art": "uebung",
+   "id": "langsamer-gang"
+  },
+  {
+   "tag": 51,
+   "art": "uebung",
+   "id": "langsam-drehen"
+  },
+  {
+   "tag": 52,
+   "art": "uebung",
+   "id": "kontakt-wechseln"
+  },
+  {
+   "tag": 53,
+   "art": "spiel"
+  },
+  {
+   "tag": 54,
+   "art": "uebung",
+   "id": "schritt-wechsel"
+  },
+  {
+   "tag": 55,
+   "art": "uebung",
+   "id": "sitzen-und-mitte"
+  },
+  {
+   "tag": 56,
+   "art": "lieblings"
+  },
+  {
+   "tag": 57,
+   "art": "uebung",
+   "id": "haende-gegen-tisch"
+  },
+  {
+   "tag": 58,
+   "art": "uebung",
+   "id": "gesicht-und-blick"
+  },
+  {
+   "tag": 59,
+   "art": "uebung",
+   "id": "haende-hinter-dem-ruecken-verbinden"
+  },
+  {
+   "tag": 60,
+   "art": "spiel"
+  },
+  {
+   "tag": 61,
+   "art": "uebung",
+   "id": "gleichgewicht-im-alltag"
+  },
+  {
+   "tag": 62,
+   "art": "uebung",
+   "id": "hand-malt-spirale"
+  },
+  {
+   "tag": 63,
+   "art": "lieblings"
+  },
+  {
+   "tag": 64,
+   "art": "uebung",
+   "id": "fuss-auf-die-stufe"
+  },
+  {
+   "tag": 65,
+   "art": "uebung",
+   "id": "fingerspreizen"
+  },
+  {
+   "tag": 66,
+   "art": "uebung",
+   "id": "schritte-rueckwaerts"
+  },
+  {
+   "tag": 67,
+   "art": "spiel"
+  },
+  {
+   "tag": 68,
+   "art": "uebung",
+   "id": "weit-nah-blick"
+  },
+  {
+   "tag": 69,
+   "art": "uebung",
+   "id": "finger-zaehlen"
+  },
+  {
+   "tag": 70,
+   "art": "lieblings"
+  },
+  {
+   "tag": 71,
+   "art": "uebung",
+   "id": "zehenspitze-an-die-stufe"
+  },
+  {
+   "tag": 72,
+   "art": "uebung",
+   "id": "blick-rechts-und-links"
+  },
+  {
+   "tag": 73,
+   "art": "uebung",
+   "id": "pendeln-mit-arm"
+  },
+  {
+   "tag": 74,
+   "art": "spiel"
+  },
+  {
+   "tag": 75,
+   "art": "uebung",
+   "id": "treppe"
+  },
+  {
+   "tag": 76,
+   "art": "uebung",
+   "id": "die-liegende-acht"
+  },
+  {
+   "tag": 77,
+   "art": "lieblings"
+  },
+  {
+   "tag": 78,
+   "art": "uebung",
+   "id": "die-ungewohnte-seite"
+  },
+  {
+   "tag": 79,
+   "art": "uebung",
+   "id": "schritte-neben-eine-linie"
+  },
+  {
+   "tag": 80,
+   "art": "uebung",
+   "id": "bildschirm-blick"
+  },
+  {
+   "tag": 81,
+   "art": "spiel"
+  },
+  {
+   "tag": 82,
+   "art": "uebung",
+   "id": "umgebung-hoeren"
+  },
+  {
+   "tag": 83,
+   "art": "uebung",
+   "id": "viererfolge"
+  },
+  {
+   "tag": 84,
+   "art": "lieblings"
+  },
+  {
+   "tag": 85,
+   "art": "uebung",
+   "id": "greifen-und-drehen"
+  },
+  {
+   "tag": 86,
+   "art": "uebung",
+   "id": "schulterkontakt"
+  },
+  {
+   "tag": 87,
+   "art": "uebung",
+   "id": "hand-und-knie"
+  },
+  {
+   "tag": 88,
+   "art": "spiel"
+  },
+  {
+   "tag": 89,
+   "art": "uebung",
+   "id": "sitzend-drehen"
+  },
+  {
+   "tag": 90,
+   "art": "uebung",
+   "id": "brustkorb-und-becken"
   }
  ]
 }

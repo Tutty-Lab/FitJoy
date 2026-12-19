@@ -39,22 +39,27 @@ for (const language of ['de', 'vi']) {
   assert.equal(p.SESSIONS_PER_DAY, 3)
   assert.equal(p.PRACTICE_SECONDS, 60)
   assert.equal(p.TEST_UNLOCK_ALL, false)
-  const blockPicks = []
-  for (let first = 1; first <= 90; first += 3) {
-    const id = p.bonusFor(first).id
-    blockPicks.push(id)
-    assert.equal(p.bonusFor(first + 1).id, id)
-    assert.equal(p.bonusFor(first + 2).id, id)
+  // Customer plan: 66 exercise days without repeats, favourite days 7…84, game days 11…88.
+  const picks = []
+  for (let d = 1; d <= 90; d++) {
+    const kind = p.bonusKind(d)
+    if (d % 7 === 0) assert.equal(kind, 'lieblings', `day ${d}`)
+    else if (d >= 11 && (d - 11) % 7 === 0) assert.equal(kind, 'spiel', `day ${d}`)
+    else { assert.equal(kind, 'uebung', `day ${d}`); picks.push(p.bonusFor(d).id) }
   }
-  assert.equal(new Set(blockPicks).size, 30)
+  assert.equal(picks.length, 66)
+  assert.equal(new Set(picks).size, 66)
+  assert.equal(p.bonusFor(7), undefined)
+  assert.equal(p.bonusPoolFor(7).length, 6)
+  assert.ok(p.bonusPoolFor(11).length >= 7)
 
-  const [a, b] = p.bonusExercises
-  setOverrides({ 1: { bonusUebung: a.id }, 2: { bonusUebung: b.id } })
-  for (const day of [1, 2, 3]) assert.equal(p.bonusFor(day).id, a.id, 'First valid assignment must win throughout a block')
-  setOverrides({ 1: { bonusUebung: 'removed-exercise' }, 2: { bonusUebung: b.id } })
-  for (const day of [1, 2, 3]) assert.equal(p.bonusFor(day).id, b.id, 'Invalid IDs must not hide a valid block assignment')
-  setOverrides({ 90: { bonusUebung: a.id } })
-  for (const day of [88, 89, 90]) assert.equal(p.bonusFor(day).id, a.id, 'Last block must resolve consistently')
+  const [a] = p.bonusExercises
+  setOverrides({ 2: { bonusUebung: a.id } })
+  assert.equal(p.bonusFor(2).id, a.id, 'Admin pick wins')
+  setOverrides({ 2: { bonusUebung: 'removed-exercise' } })
+  assert.equal(p.bonusFor(2).id, p.bonusPlanExercise(2).id, 'Invalid IDs fall back to the plan')
+  setOverrides({ 7: { bonusUebung: a.id } })
+  assert.equal(p.bonusKind(7), 'uebung', 'Admin can put an exercise on a favourite day')
 
   setOverrides({ 1: { begruessung: 'Custom greeting', bonusImpuls: 'Custom bonus prompt', affirmation: 'Custom affirmation' } })
   assert.equal(p.localDay(1).begruessung, 'Custom greeting')
@@ -64,5 +69,5 @@ for (const language of ['de', 'vi']) {
   assert.ok(p.localDay(1).begruessung)
   assert.ok(p.affirmationFor(1))
   assert.equal(p.baseVideo(), p.baseExercise.video)
-  console.log(`PASS ${language}: 30 stable bonus blocks, conflicting/invalid picks, last block, admin overrides, content fallback`)
+  console.log(`PASS ${language}: 90-day bonus plan (66 exercises, favourite and game days), admin picks, admin overrides, content fallback`)
 }

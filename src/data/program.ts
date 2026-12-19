@@ -58,22 +58,23 @@ export const baseVideo = () => readOverrides()[0]?.video || baseExercise.video
 
 export const phaseIndex = (day: number) => Math.ceil(clampDay(day) / 30)
 
-// The bonus changes every 3 days (30 blocks). First valid assignment in the block wins;
-// otherwise use the seeded random order approved by the customer.
-// Fixed pseudo-random order (seeded), so every user sees the same exercise in a block and it never repeats within 90 days.
-const shuffled = (() => {
-  const list = [...bonusExercises]
-  let seed = 90
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
-  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]] }
-  return list
-})()
-
+// Customer plan (Excel "Vestibu · 90 Tagesfolgen"): every day has one bonus slot.
+// 66 days bring a new exercise (no repeats); days 7, 14 … 84 are "favourite" days (pick the best of the
+// last six days); days 11, 18 … 88 are game days (draw from everything so far). An admin override for a day wins.
+export type BonusKind = 'uebung' | 'lieblings' | 'spiel'
+type PlanRow = { tag: number; art: BonusKind; id?: string }
+const bonusPlan = (content as unknown as { bonusPlan: PlanRow[] }).bonusPlan
+export const bonusKind = (day: number): BonusKind => {
+  const d = clampDay(day)
+  if (dayContent(d).bonusUebung && bonusExercises.some(b => b.id === dayContent(d).bonusUebung)) return 'uebung'
+  return bonusPlan[d - 1]?.art ?? 'uebung'
+}
+// The plan alone, without admin overrides (for the admin's "as planned" option).
+export const bonusPlanKind = (day: number): BonusKind => bonusPlan[clampDay(day) - 1]?.art ?? 'uebung'
+export const bonusPlanExercise = (day: number): BonusExercise | undefined => { const r = bonusPlan[clampDay(day) - 1]; return r?.id ? bonusExercises.find(b => b.id === r.id) : undefined }
 export function bonusFor(day: number): BonusExercise | undefined {
   const d = clampDay(day)
-  const blockStart = Math.floor((d - 1) / 3) * 3 + 1
-  const assigned = [blockStart, blockStart + 1, blockStart + 2].map(n => bonusExercises.find(b => b.id === dayContent(n).bonusUebung)).find(Boolean)
-  return assigned ?? shuffled[(blockStart - 1) / 3]
+  return bonusExercises.find(b => b.id === dayContent(d).bonusUebung) ?? bonusPlanExercise(d)
 }
 
 // ---- User-facing, language-aware views (admin keeps working on the German originals above) ----
@@ -97,6 +98,13 @@ export function bonusesUpTo(day: number): BonusExercise[] {
   const seen = new Map<string, BonusExercise>()
   for (let d = 1; d <= clampDay(day); d++) { const b = localBonusFor(d); if (b) seen.set(b.id, b) }
   return [...seen.values()]
+}
+// What the bonus step offers today: the day's exercise, the last six days (favourite day) or everything so far (game day).
+export function bonusPoolFor(day: number): BonusExercise[] {
+  const d = clampDay(day), kind = bonusKind(d)
+  if (kind === 'uebung') { const b = localBonusFor(d); return b ? [b] : [] }
+  if (kind === 'lieblings') { const seen = new Map<string, BonusExercise>(); for (let k = Math.max(1, d - 6); k < d; k++) { const b = localBonusFor(k); if (b) seen.set(b.id, b) } return [...seen.values()] }
+  return bonusesUpTo(d)
 }
 const categoryVi: Record<BonusCategory, string> = { Gleichgewicht: 'Thăng bằng', Wahrnehmung: 'Cảm nhận', Entspannung: 'Thư giãn', Bewegung: 'Vận động' }
 export const categoryLabel = (c: BonusCategory) => L(c, categoryVi[c] ?? c)
