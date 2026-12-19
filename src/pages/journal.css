@@ -218,6 +218,6 @@ html:has(#journal .day-dialog[open]), body:has(#journal .day-dialog[open]) {
 #journal .entry-compare img { width:32px; height:32px; }
 #journal .entry-compare img { width:44px; height:44px; object-fit:contain; }
 
-.journal-toast { top:calc(env(safe-area-inset-top) + 12px); bottom:auto; width:auto; max-width:calc(100% - 32px); justify-content:center; padding:10px 18px; border:0; border-radius:999px; box-shadow:0 4px 0 #b9e6dc, 0 8px 20px #0e556020; pointer-events:none; animation:journal-toast-in .3s ease-out both; }
+.journal-toast { top:calc(env(safe-area-inset-top) + 12px); bottom:auto; width:auto; max-width:calc(100% - 32px); justify-content:center; padding:10px 18px; border:0; border-radius:999px; background:#58cc02; color:#fff; box-shadow:0 4px 0 #46a302, 0 8px 20px rgb(0 0 0 / .25); pointer-events:none; animation:journal-toast-in .3s ease-out both; }
 @keyframes journal-toast-in { from{opacity:0; translate:0 -16px} to{opacity:1; translate:0 0} }
 @media (prefers-reduced-motion: reduce) { .journal-toast { animation:none; } }

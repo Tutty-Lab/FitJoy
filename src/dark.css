@@ -219,3 +219,6 @@ html.dark :is(.lucky-close,.lucky-reward-card,.treasure-tile) {
 html.dark :is(.lucky-title,.lucky-reward-card h2,.treasure-ending) { color:var(--d-text); }
 html.dark :is(.lucky-sub,.lucky-reward-card .anl,.lucky-reward-card .lucky-later,.treasure-hint) { color:var(--d-muted); }
 html.dark :is(.treasure-link,.treasure-piece-kicker,.treasure-sub) { color:var(--d-lime); }
+
+/* Toasts must stand out from the dark page */
+.dark .game-toast:not(.journal-toast) { background:var(--d-raised); color:var(--d-text); border-color:#58cc02; box-shadow:0 10px 30px rgb(0 0 0 / .5); }
