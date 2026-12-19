@@ -293,8 +293,8 @@ export default function WorkoutDetail() {
       {intro_ === 0 && <div className="intro-hero">
         <img className="intro-hero-art" src={dayArt(day)} alt="" draggable={false} />
         <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back intro-hero-back"><BackArrow /></button>
+        <span className="intro-hero-chip">{L('Tag', 'Ngày')} {day} · {L('Minute', 'Phút')} {session}/3</span>
         <div className="intro-hero-body">
-          <span className="intro-hero-chip">{L('Tag', 'Ngày')} {day} · {L('Minute', 'Phút')} {session}/3</span>
           <h1>{L(dayTitle(day).de, dayTitle(day).vi, dayTitle(day).en)}</h1>
           <p>{L(homeInvite(day).de, homeInvite(day).vi, homeInvite(day).en)}</p>
           <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={() => setIntro(1)}>{L('Weiter', 'Tiếp tục')}</button>
