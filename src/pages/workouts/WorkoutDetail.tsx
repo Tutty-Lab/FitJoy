@@ -278,7 +278,7 @@ export default function WorkoutDetail() {
   const sceneUrl = session >= 2 && day <= STORY_SESSION_SCENES ? `/story/day${day}_s${session}.webp`
     : day <= STORY_SCENES ? `/story/day${day}.webp` : `/map/${regionFor(day).id}.webp`
 
-  const prepScene = stage === 'instructions' && intro_ === 1
+  const prepScene = stage === 'instructions' && (intro_ === 1 || intro_ === 0)
 
   return <div className="flex flex-col gap-3 px-4 pb-4">
     {!prepScene && <header className={`sticky top-0 z-30 flex items-center gap-3 py-2 backdrop-blur ${stage === 'practice' || stage === 'done' || stage === 'bonusDone' || stage === 'bonusSpin' || stage === 'bonus' ? '' : 'bg-white/95'}`}>
@@ -290,16 +290,16 @@ export default function WorkoutDetail() {
     </header>}
 
     {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
-      {intro_ === 0 && <>
-        <figure className="overflow-hidden rounded-3xl bg-[#fff8e9]">
-          <img src={dayArt(day)} alt="" className="aspect-[4/3] w-full object-cover" />
-          <figcaption className="space-y-3 p-5">
-            <div className="flex gap-2 text-sm font-extrabold text-[#805523]"><span>{L('Tag', 'Ngày')} {day}</span><span>·</span><span>{L('Minute', 'Phút')} {session}/3</span></div>
-            <h1 className="text-3xl font-black leading-tight">{L(dayTitle(day).de, dayTitle(day).vi, dayTitle(day).en)}</h1>
-            <p className="text-lg leading-relaxed">{L(homeInvite(day).de, homeInvite(day).vi, homeInvite(day).en)}</p>
-          </figcaption>
-        </figure>
-      </>}
+      {intro_ === 0 && <div className="intro-hero">
+        <img className="intro-hero-art" src={dayArt(day)} alt="" draggable={false} />
+        <button type="button" aria-label={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back intro-hero-back"><BackArrow /></button>
+        <div className="intro-hero-body">
+          <span className="intro-hero-chip">{L('Tag', 'Ngày')} {day} · {L('Minute', 'Phút')} {session}/3</span>
+          <h1>{L(dayTitle(day).de, dayTitle(day).vi, dayTitle(day).en)}</h1>
+          <p>{L(homeInvite(day).de, homeInvite(day).vi, homeInvite(day).en)}</p>
+          <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={() => setIntro(1)}>{L('Weiter', 'Tiếp tục')}</button>
+        </div>
+      </div>}
       {intro_ === 1 && <div className="prep-world">
         <img className="prep-character" src="/vestibu/prep-character.webp" alt="" draggable={false} />
         <div className="prep-dialog">
@@ -331,7 +331,6 @@ export default function WorkoutDetail() {
           </div>
         </dialog>
       </div>}
-      {intro_ === 0 && <button type="button" className={`${primary} intro-cta workout-action`} onClick={() => setIntro(1)}>{L('Weiter', 'Tiếp tục')}</button>}
     </section>}
 
     {stage === 'practice' && (() => {
