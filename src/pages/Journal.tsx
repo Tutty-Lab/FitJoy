@@ -172,7 +172,7 @@ export default function Journal() {
           </section>
         </article>
       </div>
-      {toast && <div key={toast} className="game-toast journal-toast" role="status"><img src={import.meta.env.BASE_URL + 'vestibu/sticker-guide.webp'} alt="" draggable={false}/><p>{toast}</p></div>}
+      {toast && <div key={toast} className="game-toast journal-toast" role="status"><p>{toast}</p></div>}
     </main>
   )
 }
