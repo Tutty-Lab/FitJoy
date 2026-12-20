@@ -10,7 +10,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  for (const key of ['DATABASE_URL', 'AUTH_SECRET', 'VITE_GOOGLE_CLIENT_ID']) {
+  for (const key of ['DATABASE_URL', 'AUTH_SECRET']) {
     if (!process.env[key] && env[key]) process.env[key] = env[key]
   }
   const apiTarget = process.env.API_PROXY
@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
     injectRegister: 'auto',
     includeAssets: ['favicon.png', 'apple-touch-icon.png', 'icon.png', 'icon-512.png', 'icon-maskable.png'],
     manifest: {
-      name: 'Der Gleichgewichts-Code', short_name: 'Gleichgewicht', lang: 'de',
+      name: 'The Balance Code', short_name: 'The Balance Code', lang: 'de',
       description: 'Dein 90-Tage-Programm für mehr Gleichgewicht',
       start_url: '/', scope: '/', display: 'standalone',
       background_color: '#fcfaf5', theme_color: '#fcfaf5',
@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
       ],
     },
     workbox: {
-      globPatterns: ['**/*.{js,css,html,png,svg,woff2}', 'audio/{tap,tick}.wav', 'audio/*.mp3'],
+      globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       navigateFallbackDenylist: [/^\/api(?:\/|$)/],
       cleanupOutdatedCaches: true,

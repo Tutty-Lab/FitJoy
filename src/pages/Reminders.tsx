@@ -1,61 +1,76 @@
+import { Sunrise, Sun, Moon } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import './settings.css'
-import { BackKey } from '../components/Adventure'
-import { InkMoon, InkSun, InkSunrise } from '../components/inkIcons'
-import { InkSwitch } from './Profile'
+import { Switch } from '../components/shared'
 import { loadProfile, saveProfile } from '../lib/profile'
 import { DEFAULT_TIMES, ensureNotificationPermission } from '../lib/reminders'
 import { L } from '../lib/i18n'
 
-const SLOTS = [
-  { title: L('Morgens', 'Buổi sáng', 'Morning'), Icon: InkSunrise },
-  { title: L('Mittags', 'Buổi trưa', 'Midday'), Icon: InkSun },
-  { title: L('Abends', 'Buổi tối', 'Evening'), Icon: InkMoon },
+const slots = [
+  { title: L('Morgens', 'Buổi sáng'), icon: <Sunrise /> },
+  { title: L('Mittags', 'Buổi trưa'), icon: <Sun /> },
+  { title: L('Abends', 'Buổi tối'), icon: <Moon /> },
 ]
+
 const HOURS = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'))
 const MINUTES = Array.from({ length: 12 }, (_, m) => String(m * 5).padStart(2, '0'))
 
-// Two big drop-downs (hour : minute) are easier to hit than the small native time field.
+// Two big drop-downs (hour : minute) instead of the small native time field.
 function TimePick({ label, value, disabled, onChange }: { label: string; value: string; disabled: boolean; onChange: (v: string) => void }) {
   const [h, m0] = value.split(':')
   const m = MINUTES.includes(m0) ? m0 : MINUTES[Math.round(Number(m0) / 5) % 12]
-  return <div className="st-time">
-    <select aria-label={`${L('Stunde', 'Giờ')} ${label}`} value={h} disabled={disabled} onChange={e => onChange(`${e.target.value}:${m}`)}>{HOURS.map(x => <option key={x}>{x}</option>)}</select>
-    <b>:</b>
-    <select aria-label={`${L('Minute', 'Phút')} ${label}`} value={m} disabled={disabled} onChange={e => onChange(`${h}:${e.target.value}`)}>{MINUTES.map(x => <option key={x}>{x}</option>)}</select>
-  </div>
+  return (
+    <div className="rem-pick">
+      <label className="rem-sel"><span className="sr-only">{L('Stunde', 'Giờ')} {label}</span>
+        <select value={h} disabled={disabled} onChange={e => onChange(`${e.target.value}:${m}`)}>{HOURS.map(x => <option key={x}>{x}</option>)}</select>
+      </label>
+      <span className="rem-colon">:</span>
+      <label className="rem-sel"><span className="sr-only">{L('Minute', 'Phút')} {label}</span>
+        <select value={m} disabled={disabled} onChange={e => onChange(`${h}:${e.target.value}`)}>{MINUTES.map(x => <option key={x}>{x}</option>)}</select>
+      </label>
+    </div>
+  )
 }
 
 export default function Reminders() {
-  const navigate = useNavigate()
   const p = loadProfile()
   const [times, setTimes] = useState<string[]>(p?.reminderTimes ?? DEFAULT_TIMES)
   const [on, setOn] = useState<boolean[]>(p?.reminders ?? [true, true, true])
   const [saved, setSaved] = useState(false)
+
   const update = (t: string[], o: boolean[]) => {
-    if (o.some((v, i) => v && !on[i])) ensureNotificationPermission()
-    setTimes(t); setOn(o); setSaved(true)
+    setTimes(t)
+    setOn(o)
     saveProfile({ reminderTimes: t, reminders: o })
+    if (o.some((v,i)=>v&&!on[i])) ensureNotificationPermission()
+    setSaved(true)
+    setTimeout(() => setSaved(false), 1500)
   }
-  return <main className="adv-page is-flow is-ink st">
-    <div className="adv-col">
-      <header className="st-top"><BackKey onClick={() => navigate('/profile', { replace: true })} /><h1>{L('Erinnerungen', 'Giờ nhắc tập', 'Reminders')}</h1><span className="st-gap" /></header>
-      <section className="st-hello">
-        <div className="st-talk">
-          <p className="st-tag">3 × 1 {L('Minute', 'phút', 'minute')}</p>
-          <h2>{L('Wann passt es dir?', 'Lúc nào tiện cho bạn?', 'When suits you?')}</h2>
-          <p>{L('Ich erinnere dich sanft an deine Minuten.', 'Mình sẽ nhắc bạn nhẹ nhàng mỗi lần đến giờ tập.', 'I’ll gently remind you of your minutes.')}</p>
+
+  return (
+    <div className="stagger flex flex-col gap-5 px-4 pt-2 pb-8">
+      <section className="set-hero">
+        <img src="/vestibu/coach-character.webp" alt="" className="set-hero-art" />
+        <div className="min-w-0">
+          <p className="text-[19px] leading-6 font-extrabold text-white">{L('3 × 1 Minute am Tag', 'Mỗi ngày tập 3 lần, mỗi lần 1 phút')}</p>
         </div>
-        <img src={`${import.meta.env.BASE_URL}vestibu/line/wave.webp`} alt="" draggable={false} />
       </section>
-      <div className="st-slots">
-        {SLOTS.map(({ title, Icon }, i) => <section key={title} className={`st-slot ${on[i] ? '' : 'is-off'}`}>
-          <header><Icon /><h2>{title}</h2><InkSwitch label={`${L('Erinnerung', 'Nhắc', 'Reminder')} ${title}`} on={on[i]} onChange={() => update(times, on.map((v, j) => j === i ? !v : v))} /></header>
-          <TimePick label={title} value={times[i]} disabled={!on[i]} onChange={v => update(times.map((t, j) => j === i ? v : t), on)} />
-        </section>)}
+
+      <div className="flex flex-col gap-4">
+        {slots.map((s, i) => (
+          <div key={s.title} className={`set-card rem-card ${on[i] ? '' : 'rem-off'}`}>
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-3">
+                <span className="set-ico" aria-hidden>{s.icon}</span>
+                <span className="text-[17px] font-extrabold text-[#3c3c3c]">{s.title}</span>
+              </span>
+              <Switch label={`${L('Erinnerung', 'Nhắc')} ${s.title}`} on={on[i]} onChange={() => update(times, on.map((v, j) => (j === i ? !v : v)))} />
+            </div>
+            <TimePick label={s.title} value={times[i]} disabled={!on[i]} onChange={v => update(times.map((t, j) => (j === i ? v : t)), on)} />
+          </div>
+        ))}
       </div>
-      <p className="st-note" role="status">{saved ? `✓ ${L('Gespeichert', 'Đã lưu', 'Saved')}` : L('Die Erinnerungen kommen, solange die App geöffnet ist.', 'Lời nhắc sẽ hiện khi ứng dụng đang mở.', 'Reminders appear while the app is open.')}</p>
+
+      <p aria-live="polite" className={`text-center text-[15px] font-extrabold text-[var(--ui-accent)] ${saved ? '' : 'invisible'}`}>{L('Gespeichert', 'Đã lưu')} ✓</p>
     </div>
-  </main>
+  )
 }

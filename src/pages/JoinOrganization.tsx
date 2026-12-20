@@ -1,30 +1,4 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { Brand, GoldButton, IslandScene, Plain, pose } from '../components/Adventure'
-import { api } from '../lib/api'
+import { useEffect,useState } from 'react';import { Link,useNavigate,useParams } from 'react-router-dom';import { api } from '../lib/api'
 import { L, locale } from '../lib/i18n'
-
-type Invite = { organization: { id: string; name: string }; validUntil: string }
-
-/** Landing page of an organisation's invitation link. */
-export default function JoinOrganization() {
-  const { code = '' } = useParams()
-  const navigate = useNavigate()
-  const [invite, setInvite] = useState<Invite>()
-  const [error, setError] = useState('')
-  useEffect(() => { if (code) api<Invite>('invites?code=' + encodeURIComponent(code)).then(setInvite).catch(e => setError(e.message)) }, [code])
-  const to = (path: string) => navigate(`/${path}?invite=${encodeURIComponent(code)}`)
-  return <IslandScene>
-    <Brand />
-    <img src={pose(error ? 'arms' : 'wave')} alt="Vestibu" className="adv-hero" />
-    <h1 className="adv-bubble">{error ? L('Einladung nicht verfügbar', 'Lời mời không khả dụng') : invite ? <>{L('Beitreten:', 'Tham gia:')} {invite.organization.name}</> : L('Einladung wird geprüft…', 'Đang kiểm tra lời mời…')}</h1>
-    <div className="adv-form">
-      {error && <><p role="alert" className="adv-error">{error}</p><GoldButton onClick={() => navigate('/login')}>{L('Anmelden', 'Đăng nhập')}</GoldButton></>}
-      {invite && !error && <>
-        <p className="adv-hint">{L('Dein Zugang ist an dein Konto gebunden und funktioniert auf allen Geräten.', 'Quyền truy cập gắn với tài khoản và dùng được trên mọi thiết bị.')} {L('Zugang bis', 'Truy cập đến')} {new Date(invite.validUntil).toLocaleDateString(locale)}.</p>
-        <GoldButton onClick={() => to('signup')}>{L('Konto erstellen', 'Tạo tài khoản')}</GoldButton>
-        <Plain onClick={() => to('login')}>{L('Ich habe schon ein Konto', 'Tôi đã có tài khoản')}</Plain>
-      </>}
-    </div>
-  </IslandScene>
-}
+type Invite={organization:{id:string;name:string};validUntil:string}
+export default function JoinOrganization(){const {code}=useParams();const nav=useNavigate();const [invite,setInvite]=useState<Invite|null>(null);const [error,setError]=useState('');useEffect(()=>{if(code)api<Invite>('invites?code='+encodeURIComponent(code)).then(setInvite).catch(e=>setError(e.message))},[code]);if(error)return <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col gap-4 bg-canvas p-6 pt-20"><h1 className="text-2xl font-bold">{L('Einladung nicht verfügbar', 'Lời mời không khả dụng')}</h1><p>{error}</p><Link to="/login" className="cursor-pointer rounded-2xl bg-brand-deep font-black tracking-wide text-white uppercase shadow-[0_4px_0_#0b4a54] transition-transform duration-150 active:translate-y-[3px] active:shadow-[0_1px_0_#0b4a54] p-3 text-center">{L('Anmelden', 'Đăng nhập')}</Link></main>;if(!invite)return <main className="mx-auto min-h-dvh max-w-[440px] bg-canvas p-6 pt-20 text-slate-500">{L('Einladung wird geprüft…', 'Đang kiểm tra lời mời…')}</main>;return <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col gap-5 bg-canvas p-6 pt-20"><section className="rounded-[28px] bg-white p-6 border-2 border-mint shadow-[0_4px_0_#cfe7e5]"><p className="text-xs font-bold uppercase tracking-widest text-brand-deep">{L('Einladung deiner Organisation', 'Lời mời từ tổ chức')}</p><h1 className="pt-2 text-2xl font-black">{L('Beitreten:', 'Tham gia:')} {invite.organization.name}</h1><p className="pt-3 text-sm text-slate-600">{L('Dein Zugang ist an dein Konto gebunden und funktioniert auf allen Geräten.', 'Quyền truy cập gắn với tài khoản và dùng được trên mọi thiết bị.')}</p><p className="pt-3 text-xs text-slate-500">{L('Zugang bis', 'Truy cập đến')} {new Date(invite.validUntil).toLocaleDateString(locale)}</p></section><button onClick={()=>nav(`/signup?invite=${encodeURIComponent(code??'')}`)} className="cursor-pointer rounded-2xl bg-brand-deep font-black tracking-wide text-white uppercase shadow-[0_4px_0_#0b4a54] transition-transform duration-150 active:translate-y-[3px] active:shadow-[0_1px_0_#0b4a54] p-3">{L('Konto erstellen', 'Tạo tài khoản')}</button><button onClick={()=>nav(`/login?invite=${encodeURIComponent(code??'')}`)} className="rounded-full border border-brand-deep p-3 font-bold text-brand-deep">{L('Ich habe schon ein Konto', 'Tôi đã có tài khoản')}</button></main>}

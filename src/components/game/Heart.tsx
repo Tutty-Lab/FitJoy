@@ -1,12 +1,16 @@
 import { useHearts } from '../../lib/progress'
 import { L } from '../../lib/i18n'
 
-// The one FitJoy reward: a resolve heart (tim quyết tâm), drawn as in the client's mockup.
+// The one FitJoy reward: a resolve heart (tim quyết tâm). Warm coral with a gold rim and a
+// gloss highlight — a cartoon game object, not the lucide line heart.
 export function Heart({ size = 28, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <path d="M16 28C12 24 2 17 2 9A7 7 0 0 1 16 7 7 7 0 0 1 30 9c0 8-10 15-14 19Z" fill="#df6857" stroke="#8c3d32" strokeWidth="1.5" />
-      <path d="M6 9c0-3 3-4 5-2" stroke="#ffddc6" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+    <svg width={size} height={size} viewBox="0 0 40 40" className={className} aria-hidden="true">
+      <path
+        d="M20 35C8 27 4 20 4 14 4 8.5 8 5 12.5 5 16 5 18.6 7 20 9.4 21.4 7 24 5 27.5 5 32 5 36 8.5 36 14c0 6-4 13-16 21Z"
+        fill="#ff5a5f" stroke="#e0a000" strokeWidth="2.5" strokeLinejoin="round"
+      />
+      <path d="M12 11c-2 1.4-3 3.4-2.6 6" fill="none" stroke="#ffd6d8" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
     </svg>
   )
 }

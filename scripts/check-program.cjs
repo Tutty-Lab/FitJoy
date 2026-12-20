@@ -39,25 +39,27 @@ for (const language of ['de', 'vi']) {
   assert.equal(p.SESSIONS_PER_DAY, 3)
   assert.equal(p.PRACTICE_SECONDS, 60)
   assert.equal(p.TEST_UNLOCK_ALL, false)
-  const days = Array.from({ length: 90 }, (_, i) => i + 1)
-  const special = days.filter(day => !p.bonusFor(day))
-  assert.deepEqual([...special], days.filter(day => day >= 7 && day <= 88 && (day % 7 === 0 || (day >= 11 && day % 7 === 4))), 'Favourite and game days have no own exercise')
-  const own = days.filter(day => p.bonusFor(day)).map(day => p.bonusFor(day).id)
-  assert.equal(own.length, 66)
-  assert.equal(new Set(own).size, 66, 'A bonus exercise must not repeat')
-  assert.ok(p.dailyExercises.every(b => { const t = p.localExercise(b); return t.titel && t.anleitung && (language === 'de') === (t.anleitung === b.anleitung) }), 'Every exercise needs its own text in each language')
-  assert.equal(p.weekExercises(7).length, 6)
-  for (const day of [21, 56, 84]) assert.equal(p.weekExercises(day).length, 5, 'One day of the week before was a game day')
-  const ex = n => p.dailyExercises[n - 1].id
-  assert.deepEqual([...p.gamePool(11, [ex(1)])].map(b => b.id), [ex(1), ex(7), ex(11), p.bonusFor(10).id, p.bonusFor(9).id, p.bonusFor(8).id])
-  assert.ok(p.bonusExercises.some(b => b.id === p.bonusFor(1).id), 'Library ids where the title matches')
-  assert.equal(p.gamePool(88, []).length, 24)
+  // Customer plan: 66 exercise days without repeats, favourite days 7…84, game days 11…88.
+  const picks = []
+  for (let d = 1; d <= 90; d++) {
+    const kind = p.bonusKind(d)
+    if (d % 7 === 0) assert.equal(kind, 'lieblings', `day ${d}`)
+    else if (d >= 11 && (d - 11) % 7 === 0) assert.equal(kind, 'spiel', `day ${d}`)
+    else { assert.equal(kind, 'uebung', `day ${d}`); picks.push(p.bonusFor(d).id) }
+  }
+  assert.equal(picks.length, 66)
+  assert.equal(new Set(picks).size, 66)
+  assert.equal(p.bonusFor(7), undefined)
+  assert.equal(p.bonusPoolFor(7).length, 6)
+  assert.ok(p.bonusPoolFor(11).length >= 7)
 
-  const b = p.bonusExercises[1]
-  setOverrides({ 1: { bonusUebung: b.id }, 2: { bonusUebung: 'removed-exercise' }, 7: { bonusUebung: b.id } })
-  assert.equal(p.bonusFor(1).id, b.id)
-  assert.equal(p.bonusFor(7).id, b.id)
-  assert.equal(p.bonusFor(2).id, ex(2), 'An unknown id falls back to the plan')
+  const [a] = p.bonusExercises
+  setOverrides({ 2: { bonusUebung: a.id } })
+  assert.equal(p.bonusFor(2).id, a.id, 'Admin pick wins')
+  setOverrides({ 2: { bonusUebung: 'removed-exercise' } })
+  assert.equal(p.bonusFor(2).id, p.bonusPlanExercise(2).id, 'Invalid IDs fall back to the plan')
+  setOverrides({ 7: { bonusUebung: a.id } })
+  assert.equal(p.bonusKind(7), 'uebung', 'Admin can put an exercise on a favourite day')
 
   setOverrides({ 1: { begruessung: 'Custom greeting', bonusImpuls: 'Custom bonus prompt', affirmation: 'Custom affirmation' } })
   assert.equal(p.localDay(1).begruessung, 'Custom greeting')
@@ -67,5 +69,5 @@ for (const language of ['de', 'vi']) {
   assert.ok(p.localDay(1).begruessung)
   assert.ok(p.affirmationFor(1))
   assert.equal(p.baseVideo(), p.baseExercise.video)
-  console.log(`PASS ${language}: 66 daily exercises, 12 favourite and 12 game days, translations, admin overrides, content fallback`)
+  console.log(`PASS ${language}: 90-day bonus plan (66 exercises, favourite and game days), admin picks, admin overrides, content fallback`)
 }

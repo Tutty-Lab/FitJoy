@@ -25,7 +25,7 @@ let cache = { completed: read<number>(KEY), dates: read<string>(DATES_KEY), vers
 export const today = () => dayKey(new Date())
 
 function notify() {
-  syncWidget(cache.dates, Boolean(loadProfile()))
+  syncWidget(cache.dates, Boolean(loadProfile()?.username || loadProfile()?.email))
   cache = { ...cache, version: cache.version + 1 }
   listeners.forEach(l => l())
 }

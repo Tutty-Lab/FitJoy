@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { playGameSound } from './gameAudio'
 import { loadProfile, saveProfile } from './profile'
 import { L } from './i18n'
 
@@ -7,7 +6,23 @@ export const DEFAULT_TIMES = ['06:30', '12:15', '20:00']
 const SLOT_NAMES = [L('Morgens', 'Buổi sáng'), L('Mittags', 'Buổi trưa'), L('Abends', 'Buổi tối')]
 const FIRED_KEY = 'fitjoy.firedReminders'
 
-export const playChime = () => playGameSound('reminder')
+export function playChime() {
+  try {
+    const ctx = new AudioContext()
+    ;[880, 1175, 1568].forEach((f, i) => {
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
+      o.frequency.value = f
+      g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.12)
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.4)
+      o.connect(g).connect(ctx.destination)
+      o.start(ctx.currentTime + i * 0.12)
+      o.stop(ctx.currentTime + i * 0.12 + 0.4)
+    })
+  } catch {
+    // audio unavailable
+  }
+}
 
 // Asks for notification permission the first time the user turns a reminder on.
 export function ensureNotificationPermission() {
@@ -51,7 +66,7 @@ export function useReminderScheduler() {
         saveProfile({ checkReminderAt: undefined })
         if (p.chime ?? true) playChime()
         if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(L('Hallo, hier ist Vestibu 👋', 'Xin chào, mình là Vestibu 👋'), { body: L('Dein Selbsttest wartet auf dich. Mach dir kurz 3 Meter Platz, schnapp dir einen Stuhl und nimm dir etwa 10 ruhige Minuten nur für dich.', 'Bài tự kiểm tra đang chờ bạn. Dọn khoảng 3 mét trống, chuẩn bị một chiếc ghế và dành khoảng 10 phút yên tĩnh cho riêng mình.', 'Your self-test is waiting for you. Clear about 3 metres of space, grab a chair and take about 10 quiet minutes just for you.'), icon: '/icon.png', tag: 'vestibu-check' })
+          new Notification(L('Hallo, hier ist Vestibu 👋', 'Xin chào, mình là Vestibu 👋'), { body: L('Dein Selbsttest wartet auf dich. Mach dir kurz 3 Meter Platz, schnapp dir einen Stuhl und nimm dir eine halbe Stunde Ruhe nur für dich.', 'Bài tự kiểm tra đang chờ bạn. Dọn khoảng 3 mét trống, chuẩn bị một chiếc ghế và dành nửa tiếng yên tĩnh cho riêng mình.'), icon: '/icon.png', tag: 'vestibu-check' })
         }
       }
       if ((!p?.onboarded && !p?.gameOnboarded) || p?.pushAlerts === false) return

@@ -1,84 +1,232 @@
-/* Home: the study, Vestibu at the desk, one row of keys, his speech bubble and one gold button, in the ink style. */
-.adv-page.is-home { display:grid; place-items:center; background:#f4e8cd; }
-.home-far { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; filter:blur(22px) brightness(.8); transform:scale(1.1); }
-.home-stage { position:relative; isolation:isolate; width:100%; max-width:440px; height:100dvh; min-height:600px; max-height:980px; overflow:hidden; }
-.home-room { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:fill; }
-/* The picture is as high as the stage; Vestibu keeps the true proportions in front of the room. */
-.home-vestibu { position:absolute; inset:0; z-index:-1; }
-.home-vestibu img { position:absolute; left:50%; top:0; height:100%; width:auto; max-width:none; transform:translateX(-49%); }
-.home-vestibu img:nth-child(2) { opacity:0; animation:home-blink 5.2s infinite; }
-.home-vestibu img:nth-child(3), .is-happy .home-vestibu img { opacity:0; animation:none; }
-.is-happy .home-vestibu img:nth-child(3) { opacity:1; }
-@keyframes home-blink { 0%,95.5%,100% { opacity:0; } 96%,99% { opacity:1; } }
-/* The other places of the journey: the table stays where the desk is, so buttons and words keep their place. */
-/* his hands are busy on the desk: they stay clear of the keys */
-.home-stage.is-busy :is(.home-room,.home-vestibu) { translate:0 -24px; } .home-stage.is-busy { background:linear-gradient(transparent calc(100% - 30px),#94603f 0); }
-.home-vestibu .dp { inset:0 auto 0 50%; width:auto; aspect-ratio:941/1672; translate:-49%; }
-.home-place { position:absolute; inset:0; z-index:-1; overflow:hidden; }
-.home-place .adv-study { --busy:508px; --low:154px; --safe:env(safe-area-inset-top) + env(safe-area-inset-bottom); --w:min(108vw,475px,(min(100dvh,980px) - var(--busy) - (var(--safe)))*1.235); bottom:calc(env(safe-area-inset-bottom) + var(--low) - var(--w)*.1615); width:var(--w); }
-@media (max-height:720px) { .home-place .adv-study { --busy:415px; --low:142px; } }
-.hs-things, .home-place .sp-snail { transition:opacity .3s; } .home-stage:has(.home-mini) :is(.hs-things,.sp-snail) { opacity:0; }
-.home-face { position:absolute; left:26%; top:47%; width:48%; height:27%; border-radius:30px; -webkit-tap-highlight-color:transparent; }
+/* V3 Home — today's painted story scene, full-bleed (picture set inline per day). Title card,
+   two props (day + minute) and one warm CTA. Tapping "Mình làm được!" lets hearts rise over the scene. */
 
-.home-top { position:absolute; z-index:3; top:calc(env(safe-area-inset-top) + 12px); left:16px; right:16px; color:var(--ink); }
-.home-top header { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:34px; }
-.adv-page .home-top .adv-brand { margin:0; font-size:clamp(18px,5.2vw,21px); line-height:1.1; letter-spacing:-.025em; text-align:left; animation:none; }
-.home-top .adv-hearts { width:max-content; min-width:0; height:34px; padding:0 11px 0 8px; border:2.5px solid var(--ink); border-radius:15px 17px 14px 18px/17px 14px 18px 15px; background:var(--paper); box-shadow:none; }
-html .home-top .adv-hearts #heart-wallet > span { color:var(--ink); font:800 16px/1 var(--hand); padding-top:3px; }
-.home-top .adv-hearts svg { width:19px; height:19px; }
+.home3 {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.4vh, 20px);
+  padding: calc(env(safe-area-inset-top) + 66px) 20px calc(env(safe-area-inset-bottom) + 16px);
+  background: #d9c7a6 50% 60% / cover no-repeat;
+}
+.home3::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #3a2a1433 0%, transparent 20%, transparent 74%, #3a2a1455 100%);
+}
+.home3 > * { position: relative; z-index: 1; }
 
-/* One row of four keys: only the drawing and its name. */
-.home-top nav { display:grid; grid-template-columns:repeat(4,1fr); margin:12px -6px 0; }
-.home-prop { display:grid; justify-items:center; gap:3px; padding:3px 0 5px; color:var(--ink); font:700 14.5px/1.1 var(--hand); white-space:nowrap; text-shadow:0 0 3px #fff6e0,0 0 3px #fff6e0,0 0 5px #fff6e0,0 0 8px #fff6e0; }
-.home-prop svg { width:46px; height:46px; }
-.home-prop:active { transform:translateY(2px) scale(.96); }
+/* day + minute props */
+.home3-props { width: 100%; max-width: 400px; display: flex; justify-content: center; align-items: center; gap: 12px; animation: home2In .5s .05s backwards; }
+.home3-prop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 76px;
+  aspect-ratio: 1;
+  color: #8a4f28;
+  text-shadow: none;
+  filter: drop-shadow(0 5px 6px #2a211b55);
+}
+.home3-prop span { font-size: 13px; font-weight: 850; }
+.home3-prop b { font-size: 27px; font-weight: 900; line-height: .95; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.home3-prop b small { font-size: 16px; opacity: .72; }
+/* calendar card */
+.home3-prop.is-day {
+  border-radius: 19px;
+  background: var(--ui-card);
+  box-shadow: 0 3px 0 var(--ui-line), 0 6px 12px #0c211e26;
+  justify-content: flex-start;
+  padding-top: 4px;
+  transform: rotate(-3deg);
+}
+.home3-prop.is-day::before { /* calendar header */
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 36%;
+  background: var(--ui-action);
+  box-shadow: none;
+  border-radius: 19px 19px 0 0;
+}
+.home3-prop.is-day::after { /* binding rings */
+  content: '';
+  position: absolute;
+  top: -7px; left: 22%; right: 22%; height: 11px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 20% 60%, var(--ui-line) 0 4px, transparent 5px),
+    radial-gradient(circle at 80% 60%, var(--ui-line) 0 4px, transparent 5px);
+}
+.home3-prop.is-day span, .home3-prop.is-day b { position: relative; }
+.home3-prop.is-day span { color: var(--ui-action-ink); font-size: 13px; font-weight: 900; text-shadow: none; height: 20px; line-height: 20px; margin: 0 0 4px; }
+.home3-prop.is-day b { color: var(--ui-ink); flex: 1; display: flex; align-items: center; justify-content: center; margin: 0 0 6px; letter-spacing: 0; }
+/* clock */
+.home3-prop.is-min {
+  border-radius: 50%;
+  background: var(--ui-card);
+  box-shadow: 0 3px 0 var(--ui-line), 0 6px 12px #0c211e26;
+  transform: rotate(3deg);
+  color: var(--ui-ink);
+}
+.home3-prop.is-min::before { /* clock knob */
+  content: '';
+  position: absolute;
+  top: -8px; left: 50%; transform: translateX(-50%);
+  width: 20px; height: 10px; border-radius: 4px;
+  background: var(--ui-action);
+  border: 1.5px solid var(--ui-card);
+}
 
-/* What is next, said by Vestibu: the day's counter sits on the rim, the tail points down to him. */
-.home-talk { position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; margin-top:29px; padding:25px 16px 17px; border:2.5px solid var(--ink); border-radius:27px 22px 29px 21px/22px 28px 21px 27px; background:var(--paper); text-align:center; animation:adv-pop .5s both; }
-.home-talk::after { content:""; position:absolute; left:54%; top:100%; width:30px; height:22px; margin-top:-2.5px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M3 0C6 7 7 14 4 20c8-3 17-10 22-20z' fill='%23fffaf0'/%3E%3Cpath d='M2.500 2.500C6 8 7 14 4 20c8-3 17-9.500 21.500-17.500' fill='none' stroke='%2350200a' stroke-width='2.500' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
-.home-tag { position:absolute; left:14px; top:-18px; padding:7px 14px 4px; border:2.5px solid var(--ink); border-radius:12px 15px 11px 16px/15px 11px 16px 12px; background:var(--denim); color:#fff6df; font:700 15px/1.1 var(--hand); transform:rotate(-2deg); }
-.home-talk h1 { color:var(--ink); font:800 clamp(22px,7vw,28px)/1.12 var(--hand); text-wrap:balance; }
-.home-line { display:flex; flex-direction:column; gap:1px; color:#4a2410; font-size:clamp(16px,4.9vw,19px); line-height:1.34; text-wrap:balance; }
-.home-line span { font-size:.92em; font-weight:600; }
-.home-line b { font-weight:800; }
-.home-special { display:flex; align-items:center; gap:6px; margin-top:2px; color:#a8401f; font:700 15px/1.2 var(--hand); }
-.home-special svg { width:22px; height:22px; margin-top:-4px; }
+/* title card between the two props */
+.home3-title {
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-wrap: balance;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: var(--ui-card);
+  box-shadow: 0 3px 0 var(--ui-line), 0 6px 12px #0c211e26;
+  color: var(--ui-ink);
+  font-size: clamp(18px, 5.2vw, 22px);
+  font-weight: 900;
+  line-height: 1.15;
+}
+/* today's teaser as Vestibu's speech bubble, readable on bright and on night scenes */
+.home3-invite {
+  position: relative;
+  max-width: 330px;
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 16px;
+  background: var(--ui-card);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ui-ink);
+  font-size: clamp(16px, 4.4vw, 18px);
+  font-weight: 750;
+  line-height: 1.3;
+  box-shadow: 0 3px 10px #3a2a1424;
+  animation: home2In .5s .18s backwards;
+}
+.home3-invite::after {
+  content: '';
+  position: absolute;
+  left: 50%; bottom: -7px;
+  width: 14px; height: 14px;
+  background: var(--ui-card);
+  clip-path: polygon(0 50%, 100% 50%, 50% 100%);
+  transform: translateX(-50%);
+}
 
-.home-foot { position:absolute; z-index:3; left:18px; right:18px; bottom:calc(env(safe-area-inset-bottom) + 20px); display:flex; flex-direction:column; gap:11px; }
-.home-row { display:flex; align-items:flex-end; justify-content:center; gap:9px; }
-.home-can, .home-mini, .home-test { border:2.5px solid var(--ink); border-radius:19px 23px 18px 24px/23px 18px 24px 19px; background:var(--paper); color:var(--ink); font:700 16px/1.1 var(--hand); white-space:nowrap; }
-.home-can { display:flex; align-items:center; gap:8px; min-height:46px; padding:8px 14px 5px 12px; white-space:normal; text-align:left; }
-.home-can svg { flex:none; margin-top:-3px; }
-@media (max-width:372px) { .home-row:has(.home-mini) { gap:6px; } .home-row:has(.home-mini) .home-can { gap:6px; padding-inline:9px 10px; font-size:15px; } } /* one line on small phones too */
-.home-can:active, .home-mini:active, .home-test:active { transform:translateY(2px); }
-.is-happy .home-can svg { animation:home-beat .5s ease-in-out 3; }
-.home-mini { flex:none; display:grid; justify-items:center; gap:1px; min-width:66px; padding:5px 7px 4px; font-size:13px; }
-.home-mini svg { width:27px; height:27px; }
-.home-test { display:flex; align-items:center; align-self:center; gap:8px; min-height:44px; padding:6px 15px 4px 8px; }
-.home-test svg { width:28px; height:28px; margin-top:-2px; } .home-test i { font-size:21px; line-height:.8; font-style:normal; }
-.home-foot .adv-gold svg { width:29px; height:29px; }
-.home-hearts { position:absolute; left:50%; bottom:42%; z-index:4; pointer-events:none; }
-.home-hearts i { position:absolute; left:calc((var(--i) - 2)*46px - 22px); animation:home-rise 1.9s calc(var(--i)*.13s) ease-out both; }
-@keyframes home-rise { 0% { transform:scale(.3); opacity:0; } 25% { opacity:1; } 100% { transform:translateY(-230px) scale(1.15) rotate(calc((var(--i) - 2)*8deg)); opacity:0; } }
-@keyframes home-beat { 50% { transform:scale(1.28); } }
-@media (max-height:720px) { .home-top { top:calc(env(safe-area-inset-top) + 8px); } .home-top header { min-height:30px; } .home-top .adv-hearts { height:30px; } .home-top nav { margin-top:4px; } .home-prop { font-size:13.5px; gap:1px; } .home-prop svg { width:36px; height:36px; } .home-talk { margin-top:17px; padding:19px 14px 10px; gap:2px; } .home-talk h1 { font-size:21px; } .home-line { font-size:15.5px; line-height:1.28; } .home-foot { gap:8px; bottom:calc(env(safe-area-inset-bottom) + 13px); } .home-can { min-height:42px; } }
-@media (prefers-reduced-motion:reduce) { .home-hearts { display:none; } }
+.home3-spacer { flex: 1; min-height: 8px; }
 
-/* "I can do it!" in the app's own colours; every tap bounces it and sends hearts up to the counter */
-.home-can { background:var(--denim); color:#fff6df; box-shadow:inset 0 -4px #1d3b51; padding-bottom:7px; }
-.home-can svg { filter:drop-shadow(0 0 0 #fff6df); }
-.home-can.is-tapped { animation:home-tap .42s cubic-bezier(.3,1.6,.5,1); }
-@keyframes home-tap { 30% { transform:scale(.9); } 70% { transform:scale(1.08); } }
-.home-hearts { position:fixed; left:50%; bottom:auto; top:60%; z-index:30; width:0; height:0; }
-.home-hearts i { left:-15px; top:-15px; animation:home-fly 1s calc(var(--i)*.07s) cubic-bezier(.45,0,.3,1) both; }
-@keyframes home-fly {
-  0% { transform:translate(calc((var(--i) - 2)*14px), 0) scale(.4); opacity:0; }
-  15% { transform:translate(calc((var(--i) - 2)*22px), -26px) scale(1); opacity:1; }
-  85% { opacity:1; }
-  100% { transform:translate(var(--dx), var(--dy)) scale(.55); opacity:0; } }
-.home-wallet { position:relative; display:inline-flex; }
-.home-wallet.is-pop .adv-hearts { animation:home-pop .45s .85s cubic-bezier(.3,1.7,.5,1) both; }
-@keyframes home-pop { 40% { transform:scale(1.3); } }
-.home-plus { position:absolute; right:-4px; top:100%; padding:3px 8px 1px; border:2px solid var(--ink); border-radius:11px 13px 10px 14px; background:var(--honey); color:var(--ink); font:800 15px/1.1 var(--hand); animation:home-plus 1.6s both; pointer-events:none; }
-@keyframes home-plus { 0% { transform:translateY(-6px) scale(.5); opacity:0; } 20% { transform:translateY(4px) scale(1); opacity:1; } 75% { opacity:1; } 100% { transform:translateY(10px); opacity:0; } }
+/* hearts rising over the scene */
+.home3-hearts { position: absolute; left: 0; right: 0; bottom: 200px; height: 0; z-index: 2; pointer-events: none; }
+.home3-hearts svg { position: absolute; bottom: 0; left: 50%; width: 56px; margin-left: -26px; fill: #ff5a5f; filter: drop-shadow(0 2px 3px #0000002e); opacity: 0; animation: heartFloat 1.9s ease-out both; }
+.home3-hearts svg:nth-child(2) { left: 34%; width: 40px; animation-delay: .18s; }
+.home3-hearts svg:nth-child(3) { left: 64%; width: 46px; animation-delay: .32s; }
+.home3-hearts svg:nth-child(4) { left: 43%; width: 32px; animation-delay: .5s; }
+.home3-hearts svg:nth-child(5) { left: 57%; width: 36px; animation-delay: .62s; }
+
+/* paper note: today's story, once all minutes are done */
+.home3-note {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 48px; padding: 10px 20px; border: 0; border-radius: 14px;
+  background: var(--ui-card); color: var(--ui-ink); font-size: 16px; font-weight: 800;
+  box-shadow: 0 3px 0 #ddceb0; touch-action: manipulation;
+}
+.home3-note:active { transform: translateY(3px); box-shadow: none; }
+.home3-note svg { width: 22px; height: 22px; fill: #ffe9b8; stroke: #a3692e; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; flex: none; }
+
+/* encourage + CTA */
+.home3-encourage {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ui-card);
+  color: var(--ui-ink);
+  font-size: 16px;
+  font-weight: 850;
+  box-shadow: 0 3px 0 var(--ui-line), 0 6px 12px #0c211e26;
+  touch-action: manipulation;
+  transition: transform .12s, box-shadow .12s;
+  animation: home2In .5s .24s backwards;
+}
+.home3-encourage:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--ui-line), 0 6px 12px #0c211e26; }
+.home3-encourage:disabled { opacity: .6; }
+.home3-encourage svg { width: 21px; height: 21px; fill: #ff5a5f; flex: none; }
+
+.home3-cta {
+  width: 100%;
+  max-width: 340px;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+
+  font-size: clamp(20px, 5.6vw, 24px);
+  font-weight: 950;
+  letter-spacing: -.3px;
+
+  touch-action: manipulation;
+  transition: transform .12s, box-shadow .12s;
+  animation: home2In .5s .3s backwards;
+}
+.home3-cta .home3-medal {
+  display: grid; place-items: center; flex: none;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: #ffffff30; color: inherit;
+  padding-left: 3px;
+}
+.home3-cta .home3-medal svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px #00000033); }
+
+@keyframes home2In { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes heartFloat {
+  0% { opacity: 0; transform: translateY(6px) scale(.6); }
+  18%, 70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-230px) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home3-props, .home3-title, .home3-invite, .home3-encourage, .home3-cta { animation: none; }
+  .home3-hearts svg { animation: none; opacity: 1; }
+}
+
+header .home-tool svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45)); }
+header #heart-wallet.home-tool > span { color: white; text-shadow: 0 1px 3px #182d32, 0 0 5px #182d32; }
+
+@media (max-width: 360px) {
+  .home3-props { gap: 8px; }
+  .home3-prop { width: 60px; }
+  .home3-prop.is-day span { line-height: 16px; height: 16px; }
+  .home3-prop b { font-size: 22px; }
+  .home3-title { font-size: 16px; padding: 6px; }
+}
+
+/* Calmer main button: game-style rounded rectangle, text only */
+.home3-cta { border-radius: 18px; min-height: 58px; font-size: 21px; font-weight: 850; letter-spacing: 0; text-transform: none; }
+.home3-cta .home3-medal { display: none; }

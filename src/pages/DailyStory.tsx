@@ -1,109 +1,89 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { homeEnglish } from '../data/home.en'
+import Loader, { useImagesReady } from '../components/Loader'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import './home.css'
-import { Brand, Compass, GoldButton, Hearts } from '../components/Adventure'
-import { DiceIcon, StarIcon } from '../components/adventureArt'
-import { InkBook, InkDice, InkGear, InkMap, InkPlay, InkTest } from '../components/inkIcons'
-import { SaveInvite } from '../components/SaveInvite'
-import Loader, { useImagesReady } from '../components/Loader'
-import { Heart } from '../components/game'
-import { atDesk, DeskPose, homeFiles, HomeScene } from '../components/homeScenes'
-import { bonusKind } from '../data/bonusSchedule'
-import { homeInvite } from '../data/homeInvite'
 import { SESSIONS_PER_DAY, TEST_UNLOCK_ALL } from '../data/program'
-import { dayTitle } from '../data/story'
 import { checkInToday, sessionsDone, useCompleted } from '../lib/progress'
-import { PARTS, partsDone, testDone, testLabel } from '../lib/checks'
-import { loadProfile } from '../lib/profile'
-import { SHOW_STREAK } from '../lib/flags'
+import { dayTitle } from '../data/story'
+import { homeInvite } from '../data/homeInvite'
+import { dayArt } from '../data/dayArt'
 import { L } from '../lib/i18n'
-import { StreakSheet } from './Streak'
 
-const BASE = import.meta.env.BASE_URL
-const ROOM = `${BASE}home/study.webp`
-const VESTIBU = ['desk', 'desk-blink', 'desk-happy'].map(n => `${BASE}vestibu/line/${n}.webp`)
+const HEART = 'M12 21C7 17 3 13.5 3 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.5C21 13.5 17 17 12 21Z'
 
-/** Home: Vestibu says what is next, at his desk or where the day happens on the map (homeScenes.tsx); one row of keys above him, one gold button below.
-    The gold button is the first self-test until that is done, then the day's minute. */
 export default function DailyStory() {
-  const { current, finished } = useCompleted()
+  const { current } = useCompleted()
   const navigate = useNavigate()
   // Development only: /?day=42 shows the Home screen of any day.
-  const [params] = useSearchParams()
-  const preview = Number(params.get('day'))
+  const preview = Number(useSearchParams()[0].get('day'))
   const day = TEST_UNLOCK_ALL && preview >= 1 && preview <= 90 ? Math.floor(preview) : current
   const done = sessionsDone(day)
   const next = Math.min(SESSIONS_PER_DAY, done + 1)
   const full = done >= SESSIONS_PER_DAY
-  const title = dayTitle(day), teaser = homeInvite(day), kind = bonusKind(day)
-  const test = !testDone(), lastTest = !test && finished && !loadProfile()?.checks?.end
+  const title = dayTitle(day)
+  const teaser = homeInvite(day)
+  const invite = full
+    ? L('Du hast heute alle Minuten geschafft. Großartig!', 'Hôm nay bạn đã tập xong tất cả. Tuyệt vời!')
+    : L(teaser.de, teaser.vi, teaser.en)
 
-  // Self-encouragement, on every tap: Vestibu beams and little hearts fly from the button to the heart counter, which pops when they land.
-  // The first tap of the day earns one heart (+1 at the counter).
-  const [cheer, setCheer] = useState<'no' | 'yes' | 'earned'>('no')
-  const [tap, setTap] = useState(0), [flight, setFlight] = useState<CSSProperties>({}), [plus, setPlus] = useState(false)
-  const can = useRef<HTMLButtonElement>(null)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined), land = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => { clearTimeout(timer.current); clearTimeout(land.current) }, [])
-  const encourage = () => {
-    const from = can.current?.getBoundingClientRect(), to = document.querySelector('.home-top .adv-hearts')?.getBoundingClientRect()
-    if (from && to) setFlight({ left: from.left + from.width / 2, top: from.top, '--dx': `${to.left + to.width / 2 - from.left - from.width / 2}px`, '--dy': `${to.top + to.height / 2 - from.top}px` } as CSSProperties)
-    setTap(t => t + 1)
-    setCheer(c => c === 'earned' ? c : 'yes')
-    clearTimeout(timer.current); clearTimeout(land.current)
-    land.current = setTimeout(() => { const got = checkInToday(day); setPlus(got); if (got) setCheer('earned'); setTap(t => t + 1) }, 900)
-    timer.current = setTimeout(() => { setCheer('no'); setPlus(false) }, 2800)
+  // Self-encouragement: tap the button and little hearts rise over today's picture.
+  const [determined, setDetermined] = useState(false)
+  const [earned, setEarned] = useState(false)
+  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(resetTimer.current), [])
+  const resolve = () => {
+    if (determined) return
+    setEarned(checkInToday(day))
+    setDetermined(true)
+    clearTimeout(resetTimer.current)
+    resetTimer.current = setTimeout(() => setDetermined(false), 2600)
   }
 
-  const desk = test || atDesk(day), still = test || cheer !== 'no' // the old desk pictures: before the self-test, and for the cheer at the desk
-  const ready = useImagesReady([...(desk ? [ROOM, ...VESTIBU] : []), ...(test ? [] : homeFiles(day))])
-  const prop = (to: string, label: string, icon: ReactNode) => <button type="button" className="home-prop" onClick={() => navigate(to)}>{icon}<span>{label}</span></button>
-  // The teaser's question stands out below its opening line.
-  const part = test ? partsDone() : 0
-  const line = test ? [L('Wie gut sind wir aufeinander eingespielt? Danach üben wir zusammen!', 'Mình và bạn hợp nhau đến đâu nhỉ? Làm xong, mình cùng tập nhé!', 'How well do we work together? Then we practise!'),
-    L('Noch 2 Teile, je etwa 10 Minuten. Danach üben wir zusammen!', 'Còn 2 phần, mỗi phần khoảng 10 phút. Xong là mình cùng tập nhé!', '2 parts to go, about 10 minutes each. Then we practise together!'),
-    L('Nur noch der letzte Teil, etwa 10 Minuten. Danach üben wir zusammen!', 'Chỉ còn phần cuối, khoảng 10 phút. Xong là mình cùng tập nhé!', 'Only the last part left, about 10 minutes. Then we practise together!')][Math.min(part, 2)]
-    : full ? L('Du hast heute alle Minuten geschafft. Großartig!', 'Hôm nay bạn đã tập xong cả ba phút. Tuyệt vời!', 'You’ve done all your minutes today. Wonderful!') : L(teaser.de, teaser.vi, teaser.en)
-  const [, lead, question] = line.match(/^(.+?[.!?…])\s+(.+)$/) ?? [, '', line]
-
-  return <main className="adv-page is-home is-ink">
-    {!ready && <Loader />}
-    {desk && <img className="home-far" src={ROOM} alt="" />}
-    <div className={`home-stage ${cheer !== 'no' ? 'is-happy' : ''} ${desk && !test ? 'is-busy' : ''}`}>
-      {desk ? <><img className="home-room" src={ROOM} alt="" />
-        <div className="home-vestibu" aria-hidden="true">{still ? VESTIBU.map(src => <img key={src} src={src} alt="" draggable={false} />) : <DeskPose day={day} />}</div></> : <HomeScene day={day} happy={cheer !== 'no'} tryPose={TEST_UNLOCK_ALL ? params.get('pose') : null} />}
-      <button type="button" className="home-face" aria-label={L('Vestibu anstupsen', 'Chạm vào Vestibu', 'Tap Vestibu')} onClick={encourage} />
-
-      <div className="home-top">
-        <header><Brand small /><span key={tap} className={`home-wallet ${tap ? 'is-pop' : ''}`}><Hearts />{plus && <b className="home-plus">+1</b>}</span></header>
-        <nav aria-label={L('Menü', 'Menu', 'Menu')}>
-          {prop('/collection', L('Spiele', 'Trò chơi', 'Games'), <InkDice />)}
-          {prop('/map', L('Reise', 'Hành trình', 'Journey'), <InkMap />)}
-          {prop('/journal', L('Tagebuch', 'Nhật ký'), <InkBook />)}
-          {prop('/profile', L('Profil', 'Cài đặt', 'Settings'), <InkGear />)}
-        </nav>
-        <section className="home-talk">
-          <p className="home-tag">{L('Tag', 'Ngày')} {day} · {test ? `${L('Teil', 'phần', 'part')} ${Math.min(PARTS, part + 1)}/${PARTS}` : `${done}/${SESSIONS_PER_DAY} ${L('Minuten', 'phút', 'minutes')}`}</p>
-          <h1>{test ? L('Dein Selbsttest', 'Bài tự kiểm tra', 'Your self-test') : L(title.de, title.vi, title.en)}</h1>
-          <p className="home-line">{lead && <span>{lead}</span>}<b>{question}</b></p>
-          {!test && kind !== 'exercise' && <p className="home-special">{kind === 'favorite'
-            ? <><StarIcon />{L('Heute: Lieblingsübung wählen', 'Hôm nay: chọn bài yêu thích', 'Today: pick your favourite')}</>
-            : <><DiceIcon />{L('Heute ist Spieltag', 'Hôm nay có trò chơi', 'Today is game day')}</>}</p>}
-        </section>
-      </div>
-
-      {cheer !== 'no' && <div key={tap >> 1} className="home-hearts" style={flight} aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} style={{ '--i': i } as CSSProperties}><Heart size={30} /></i>)}</div>}
-
-      <footer className="home-foot">
-        {lastTest && <button type="button" className="home-test" onClick={() => navigate('/check/end')}><Compass />{L('Dein zweiter Selbsttest', 'Bài tự kiểm tra lần hai', 'Your second self-test')}<i>›</i></button>}
-        <div className="home-row">
-          <button ref={can} key={tap >> 1} type="button" className={`home-can ${tap ? 'is-tapped' : ''}`} onClick={encourage}><Heart size={24} />{cheer === 'earned' ? L('+1 Herz', '+1 tim', '+1 heart') : L('Ich schaffe das!', 'Mình làm được!', 'I can do it!')}</button>
+  const art = dayArt(day)
+  const artReady = useImagesReady([art])
+  // fetch tomorrow's scene ahead so it opens at once (the service worker keeps it)
+  useEffect(() => { if (artReady && day < 90) new Image().src = dayArt(day + 1) }, [artReady, day])
+  return (
+    <>
+    {!artReady && <Loader />}
+    <section className={`home3${determined ? ' is-determined' : ''}`} style={{ backgroundImage: `url('${art}')` }}>
+      <div className="home3-props">
+        <div className="home3-prop is-day">
+          <span>{L('Tag', 'Ngày')}</span>
+          <b>{String(day).padStart(2, '0')}</b>
         </div>
-        {test ? <GoldButton art={<InkTest />} onClick={() => navigate('/check/start')}>{testLabel()}</GoldButton>
-          : <GoldButton art={<InkPlay />} onClick={() => navigate(`/workouts/${day}?session=${next}`)}>{full ? L('Nochmal üben', 'Tập lại') : done ? L('Weiter', 'Tiếp tục') : L('Los geht’s', 'Bắt đầu tập', 'Let’s start')}</GoldButton>}
-      </footer>
-    </div>
-    {ready && <SaveInvite />}
-    {SHOW_STREAK && params.get('streak') === '1' && <StreakSheet />}
-  </main>
+        <h1 className="home3-title">{L(title.de, title.vi, title.en)}</h1>
+        <div className="home3-prop is-min">
+          <span>{L('Minute', 'Phút')}</span>
+          <b>{done}<small>/{SESSIONS_PER_DAY}</small></b>
+        </div>
+      </div>
+      <p className="home3-invite">{invite}</p>
+
+      <div className="home3-spacer" />
+
+      {determined && <div className="home3-hearts" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map(i => <svg key={i} viewBox="0 0 24 24"><path d={HEART} /></svg>)}
+      </div>}
+
+      {full && <button type="button" className="home3-note" onClick={() => navigate(`/journal/${day}`)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" /><path d="M9 11h7M9 15h5" /></svg>
+        {L('Vestibus Zettel von heute', 'Mẩu giấy hôm nay của Vestibu')}
+      </button>}
+
+      <button type="button" className="home3-encourage" onClick={(e) => { e.stopPropagation(); resolve() }} disabled={determined} aria-label={determined && earned ? L('+1 Herz', '+1 tim') : L('Ich schaffe das!', 'Mình làm được!')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={HEART} /></svg>
+        {determined && earned ? L('+1 Herz', '+1 tim') : L('Ich schaffe das!', 'Mình làm được!')}
+      </button>
+
+      <button type="button" className="home3-cta" onClick={(e) => { e.stopPropagation(); navigate(`/workouts/${day}?session=${next}`, { state: { prepare: true } }) }}>
+        <span className="home3-medal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+        </span>
+        {full ? L('Nochmal üben', 'Tập lại') : L('Weiter', 'Tiếp tục')}
+      </button>
+    </section>
+    </>
+  )
 }

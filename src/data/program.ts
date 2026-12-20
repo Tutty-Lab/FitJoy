@@ -3,14 +3,9 @@ import { dayStory } from './storyDays'
 // vestibu-inhalte.json (regenerate with scripts/import-vestibu.py, no code changes needed).
 import content from './vestibu-inhalte.json'
 import contentVi from './vestibu-inhalte.vi.json'
-import daily from './bonusDays.de.json'
-import { bonusVi } from './bonusDays.vi'
-import { bonusKind, FAVORITE_DAYS, GAME_DAYS } from './bonusSchedule'
 import { L, lang, uiLang } from '../lib/i18n'
 
 export const PROGRAM_DAYS = 90
-/** Days open without access. Provisional until the client decides; keep FREE_DAYS in api/_access.ts the same. */
-export const FREE_DAYS = 3
 export const SESSIONS_PER_DAY = 3
 export const PRACTICE_SECONDS = 60
 
@@ -19,7 +14,7 @@ export const PRACTICE_SECONDS = 60
 export const TEST_UNLOCK_ALL = import.meta.env.DEV
 
 export type BonusCategory = 'Gleichgewicht' | 'Wahrnehmung' | 'Entspannung' | 'Bewegung'
-export type BonusExercise = { id: string; nr?: string; kategorie?: BonusCategory; titel: string; anleitung: string }
+export type BonusExercise = { id: string; nr: string; kategorie: BonusCategory; titel: string; anleitung: string }
 export type ProgramDay = { tag: number; phase: string; begruessung: string; affirmation: string; bonusImpuls: string; bonusUebung: string | null }
 
 export const programDays = content.tage as ProgramDay[]
@@ -63,20 +58,23 @@ export const baseVideo = () => readOverrides()[0]?.video || baseExercise.video
 
 export const phaseIndex = (day: number) => Math.ceil(clampDay(day) / 30)
 
-// One bonus exercise per day (customer file of 29.11.2026, bonusDays.de.json). Category and Vietnamese text
-// come from the older exercise library when the title is the same there.
-const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
-const inLibrary = (titel: string) => bonusExercises.find(b => plain(b.titel) === plain(titel))
-// An exercise that is also in the library takes the library's id, so its demo clip (bonusVideos.ts) and admin picks match.
-export const dailyExercises: BonusExercise[] = daily.days.map(({ id, titel, anleitung }) => { const l = inLibrary(titel); return { id: l?.id ?? id, titel, anleitung, kategorie: l?.kategorie } })
-/** The id in the customer file (bonusDays.*), which keys the Vietnamese texts. */
-const fileId = new Map(dailyExercises.map((b, i) => [b.id, daily.days[i].id]))
-export const exerciseById = (id?: string | null): BonusExercise | undefined => id ? dailyExercises.find(b => b.id === id) ?? bonusExercises.find(b => b.id === id) : undefined
-
-// Days for choosing a favourite or playing a game have no exercise of their own, unless the admin sets one.
+// Customer plan (Excel "Vestibu · 90 Tagesfolgen"): every day has one bonus slot.
+// 66 days bring a new exercise (no repeats); days 7, 14 … 84 are "favourite" days (pick the best of the
+// last six days); days 11, 18 … 88 are game days (draw from everything so far). An admin override for a day wins.
+export type BonusKind = 'uebung' | 'lieblings' | 'spiel'
+type PlanRow = { tag: number; art: BonusKind; id?: string }
+const bonusPlan = (content as unknown as { bonusPlan: PlanRow[] }).bonusPlan
+export const bonusKind = (day: number): BonusKind => {
+  const d = clampDay(day)
+  if (dayContent(d).bonusUebung && bonusExercises.some(b => b.id === dayContent(d).bonusUebung)) return 'uebung'
+  return bonusPlan[d - 1]?.art ?? 'uebung'
+}
+// The plan alone, without admin overrides (for the admin's "as planned" option).
+export const bonusPlanKind = (day: number): BonusKind => bonusPlan[clampDay(day) - 1]?.art ?? 'uebung'
+export const bonusPlanExercise = (day: number): BonusExercise | undefined => { const r = bonusPlan[clampDay(day) - 1]; return r?.id ? bonusExercises.find(b => b.id === r.id) : undefined }
 export function bonusFor(day: number): BonusExercise | undefined {
   const d = clampDay(day)
-  return exerciseById(dayContent(d).bonusUebung) ?? (bonusKind(d) === 'exercise' ? dailyExercises[d - 1] : undefined)
+  return bonusExercises.find(b => b.id === dayContent(d).bonusUebung) ?? bonusPlanExercise(d)
 }
 
 // ---- User-facing, language-aware views (admin keeps working on the German originals above) ----
@@ -91,25 +89,9 @@ export const affirmationFor = (day: number) => readOverrides()[clampDay(day)]?.a
 const viBonus = contentVi.bonusUebungen as Record<string, { titel: string; anleitung: string }>
 
 export const localDay = (day: number): ProgramDay => (lang === 'vi' ? { ...dayContent(day), ...viDays[clampDay(day) - 1], ...pickText(readOverrides()[clampDay(day)]) } : dayContent(day))
-export function localExercise(b: BonusExercise): BonusExercise {
-  if (lang !== 'vi') return b
-  const library = inLibrary(b.titel)
-  return { ...b, ...(bonusVi[fileId.get(b.id) ?? b.id] ?? viBonus[b.id] ?? (library && viBonus[library.id])) }
-}
 export function localBonusFor(day: number): BonusExercise | undefined {
   const b = bonusFor(day)
-  return b && localExercise(b)
-}
-// The six bonus exercises before a "Lieblingsübung" day.
-export const weekExercises = (day: number) => Array.from({ length: 6 }, (_, i) => localBonusFor(day - 6 + i)).filter(b => b !== undefined)
-// What a game can draw: the user's favourites plus the exercises that special days no longer show.
-// Until there are six, the latest bonus exercises fill up. The customer has not fixed this rule yet.
-export function gamePool(day: number, favorites: string[]): BonusExercise[] {
-  const freed = [...FAVORITE_DAYS, ...Object.keys(GAME_DAYS).map(Number)].filter(d => d <= day).sort((a, b) => a - b).map(d => dailyExercises[d - 1].id)
-  const latest = Array.from({ length: day - 1 }, (_, i) => bonusFor(day - 1 - i)?.id)
-  const wanted = [...new Set([...favorites, ...freed])]
-  for (const id of latest) if (id && wanted.length < 6 && !wanted.includes(id)) wanted.push(id)
-  return wanted.map(exerciseById).filter(b => b !== undefined).map(localExercise)
+  return b && lang === 'vi' && viBonus[b.id] ? { ...b, ...viBonus[b.id] } : b
 }
 // Distinct bonus exercises already unlocked by day 1..day — the pool the reward wheel draws from.
 export function bonusesUpTo(day: number): BonusExercise[] {
@@ -117,8 +99,15 @@ export function bonusesUpTo(day: number): BonusExercise[] {
   for (let d = 1; d <= clampDay(day); d++) { const b = localBonusFor(d); if (b) seen.set(b.id, b) }
   return [...seen.values()]
 }
+// What the bonus step offers today: the day's exercise, the last six days (favourite day) or everything so far (game day).
+export function bonusPoolFor(day: number): BonusExercise[] {
+  const d = clampDay(day), kind = bonusKind(d)
+  if (kind === 'uebung') { const b = localBonusFor(d); return b ? [b] : [] }
+  if (kind === 'lieblings') { const seen = new Map<string, BonusExercise>(); for (let k = Math.max(1, d - 6); k < d; k++) { const b = localBonusFor(k); if (b) seen.set(b.id, b) } return [...seen.values()] }
+  return bonusesUpTo(d)
+}
 const categoryVi: Record<BonusCategory, string> = { Gleichgewicht: 'Thăng bằng', Wahrnehmung: 'Cảm nhận', Entspannung: 'Thư giãn', Bewegung: 'Vận động' }
-export const categoryLabel = (c?: BonusCategory) => c ? L(c, categoryVi[c] ?? c) : L('Bonusübung', 'Bài bonus', 'Bonus exercise')
+export const categoryLabel = (c: BonusCategory) => L(c, categoryVi[c] ?? c)
 
 // Base exercise steps per language; the admin can replace them (catalog day 0 → steps).
 export const baseStepsOriginal: Record<'de' | 'vi' | 'en', string[]> = {

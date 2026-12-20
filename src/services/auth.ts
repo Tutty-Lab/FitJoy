@@ -1,15 +1,15 @@
 import { L } from '../lib/i18n'
 import { api, apiEnabled, getToken, setToken } from '../lib/api'
 import { gameKey } from '../lib/puzzle'
-import { loadProfile, saveProfile } from '../lib/profile'
+import { saveProfile } from '../lib/profile'
 import { reloadProgress } from '../lib/progress'
 import { applyTheme } from '../lib/theme'
-import { clearLocalUser, guestProgress, holdGuest, pullUser } from './remote'
+import { cacheUser, clearLocalUser, pullUser } from './remote'
 
 // Username/password accounts in Neon; legacy emails still work for sign-in.
 
 export type AuthResult = { ok: true } | { ok: false; error: string }
-type AuthResponse = { token: string }
+type AuthResponse = { token: string; user: Parameters<typeof cacheUser>[0] }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : L('Etwas ist schiefgelaufen', 'Đã có lỗi xảy ra'))
 
@@ -18,21 +18,12 @@ export async function signIn(username: string, password: string): Promise<AuthRe
     saveProfile({ username, email: '', name: username })
     return { ok: true }
   }
-  return openSession('auth/login', { username, password })
-}
-
-/** Signs in with the ID token Google returned; the server creates the account on first use. */
-export const signInWithGoogleToken = (token: string, nonce: string) => openSession('auth/google', { token, nonce })
-
-async function openSession(path: string, body: object): Promise<AuthResult> {
-  const guest = guestProgress()
   try {
-    const r = await api<AuthResponse>(path, { method: 'POST', body })
+    const r = await api<AuthResponse>('auth/login', { method: 'POST', body: { username, password } })
     setToken(r.token)
-    if (guest) holdGuest(guest) // pullUser adds it to the account
     if (!await pullUser()) {
       setToken(null)
-      return { ok: false, error: L('Konto konnte nicht geladen werden. Bitte melde dich erneut an.', 'Không tải được tài khoản. Vui lòng đăng nhập lại.') }
+      return { ok: false, error: 'Could not load your account. Please try again.' }
     }
     applyTheme()
     reloadProgress()
@@ -42,23 +33,21 @@ async function openSession(path: string, body: object): Promise<AuthResult> {
   }
 }
 
-/** After signing in: redeem a waiting invitation, then say which screen comes next. */
-export async function afterSignIn(search: string): Promise<{ ok: true; to: string } | { ok: false; error: string }> {
-  const invite = new URLSearchParams(search).get('invite')
-  if (invite) {
-    try { await api('redeem', { method: 'POST', body: { code: invite } }); await pullUser() }
-    catch (e) { return { ok: false, error: e instanceof Error ? e.message : L('Einladung konnte nicht eingelöst werden', 'Không thể dùng mã mời') } }
-  }
-  const p = loadProfile()
-  return { ok: true, to: p?.role === 'admin' ? '/admin' : !p?.gameOnboarded ? '/onboarding' : p.checks?.start || p.checkPostponed ? '/' : '/check/start' }
-}
-
 export async function signUp(name: string, username: string, password: string): Promise<AuthResult> {
   if (!apiEnabled) {
-    saveProfile({ name, username: username.trim().toLowerCase(), email: '' })
+    saveProfile({ name, username: username.trim().toLowerCase(), email: '', onboarded: false })
     return { ok: true }
   }
-  return openSession('auth/signup', { name, username, password })
+  try {
+    const r = await api<AuthResponse>('auth/signup', { method: 'POST', body: { name, username, password } })
+    setToken(r.token)
+    cacheUser(r.user)
+    reloadProgress()
+    saveProfile({ name, username: username.trim().toLowerCase(), email: '', onboarded: false })
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: message(e) }
+  }
 }
 
 // Permanently deletes the account on the server (when signed in there), then this device's copy.

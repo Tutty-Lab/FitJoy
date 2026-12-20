@@ -3,8 +3,12 @@ import { baseVideo, baseExercise } from '../data/program'
 
 // Fetches what the next screens will need while the phone is idle, so the service worker
 // has it cached (images CacheFirst, the exercise video as a full 200 response for range playback).
-// The desk room of Home and the poster of the exercise video; the day pictures below are the client's ones of the story page.
-const STATIC = [`${import.meta.env.BASE_URL}home/study.webp`, `${import.meta.env.BASE_URL}videos/workout-sample.webp`]
+const STATIC = [
+  '/vestibu/prep-character.webp', '/vestibu/coach-character.webp', '/vestibu/done-character.webp',
+  '/vestibu/bonus-character.webp', '/vestibu/sticker-guide.webp', '/vestibu/sticker-practice.webp',
+  '/journal/diff-easier.webp', '/journal/diff-same.webp', '/journal/diff-harder.webp',
+  '/videos/workout-sample.webp', '/rewards/chest-closed.webp', '/rewards/chest-open.webp',
+]
 let done = false
 export function warmUp() {
   if (done) return

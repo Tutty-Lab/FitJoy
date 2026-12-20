@@ -1,7 +1,5 @@
 import { createHash } from 'node:crypto'
 import { sql } from './_lib.js'
-// Days open without access; same number as FREE_DAYS in src/data/program.ts.
-export const FREE_DAYS = 3
 export const hashCode = (code: string) => createHash('sha256').update(code.replace(/[-\s]/g, '').toUpperCase()).digest('hex')
 export async function accessFor(userId: string) {
  const [row] = await sql`select u.role, e.source, e.valid_until, o.name as organization,

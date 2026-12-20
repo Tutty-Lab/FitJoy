@@ -163,7 +163,7 @@ export default function Map2D() {
             {/* Vestibu stands on today's stop */}
             {current >= 1 && current <= TOTAL_DAYS && (
               <img
-                src={`${BASE}vestibu/line/map.webp`}
+                src={`${BASE}vestibu/wave-cut.webp`}
                 alt="Vestibu"
                 draggable={false}
                 className="fj-vestibu"

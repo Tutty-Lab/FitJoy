@@ -1,81 +1,87 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { GoldButton, Page, Plain, Says, Sheet, TopBar } from '../../components/Adventure'
-import { BigCompass } from '../../components/adventureArt'
+import { Link } from 'react-router-dom'
 import { groupLabel, groupOf, groups, obsLabel, taskText, tasks, PROGRAM_DAYS } from '../../data/balanceCheck'
 import { loadProfile } from '../../lib/profile'
-import { testTasks, type Check, type Entry } from '../../lib/checks'
-import { lang, L, locale } from '../../lib/i18n'
-import './check.css'
+import { emptyEntry, type Check } from '../../lib/checks'
+import vestibuWelcome from '../../assets/home/vestibu-welcome.png'
+import { SectionTitle } from '../../components/shared'
+import { L, locale } from '../../lib/i18n'
+import { clayCard } from '../../components/clay'
 
-const fmt = (d?: string) => d ? new Date(d).toLocaleDateString(locale) : '–'
+const card = clayCard
+const fmt = (d?: string) => (d ? new Date(d).toLocaleDateString(locale) : '–')
 const avgSafety = (c?: Check) => {
   const v = tasks.map(t => c?.entries[t.id]?.safety).filter((n): n is number => typeof n === 'number')
-  return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toLocaleString(locale, { maximumFractionDigits: 1 }) : '–'
+  return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1).replace('.', ',') : '–'
 }
-const remarks = (e?: Entry) => e ? [...e.notes.map(obsLabel), e.comment].filter(Boolean).join(', ') : ''
 
-// Day 1 next to day 90, grouped Stehen / Gehen / Sitzen.
+// 08: day 1 vs day 90, grouped Stehen / Gehen / Sitzen.
 export default function Compare() {
-  const navigate = useNavigate()
-  const [again, setAgain] = useState(false)
   const { start, end } = loadProfile()?.checks ?? {}
-  const back = () => (window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate('/', { replace: true })
-  const top = <TopBar onBack={back} icon={<BigCompass />} title={L('Meine Ergebnisse', 'Kết quả của tôi', 'My results')} />
-  const draft = testTasks()
-  const dayOne = L('Tag 1', 'Ngày 1'), dayEnd = `${L('Tag', 'Ngày')} ${PROGRAM_DAYS}`
-
-  if (!start && !end) return <Page className="is-quest">
-    {top}
-    <Says className="is-tall">
-      <strong>{draft ? L(`Du hast schon ${draft} von 18 Aufgaben.`, `Bạn đã làm ${draft}/18 bài rồi.`, `You’ve already done ${draft} of 18 tasks.`) : L('Noch keine Ergebnisse', 'Chưa có kết quả')}</strong>
-      <p>{draft ? L('Wir machen genau dort weiter.', 'Mình làm tiếp từ chỗ đó nhé.', 'Let’s continue right there.') : L('Lass uns herausfinden, wie gut wir aufeinander eingespielt sind.', 'Cùng xem chúng ta phối hợp với nhau tốt đến đâu nhé.', 'Let’s find out how well we work together.')}</p>
-    </Says>
-    <div className="adv-foot"><GoldButton onClick={() => navigate('/check/start')}>{draft ? L('Selbsttest fortsetzen', 'Làm tiếp bài tự kiểm tra', 'Continue the self-test') : L('Meinen Selbsttest starten', 'Bắt đầu bài tự kiểm tra')}</GoldButton></div>
-  </Page>
-
-  const cell = (c: Check | undefined, id: string, unit: string) => {
-    const e = c?.entries[id]
-    return <td>{e?.value ? <>{e.value}<small>{unit} · {e.safety ?? '–'}/10</small></> : '–'}</td>
-  }
-  return <Page className="is-quest">
-    {top}
-    {end && <section className="adv-card">
-      <h1>{L('Danke für deine ehrliche Bestandsaufnahme!', 'Cảm ơn bạn đã thành thật nhìn lại!')}</h1>
-      <p>{L('Dein stiller Regisseur sagt Danke für deine Aufmerksamkeit! Drei Monate lang hast du dir immer wieder deine persönlichen Minuten geschenkt – und heute haben wir geschaut, wo du stehst.', 'Người đạo diễn thầm lặng cảm ơn sự chú tâm của bạn! Suốt ba tháng, bạn đã đều đặn dành cho mình những phút riêng – và hôm nay ta đã xem bạn đang ở đâu.')}</p>
-      <p>{L('Vielleicht spürst und siehst du heute schon deutliche Veränderungen – vielleicht wirken deine Werte auf den ersten Blick aber auch noch sehr vertraut. Beides ist ein wertvolles Zeichen für dich:', 'Có thể hôm nay bạn đã cảm nhận và thấy rõ thay đổi – cũng có thể kết quả thoạt nhìn vẫn rất quen thuộc. Cả hai đều là dấu hiệu quý giá:')}</p>
-      <p><b>{L('Du siehst Veränderungen?', 'Bạn thấy có thay đổi?')}</b> {L('Wunderbar! Dein System reagiert bereits spürbar auf deine regelmäßige Zuwendung.', 'Tuyệt vời! Cơ thể bạn đã phản hồi rõ rệt với sự chăm sóc đều đặn.')}</p>
-      <p><b>{L('Du siehst bekannte Werte?', 'Bạn thấy kết quả quen thuộc?')}</b> {L('Genau so wichtig! Das Gleichgewichtssystem arbeitet oft lange im Verborgenen, stabilisiert im Hintergrund, stoppt schleichenden Abbau und fängt Alltagsstress ab, bevor es nach außen im Test sichtbar wird.', 'Điều này cũng quan trọng không kém! Hệ thăng bằng thường làm việc thầm lặng rất lâu: ổn định từ bên trong, ngăn suy giảm âm thầm và hấp thụ căng thẳng thường ngày trước khi điều đó hiện rõ trong bài kiểm tra.')}</p>
-      <p className="adv-thought">{L('Das Wichtigste ist: Du hast drei Monate lang das Fundament gelegt.', 'Điều quan trọng nhất: bạn đã xây nền móng suốt ba tháng.')}<br />{L('„Gras wächst nicht schneller, wenn man daran zieht – ich vertraue meinem eigenen Tempo.“', '“Cỏ không mọc nhanh hơn khi ta kéo nó – tôi tin vào nhịp độ của chính mình.”')}</p>
-    </section>}
-
-    <section className="adv-card">
-      <h2>{L('Gefühlte Sicherheit', 'Mức cảm thấy vững', 'How steady you felt')}</h2>
-      <div className="cmp-avg">
-        {[[dayOne, start], [dayEnd, end]].map(([name, c]) => <div key={name as string}><small>{name as string}</small><b>{avgSafety(c as Check | undefined)}</b><span>{c ? fmt((c as Check).date) : L('noch offen', 'chưa làm', 'still open')}</span></div>)}
-      </div>
-    </section>
-
-    {groups.map(g => <section key={g} className="adv-card">
-      <h2>{groupLabel(g)}</h2>
-      <table className="cmp" lang={lang}>
-        <thead><tr><th scope="col">{L('Aufgabe', 'Bài', 'Task')}</th><th scope="col">{dayOne}</th><th scope="col">{dayEnd}</th></tr></thead>
-        <tbody>{tasks.map((t, i) => {
-          if (groupOf(i) !== g) return null
-          const text = taskText(t), a = remarks(start?.entries[t.id]), b = remarks(end?.entries[t.id])
-          return <tr key={t.id}><td>{i + 1}. {text.title}{a && <small>{dayOne}: {a}</small>}{b && <small>{dayEnd}: {b}</small>}</td>{cell(start, t.id, text.unit)}{cell(end, t.id, text.unit)}</tr>
-        })}</tbody>
-      </table>
-    </section>)}
-
-    <div className="adv-foot">
-      {!start && <GoldButton onClick={() => navigate('/check/start')}>{L('Check starten', 'Bắt đầu kiểm tra')}</GoldButton>}
-      {start && <Plain onClick={() => setAgain(true)}>{L('Selbsttest neu starten', 'Làm lại bài tự kiểm tra')}</Plain>}
+  if (!start && !end) return (
+    <div className="flex min-h-[calc(100dvh-90px)] flex-col items-center justify-center gap-4 px-6 pb-16 text-center">
+      <img src={vestibuWelcome} alt="Vestibu" className="size-32 object-contain" />
+      <h1 className="text-xl font-black">{L('Noch keine Ergebnisse', 'Chưa có kết quả')}</h1>
+      <Link to="/check/start" className="flex h-14 w-full items-center justify-center cursor-pointer rounded-2xl ui-action font-black tracking-wide text-white uppercase transition-transform duration-150 active:translate-y-[3px]">{L('Meinen Selbsttest starten', 'Bắt đầu bài tự kiểm tra')}</Link>
     </div>
-    {again && <Sheet title={L('Selbsttest neu starten?', 'Làm lại từ đầu?', 'Start the self-test again?')} onClose={() => setAgain(false)}>
-      <p>{L('Deine Werte von Tag 1 bleiben stehen, bis du alle 18 Aufgaben neu gespeichert hast.', 'Kết quả ngày 1 vẫn được giữ cho đến khi bạn lưu xong cả 18 bài mới.', 'Your day 1 results stay until all 18 tasks are saved again.')}</p>
-      <GoldButton onClick={() => { localStorage.removeItem('fitjoy.checkDraft.start'); navigate('/check/start') }}>{L('Neu starten', 'Làm lại', 'Start again')}</GoldButton>
-      <Plain onClick={() => setAgain(false)}>{L('Abbrechen', 'Huỷ', 'Cancel')}</Plain>
-    </Sheet>}
-  </Page>
+  )
+  return (
+    <div className="stagger flex flex-col gap-4 px-4 pt-2 pb-6">
+      {end && <section className={`${card} flex flex-col gap-3 text-[15px] leading-6`}>
+        <img src={vestibuWelcome} alt="Vestibu" className="mx-auto size-28 object-contain" />
+        <h1 className="text-2xl font-black">{L('Danke für deine ehrliche Bestandsaufnahme!', 'Cảm ơn bạn đã thành thật nhìn lại!')}</h1>
+        <p>{L('Dein stiller Regisseur sagt Danke für deine Aufmerksamkeit! Drei Monate lang hast du dir immer wieder deine persönlichen Minuten geschenkt – und heute haben wir geschaut, wo du stehst.', 'Người đạo diễn thầm lặng cảm ơn sự chú tâm của bạn! Suốt ba tháng, bạn đã đều đặn dành cho mình những phút riêng – và hôm nay ta đã xem bạn đang ở đâu.')}</p>
+        <p>{L('Vielleicht spürst und siehst du heute schon deutliche Veränderungen – vielleicht wirken deine Werte auf den ersten Blick aber auch noch sehr vertraut. Beides ist ein wertvolles Zeichen für dich:', 'Có thể hôm nay bạn đã cảm nhận và thấy rõ thay đổi – cũng có thể kết quả thoạt nhìn vẫn rất quen thuộc. Cả hai đều là dấu hiệu quý giá:')}</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><b>{L('Du siehst Veränderungen?', 'Bạn thấy có thay đổi?')}</b> {L('Wunderbar! Dein System reagiert bereits spürbar auf deine regelmäßige Zuwendung.', 'Tuyệt vời! Cơ thể bạn đã phản hồi rõ rệt với sự chăm sóc đều đặn.')}</li>
+          <li><b>{L('Du siehst bekannte Werte?', 'Bạn thấy kết quả quen thuộc?')}</b> {L('Genau so wichtig! Das Gleichgewichtssystem arbeitet oft lange im Verborgenen, stabilisiert im Hintergrund, stoppt schleichenden Abbau und fängt Alltagsstress ab, bevor es nach außen im Test sichtbar wird.', 'Điều này cũng quan trọng không kém! Hệ thăng bằng thường làm việc thầm lặng rất lâu: ổn định từ bên trong, ngăn suy giảm âm thầm và hấp thụ căng thẳng thường ngày trước khi điều đó hiện rõ trong bài kiểm tra.')}</li>
+        </ul>
+        <p>{L('Das Wichtigste ist: Du hast drei Monate lang das Fundament gelegt.', 'Điều quan trọng nhất: bạn đã xây nền móng suốt ba tháng.')} <i>{L('„Gras wächst nicht schneller, wenn man daran zieht – ich vertraue meinem eigenen Tempo.“', '„Cỏ không mọc nhanh hơn khi ta kéo nó – tôi tin vào nhịp độ của chính mình.“')}</i></p>
+      </section>}
+      <div className={`${card} grid grid-cols-3 gap-2 text-center`}>
+        <div />
+        <div><p className="text-xs font-bold text-[#6f7472] uppercase">{L('Tag 1', 'Ngày 1')}</p><p className="font-bold text-brand-deep">{fmt(start?.date)}</p></div>
+        <div><p className="text-xs font-bold text-[#6f7472] uppercase">{L('Tag', 'Ngày')} {PROGRAM_DAYS}</p><p className="font-bold text-[var(--ui-ink)]">{fmt(end?.date)}</p></div>
+        <p className="text-left text-sm font-semibold">{L('Sicherheit Ø', 'An toàn TB')}</p>
+        <p className="text-2xl font-black text-brand-deep">{avgSafety(start)}</p>
+        <p className="text-2xl font-black text-[var(--ui-ink)]">{avgSafety(end)}</p>
+      </div>
+      {!start && <Link to="/check/start" className="flex h-14 items-center justify-center cursor-pointer rounded-2xl ui-action font-black tracking-wide text-white uppercase transition-transform duration-150 active:translate-y-[3px]">{L('Check starten', 'Bắt đầu kiểm tra')}</Link>}
+      {groups.map(g => (
+        <section key={g} className="flex flex-col gap-3">
+          <SectionTitle>{groupLabel(g)}</SectionTitle>
+          {tasks.map((t, i) => {
+            if (groupOf(i) !== g) return null
+            const a = start?.entries[t.id] ?? emptyEntry()
+            const b = end?.entries[t.id] ?? emptyEntry()
+            return (
+              <div key={t.id} className={card}>
+                <p className="flex items-center gap-2 font-bold">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-mint text-xs text-brand-deep">{String(i + 1).padStart(2, '0')}</span>
+                  {taskText(t).title}
+                </p>
+                <div className="mt-3 grid grid-cols-[1fr_64px_64px] gap-y-1 text-sm">
+                  <span />
+                  <span className="text-center text-xs font-bold text-[#6f7472]">{L('Tag 1', 'Ngày 1')}</span>
+                  <span className="text-center text-xs font-bold text-[#6f7472]">{L('Tag', 'Ngày')} {PROGRAM_DAYS}</span>
+                  <span className="text-[#3f4a4b]">{L('Wert', 'Kết quả')} ({taskText(t).unit})</span>
+                  <span className="text-center font-bold text-brand-deep">{a.value || '–'}</span>
+                  <span className="text-center font-bold text-[var(--ui-ink)]">{b.value || '–'}</span>
+                  <span className="text-[#3f4a4b]">{L('Sicherheit', 'An toàn')}</span>
+                  <span className="text-center font-bold text-brand-deep">{a.safety ?? '–'}</span>
+                  <span className="text-center font-bold text-[var(--ui-ink)]">{b.safety ?? '–'}</span>
+                </div>
+                {(a.notes.length > 0 || b.notes.length > 0 || a.comment || b.comment) && (
+                  <p className="mt-2 text-xs text-[#6f7472]">
+                    {(a.notes.length > 0 || a.comment) && <>{L('Tag 1', 'Ngày 1')}: {[...a.notes.map(obsLabel), a.comment].filter(Boolean).join(', ')}. </>}
+                    {(b.notes.length > 0 || b.comment) && <>{L('Tag', 'Ngày')} {PROGRAM_DAYS}: {[...b.notes.map(obsLabel), b.comment].filter(Boolean).join(', ')}.</>}
+                  </p>
+                )}
+              </div>
+            )
+          })}
+        </section>
+      ))}
+      {start && <Link to="/check/start" onClick={() => { localStorage.removeItem('fitjoy.checkDraft.start'); localStorage.removeItem('fitjoy.checkDraft.end') }} className="game-secondary text-center">{L('Selbsttest neu starten', 'Làm lại bài tự kiểm tra')}</Link>}
+    </div>
+  )
 }

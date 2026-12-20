@@ -25,7 +25,7 @@ export async function api<T = unknown>(path: string, init: { method?: string; bo
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   })
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new ApiError(res.status, localizeError((data as { error?: string }).error ?? L(`Anfrage fehlgeschlagen (${res.status})`, `Yêu cầu thất bại (${res.status})`, `Request failed (${res.status})`)))
+  if (!res.ok) throw new ApiError(res.status, localizeError((data as { error?: string }).error ?? L(`Anfrage fehlgeschlagen (${res.status})`, `Yêu cầu thất bại (${res.status})`)))
   return data as T
 }
 
@@ -44,9 +44,6 @@ const ERRORS: Record<string, [string, string]> = {
   'Your program access is already active.': ['Dein Zugang ist bereits aktiv.', 'Quyền truy cập của bạn đã được kích hoạt.'],
   'This account belongs to another organization. Contact support.': ['Dieses Konto gehört zu einer anderen Organisation. Bitte wende dich an den Support.', 'Tài khoản này thuộc tổ chức khác. Vui lòng liên hệ hỗ trợ.'],
   'Code is invalid, expired or already used.': ['Der Code ist ungültig, abgelaufen oder schon benutzt.', 'Mã không hợp lệ, đã hết hạn hoặc đã được dùng.'],
-  'Google sign-in is not set up yet': ['Die Anmeldung mit Google ist noch nicht eingerichtet', 'Đăng nhập với Google chưa được thiết lập'],
-  'Google sign-in failed. Please try again.': ['Die Anmeldung mit Google hat nicht geklappt. Bitte versuch es noch einmal.', 'Đăng nhập với Google chưa được. Bạn thử lại nhé.'],
-  'This e-mail already has an account. Please sign in with your password.': ['Zu dieser E-Mail gibt es schon ein Konto. Bitte melde dich mit deinem Passwort an.', 'Email này đã có tài khoản. Bạn đăng nhập bằng mật khẩu nhé.'],
   'Account not found': ['Konto nicht gefunden', 'Không tìm thấy tài khoản'],
 }
 function localizeError(msg: string) {

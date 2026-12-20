@@ -1,4 +1,4 @@
-import { uiLang } from '../lib/i18n'
+import { lang } from '../lib/i18n'
 // "My Balance Check" (Der Gleichgewichts-Code, Michaela von der Nahmer).
 // Done barefoot on day 1 and again on day 90, then compared.
 
@@ -58,30 +58,6 @@ const viTasks: Record<string, [string, string, string]> = {
 }
 const viObs: Record<string, string> = { Schwindel: 'Chóng mặt', 'Ausgleich durch Arme': 'Dùng tay giữ thăng bằng', 'Körper schwankt': 'Người lắc lư', Festhalten: 'Phải vịn', 'Boden fixieren': 'Nhìn chằm xuống sàn', 'Körper steif': 'Người cứng đờ', 'Linie verlassen': 'Lệch khỏi đường', Abbruch: 'Phải dừng' }
 const viGroup: Record<TaskGroup, string> = { Stehen: 'Đứng', Gehen: 'Đi', Sitzen: 'Ngồi' }
-// English display texts, same order as above (the client still has to approve the English).
-const enTasks: typeof viTasks = {
-  parallel: ['Feet together', '30 seconds · Feet close together', 'sec.'],
-  'parallel-eyes': ['Eyes closed · Feet together', '30 seconds · Feet close together', 'sec.'],
-  tandem: ['Heel-to-toe stand', '30 seconds · Feet in one line, toes touching the heel', 'sec.'],
-  'tandem-eyes': ['Eyes closed · Heel-to-toe stand', '30 seconds · Feet in one line, toes touching the heel', 'sec.'],
-  'flamingo-light-r': ['Light flamingo, right', '30 seconds · Right foot rests on the left foot', 'sec.'],
-  'flamingo-light-l': ['Light flamingo, left', '30 seconds · Left foot rests on the right foot', 'sec.'],
-  'flamingo-r': ['One-leg stand, right', '30 seconds', 'sec.'],
-  'flamingo-l': ['One-leg stand, left', '30 seconds', 'sec.'],
-  'steps-eyes': ['Eyes closed · Walking on the spot', '50 steps on the spot', 'steps'],
-  'mat-parallel': ['Feet together on a rolled mat', '30 seconds · Feet close together', 'sec.'],
-  'mat-hip': ['Hip-width stand on a rolled mat', '30 seconds', 'sec.'],
-  cushion: ['Feet together on an air cushion', '30 seconds · Feet close together', 'sec.'],
-  'tandem-fwd': ['Heel-to-toe walk forwards', '3 m · Walk slowly along a line', 'm'],
-  'tandem-back': ['Heel-to-toe walk backwards', '3 m · Walk slowly along a line', 'm'],
-  'toes-fwd': ['Tiptoe walk forwards', '3 m · Slowly on tiptoe', 'm'],
-  'toes-back': ['Tiptoe walk backwards', '3 m · Slowly on tiptoe', 'm'],
-  dynamic: ['Stepping over objects', 'Step slowly over 10 objects', 'objects'],
-  'sit-stand': ['Standing up and sitting down', 'Sit down slowly and stand up 10 times', 'times'],
-}
-const enObs: typeof viObs = { Schwindel: 'Dizziness', 'Ausgleich durch Arme': 'Arms used to balance', 'Körper schwankt': 'Body sways', Festhalten: 'Holding on', 'Boden fixieren': 'Staring at the floor', 'Körper steif': 'Body stiff', 'Linie verlassen': 'Stepped off the line', Abbruch: 'Stopped early' }
-const enGroup: typeof viGroup = { Stehen: 'Standing', Gehen: 'Walking', Sitzen: 'Sitting' }
-const [taskWords, obsWords, groupWords] = uiLang === 'vi' ? [viTasks, viObs, viGroup] : uiLang === 'en' ? [enTasks, enObs, enGroup] : []
-export const taskText = (t: Task) => { const w = taskWords?.[t.id]; return w ? { title: w[0], detail: w[1], unit: w[2] } : t }
-export const obsLabel = (o: string) => obsWords?.[o] ?? o
-export const groupLabel = (g: TaskGroup) => groupWords?.[g] ?? g
+export const taskText = (t: Task) => (lang === 'vi' && viTasks[t.id] ? { title: viTasks[t.id][0], detail: viTasks[t.id][1], unit: viTasks[t.id][2] } : t)
+export const obsLabel = (o: string) => (lang === 'vi' ? viObs[o] ?? o : o)
+export const groupLabel = (g: TaskGroup) => (lang === 'vi' ? viGroup[g] : g)
