@@ -18,6 +18,7 @@
 F10000000000000000000001 = {isa = PBXBuildFile; fileRef = F10000000000000000000002; };
 F10000000000000000000003 = {isa = PBXBuildFile; fileRef = F10000000000000000000004; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 F10000000000000000000010 = {isa = PBXBuildFile; fileRef = F10000000000000000000011; };
+		F1000000000000000000A005 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000A004 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -33,6 +34,9 @@ F10000000000000000000010 = {isa = PBXBuildFile; fileRef = F100000000000000000000
 F10000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreakWidget.swift; sourceTree = "<group>"; };
 F10000000000000000000004 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StreakWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 F10000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = image.png; path = Vestibu.png; sourceTree = "<group>"; };
+		F1000000000000000000A001 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F1000000000000000000A002 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F1000000000000000000A003 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -84,6 +88,7 @@ F1000000000000000000000F = {isa = PBXTargetDependency; target = F100000000000000
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
+				F1000000000000000000A004 /* InfoPlist.strings */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
@@ -135,10 +140,12 @@ F10000000000000000000006 = {isa = PBXNativeTarget; buildConfigurationList = F100
 			};
 			buildConfigurationList = 504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */;
 			compatibilityVersion = "Xcode 8.0";
-			developmentRegion = en;
+			developmentRegion = de;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				de,
 				en,
+				vi,
 				Base,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
@@ -166,6 +173,7 @@ F10000000000000000000006 = {isa = PBXNativeTarget; buildConfigurationList = F100
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				F1000000000000000000A005 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -199,6 +207,16 @@ F10000000000000000000008 = {isa = PBXSourcesBuildPhase; buildActionMask = 214748
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		F1000000000000000000A004 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				F1000000000000000000A001 /* de */,
+				F1000000000000000000A002 /* en */,
+				F1000000000000000000A003 /* vi */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

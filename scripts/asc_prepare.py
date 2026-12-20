@@ -6,6 +6,9 @@ from ios_ci_signing import api, token as signing_token, BUNDLE
 
 token = lru_cache(maxsize=1)(signing_token)
 
+# The app's name on each language page of the store (at most 30 characters), as in src/lib/i18n.ts.
+NAMES = {'de-DE': 'Der Gleichgewichts-Code', 'en-US': 'The Balance Code', 'en-GB': 'The Balance Code', 'vi': 'Mật mã cân bằng'}
+
 DESCRIPTION = '''Der Gleichgewichts-Code begleitet dich durch ein 90-Tage-Programm mit kurzen Gleichgewichtsübungen für deinen Alltag.
 
 • Drei Übungseinheiten pro Tag: morgens, mittags und abends
@@ -61,10 +64,16 @@ def prepare():
     for loc in info_locs:
         if loc['attributes']['locale'] == 'de-DE':
             patch('appInfoLocalizations', loc['id'], {
-                'name': 'The Balance Code',
+                'name': NAMES['de-DE'],
                 'subtitle': 'Dein tägliches Gleichgewicht',
                 'privacyPolicyUrl': 'https://fit-joy.vercel.app/privacy',
             })
+        elif loc['attributes']['locale'] in NAMES:
+            patch('appInfoLocalizations', loc['id'], {'name': NAMES[loc['attributes']['locale']]})
+    # A language page that does not exist yet also needs its own description and pictures, so it is only reported here.
+    missing = {'de-DE', 'en-US', 'vi'} - {loc['attributes']['locale'] for loc in info_locs}
+    if missing:
+        print(f'No store page yet for: {", ".join(sorted(missing))}.')
     patch('appInfos', info['id'], relationships={
         'primaryCategory': {'data': {'type': 'appCategories', 'id': 'HEALTH_AND_FITNESS'}},
     })

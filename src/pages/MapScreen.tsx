@@ -5,10 +5,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import MapDayCard, { useMapDay } from '../components/MapDayCard'
 import BackArrow from '../components/BackArrow'
 import CartoonNavIcon from '../components/CartoonNavIcon'
-import { Scan } from 'lucide-react'
+import { Chevron } from '../components/Adventure'
+import { InkBook, InkFit } from '../components/inkIcons'
+import { placeIcon } from '../components/placeIcons'
 import Map2D from './Map2D'
 import { regions } from '../data/story'
-import { dayArt } from '../data/dayArt'
 import { dayPoints, mapPlaces, stops } from '../data/mapPlaces'
 import type { MapPlace } from '../data/mapPlaces'
 import { useCompleted } from '../lib/progress'
@@ -34,10 +35,10 @@ function Map3D() {
   const { day, linked, setDay, back } = useMapDay()
   const region = regions.find(r => day >= r.start && day <= r.end) ?? regions[0]
 
-  // Each sign shows the picture of the latest day seen there; places still ahead stay grey.
+  // Each sign shows a small ink picture of its place; places still ahead stay grey.
   const places = useMemo(() => mapPlaces.map(p => {
     const seen = p.days.filter(d => completed.includes(d))
-    return { ...p, text: L(p.name.de, p.name.vi), img: dayArt(seen[seen.length - 1] ?? p.days[0]), seen: seen.length > 0 || p.days.includes(current) }
+    return { ...p, text: L(p.name.de, p.name.vi), img: placeIcon(p.stop, p.main), seen: seen.length > 0 || p.days.includes(current) }
   }), [completed, current])
 
   const [place, setPlace] = useState<MapPlace>()
@@ -54,18 +55,18 @@ function Map3D() {
   const close = () => { setPlace(undefined); setDay(); camera('reset'); camera('select:' + current) }
 
   return (
-    <div className="fixed inset-0 overflow-hidden select-none island-map">
-      <IslandScene current={current} vestibuUrl={`${BASE}vestibu/wave-cut.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={d => select(d)} places={places} onPlace={pickPlace} focusDay={linked} fromJournal={back.startsWith('/journal/')} dayWord={L('Tag', 'Ngày')} />
+    <div className="fixed inset-0 overflow-hidden select-none island-map is-ink">
+      <IslandScene current={current} vestibuUrl={`${BASE}vestibu/line/map.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={d => select(d)} places={places} onPlace={pickPlace} focusDay={linked} fromJournal={back.startsWith('/journal/')} dayWord={L('Tag', 'Ngày')} />
       {!ready && <Loader />}
 
       {/* floating chrome */}
       <button type="button" onClick={() => navigate(back, { replace: back !== '/' })} aria-label={L('Zurück', 'Quay lại')}
         className="absolute top-[calc(env(safe-area-inset-top)+8px)] left-3 z-[20] grid size-11 place-items-center rounded-full bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]">
-        <BackArrow />
+        <Chevron />
       </button>
       <div className="absolute top-[calc(env(safe-area-inset-top)+8px)] right-3 z-[20] flex items-center gap-2">
-        <button type="button" aria-label={L('Gesamtansicht', 'Xem toàn đảo')} onClick={() => camera('reset')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-md"><Scan size={22} /></button>
-        <Link to={completed.includes(day) ? `/journal/${day}` : "/journal"} state={{ from: "/map" }} aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><CartoonNavIcon kind="journal" /></Link>
+        <button type="button" aria-label={L('Gesamtansicht', 'Xem toàn đảo')} onClick={() => camera('reset')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-md"><InkFit width={30} /></button>
+        <Link to={completed.includes(day) ? `/journal/${day}` : "/journal"} state={{ from: "/map" }} aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><InkBook width={31} /></Link>
       </div>
 
       <div className="map-heading pointer-events-none absolute left-1/2 top-[calc(env(safe-area-inset-top)+58px)] z-10 -translate-x-1/2 text-center">

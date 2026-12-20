@@ -1,0 +1,7 @@
+/* A day's Home drawing in a frame (DayPicture.tsx). One unit of the drawing: the frame's width / --pic-w. */
+.day-pic { position:relative; overflow:hidden; isolation:isolate; container-type:inline-size; background:#fbf0d9; }
+.day-pic .home-place { position:absolute; inset:0; z-index:0; }
+.day-pic .home-place .adv-study, .day-pic-desk { --u:calc(100cqw / var(--pic-w)); position:absolute; bottom:auto; transform:none; translate:none; }
+.day-pic .home-place .adv-study { left:calc((-60 - var(--pic-x)) * var(--u)); top:calc((-16 - var(--pic-y)) * var(--u)); width:calc(520 * var(--u)); }
+.day-pic-desk { left:calc((-58.4 - var(--pic-x)) * var(--u)); top:calc((-453.9 - var(--pic-y)) * var(--u)); width:calc(562.5 * var(--u)); aspect-ratio:941/1672; }
+.day-pic-desk img { position:absolute; inset:0; width:100%; height:100%; }

@@ -22,12 +22,14 @@ const SPOTS = {
   C: { de: 'Küste', vi: 'Bờ biển' },
   X: { de: 'Leuchtturm', vi: 'Hải đăng' },
 } satisfies Record<string, Copy>
-type Spot = keyof typeof SPOTS
+export type Spot = keyof typeof SPOTS
 const DAY_SPOTS =
   'KTKLTHFHKT' + 'DWHRKLTGKK' + 'WWLTPKKTKH' + // 1–30
   'HLVUBAVHOL' + 'TRTHORHORH' + 'KKRVTRTWLC' + // 31–60
   'TLCSDDSLKC' + 'SDDSSWTTHO' + 'LLKTKLHXTK'   // 61–90
 const spotKey = (day: number) => DAY_SPOTS[day - 1] as Spot
+// For Home: the place of a day.
+export const placeOfDay = (day: number): Spot => spotKey(day) ?? 'O'
 export const baseDaySpot = (day: number): Copy => SPOTS[spotKey(day)]
 // Place name of the day; the admin can rename it per language (Program → day → Map).
 export const daySpot = (day: number): Copy => { const b = baseDaySpot(day), o = dayTexts(day).spot; return { de: o?.de || b.de, vi: o?.vi || b.vi, en: o?.en } }

@@ -1,2 +1,2 @@
-// 2D cartoon scene of each day 1–90 (9:16, /home/days/day{n}.webp). Home shows the full picture, the journal crops its middle.
-export const dayArt = (day: number) => `${import.meta.env.BASE_URL}home/days/day${day}.webp`
+// The client's own picture of each day 1–90 (16:9, from FitJoy_Tagesbilder_01-90.pdf).
+export const dayArt = (day: number) => `${import.meta.env.BASE_URL}days/day${day}.webp`

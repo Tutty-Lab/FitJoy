@@ -4,6 +4,8 @@ import { pushProfile } from '../services/remote'
 // Local cache of the user's profile; mirrored to Supabase when it is configured (services/remote.ts).
 export type Profile = {
   gameOnboarded?: boolean
+  /** Guests only: completed days when Vestibu last offered to save the progress in an account. */
+  saveAsked?: number
   streakGoal?: number
   xp?: number
   /** Streak freezes bought in the shop, and the days they covered. */
@@ -21,6 +23,9 @@ export type Profile = {
   heartEvents?: string[]
   /** V3 voluntary daily reflection: mood + comparison, keyed by program day (1..90). */
   reflections?: Record<number, DayReflection>
+  /** Favourite bonus exercise picked on every 7th day, and the one drawn in the weekly game (day → exercise id). */
+  favorites?: Record<number, string>
+  games?: Record<number, string>
   puzzles?: Record<number, { order: number[]; placed: number[] }>
   /** Milestone days whose lucky-wheel spin has been claimed. */
   spins?: number[]
@@ -77,6 +82,9 @@ export function loadProfile(): Profile | null {
     return null
   }
 }
+
+/** Guests use the app without an account; their progress stays on this device. */
+export const hasAccount = (p = loadProfile()) => Boolean(p?.username || p?.email)
 
 export function saveProfile(patch: Partial<Profile>): Profile {
   const next = { ...(loadProfile() ?? { name: '', email: '' }), ...patch }

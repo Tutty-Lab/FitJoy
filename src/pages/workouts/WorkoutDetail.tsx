@@ -1,423 +1,353 @@
-import SessionCoach from '../../components/SessionCoach'
-import VestibuSticker from '../../components/VestibuSticker'
-import BackArrow from '../../components/BackArrow'
-import { Confetti } from '../../components/GameEffects'
-import { playGameSound, unlockGameAudio } from '../../lib/gameAudio'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { completeLesson, sessionsDone, useCompleted } from '../../lib/progress'
-import { affirmationFor, baseText, baseVideo, bonusesUpTo, categoryLabel, PRACTICE_SECONDS, PROGRAM_DAYS, SESSIONS_PER_DAY, type BonusExercise } from '../../data/program'
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { GoldButton, Hearts, Page, Plain, pose, Sheet, Steps, TopBar, Trail } from '../../components/Adventure'
+import { HouseIcon, ScrollIcon, StarIcon } from '../../components/adventureArt'
+import { InkBubbles, InkChest, InkPlus, InkHome, InkPause, InkPlay, InkStar, InkWatch, InkWheel } from '../../components/inkIcons'
+import { VideoToCome } from '../check/CheckTask'
+import { BATH, Bits, BOAT, Chest, Cloud, FAIR, HeartRain, InFront, Place, Scroll, Ticket } from '../../components/storyProps'
+import { preloadVestibu, VestibuMotion } from '../../components/VestibuMotion'
 import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlayer'
+import { affirmationFor, baseText, baseVideo, bonusVideos, categoryLabel, exerciseById, gamePool, localBonusFor, localDay, localExercise, PRACTICE_SECONDS, PROGRAM_DAYS, SESSIONS_PER_DAY, weekExercises, type BonusExercise } from '../../data/program'
+import { bonusKind, GAME_DAYS } from '../../data/bonusSchedule'
+import { completeLesson, heartsTotal, sessionsDone, useCompleted } from '../../lib/progress'
 import { loadProfile, saveProfile } from '../../lib/profile'
-import { homeEnglish } from '../../data/home.en'
-import { dayTitle, episodeFor, regionFor, storyBeat } from '../../data/story'
-import { Flame, Gem, Book, Pause, Play, FastForward, Gift, X, Home as HomeIcon } from 'lucide-react'
-import { L, lang, locale } from '../../lib/i18n'
-import { clayPrimary, claySecondary } from '../../components/clay'
+import { playGameSound, unlockGameAudio } from '../../lib/gameAudio'
+import { L, locale, quoted } from '../../lib/i18n'
 import { SHOW_STREAK } from '../../lib/flags'
-import { heartsOnDay } from '../../lib/progress'
-import { Heart, MinuteMilestones, PracticeClock } from '../../components/game'
+import { FavoriteList, FavoriteWall } from './Bonus'
+import './favorite.css'
+import DayStoryPage from './DayStoryPage'
+import '../check/check.css'
+import './practice.css'
+import './chest.css'
+import { FairWheel, Sign, WHEEL_FIELDS } from './Wheel'
+import './wheel.css'
+import { BUBBLE_COUNT, Bubbles } from './Bubbles'
+import './bubbles.css'
+
+// One visit: base minute → done → bonus of the day (exercise, favourite or game) → bonus minute → story of the day.
+type Stage = 'practice' | 'done' | 'bonusPick' | 'bonus' | 'bonusDone' | 'story'
 
 // Simulated Move / Hold / Switch phases over the 60s session (demo timing, not clinical).
 type Phase = 'move' | 'hold' | 'switch'
 const phaseOf = (elapsed: number): Phase => (elapsed < 20 ? 'move' : elapsed < 40 ? 'hold' : 'switch')
-const phaseLabel = (p: Phase) => (p === 'move' ? L('Bewegen', 'Di chuyển') : p === 'hold' ? L('Halten', 'Giữ') : L('Wechseln', 'Đổi bên'))
-const phaseHint = (p: Phase) =>
-  p === 'move' ? L('Hebe Knie und Kopf langsam an.', 'Nâng gối và đầu lên từ từ.')
-  : p === 'hold' ? L('Halte die Position und sprich deine Affirmation.', 'Giữ tư thế và đọc câu khẳng định.')
-  : L('Kehre zurück und wechsle die Seite.', 'Trở về và đổi sang bên kia.')
-
-type Stage = 'instructions' | 'practice' | 'done' | 'bonusSpin' | 'bonus' | 'bonusDone'
-
-// 05a instructions → 05b 60-second practice → 05c congratulations + bonus question → 06 bonus.
+/** Letters on the paper with the title: as large as its longest word and its length allow. */
+const titleSize = (title: string, width: number) => Math.min(44, width * 1.62 / Math.max(...title.split(/[ -]/).map(w => w.length)), 420 / title.length + 14)
+/** What the three games and the favourite choice say: on the page before, waiting, playing, the exercise is out. `page`: how it is laid out (wheel.css, bubbles.css). */
+const GAMES = {
+  chest: { art: <InkChest />, page: '', place: 'wk-boat', touch: '', count: 6, again: L('Truhe öffnen', 'Mở rương', 'Open the chest'), lead: L('Schatztruhe|Überraschung', 'Rương báu|bài bất ngờ', 'Treasure|your surprise'),
+    ask: L('Heute wartet eine Schatztruhe auf dich.', 'Hôm nay có một chiếc rương kho báu đang đợi bạn.', 'A treasure chest is waiting for you today.'), to: L('Zur Schatztruhe', 'Đến rương kho báu', 'To the treasure chest'),
+    say: [L('Was wohl in der Truhe steckt?', 'Có gì trong rương nhỉ?', 'What could be in the chest?'), L('Huch, da bewegt sich etwas!', 'Ối, nó đang động đậy kìa!', 'Oh, something is moving!'), L('Tada! Sie ist offen!', 'Ta-đa! Mở được rồi!', 'Ta-da! It’s open!')], gives: L('Sie schenkt dir ', 'Rương sẽ tặng bạn ', 'It has ') },
+  wheel: { art: <InkWheel />, page: 'wide', place: 'wk-fair', touch: ' is-wheel', count: WHEEL_FIELDS, again: L('Drehen', 'Quay', 'Spin'), lead: L('Glücksrad|hat gewählt', 'Vòng quay|đã chọn', 'The wheel|has chosen'),
+    ask: L('Heute wählt das Glücksrad deinen Bonus.', 'Hôm nay vòng quay sẽ chọn bài bonus cho bạn.', 'Today the lucky wheel picks your bonus.'), to: L('Zum Glücksrad', 'Đến vòng quay', 'To the lucky wheel'),
+    say: [L('Dreh am Glücksrad!', 'Quay thử vận may nào!', 'Spin the lucky wheel!'), L('Wo bleibt es wohl stehen?', 'Dừng ở đâu đây nhỉ?', 'Where will it stop?'), L('Tada! Die ist es!', 'Ta-đa! Trúng rồi!', 'Ta-da! This is the one!')], gives: L('Es schenkt dir ', 'Vòng quay sẽ tặng bạn ', 'It has ') },
+  bubbles: { art: <InkBubbles />, page: 'below', place: 'wk-bath', touch: '', count: BUBBLE_COUNT, again: L('Überrasch mich', 'Chọn giúp tôi', 'Surprise me'), lead: L('Plopp!|aus der Blase', 'Bốp!|từ bong bóng', 'Pop!|from the bubble'),
+    ask: L('Heute steckt dein Bonus in einer Seifenblase.', 'Hôm nay bài bonus trốn trong một quả bong bóng.', 'Today your bonus is hiding in a soap bubble.'), to: L('Zu den Seifenblasen', 'Đến chỗ bong bóng', 'To the bubbles'),
+    say: [L('Such dir eine Blase aus!', 'Chạm một quả bong bóng nhé!', 'Touch a bubble!'), L('Huch, wo will die denn hin?', 'Ơ, nó bay đi đâu thế?', 'Oh, where is it going?'), L('Plopp! Da ist sie!', 'Bốp! Bài của bạn đây!', 'Pop! Here it is!')], gives: L('In jeder steckt ', 'Mỗi quả giấu ', 'Each one has ') },
+  favorite: { art: <InkStar />, page: '', place: 'wk-wall', touch: '', count: 0, again: L('In meine Sammlung', 'Lưu vào bộ sưu tập', 'Save to my collection'), lead: L('Gemerkt!|deine liebste', 'Đã lưu!|bài bạn thích', 'Saved!|your favourite'),
+    ask: L('Welche Bonusübung war deine liebste?', 'Tuần này bạn thích bài bonus nào nhất?', 'Which bonus exercise was your favourite?'), to: L('Lieblingsübung wählen', 'Chọn bài yêu thích', 'Pick a favourite'),
+    say: [L('Welche Übung mochtest du am liebsten?', 'Tuần này bạn thích bài nào nhất?', 'Which exercise did you like best?'), L('Eine gute Wahl!', 'Chọn khéo quá!', 'Good choice!'), L('Jetzt ist sie in deiner Sammlung!', 'Đã có trong bộ sưu tập của bạn!', 'It’s in your collection now!')], gives: '' },
+}
 const XP_SESSION = 10
 const XP_BONUS = 5
-// Highest day that already has a dedicated scene at /story/day{n}.webp; later days fall back to a map crop until their scene is generated.
-const STORY_SCENES = 90
-// Highest day that also has per-session scenes /story/day{n}_s2.webp & _s3.webp (session 1 reuses day{n}.webp).
-const STORY_SESSION_SCENES = 90
-
-// Big circular countdown around the timer: the arc empties as time runs out and shifts
-// teal → amber → red, with a gentle pulse in the final seconds. Gives the practice screen energy.
-function RingTimer({ remaining, total, tone = 'brand', compact = false }: { remaining: number; total: number; tone?: 'brand' | 'rust'; compact?: boolean }) {
-  const r = 104, c = 2 * Math.PI * r
-  const frac = Math.max(0, Math.min(1, remaining / total))
-  const low = remaining <= 5, mid = remaining <= 20
-  const color = tone === 'rust' ? (low ? '#e11d48' : '#c2410c') : low ? '#e11d48' : mid ? '#f59e0b' : '#13707e'
-  const light = tone === 'rust' ? '#f0a885' : low ? '#fb7185' : mid ? '#fcd34d' : '#5fd3bb'
-  const mm = Math.floor(remaining / 60), ss = String(remaining % 60).padStart(2, '0')
-  // Glowing dot that rides the end of the arc as it empties.
-  const ang = (-90 + 360 * frac) * Math.PI / 180
-  const tx = 120 + r * Math.cos(ang), ty = 120 + r * Math.sin(ang)
-  const gid = `ring-${tone}`
-  return (
-    <div className={`ring-timer ${compact ? 'compact' : ''} ${low && remaining > 0 ? 'is-low' : ''} ${tone === 'rust' ? 'rust-aura' : ''}`}>
-      <svg viewBox="0 0 240 240" className="ring-timer-svg" aria-hidden="true">
-        <defs>
-          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={light} />
-            <stop offset="100%" stopColor={color} />
-          </linearGradient>
-          <filter id={`${gid}-glow`} x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="3.5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-        </defs>
-        <circle className="ring-timer-track" cx="120" cy="120" r={r} fill="none" strokeWidth="16" />
-        <circle className="ring-timer-arc" cx="120" cy="120" r={r} fill="none" stroke={`url(#${gid})`} strokeWidth="16" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} transform="rotate(-90 120 120)" />
-        {frac > 0 && <circle cx={tx} cy={ty} r="9" fill={color} filter={`url(#${gid}-glow)`} />}
-      </svg>
-      <div role="timer" aria-label={L('Verbleibende Zeit', 'Thời gian còn lại')} className="ring-timer-face">
-        <span key={ss} className="t" style={{ color }}>{mm}:{ss}</span>
-      </div>
-    </div>
-  )
-}
-
-// A small countdown ring layered on the practice video (the affirmation is baked into
-// the clip; tapping the video pauses it). Lives inside VideoPlayer's `overlay` slot.
-function PracticeOverlay({ remaining, total, tone = 'brand' }: { remaining: number; total: number; tone?: 'brand' | 'rust' }) {
-  return <div className="pv-count"><RingTimer remaining={remaining} total={total} tone={tone} compact /></div>
-}
-
-function Done({ title, xp, streak, earned, children }: { title: string; xp: number; streak: number; earned: number; children?: ReactNode }) {
-  return <section className="flex flex-col items-center gap-4 text-center">
-    <Confetti /><VestibuSticker moment="done" className="size-36" />
-    <h2 className="text-3xl font-black text-brand-deep">{title}</h2>
-    <div className="grid w-full grid-cols-3 gap-2">
-      <div className="duo-stat border-amber-300 text-amber-600"><span>{L('Punkte', 'Điểm')}</span><b className="xp-pop">+{earned}</b></div>
-      <div className="duo-stat border-orange-300 text-orange-500"><span>Streak</span><b><Flame size={18} fill="currentColor" className="inline" /> {Math.max(streak, 1)}</b></div>
-      <div className="duo-stat border-sky-300 text-sky-600"><span>{L('Gesamt', 'Tổng')}</span><b><Gem size={16} className="inline" /> {xp}</b></div>
-    </div>
-    {children}
-  </section>
-}
-
-// A surprise box: tap to open it and reveal one random bonus exercise from the days unlocked so far.
-function BonusBox({ pool, picked, onPick }: { pool: BonusExercise[]; picked: BonusExercise | null; onPick: (b: BonusExercise) => void }) {
-  // closed → shake (anticipation) → burst (lid flies open, rays + sparkles) → picked card rises out.
-  const [phase, setPhase] = useState<'idle' | 'shake' | 'burst'>('idle')
-  const chime = (k: 'tap' | 'success') => { if (loadProfile()?.chime ?? true) playGameSound(k) }
-  const open = () => {
-    if (phase !== 'idle' || picked || !pool.length) return
-    const target = pool[Math.floor(Math.random() * pool.length)]
-    chime('tap'); setPhase('shake')
-    setTimeout(() => { setPhase('burst'); chime('success') }, 750)
-    setTimeout(() => onPick(target), 1350)
-  }
-  const isOpen = phase === 'burst' || !!picked
-  return <div className={`bonus-box ${picked ? 'has-pick' : ''}`}>
-    <button type="button" className={`bonus-chest is-${picked ? 'done' : phase}`} onClick={open} disabled={phase !== 'idle' || !!picked} aria-label={L('Überraschungsbox öffnen', 'Mở hộp bí ẩn')}>
-      {isOpen && <span className="bonus-rays" aria-hidden />}
-      {phase === 'burst' && !picked && <span className="bonus-sparks" aria-hidden>{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ ['--a' as string]: `${i * 36}deg`, ['--d' as string]: `${i % 2 ? 92 : 120}px` }} />)}</span>}
-      <span className="bonus-chest-art"><img src={`${import.meta.env.BASE_URL}rewards/bonus-chest-${isOpen ? 'open' : 'closed'}.webp`} alt="" draggable={false} /></span>
-      
-    </button>
-    {picked
-      ? <div className="bonus-card landed">
-          <b className="text-xl font-black leading-6">{picked.titel}</b>
-          <p className="text-[15px] leading-6 text-slate-600">{picked.anleitung}</p>
-        </div>
-      : <button type="button" className="bonus-spin-btn" onClick={open} disabled={phase !== 'idle'}>{phase === 'idle' ? L('Öffnen', 'Mở rương') : '…'}</button>}
-  </div>
-}
+const sound = (kind: 'tick' | 'bell') => { if (loadProfile()?.chime ?? true) playGameSound(kind) }
+const hush = () => { try { window.speechSynthesis?.cancel() } catch { /* unsupported */ } }
 
 export default function WorkoutDetail() {
   const day = Number(useParams().day)
   const location = useLocation()
   const navigate = useNavigate()
-  const { statusOf, completed, finished, current, streak, doneToday } = useCompleted()
-  const [streakUp, setStreakUp] = useState(false)
-  const [, setEarned] = useState(0)
-  // The pre-session part is split into three short screens: story -> how to -> affirmation.
-  const firstIntro = location.state?.prepare ? 1 : 0
-  const [intro_, setIntro] = useState(firstIntro)
-  const session = useMemo(() => {
-    const requested = Number(new URLSearchParams(location.search).get('session'))
-    return Number.isInteger(requested) && requested >= 1 && requested <= SESSIONS_PER_DAY ? requested : Math.min(SESSIONS_PER_DAY, sessionsDone(day) + 1)
-  }, [day, location.search])
-  const affirmation = affirmationFor(day)
-  const video = baseVideo()
-  // Reward wheel draws a bonus exercise from any day up to today.
-  const bonusPool = useMemo(() => bonusesUpTo(day), [day])
-  const bonus = bonusPool.length > 0
-  const [bonusPick, setBonusPick] = useState<BonusExercise | null>(null)
-  const [stage, setStage] = useState<Stage>('instructions')
-  const [skipBonus, setSkipBonus] = useState(false)
+  const { statusOf, finished, streak, doneToday } = useCompleted()
+  const params = new URLSearchParams(location.search)
+  const asked = Number(params.get('session'))
+  const session = useMemo(() => Number.isInteger(asked) && asked >= 1 && asked <= SESSIONS_PER_DAY ? asked : Math.min(SESSIONS_PER_DAY, sessionsDone(day) + 1), [day, location.search]) // eslint-disable-line react-hooks/exhaustive-deps
+  // ?bonus=1 opens the day's bonus straight away; state.bonus starts one exercise from the favourites.
+  const showBonus = Boolean(params.get('bonus'))
+  const injected = (location.state as { bonus?: BonusExercise; from?: string } | null) ?? null
+
+  const kind = bonusKind(day)
+  const own = localBonusFor(day), game = kind === 'favorite' ? kind : GAME_DAYS[day], play = game && GAMES[game] // the games and the choice are on the page of the bonus minute
+  const again = import.meta.env.DEV && params.get('show') === 'game' // for looking only: the games can be played again and again
+  const saved = again ? undefined : kind === 'favorite' ? loadProfile()?.favorites?.[day] : kind === 'game' ? loadProfile()?.games?.[day] : undefined
+  const chosen = exerciseById(saved)
+  const known = own ?? (chosen && localExercise(chosen))
+
+  const [stage, setStage] = useState<Stage>('practice')
+  const [pick, setPick] = useState<BonusExercise | null>(null)
+  const [firstMinute, setFirstMinute] = useState(false)
+  const [gained, setGained] = useState(false) // at most three hearts a day
+  const [extra, setExtra] = useState(false) // practised again, this minute was done before
   const [remaining, setRemaining] = useState(PRACTICE_SECONDS)
   const [running, setRunning] = useState(false)
-  const [newDiscovery, setNewDiscovery] = useState(false)
-  const wasCompleted = useRef(completed.includes(day))
-  const player = useRef<VideoPlayerHandle>(null)
+  const [guide, setGuide] = useState(false)
+  const [stopping, setStopping] = useState<false | 'leave' | 'home'>(false)
+  const [opening, setOpening] = useState<0 | 1 | 2>(0) // the game: ready, it plays, the exercise is out
+  // Six exercises are in the game; the wheel has each of them twice. The favourite is one of this week's.
+  const fields = useMemo(() => { if (game === 'favorite') return weekExercises(day); const pool = play ? gamePool(day, Object.values(loadProfile()?.favorites ?? {})).sort(() => Math.random() - .5) : []; return pool.length ? Array.from({ length: 6 }, (_, i) => pool[i % pool.length]) : [] }, [day]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [hit, setHit] = useState<number | null>(null), drawn = hit === null ? null : fields[hit % 6]
+  const [lead, setLead] = useState('')
   const remainingMs = useRef(PRACTICE_SECONDS * 1000)
-  const stopDialog = useRef<HTMLDialogElement>(null)
-  const resumeAfterStop = useRef(false)
-  const prepGuide = useRef<HTMLDialogElement>(null)
-  const [guideOpen, setGuideOpen] = useState(false)
-  const spokeHold = useRef(false)
-  // Leaving a session always goes straight back to Home (Daily Story).
-  const returnTo = '/'
+  const player = useRef<VideoPlayerHandle>(null)
+  const resume = useRef(false)
+  const spoke = useRef(false)
+  const affirmation = affirmationFor(day)
+  const video = baseVideo()
 
-  // Arriving from the lucky wheel with a won bonus: jump straight into its 60-second practice.
-  const injectedBonus = (location.state as { bonus?: BonusExercise } | null)?.bonus ?? null
+  const reset = () => { remainingMs.current = PRACTICE_SECONDS * 1000; setRemaining(PRACTICE_SECONDS); setRunning(false); spoke.current = false }
   useEffect(() => {
-    setIntro(firstIntro); setRemaining(PRACTICE_SECONDS); remainingMs.current = PRACTICE_SECONDS * 1000; setRunning(false); setNewDiscovery(false); setSkipBonus(false); spokeHold.current = false; wasCompleted.current = completed.includes(day)
-    if (injectedBonus) { setBonusPick(injectedBonus); setStage('bonus') }
-    // ?bonus=1 opens the reward chest straight away, so testers and reviewers can see it.
-    else if (new URLSearchParams(location.search).get('bonus')) { setStage('bonusSpin'); setBonusPick(null) }
-    else { setStage('instructions'); setBonusPick(null) }
-  }, [day, session, firstIntro]) // eslint-disable-line react-hooks/exhaustive-deps
+    reset(); setFirstMinute(false); setStopping(false); setOpening(0); setHit(null); setFromChest(false); setLead('')
+    setPick(injected?.bonus ?? null)
+    // For looking at the page only, never in the real app: ?show=done opens it as after a first minute, without saving anything.
+    const show = import.meta.env.DEV && params.get('show') === 'done'
+    setExtra(false); setGained(show); if (show) setFirstMinute(true)
+    setStage(show ? 'done' : injected?.bonus ? 'bonus' : showBonus ? 'bonusPick' : 'practice')
+  }, [day, session, showBonus]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { window.scrollTo(0, 0) }, [stage])
+  useEffect(preloadVestibu, [])
   useEffect(() => {
-    const pause=()=>{ if(document.hidden){player.current?.pause();setRunning(false)} }
-    document.addEventListener('visibilitychange',pause)
-    return ()=>document.removeEventListener('visibilitychange',pause)
+    const pause = () => { if (document.hidden) { player.current?.pause(); setRunning(false) } }
+    document.addEventListener('visibilitychange', pause)
+    return () => { document.removeEventListener('visibilitychange', pause); hush() }
   }, [])
   useEffect(() => {
     if (!running || (stage !== 'practice' && stage !== 'bonus')) return
-    const startedAt = performance.now()
-    const available = remainingMs.current
+    const startedAt = performance.now(), available = remainingMs.current
     const id = setInterval(() => setRemaining(Math.ceil(Math.max(0, available - (performance.now() - startedAt)) / 1000)), 100)
-    return () => {
-      clearInterval(id)
-      remainingMs.current = Math.max(0, available - (performance.now() - startedAt))
-    }
+    return () => { clearInterval(id); remainingMs.current = Math.max(0, available - (performance.now() - startedAt)) }
   }, [running, stage])
   useEffect(() => {
-    if (running && (stage === 'practice' || stage === 'bonus') && remaining > 0 && remaining <= 3 && (loadProfile()?.chime ?? true)) playGameSound('tap')
-  }, [remaining]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Read the day's affirmation aloud once when the Hold phase begins (spec C); never overlaps.
-  useEffect(() => {
-    if (stage !== 'practice' || !running || spokeHold.current) return
-    if (phaseOf(PRACTICE_SECONDS - remaining) !== 'hold') return
-    spokeHold.current = true
+    if (!running) return
+    if (remaining > 0 && remaining <= 3) sound('tick')
+    // Read the day's thought aloud once when the hold phase begins.
+    if (stage !== 'practice' || spoke.current || phaseOf(PRACTICE_SECONDS - remaining) !== 'hold') return
+    spoke.current = true
     if (!(loadProfile()?.chime ?? true)) return
     try {
-      const synth = window.speechSynthesis
-      if (!synth) return
-      synth.cancel()
+      hush()
       const u = new SpeechSynthesisUtterance(affirmation)
       u.lang = locale; u.rate = 0.95
-      synth.speak(u)
+      window.speechSynthesis.speak(u)
     } catch { /* speech unsupported */ }
   }, [remaining, running, stage]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Stop any speech when the screen unmounts.
-  useEffect(() => () => { try { window.speechSynthesis?.cancel() } catch { /* noop */ } }, [])
   useEffect(() => {
-    if (stage === 'practice' && remaining === 0) {
-      setRunning(false)
-      setNewDiscovery(!wasCompleted.current)
-      // First session today raises the streak: celebrate it on the streak screen next (legacy, hidden under HEARTS_ONLY).
-      if (!doneToday && SHOW_STREAK) { try { sessionStorage.setItem('fitjoy.streakUp', String(streak)) } catch { /* private mode */ } setStreakUp(true) }
-      completeLesson(day, session)
-      // Diamond booster from the shop doubles this session's reward.
-      const boost = loadProfile()?.boost ?? 0, gain = boost > 0 ? XP_SESSION * 2 : XP_SESSION
-      saveProfile({ xp: (loadProfile()?.xp ?? 0) + gain, ...(boost > 0 ? { boost: boost - 1 } : {}) })
-      setEarned(gain)
-      if (loadProfile()?.chime ?? true) playGameSound('success')
-      setStage('done')
-    }
-    if (stage === 'bonus' && remaining === 0) {
-      setRunning(false)
-      saveProfile({ xp: (loadProfile()?.xp ?? 0) + XP_BONUS })
-      setEarned(XP_BONUS)
-      if (loadProfile()?.chime ?? true) playGameSound('success')
-      setStage('bonusDone')
-    }
-  }, [remaining, stage, day, session])
-
-  if (!Number.isInteger(day) || day < 1 || day > PROGRAM_DAYS || (statusOf(day) === 'locked' && !new URLSearchParams(location.search).get('bonus'))) return <Navigate to="/" replace />
-
-  const start = (next: 'practice' | 'bonus') => {
-    unlockGameAudio()
-    remainingMs.current = PRACTICE_SECONDS * 1000
-    setRemaining(PRACTICE_SECONDS)
+    if (remaining !== 0 || (stage !== 'practice' && stage !== 'bonus')) return
     setRunning(false)
-    setStage(next)
-  }
-  const primary = clayPrimary
-  const secondary = claySecondary
-  const Affirmation = ({ big }: { big?: boolean }) => (
-    <blockquote className={`rounded-[28px] border-2 border-[#bfe0dd] bg-mint p-5 text-center shadow-[0_4px_0_#bfe0dd] font-bold text-brand-deep ${big ? 'text-2xl leading-9' : 'text-lg'}`}>
-      „{affirmation}“
-      {big && <p className="mt-2 text-sm font-semibold text-slate-600">{L('Halte die Position und sprich diesen Satz laut aus.', 'Giữ tư thế và đọc to câu này.')}</p>}
-    </blockquote>
-  )
-  const back = () => {
-    if (stage === 'practice') {
-      resumeAfterStop.current = running
-      player.current?.pause()
-      window.speechSynthesis?.cancel()
-      stopDialog.current?.showModal()
-      return
-    }
-    if (stage === 'bonus') { player.current?.pause(); setRunning(false); navigate(returnTo, { replace: true }); return }
-    if (stage === 'bonusSpin') { setStage('done'); return }
-    if (stage === 'instructions' && intro_ > firstIntro) { setIntro(intro_ - 1); return }
-    navigate(returnTo, { replace: true })
-  }
+    sound('bell')
+    if (stage === 'bonus') { saveProfile({ xp: (loadProfile()?.xp ?? 0) + XP_BONUS }); setStage('bonusDone'); return }
+    const before = sessionsDone(day), hearts = heartsTotal()
+    // Legacy streak screen, hidden while only hearts are shown.
+    if (!doneToday && SHOW_STREAK) { try { sessionStorage.setItem('fitjoy.streakUp', String(streak)) } catch { /* private mode */ } }
+    completeLesson(day, session)
+    setGained(heartsTotal() > hearts)
+    setFirstMinute(before === 0)
+    setExtra(sessionsDone(day) === before)
+    const boost = loadProfile()?.boost ?? 0
+    saveProfile({ xp: (loadProfile()?.xp ?? 0) + (boost > 0 ? XP_SESSION * 2 : XP_SESSION), ...(boost > 0 ? { boost: boost - 1 } : {}) })
+    setStage('done')
+  }, [remaining, stage, day, session]) // eslint-disable-line react-hooks/exhaustive-deps
+
+
   const done = sessionsDone(day)
-  const nextRoute = finished && day===90 && done>=SESSIONS_PER_DAY ? (loadProfile()?.checks?.end ? '/compare' : '/check/end') : done<SESSIONS_PER_DAY && day===current ? `/workouts/${day}?session=${done+1}` : '/'
-  const nextLabel = finished && day===90 && done>=SESSIONS_PER_DAY ? L('Zum abschließenden Selbsttest', 'Đến tự kiểm tra cuối hành trình') : done<SESSIONS_PER_DAY && day===current ? L(`Weiter zu Mal ${done+1}`, `Tập lần ${done+1}`, `Start round ${done+1}`) : L('Zurück zu Heute', 'Về Hôm nay')
-  // First session today detours through the streak screen, which then forwards to nextRoute (legacy, off under HEARTS_ONLY).
-  const continueTo = streakUp ? `/streak?up=1&next=${encodeURIComponent(nextRoute)}` : nextRoute
-  // Celebration "home" button goes to Daily Story; day-90 finish still diverts to the closing self-test.
-  const finalCheck90 = finished && day === 90 && done >= SESSIONS_PER_DAY
-  const celebrateHome = finalCheck90 ? nextRoute : returnTo
+  // All 90 days practised: the closing self-test comes next.
+  const closing = finished && day === PROGRAM_DAYS && done >= SESSIONS_PER_DAY
+  const home = () => navigate(closing ? (loadProfile()?.checks?.end ? '/compare' : '/check/end') : injected?.from ?? '/', { replace: true })
+  // The day's story opens with the first minute, after the bonus or after skipping it.
+  const leaveBonus = () => firstMinute ? setStage('story') : home()
+  const showBonusMinute = (b: BonusExercise, where = '') => { unlockGameAudio(); setPick(b); setLead(where); reset(); setStage('bonus') }
+  // Each game plays in one take (chest.css, wheel.css, bubbles.css); the exercise follows when its paper fills the picture.
+  const scene = useRef<HTMLDivElement>(null), sayHeight = useRef(0), before = useRef<{ scene: DOMRect; say: DOMRect } | null>(null), unboxed = useRef<(b?: BonusExercise | null) => void>(null)
+  const [fromChest, setFromChest] = useState(false)
+  unboxed.current = (b = drawn) => { if (!b) return; if (!again) { const key = game === 'favorite' ? 'favorites' : 'games'; saveProfile({ [key]: { ...loadProfile()?.[key], [day]: b.id } }) } const el = scene.current, say = el?.nextElementSibling; before.current = el && say ? { scene: el.getBoundingClientRect(), say: say.getBoundingClientRect() } : null; setOpening(0); setFromChest(true); showBonusMinute(b, play!.lead) }
+  const unboxing = opening > 0
+  useEffect(() => {
+    if (!unboxing) return
+    playGameSound('tap')
+    const out = () => { setOpening(2); playGameSound('sparkle') }, on = () => unboxed.current?.()
+    const ids: [number, () => void][] = game === 'wheel' ? [[4300, out], [6150, on]]
+      : game === 'favorite' ? [[620, out], [2780, on]]
+      : game === 'bubbles' ? [...[280, 420, 560, 700].map((ms): [number, () => void] => [ms, () => playGameSound('tick')]), [1700, () => playGameSound('tap')], [2750, out], [4850, on]]
+      : [[560, () => playGameSound('tap')], ...[1130, 1250, 1370, 1490, 1580].map((ms): [number, () => void] => [ms, () => playGameSound('tick')]), [1950, out], [2950, () => playGameSound('tap')], [4500, on]]
+    const timers = ids.map(([ms, f]) => setTimeout(f, ms))
+    return () => timers.forEach(clearTimeout)
+  }, [unboxing])
+  useLayoutEffect(() => { // from the picture of the game to the frame of the video: let it glide
+    const was = before.current, el = scene.current, say = el?.nextElementSibling
+    if (stage !== 'bonus' || !was) return
+    before.current = null
+    if (!el || !say || window.matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    const now = el.getBoundingClientRect(), by = was.say.top - say.getBoundingClientRect().top, glide = { duration: 480, easing: 'cubic-bezier(.3,.7,.3,1)' }
+    el.animate([{ margin: `${was.scene.top - now.top}px ${now.right - was.scene.right}px ${now.bottom - was.scene.bottom}px ${was.scene.left - now.left}px`, maxHeight: `${was.scene.height}px` }, {}], glide)
+    say.animate(by < 0 ? [{ transform: 'translateY(30px)', opacity: 0 }, { transform: 'translateY(30px)', opacity: 0, offset: .45 }, {}] : [{ transform: `translateY(${by}px)` }, {}], glide)
+  }, [stage])
+  const fresh = remaining === PRACTICE_SECONDS && !running
+  if (!Number.isInteger(day) || day < 1 || day > PROGRAM_DAYS || (statusOf(day) === 'locked' && !showBonus)) return <Navigate to="/" replace />
+  const back = () => {
+    if (stage === 'practice' && fresh) home()
+    else if (stage === 'practice' || stage === 'bonus') { resume.current = running; player.current?.pause(); setRunning(false); hush(); setStopping('leave') }
+    else if (stage === 'bonusPick' && !showBonus) setStage('done')
+    else if (stage === 'done' || stage === 'bonusDone') leaveBonus()
+    else home()
+  }
+  const go = () => { unlockGameAudio(); if (stage === 'practice') player.current?.play(); else setRunning(true) }
+  const pauseNow = () => { if (stage === 'practice') player.current?.pause(); setRunning(false); hush() }
+  const top = <TopBar onBack={back} right={<Hearts />}>
+    <Trail count={SESSIONS_PER_DAY} at={session} done={done} label={L(`Minute ${session} von 3`, `Phút ${session}/3`, `Minute ${session} of 3`)} />
+  </TopBar>
+  const stopSheet = stopping && <Sheet title={L('Übung beenden?', 'Dừng lượt tập?')} onClose={() => { setStopping(false); if (resume.current) go() }}>
+    <p>{L('Diese unvollständige Minute wird nicht gezählt.', 'Phút chưa hoàn thành sẽ không được ghi nhận.')}</p>
+    <GoldButton onClick={() => { setStopping(false); if (resume.current) go() }}>{L('Weiter üben', 'Tiếp tục tập')}</GoldButton>
+    <Plain onClick={() => stopping === 'home' ? navigate('/', { replace: true }) : stage === 'bonus' ? leaveBonus() : home()}>{L('Übung beenden', 'Dừng bài tập')}</Plain>
+  </Sheet>
+  const guideSheet = guide && <Sheet title={L('Die vertraute Übung', 'Động tác quen thuộc', 'Your familiar exercise')} onClose={() => setGuide(false)}>
+    <p>{L('Sieh dir die Bewegung in Ruhe an. Du kannst dich immer an etwas Stabilem festhalten.', 'Xem động tác thật thong thả. Bạn luôn có thể vịn chỗ chắc chắn.', 'Take your time with the movement. You can always hold on to something stable.')}</p>
+    <Steps items={baseText.steps} />
+    <GoldButton art={<InkPlay />} onClick={() => { setGuide(false); go() }}>{fresh ? L('Üben · 60 Sekunden', 'Bắt đầu tập · 60 giây', 'Practise · 60 seconds') : L('Weiter üben', 'Tiếp tục tập')}</GoldButton>
+  </Sheet>
 
-  const practising = stage === 'practice' || stage === 'bonus'
-  // Intro steps fill the first quarter of the bar (visibly advancing per "Weiter"), practice fills the rest.
-  const introSteps = 2
-  const progress = stage === 'instructions' ? 0.05 + (intro_ / introSteps) * 0.25 : practising ? 0.3 + 0.7 * (1 - remaining / PRACTICE_SECONDS) : 1
-  const episode = episodeFor(day)
-  // Per-session story beat (before / middle / closing), translated — so each lượt reads as its own moment and matches its scene.
-  const beat = storyBeat(day, session)
-  const sceneUrl = session >= 2 && day <= STORY_SESSION_SCENES ? `/story/day${day}_s${session}.webp`
-    : day <= STORY_SCENES ? `/story/day${day}.webp` : `/map/${regionFor(day).id}.webp`
+  if (stage === 'story') return <DayStoryPage day={day} bonus={known ?? pick ?? undefined} onDone={home} />
 
-  const prepScene = stage === 'instructions' && intro_ === 1
+  if (stage === 'practice') {
+    const phase = phaseOf(PRACTICE_SECONDS - remaining), ending = remaining <= 5
+    const hello = localDay(day).begruessung, hold = L('*Du kannst dich jederzeit festhalten.*', '*Bạn luôn có thể vịn chỗ chắc chắn.*', '*You can always hold on to something stable.*')
+    const words = fresh ? `${session === 1 ? L(hello, hello, 'Good to see you! Let’s take one calm minute together.') : L('Wir üben ganz langsam zusammen.', 'Mình cùng tập thật chậm nhé.', 'Let’s practise together, nice and slowly.')} ${hold}`
+      : !running ? L('*Kleine Pause.* Atme ruhig weiter. Wenn du so weit bist, geht es weiter.', '*Nghỉ một chút.* Bạn cứ thở đều. Khi nào sẵn sàng thì mình tập tiếp nhé.', '*A little break.* Keep breathing calmly. We go on when you’re ready.')
+      : ending ? L('Kehre langsam in die Ausgangsposition zurück. *Gleich geschafft!*', 'Từ từ trở về tư thế ban đầu nhé. *Sắp xong rồi!*', 'Slowly return to the starting position. *Nearly done!*')
+      : phase === 'move' ? L('*Bewegen:* Hebe Knie und Kopf langsam an, nur so weit, wie es angenehm ist.', '*Di chuyển:* Nâng gối và đầu lên từ từ, trong mức dễ chịu thôi.', '*Move:* Slowly raise your knee and head, only as far as feels comfortable.')
+      : phase === 'hold' ? `${L('*Halten* und laut sagen:', '*Giữ nguyên* và đọc to:', '*Hold* and say aloud:')} ${quoted(affirmation)}`
+      : L('*Wechseln:* Kehre zurück und nimm die andere Seite. Halte dich bei Bedarf fest.', '*Đổi bên:* Trở về rồi đổi sang bên kia. Cần thì vịn vào nhé.', '*Switch:* Come back and change sides. Hold on if you need to.')
+    // Vestibu looks over his speech bubble, as in the self-test: he nods along, and keeps quite still while holding.
+    const face = fresh ? 'head-hello' : !running ? 'head-curious' : phase === 'hold' && !ending ? 'head-steady' : 'head-hello'
+    return <main className="adv-page is-ink is-check"><div className="adv-col">
+      <header className="adv-top chk-head">
+        <button type="button" className="adv-sq" aria-label={L('Zur Startseite', 'Về màn hình chính', 'Home')} onClick={back}><InkHome /></button>
+        <span className="sr-only">{L(`Minute ${session} von 3`, `Phút ${session}/3`, `Minute ${session} of 3`)}</span>
+        <Hearts />
+      </header>
+      <div className="adv-scene chk-video wk-video">
+        <VideoPlayer key={day} ref={player} src={`${video}#t=0.1`} loop minimal defaultMuted onPlaybackChange={setRunning} />
+        {!running && <span className="adv-chapter">{L('Grundübung', 'Bài tập cố\u00a0định')}</span>}
+        <InkWatch value={remaining} left={remaining / PRACTICE_SECONDS} label={L(`Noch ${remaining} Sekunden`, `Còn ${remaining} giây`, `${remaining} seconds left`)} />
+      </div>
+      <article className={`adv-talk chk-say wk-say${fresh ? '' : ' is-live'}`}>
+        <div className="chk-peek"><VestibuMotion act="stand" face={face} className={!running ? '' : phase === 'hold' && !ending ? 'is-on' : 'is-nod'} /></div>
+        <header><span>Vestibu</span>{!fresh && <span className="adv-beats" aria-hidden="true">{(['move', 'hold', 'switch'] as const).map((p, i, all) => <i key={p} className={i <= all.indexOf(phase) ? 'is-on' : ''} />)}</span>}</header>
+        <p key={words} aria-live="polite">{words.split('*').map((part, i) => i % 2 ? <mark key={i}>{part}</mark> : part)}</p>
+      </article>
+      <div className="adv-actions">
+        <GoldButton art={running ? <InkPause /> : <InkPlay />} onClick={running ? pauseNow : go}>{running ? L('Pause', 'Tạm dừng') : fresh ? L('Starten', 'Bắt đầu', 'Start') : L('Weiter', 'Tiếp tục')}</GoldButton>
+      </div>
+      <p className="chk-links">
+        <button type="button" onClick={() => { pauseNow(); setGuide(true) }}>{L('Anleitung', 'Hướng dẫn')}</button>
+        {!fresh && <button type="button" onClick={back}>{L('Übung beenden', 'Dừng tập', 'Stop')}</button>}
+        {import.meta.env.DEV && <button type="button" className="is-demo" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Demo: weiter', 'Bỏ qua · demo', 'Skip · demo')}</button>}
+      </p>
+      <link rel="preload" as="image" href={pose('cheer')} />
+      {guideSheet}{stopSheet}
+    </div></main>
+  }
 
-  return <div className="flex flex-col gap-3 px-4 pb-4">
-    {!prepScene && <header className={`sticky top-0 z-30 flex items-center gap-3 py-2 backdrop-blur ${stage === 'practice' || stage === 'done' || stage === 'bonusDone' || stage === 'bonusSpin' || stage === 'bonus' ? '' : 'bg-white/95'}`}>
-      <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="cartoon-back">
-        <BackArrow />
-      </button>
-      {stage === 'practice' && <h1 className="prac-head-title">{L('Grundübung', 'Bài tập cố định')}</h1>}
-      {stage === 'bonus' && bonusPick && <h1 className="prac-head-title">{categoryLabel(bonusPick.kategorie)}</h1>}
-    </header>}
+  if (stage === 'done') {
+    const impulse = localDay(day).bonusImpuls
+    const ask = known && kind !== 'exercise' ? L('Noch eine Minute für deine Übung?', 'Tập thêm một phút với bài của bạn nhé?', 'One more minute for your exercise?')
+      : play ? play.ask
+      : L(impulse, impulse, 'Fancy a bonus minute?')
+    const all = done >= SESSIONS_PER_DAY
+    const heart = gained ? L(' und *ein Mut-Herz* verdient', ' và được tặng *một trái tim quyết tâm*', ' and earned *a courage heart*') : ''
+    const words = extra ? L('Du hast noch *eine Minute extra* geübt.', 'Bạn vừa tập *thêm 1 phút* nữa.', 'You’ve practised *one extra minute*.')
+      : all && !firstMinute ? `${L('Das war die dritte Minute. Du hast *dein Ziel für heute* geschafft', 'Đây là phút thứ ba, vậy là bạn đã tập *đủ 3 phút hôm nay*', 'That was the third minute. You’ve reached *today’s goal*')}${heart}.`
+      : `${L('Du hast eine Minute geschafft', 'Bạn vừa tập xong 1 phút', 'You’ve completed one minute')}${heart}.`
+    return <main className="adv-page is-ink is-check"><div className="adv-col">
+      <header className="adv-top chk-head">
+        <button type="button" className="adv-sq" aria-label={L('Zur Startseite', 'Về màn hình chính', 'Home')} onClick={() => navigate('/', { replace: true })}><InkHome /></button>
+        <Hearts />
+      </header>
+      <div className="adv-scene is-place wk-stage"><div className="adv-study"><Place name="stage" /><VestibuMotion act={gained ? 'hug' : 'encore'} className={gained ? '' : 'is-jump'} />{all && !extra && !firstMinute && <HeartRain />}</div></div>
+      <article className="adv-talk wk-done" role="status">
+        <header><span>Vestibu</span></header>
+        <h1>{L('Super gemacht!', 'Giỏi lắm!', 'Well done!')}</h1>
+        <p>{words.split('*').map((part, i) => i % 2 ? <mark key={i}>{part}</mark> : part)}{!closing && <> {ask}</>}</p>
+      </article>
+      <div className="adv-actions">
+        {closing ? <GoldButton next onClick={home}>{L('Zum abschließenden Selbsttest', 'Đến tự kiểm tra cuối hành trình')}</GoldButton>
+          : <GoldButton art={known ? <InkPlus /> : play?.art ?? <InkPlus />} onClick={() => known ? showBonusMinute(known) : setStage('bonusPick')}>
+            {known && kind !== 'exercise' ? L('Bonus-Minute starten', 'Tập phút bonus', 'Start bonus minute') : play ? play.to : L('Bonus-Minute starten', 'Thử bài bonus', 'Start bonus minute')}
+          </GoldButton>}
+      </div>
+      {!closing && <p className="chk-links"><button type="button" onClick={leaveBonus}>{firstMinute ? L('Heute nicht · zur Geschichte', 'Bỏ qua · đọc truyện', 'Not today · read the story') : L('Heute nicht', 'Để lúc khác', 'Not today')}</button></p>}
+    </div></main>
+  }
 
-    {stage === 'instructions' && <section key={intro_} className="intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
-      {intro_ === 0 && <>
-        <figure className="overflow-hidden rounded-3xl bg-[#fff8e9]">
-          <img src={sceneUrl} alt="" className="aspect-[4/3] w-full object-cover" />
-          <figcaption className="space-y-3 p-5">
-            <div className="flex gap-2 text-sm font-extrabold text-[#805523]"><span>{L('Tag', 'Ngày')} {day}</span><span>·</span><span>{L('Minute', 'Phút')} {session}/3</span></div>
-            <h1 className="text-3xl font-black leading-tight">{L(dayTitle(day).de, dayTitle(day).vi, dayTitle(day).en)}</h1>
-            <p className="text-lg leading-relaxed">{L(beat.de, beat.vi, homeEnglish[day-1]?.[1])}</p>
-          </figcaption>
-        </figure>
-      </>}
-      {intro_ === 1 && <div className="prep-world">
-        <img className="prep-character" src="/vestibu/prep-character.webp" alt="" draggable={false} />
-        <div className="prep-dialog">
-          <small>Vestibu</small>
-          <p>{L('Wir üben ganz langsam zusammen.', 'Mình cùng tập thật chậm nhé.')}</p>
-          <p>{L('Du kannst dich an etwas Stabilem festhalten.', 'Bạn luôn có thể vịn chỗ chắc chắn.')}</p>
-        </div>
-        <div className="prep-popup">
-          <button type="button" aria-label={L('Zurück', 'Quay lại')} title={L('Zurück', 'Quay lại')} onClick={back} className="prep-close">
-            <BackArrow />
-          </button>
-          <h1 className="prep-title">{L('Bereit zum Üben?', 'Sẵn sàng tập luyện?')}</h1>
-          <div className="prep-preview">{video && <video key={video} src={video} controls playsInline preload="metadata" aria-label={L('Übungsvorschau', 'Xem trước động tác')} onError={e => { e.currentTarget.hidden = true }} />}</div>
-          <div className="prep-actions">
-            <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={() => start('practice')}>{L('Übung starten', 'Bắt đầu tập')} · {PRACTICE_SECONDS} {L('Sekunden', 'giây')}</button>
-            <button type="button" aria-haspopup="dialog" onClick={() => prepGuide.current?.showModal()} className="prep-guide-link flex min-h-10 items-center justify-center gap-2 font-bold">
-              <Book size={18} aria-hidden />{L('Anleitung ansehen', 'Xem hướng dẫn động tác')}
-            </button>
-          </div>
-        </div>
-        <dialog ref={prepGuide} aria-labelledby="prep-guide-heading" className="prep-guide fixed max-h-[80dvh] overflow-y-auto overscroll-contain rounded-3xl bg-white p-0 backdrop:bg-black/40" onClick={e => { if (e.target === e.currentTarget) prepGuide.current?.close() }}>
-          <div className="p-5">
-            <header className="guide-heading">
-              <img className="guide-mascot" src="/vestibu/sticker-practice.webp" alt="" />
-              <h2 id="prep-guide-heading" className="text-xl font-black">{L('Anleitung', 'Hướng dẫn động tác')}</h2>
-              <button type="button" aria-label={L('Schließen', 'Đóng')} onClick={() => prepGuide.current?.close()}><X size={23} strokeWidth={3.5} aria-hidden /></button>
-            </header>
-            <ol className="guide-strip">{baseText.steps.map((step, i) => <li key={i} className="duo-step"><b>{i + 1}</b><span>{step}</span></li>)}</ol>
-          </div>
-        </dialog>
+  // The bonus minute; on game days the game comes first, on the same page.
+  const exercise = stage === 'bonus' ? pick : known ?? null
+  if (stage === 'bonus' || (stage === 'bonusPick' && (exercise || play))) {
+    const open = (i?: number) => {
+      if (opening === 1) return
+      if (game === 'favorite' && hit === null) return // the key waits for your choice
+      const next = i ?? (game === 'favorite' ? hit! : Math.floor(Math.random() * play!.count))
+      unlockGameAudio()
+      if (opening || window.matchMedia('(prefers-reduced-motion:reduce)').matches) unboxed.current?.(fields[hit === null ? next % 6 : hit % 6]) // a second touch goes straight on
+      else { setHit(next); sayHeight.current = scene.current?.nextElementSibling?.clientHeight ?? 0; setOpening(1) }
+    }
+    const start = () => { if (stage === 'bonus') go(); else if (exercise) { showBonusMinute(exercise); setRunning(true) } }
+    const face = fresh || running ? 'head-hello' : 'head-curious'
+    return <main className={`adv-page is-ink is-check${!play?.page ? '' : !exercise ? ` is-${play.page}` : fromChest ? ` was-${play.page}` : ''}`}><div className="adv-col">
+      <header className="adv-top chk-head">
+        <button type="button" className="adv-sq" aria-label={L('Zur Startseite', 'Về màn hình chính', 'Home')} onClick={() => { if (fresh) navigate('/', { replace: true }); else { resume.current = running; setRunning(false); setStopping('home') } }}><InkHome /></button>
+        <Hearts />
+      </header>
+      {!exercise && play ? <div className={`adv-scene is-place ${play.place}${opening ? ' is-opening' : ''}`} key="game" ref={scene}>
+        {game === 'wheel' ? <div className="adv-study"><Place name="fair" /><VestibuMotion act="spin" className={opening ? 'is-go' : ''} /><FairWheel hit={hit} won={opening === 2} />
+          {opening === 2 && <svg className="adv-room" viewBox={FAIR.join(' ')} aria-hidden="true"><Bits x={206} y={400} from={0} /></svg>}
+          {!!opening && drawn && <div className="wk-ticket" aria-hidden="true" style={{ '--t': titleSize(drawn.titel, 290) } as CSSProperties}><Ticket><Sign n={hit!} /></Ticket><span>{drawn.titel}</span></div>}</div>
+        : game === 'favorite' ? <FavoriteWall chosen={drawn} hit={hit} opening={opening} />
+        : game === 'bubbles' ? <div className="adv-study"><Place name="bath" /><VestibuMotion act="bubble" className={opening ? 'is-go' : ''} /><InFront name="bath" /><Bubbles hit={hit} label={L('Seifenblase', 'Bong bóng', 'Bubble')} onPick={open} />
+          {opening === 2 && <svg className="adv-room" viewBox={BATH.join(' ')} aria-hidden="true"><Bits x={206} y={170} from={0} foam /></svg>}
+          {!!opening && drawn && <div className="wk-cloud" aria-hidden="true" style={{ '--t': titleSize(drawn.titel, 280) } as CSSProperties}><Cloud><Sign n={hit!} /></Cloud><span>{drawn.titel}</span></div>}</div>
+        : <div className="adv-study"><Place name="boat" /><Chest part="light" opening={!!opening} />
+          {opening ? <VestibuMotion act="unbox" canvas={BOAT} /> : <VestibuMotion act="stand" face="head-curious" canvas={BOAT} />}
+          <Chest part="back" opening={!!opening} />
+          {!!opening && drawn && <div className="wk-scroll" aria-hidden="true"><div><div className="wk-sheet" style={{ '--t': titleSize(drawn.titel, 272) } as CSSProperties}><span>{drawn.titel}</span></div><i /><i /><Scroll /></div></div>}
+          <Chest part="front" opening={!!opening} /></div>}
+        {((game !== 'bubbles' && game !== 'favorite') || !!opening) && <button type="button" className={`wk-chest${opening ? ' is-all' : play.touch}`} aria-label={play.again} onClick={() => open()} />}
+      </div> : exercise && <div className={`adv-scene chk-video is-bonus${fromChest ? ' is-new' : ''}`} key="video" ref={scene}>
+        {bonusVideos[exercise.id] ? <video key={exercise.id} src={import.meta.env.BASE_URL + bonusVideos[exercise.id]} autoPlay loop muted playsInline /> : <VideoToCome />}
+        {!running && <span className="adv-chapter">{lead ? lead.split('|')[0] : 'Bonus'}{(lead || exercise.kategorie) && <small>{lead ? lead.split('|')[1] : categoryLabel(exercise.kategorie!)}</small>}</span>}
+        <InkWatch value={remaining} left={remaining / PRACTICE_SECONDS} label={L(`Noch ${remaining} Sekunden`, `Còn ${remaining} giây`, `${remaining} seconds left`)} />
       </div>}
-      {intro_ === 0 && <button type="button" className={`${primary} intro-cta workout-action`} onClick={() => setIntro(1)}>{L('Weiter', 'Tiếp tục')}</button>}
-    </section>}
+      <article className={`adv-talk wk-done wk-bonus${exercise ? ' chk-say' : ''}${exercise && exercise.anleitung.length > 190 ? ' is-long' : ''}${exercise && fromChest ? ' is-new' : ''}`} style={opening ? { minHeight: sayHeight.current } : undefined}>
+        {exercise && <div className="chk-peek"><VestibuMotion act="stand" face={face} className={running ? 'is-nod' : ''} /></div>}
+        <header><span>Vestibu</span></header>
+        {exercise ? <><h1>{exercise.titel}</h1><p>{exercise.anleitung} <mark>{L('Halte dich bei Bedarf fest.', 'Cần thì vịn chỗ chắc chắn nhé.', 'Hold on if you need to.')}</mark></p></>
+          : <><h1 role="status">{play!.say[opening]}</h1>
+            {game === 'favorite' ? <FavoriteList choices={fields} hit={hit} onPick={i => { if (i === hit) return; unlockGameAudio(); playGameSound('tap'); setHit(i) }} />
+              : <p>{play!.gives}<mark>{L('eine Überraschungsübung', 'một bài bất ngờ', 'a surprise exercise')}</mark>{L(': freiwillig und nur eine Minute lang.', ', không bắt buộc, chỉ một phút thôi.', ' for you: optional and just one minute long.')}</p>}</>}
+      </article>
+      <div className={`adv-actions${opening ? ' is-away' : ''}`} inert={!!opening}>
+        {exercise ? <GoldButton art={running ? <InkPause /> : <InkPlay />} onClick={running ? pauseNow : start}>{running ? L('Pause', 'Tạm dừng') : fresh ? L('Starten', 'Bắt đầu', 'Start') : L('Weiter', 'Tiếp tục')}</GoldButton>
+          : <GoldButton art={play!.art} disabled={game === 'favorite' && hit === null} onClick={() => open()}>{play!.again}</GoldButton>}
+      </div>
+      <p className={`chk-links${opening ? ' is-away' : ''}`} inert={!!opening}>
+        {fresh ? <button type="button" onClick={leaveBonus}>{firstMinute ? L('Heute nicht · zur Geschichte', 'Bỏ qua · đọc truyện', 'Not today · read the story') : L('Heute nicht', 'Để lúc khác', 'Not today')}</button>
+          : <button type="button" onClick={back}>{L('Übung beenden', 'Dừng tập', 'Stop')}</button>}
+        {import.meta.env.DEV && exercise && <button type="button" className="is-demo" onClick={() => { if (stage !== 'bonus') showBonusMinute(exercise); remainingMs.current = 0; setRemaining(0) }}>{L('Demo: weiter', 'Bỏ qua · demo', 'Skip · demo')}</button>}
+      </p>
+      {stopSheet}
+    </div></main>
+  }
 
-    {stage === 'practice' && (() => {
-      const phase = phaseOf(PRACTICE_SECONDS - remaining)
-      const togglePlay = () => { if (running) { player.current?.pause(); try { window.speechSynthesis?.cancel() } catch { /* noop */ } } else player.current?.play() }
-      const openGuide = () => { player.current?.pause(); try { window.speechSynthesis?.cancel() } catch { /* noop */ } setGuideOpen(true) }
-      return <section className="practice-stage prac-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
-        <div className="prac-video">
-          <VideoPlayer key={`${day}:practice`} ref={player} src={video} loop minimal defaultMuted onPlaybackChange={setRunning}
-            overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
-              {!running && <button type="button" onClick={togglePlay} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[var(--ui-accent)] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
-        </div>
-        <div className="prac-coach">
-          <img className="prac-actor" src="/vestibu/coach-character.webp" alt="" draggable={false} />
-          <div aria-live="polite" className="prac-bubble">
-            <small>Vestibu</small>
-            <strong>{running ? phaseLabel(phase) : remaining === PRACTICE_SECONDS ? L('Bereit?', 'Sẵn sàng?') : L('Pause', 'Tạm dừng')}</strong>
-            <p>{!running ? L('Drücke Play, wenn du bereit bist.', 'Nhấn phát khi bạn sẵn sàng nhé.') : remaining <= 5 ? L('Kehre langsam in die Ausgangsposition zurück.', 'Từ từ trở về tư thế ban đầu nhé.') : phaseHint(phase)}</p>
-          </div>
-        </div>
-        <link rel="preload" as="image" href="/vestibu/done-character.webp" />
-        <p className="prac-hint">{L('Übe im angenehmen Bereich. Halte dich bei Bedarf fest.', 'Tập trong mức dễ chịu. Bạn có thể vịn chỗ chắc chắn.')}</p>
-        {/* Game controls: guide book · gold Play/Pause · teal fast-forward (demo only). No Stop button. */}
-        <div className="mt-auto flex items-center justify-center gap-6">
-          <button type="button" onClick={openGuide} aria-label={L('Anleitung', 'Hướng dẫn')} className="grid size-14 place-items-center rounded-2xl practice-control active:translate-y-[3px]"><Book size={26} /></button>
-          <button type="button" onClick={togglePlay} aria-label={running ? L('Pause', 'Tạm dừng') : L('Abspielen', 'Phát')} className="grid size-20 place-items-center rounded-full ui-action active:translate-y-[4px]">{running ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>
-          {import.meta.env.DEV
-            ? <button type="button" onClick={() => { remainingMs.current = 0; setRemaining(0) }} aria-label={L('Vorspulen (Demo)', 'Tua nhanh (demo)')} className="grid size-14 place-items-center rounded-2xl practice-control active:translate-y-[3px]"><FastForward size={24} fill="currentColor" /></button>
-            : <span className="size-14" aria-hidden />}
-        </div>
-
-        <dialog ref={stopDialog} className="prep-guide max-h-[80dvh] overflow-auto bg-white p-5 backdrop:bg-black/40" aria-labelledby="stop-practice" onClose={() => { if (resumeAfterStop.current) player.current?.play() }}>
-          <h2 id="stop-practice" className="text-xl font-black">{L('Übung beenden?', 'Dừng lượt tập?')}</h2>
-          <p className="my-3">{L('Diese unvollständige Minute wird nicht gezählt.', 'Phút chưa hoàn thành sẽ không được ghi nhận.')}</p>
-          <button className="g-btn g-btn--gold g-btn--block" onClick={() => stopDialog.current?.close()}>{L('Weiter üben', 'Tiếp tục tập')}</button>
-          <button className="mt-2 min-h-11 w-full font-bold" onClick={() => { resumeAfterStop.current = false; navigate(returnTo, { replace: true }) }}>{L('Übung beenden', 'Dừng bài tập')}</button>
-        </dialog>
-        {guideOpen && <div className="fixed inset-0 z-50 flex items-end bg-black/40" onClick={() => setGuideOpen(false)}>
-          <div className="practice-guide-sheet mx-auto w-full max-w-[var(--app-frame-width)] rounded-t-[28px] bg-white p-5 pb-8" onClick={e => e.stopPropagation()}>
-            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-200" />
-            <h2 className="mb-3 text-xl font-black">{L('Anleitung', 'Hướng dẫn')}</h2>
-            <ol className="guide-strip">{baseText.steps.map((s, i) => <li key={i} className="duo-step"><b>{i + 1}</b><span>{s}</span></li>)}</ol>
-            <button type="button" className="g-btn g-btn--gold g-btn--block mt-4" onClick={() => setGuideOpen(false)}>{L('Schließen', 'Đóng')}</button>
-          </div>
-        </div>}
-      </section>
-    })()}
-
-    {(stage === 'done' || stage === 'bonusDone') && <section className="done-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4 text-center">
-      {SHOW_STREAK && <Confetti />}
-      <div className="flex flex-1 flex-col items-center justify-center gap-3">
-        <div className="done-actor-pop"><div className="done-actor-float"><img className="done-actor" src="/vestibu/done-character.webp" width={454} height={800} fetchPriority="high" alt="Vestibu" draggable={false} /></div></div>
-        <p className="game-speech cheer speech-block done-speech" role="status">{stage==='bonusDone'?L('Bonus geschafft! Dein Gleichgewicht dankt dir.','Bài bonus xong rồi! Thăng bằng của bạn cảm ơn bạn đó.'):L('Super gemacht! Du wirst jeden Tag sicherer.','Tuyệt vời! Mỗi ngày bạn lại vững vàng hơn.')}</p>
-      </div>
-      <div className="flex flex-col gap-2">
-        {stage === 'done' && bonus && <button type="button" className="g-btn g-btn--gold g-btn--block" onClick={()=>setStage('bonusSpin')}><Gift size={22}/> {L('Bonus-Übung versuchen','Thử bài bonus')}</button>}
-        <Link className="g-btn g-btn--teal g-btn--block" to={celebrateHome} replace><HomeIcon size={22}/> {finalCheck90 ? nextLabel : L('Zur Startseite','Về màn chính')}</Link>
-      </div>
-    </section>}
-
-    {stage === 'bonusSpin' && <section className="bonus-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col items-center gap-4 text-center">
-      <div className="bonus-coach">
-        <img className="bonus-actor" src="/vestibu/bonus-character.webp" alt="Vestibu" draggable={false} />
-        <div className="prac-bubble bonus-bubble" role="status"><small>Vestibu</small><strong>{bonusPick?L('Diese Übung war in der Box. Los geht es!','Hộp mở ra bài này. Bắt đầu nào!'):L('Eine Überraschung wartet! Tippe auf die Truhe.','Có quà bất ngờ nè! Chạm vào rương nhé.')}</strong></div>
-      </div>
-      <BonusBox pool={bonusPool} picked={bonusPick} onPick={setBonusPick}/>
-      {bonusPick && <button type="button" className={`${primary} intro-cta workout-action bonus-start mt-auto`} onClick={()=>start('bonus')}>{L('Los geht es','Bắt đầu')}</button>}
-    </section>}
-
-    {stage === 'bonus' && bonusPick && <section className="practice-stage prac-screen bonus-screen intro-flow flex min-h-[calc(100dvh-140px)] flex-col gap-4">
-      <div className="prac-video">
-        <VideoPlayer key={`${day}:bonus`} ref={player} src={video} loop minimal defaultMuted onPlaybackChange={setRunning}
-          overlay={<><div className="absolute top-3 right-3"><PracticeClock progress={(PRACTICE_SECONDS - remaining) / PRACTICE_SECONDS} label={`${remaining}s`} /></div>
-            {!running && <button type="button" onClick={() => player.current?.play()} aria-label={L('Abspielen', 'Phát video')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/90 pl-1 text-[var(--ui-accent)] shadow-[0_5px_14px_rgba(11,74,84,.3)] active:translate-y-[calc(-50%+2px)]"><Play size={30} fill="currentColor" /></button>}</>} />
-      </div>
-      <div className="prac-coach">
-        <img className="prac-actor" src="/vestibu/coach-character.webp" alt="Vestibu" draggable={false} />
-        <div aria-live="polite" className="prac-bubble"><small>Vestibu</small><strong>{!running ? L('Bereit für den Bonus?', 'Sẵn sàng cho bài bonus chưa?') : remaining <= 5 ? L('Fast geschafft!', 'Sắp xong rồi!') : L('Super, weiter so!', 'Tốt lắm, cứ thế nhé!')}</strong><p>{!running ? L('Drücke Play, wenn du bereit bist.', 'Nhấn phát khi bạn sẵn sàng nhé.') : remaining <= 5 ? L('Kehre langsam in die Ausgangsposition zurück.', 'Từ từ trở về tư thế ban đầu nhé.') : L('Bewege dich ruhig und gleichmäßig.', 'Cử động chậm rãi, đều đặn nha.')}</p></div>
-      </div>
-      <div className="bonus-info">
-        <b>{bonusPick.titel}</b>
-        <p>{bonusPick.anleitung}</p>
-      </div>
-      <div className="mt-auto flex items-center justify-center gap-6">
-        <span className="size-14" aria-hidden />
-        <button type="button" onClick={() => running ? player.current?.pause() : player.current?.play()} aria-label={running ? L('Pause', 'Tạm dừng') : L('Abspielen', 'Phát')} className="grid size-20 place-items-center rounded-full ui-action active:translate-y-[4px]">{running ? <Pause size={34} fill="currentColor" /> : <Play size={34} fill="currentColor" />}</button>
-        {import.meta.env.DEV
-          ? <button type="button" onClick={() => { remainingMs.current = 0; setRemaining(0) }} aria-label={L('Vorspulen (Demo)', 'Tua nhanh (demo)')} className="grid size-14 place-items-center rounded-2xl practice-control active:translate-y-[3px]"><FastForward size={24} fill="currentColor" /></button>
-          : <span className="size-14" aria-hidden />}
-      </div>
-    </section>}
-
-  </div>
+  return <Page className="is-glow">
+    {top}
+    <div className="adv-win">
+      <div className="adv-word" role="status"><small>{L('Bonus · geschafft', 'Bonus · hoàn thành', 'Bonus · done')}</small>
+        <strong>{L('Super gemacht!', 'Giỏi lắm!', 'Well done!')}</strong>
+        <p>{L('Bonus geschafft! Dein Gleichgewicht dankt dir.', 'Bài bonus xong rồi! Thăng bằng của bạn cảm ơn bạn đó.')}</p></div>
+      <div className="adv-cheer"><img src={pose('cheer')} alt="Vestibu" draggable={false} /></div>
+      {pick && <span className="adv-gain"><InkPlus />{pick.titel}</span>}
+    </div>
+    <div className="adv-foot">
+      <GoldButton art={firstMinute ? <ScrollIcon /> : <HouseIcon />} onClick={leaveBonus}>
+        {firstMinute ? L('Geschichte des Tages lesen', 'Đọc truyện hôm nay', 'Read today’s story') : injected?.from ? L('Fertig', 'Xong', 'Done') : L('Zur Startseite', 'Về màn chính')}
+      </GoldButton>
+    </div>
+  </Page>
 }

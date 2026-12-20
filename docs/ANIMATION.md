@@ -4,7 +4,7 @@
 
 `GameEffects.tsx` supplies the morphing streak flame and a bounded confetti burst. Reduced motion disables character movement and confetti. Character animation plays once.
 
-`public/audio/reward.wav` is a locally synthesized four-note reward sound. The audio context is resumed on a workout start gesture. Playback honors the existing `chime` setting. The welcome voice button and device speech synthesis were removed at the user’s request. No user data is sent to a speech service.
+The sounds in `public/audio` (tap, tick, success, streak, sparkle, bell, reminder) are calculated by `scripts/sounds.mjs`: wooden bars, a singing bowl and a small room, all in F major pentatonic, no samples and no licences. `src/lib/gameAudio.ts` plays them, the audio context is resumed on a touch, and the `chime` setting is honoured. `reward.wav` is the old reward sound and no longer used. The welcome voice button and device speech synthesis were removed at the user’s request. No user data is sent to a speech service.
 
 ElevenLabs sound generation and voice lookup both timed out during implementation. No ElevenLabs audio was generated or integrated. Replace the static reward asset and welcome playback with reviewed recorded files when the service becomes available. Do not put API credentials in frontend code.
 

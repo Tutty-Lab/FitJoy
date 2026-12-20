@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { baseSteps, baseStepsOriginal, baseExercise, baseVideo, bonusExercises, bonusFor, dayContent, excelDay, PROGRAM_DAYS, type ProgramDay } from '../../data/program'
+import { bonusKind } from '../../data/bonusSchedule'
+import { baseSteps, baseStepsOriginal, baseExercise, baseVideo, bonusExercises, bonusFor, dailyExercises, exerciseById, dayContent, excelDay, PROGRAM_DAYS, type ProgramDay } from '../../data/program'
 import { getDayOverride, saveDay } from '../../services/catalog'
 import { api } from '../../lib/api'
 import { L, uiLang } from '../../lib/i18n'
@@ -127,7 +128,7 @@ export default function WorkoutEdit() {
   const xl = excelDay(day || 1)
   const set = (k: keyof Form, v: string) => { setF({ ...f, [k]: v }); setSaved(false) }
   const setT = (k: TextKey, v: string) => { setTx({ ...tx, [k]: { ...tx[k], [lang]: v } }); setSaved(false) }
-  const blockStart = Math.floor((day - 1) / 3) * 3 + 1
+  const kind = bonusKind(day)
   const effectiveBonus = bonusFor(day || 1)
 
   async function save() {
@@ -244,17 +245,16 @@ export default function WorkoutEdit() {
 
             <section className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col gap-4">
               <h2 className="flex items-center gap-2 text-base font-bold"><Dumbbell className="size-[18px] text-[#ff9600]" aria-hidden="true" />{L('Bonusübung', 'Bài bonus')}</h2>
-              <Label text={L(`Tag ${blockStart}–${blockStart + 2}`, `Ngày ${blockStart}–${blockStart + 2}`)} hint={day === blockStart ? L('Gilt für alle drei Tage.', 'Áp dụng cho cả ba ngày.') : <Link to={`/admin/workouts/${blockStart}`} className="underline">{L(`An Tag ${blockStart} ändern`, `Sửa ở ngày ${blockStart}`)}</Link>}>
-                <select className={field} disabled={day !== blockStart} value={day === blockStart ? f.bonusUebung : effectiveBonus?.id ?? ''} onChange={e => set('bonusUebung', e.target.value)}>
-                  <option value="">{L('Automatisch', 'Tự động')}</option>
-                  {(['Gleichgewicht', 'Wahrnehmung', 'Entspannung', 'Bewegung'] as const).map(k => (
-                    <optgroup key={k} label={k}>{bonusExercises.filter(b => b.kategorie === k).map(b => <option key={b.id} value={b.id}>{b.titel}</option>)}</optgroup>
-                  ))}
+              <Label text={L(`Tag ${day}`, `Ngày ${day}`)}>
+                <select className={field} value={f.bonusUebung} onChange={e => set('bonusUebung', e.target.value)}>
+                  <option value="">{kind === 'favorite' ? L('Lieblingsübung wählen lassen', 'Người dùng chọn bài yêu thích') : kind === 'game' ? L('Glücksrad oder Spiel', 'Vòng quay hoặc trò chơi') : L('Übung aus dem 90-Tage-Plan', 'Bài theo kế hoạch 90 ngày')}</option>
+                  <optgroup label={L('90-Tage-Plan', 'Kế hoạch 90 ngày')}>{dailyExercises.map(b => <option key={b.id} value={b.id}>{b.titel}</option>)}</optgroup>
+                  <optgroup label={L('Bibliothek', 'Thư viện')}>{bonusExercises.map(b => <option key={b.id} value={b.id}>{b.titel}</option>)}</optgroup>
                 </select>
               </Label>
-              {(() => { const b = bonusExercises.find(x => x.id === f.bonusUebung) ?? effectiveBonus; return b && (
+              {(() => { const b = exerciseById(f.bonusUebung) ?? effectiveBonus; return b && (
                 <div className="rounded-xl bg-slate-50 p-4 text-sm">
-                  <p className="font-semibold">{b.titel} <span className="ml-1 rounded-full bg-mint px-2 py-0.5 text-xs text-[#c98a00]">{b.kategorie}</span></p>
+                  <p className="font-semibold">{b.titel} {b.kategorie && <span className="ml-1 rounded-full bg-mint px-2 py-0.5 text-xs text-[#c98a00]">{b.kategorie}</span>}</p>
                   <p className="mt-2 text-slate-600">{b.anleitung}</p>
                 </div>) })()}
               <details className="text-sm">

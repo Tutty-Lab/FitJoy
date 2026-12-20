@@ -3,9 +3,14 @@ import { dayStory } from './storyDays'
 // vestibu-inhalte.json (regenerate with scripts/import-vestibu.py, no code changes needed).
 import content from './vestibu-inhalte.json'
 import contentVi from './vestibu-inhalte.vi.json'
+import daily from './bonusDays.de.json'
+import { bonusVi } from './bonusDays.vi'
+import { bonusKind, FAVORITE_DAYS, GAME_DAYS } from './bonusSchedule'
 import { L, lang, uiLang } from '../lib/i18n'
 
 export const PROGRAM_DAYS = 90
+/** Days open without access. Provisional until the client decides; keep FREE_DAYS in api/_access.ts the same. */
+export const FREE_DAYS = 3
 export const SESSIONS_PER_DAY = 3
 export const PRACTICE_SECONDS = 60
 
@@ -14,7 +19,7 @@ export const PRACTICE_SECONDS = 60
 export const TEST_UNLOCK_ALL = import.meta.env.DEV
 
 export type BonusCategory = 'Gleichgewicht' | 'Wahrnehmung' | 'Entspannung' | 'Bewegung'
-export type BonusExercise = { id: string; nr: string; kategorie: BonusCategory; titel: string; anleitung: string }
+export type BonusExercise = { id: string; nr?: string; kategorie?: BonusCategory; titel: string; anleitung: string }
 export type ProgramDay = { tag: number; phase: string; begruessung: string; affirmation: string; bonusImpuls: string; bonusUebung: string | null }
 
 export const programDays = content.tage as ProgramDay[]
@@ -58,22 +63,19 @@ export const baseVideo = () => readOverrides()[0]?.video || baseExercise.video
 
 export const phaseIndex = (day: number) => Math.ceil(clampDay(day) / 30)
 
-// The bonus changes every 3 days (30 blocks). First valid assignment in the block wins;
-// otherwise use the seeded random order approved by the customer.
-// Fixed pseudo-random order (seeded), so every user sees the same exercise in a block and it never repeats within 90 days.
-const shuffled = (() => {
-  const list = [...bonusExercises]
-  let seed = 90
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
-  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]] }
-  return list
-})()
+// One bonus exercise per day (customer file of 29.11.2026, bonusDays.de.json). Category and Vietnamese text
+// come from the older exercise library when the title is the same there.
+const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+const inLibrary = (titel: string) => bonusExercises.find(b => plain(b.titel) === plain(titel))
+export const dailyExercises: BonusExercise[] = daily.days.map(({ id, titel, anleitung }) => ({ id, titel, anleitung, kategorie: inLibrary(titel)?.kategorie }))
+/** Videos of the bonus exercises, exercise id → file in public/ (for example V81: 'videos/bonus/V81.mp4'). Until a video is there, its place stays empty. */
+export const bonusVideos: Record<string, string> = {}
+export const exerciseById = (id?: string | null): BonusExercise | undefined => id ? dailyExercises.find(b => b.id === id) ?? bonusExercises.find(b => b.id === id) : undefined
 
+// Days for choosing a favourite or playing a game have no exercise of their own, unless the admin sets one.
 export function bonusFor(day: number): BonusExercise | undefined {
   const d = clampDay(day)
-  const blockStart = Math.floor((d - 1) / 3) * 3 + 1
-  const assigned = [blockStart, blockStart + 1, blockStart + 2].map(n => bonusExercises.find(b => b.id === dayContent(n).bonusUebung)).find(Boolean)
-  return assigned ?? shuffled[(blockStart - 1) / 3]
+  return exerciseById(dayContent(d).bonusUebung) ?? (bonusKind(d) === 'exercise' ? dailyExercises[d - 1] : undefined)
 }
 
 // ---- User-facing, language-aware views (admin keeps working on the German originals above) ----
@@ -88,9 +90,25 @@ export const affirmationFor = (day: number) => readOverrides()[clampDay(day)]?.a
 const viBonus = contentVi.bonusUebungen as Record<string, { titel: string; anleitung: string }>
 
 export const localDay = (day: number): ProgramDay => (lang === 'vi' ? { ...dayContent(day), ...viDays[clampDay(day) - 1], ...pickText(readOverrides()[clampDay(day)]) } : dayContent(day))
+export function localExercise(b: BonusExercise): BonusExercise {
+  if (lang !== 'vi') return b
+  const library = inLibrary(b.titel)
+  return { ...b, ...(bonusVi[b.id] ?? viBonus[b.id] ?? (library && viBonus[library.id])) }
+}
 export function localBonusFor(day: number): BonusExercise | undefined {
   const b = bonusFor(day)
-  return b && lang === 'vi' && viBonus[b.id] ? { ...b, ...viBonus[b.id] } : b
+  return b && localExercise(b)
+}
+// The six bonus exercises before a "Lieblingsübung" day.
+export const weekExercises = (day: number) => Array.from({ length: 6 }, (_, i) => localBonusFor(day - 6 + i)).filter(b => b !== undefined)
+// What a game can draw: the user's favourites plus the exercises that special days no longer show.
+// Until there are six, the latest bonus exercises fill up. The customer has not fixed this rule yet.
+export function gamePool(day: number, favorites: string[]): BonusExercise[] {
+  const freed = [...FAVORITE_DAYS, ...Object.keys(GAME_DAYS).map(Number)].filter(d => d <= day).sort((a, b) => a - b).map(d => dailyExercises[d - 1].id)
+  const latest = Array.from({ length: day - 1 }, (_, i) => bonusFor(day - 1 - i)?.id)
+  const wanted = [...new Set([...favorites, ...freed])]
+  for (const id of latest) if (id && wanted.length < 6 && !wanted.includes(id)) wanted.push(id)
+  return wanted.map(exerciseById).filter(b => b !== undefined).map(localExercise)
 }
 // Distinct bonus exercises already unlocked by day 1..day — the pool the reward wheel draws from.
 export function bonusesUpTo(day: number): BonusExercise[] {
@@ -99,7 +117,7 @@ export function bonusesUpTo(day: number): BonusExercise[] {
   return [...seen.values()]
 }
 const categoryVi: Record<BonusCategory, string> = { Gleichgewicht: 'Thăng bằng', Wahrnehmung: 'Cảm nhận', Entspannung: 'Thư giãn', Bewegung: 'Vận động' }
-export const categoryLabel = (c: BonusCategory) => L(c, categoryVi[c] ?? c)
+export const categoryLabel = (c?: BonusCategory) => c ? L(c, categoryVi[c] ?? c) : L('Bonusübung', 'Bài bonus', 'Bonus exercise')
 
 // Base exercise steps per language; the admin can replace them (catalog day 0 → steps).
 export const baseStepsOriginal: Record<'de' | 'vi' | 'en', string[]> = {

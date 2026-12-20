@@ -1,52 +1,54 @@
 import { loadProfile } from './profile'
 
-let context: AudioContext | undefined
-let effect: HTMLAudioElement | undefined
+// Soft wooden bars and a singing bowl, calculated by scripts/sounds.mjs (no samples, no licences). All in one key, so sounds that meet fit together.
+const FILES = { tap: 'tap.wav', tick: 'tick.wav', success: 'success.mp3', streak: 'streak.mp3', sparkle: 'sparkle.mp3', bell: 'bell.mp3', reminder: 'reminder.mp3' }
+export type GameSound = keyof typeof FILES
 
+let context: AudioContext | undefined
+const buffers = new Map<GameSound, Promise<AudioBuffer>>()
+const playing = new Set<AudioBufferSourceNode>()
+const allowed = () => loadProfile()?.chime !== false
+
+const load = (ctx: AudioContext, kind: GameSound) => {
+  let buffer = buffers.get(kind)
+  if (!buffer) {
+    buffer = fetch(`${import.meta.env.BASE_URL}audio/${FILES[kind]}`).then(r => r.arrayBuffer()).then(data => ctx.decodeAudioData(data))
+    buffer.catch(() => buffers.delete(kind)) // try again next time
+    buffers.set(kind, buffer)
+  }
+  return buffer
+}
+
+/** Browsers start sound only after a touch: call it there, all sounds are then ready. */
 export function unlockGameAudio() {
-  if (loadProfile()?.chime === false) return
+  if (!allowed()) return
   try {
-    context ??= new AudioContext()
-    if (context.state === 'suspended') void context.resume().catch(() => {})
+    if (!context) { context = new AudioContext(); for (const kind of Object.keys(FILES) as GameSound[]) load(context, kind).catch(() => {}) }
+    if (context.state !== 'running') void context.resume().catch(() => {})
   } catch { /* audio unavailable */ }
 }
 
-function synth(kind: 'tap' | 'success' | 'streak' | 'sparkle') {
+export function playGameSound(kind: GameSound) {
+  if (!allowed()) return
   unlockGameAudio()
-  if (!context || context.state !== 'running') return
   const ctx = context
-  const sparkle = kind === 'sparkle'
-  const notes = kind === 'tap' ? [660]
-    : sparkle ? [1047, 1319, 1568, 2093]
-    : kind === 'streak' ? [392, 523, 784]
-    : [523, 659, 784, 1047]
-  notes.forEach((frequency, i) => {
-    const oscillator = ctx.createOscillator()
-    const gain = ctx.createGain()
-    const start = ctx.currentTime + i * (sparkle ? .05 : .09)
-    oscillator.type = sparkle ? 'triangle' : 'sine'
-    oscillator.frequency.setValueAtTime(frequency, start)
-    gain.gain.setValueAtTime(0, start)
-    gain.gain.linearRampToValueAtTime(sparkle ? .05 : .07, start + .012)
-    gain.gain.exponentialRampToValueAtTime(.001, start + (sparkle ? .32 : .22))
-    oscillator.connect(gain).connect(ctx.destination)
-    oscillator.start(start)
-    oscillator.stop(start + (sparkle ? .35 : .25))
-    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect() }
-  })
-}
-
-export function playGameSound(kind: 'tap' | 'success' | 'streak' | 'sparkle') {
-  if (loadProfile()?.chime === false) return
-  if (kind === 'tap' || kind === 'sparkle') { synth(kind); return }
-  // Locally synthesized static asset; no API keys, network synthesis or user data sent from the app.
-  effect?.pause()
-  effect = new Audio('/audio/reward.wav')
-  effect.volume = .45
-  void effect.play().catch(() => synth(kind))
+  if (!ctx) return
+  const asked = performance.now()
+  load(ctx, kind).then(buffer => {
+    // A sound that comes much too late is worse than none.
+    if (!allowed() || ctx.state !== 'running' || performance.now() - asked > 1200) return
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    // Every touch sounds a little different, like real wood; the steps stay in the scale.
+    if (kind === 'tap') source.playbackRate.value = [1, .891, 1.122][Math.floor(Math.random() * 3)]
+    source.connect(ctx.destination)
+    playing.add(source)
+    source.onended = () => { source.disconnect(); playing.delete(source) }
+    source.start()
+  }).catch(() => { /* audio unavailable */ })
 }
 
 export function stopGameAudio() {
-  effect?.pause()
-  effect = undefined
+  playing.forEach(source => { try { source.stop() } catch { /* already over */ } })
+  playing.clear()
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Lightbulb, Shuffle } from 'lucide-react'
 import { L } from '../lib/i18n'
+import { pose } from './Adventure'
 import { shuffle } from '../lib/puzzle'
 import { playGameSound } from '../lib/gameAudio'
 
@@ -134,7 +135,7 @@ export default function WayHome() {
             <path d={line} stroke="var(--road)" strokeWidth="26"/>
             <path d={line} stroke="var(--stripe)" strokeWidth="3" strokeDasharray="6 6"/>
           </svg>
-          {i===0 && <img src={import.meta.env.BASE_URL+'vestibu/avatar.webp'} alt=""/>}
+          {i===0 && <img src={pose('face')} alt=""/>}
           {i===end && <Cottage/>}
         </button>
       })}
