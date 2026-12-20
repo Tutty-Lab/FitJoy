@@ -11,6 +11,7 @@ import { L } from '../../lib/i18n'
 import CheckDone, { PartDone } from './CheckDone'
 import CheckTask from './CheckTask'
 import './check.css'
+import { demoMode } from '../../lib/demo'
 
 // Self-test on day 1 (phase "start") and after day 90 (phase "end"). Answers are kept as a draft until all 18 tasks are done.
 // The tasks come in 3 parts of 6 with a pause after each part; people go on at once or later from Home.
@@ -53,8 +54,8 @@ export default function BalanceCheck() {
     return next
   })
 
-  // Development only, like the skip key of the exercise: fills the open tasks and ends the test.
-  const skipAll = import.meta.env.DEV ? () => {
+  // Demo only, like the skip key of the exercise: fills the open tasks and ends the test.
+  const skipAll = demoMode ? () => {
     setEntries(prev => Object.fromEntries(tasks.map(t => [t.id, answered(prev[t.id]) ? prev[t.id] : { ...emptyEntry(), notes: ['Abbruch'], adventureSaved: true }])))
     setFinishing(true)
   } : undefined

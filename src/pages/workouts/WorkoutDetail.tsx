@@ -25,6 +25,7 @@ import { FairWheel, Sign, WHEEL_FIELDS } from './Wheel'
 import './wheel.css'
 import { BUBBLE_COUNT, Bubbles } from './Bubbles'
 import './bubbles.css'
+import { demoMode } from '../../lib/demo'
 
 // One visit: base minute → done → bonus of the day (exercise, favourite or game) → bonus minute → story of the day.
 type Stage = 'practice' | 'done' | 'bonusPick' | 'bonus' | 'bonusDone' | 'story'
@@ -240,7 +241,7 @@ export default function WorkoutDetail() {
       <p className="chk-links">
         <button type="button" onClick={() => { pauseNow(); setGuide(true) }}>{L('Anleitung', 'Hướng dẫn')}</button>
         {!fresh && <button type="button" onClick={back}>{L('Übung beenden', 'Dừng tập', 'Stop')}</button>}
-        {import.meta.env.DEV && <button type="button" className="is-demo" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Demo: weiter', 'Bỏ qua · demo', 'Skip · demo')}</button>}
+        {demoMode && <button type="button" className="is-demo" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Demo: weiter', 'Bỏ qua · demo', 'Skip · demo')}</button>}
       </p>
       <link rel="preload" as="image" href={pose('cheer')} />
       {guideSheet}{stopSheet}
@@ -331,7 +332,7 @@ export default function WorkoutDetail() {
       <p className={`chk-links${opening ? ' is-away' : ''}`} inert={!!opening}>
         {fresh ? <button type="button" onClick={leaveBonus}>{firstMinute ? L('Heute nicht · zur Geschichte', 'Bỏ qua · đọc truyện', 'Not today · read the story') : L('Heute nicht', 'Để lúc khác', 'Not today')}</button>
           : <button type="button" onClick={back}>{L('Übung beenden', 'Dừng tập', 'Stop')}</button>}
-        {import.meta.env.DEV && exercise && <button type="button" className="is-demo" onClick={() => { if (stage !== 'bonus') showBonusMinute(exercise); remainingMs.current = 0; setRemaining(0) }}>{L('Demo: weiter', 'Bỏ qua · demo', 'Skip · demo')}</button>}
+        {demoMode && exercise && <button type="button" className="is-demo" onClick={() => { if (stage !== 'bonus') showBonusMinute(exercise); remainingMs.current = 0; setRemaining(0) }}>{L('Demo: weiter', 'Bỏ qua · demo', 'Skip · demo')}</button>}
       </p>
       {stopSheet}
     </div></main>
