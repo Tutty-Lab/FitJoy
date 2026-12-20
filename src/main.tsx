@@ -20,7 +20,12 @@ document.addEventListener('click', e => {
 async function boot() {
   // Refresh the local cache from the API before any screen reads it (workouts and progress
   // read their caches when their modules load, so App is imported only afterwards).
-  if (apiEnabled) await Promise.allSettled([pullUser(), pullCatalog()])
+  // With an account already on this device, wait at most a moment; the refresh keeps going in the background.
+  if (apiEnabled) {
+    const pull = Promise.allSettled([pullUser(), pullCatalog()])
+    const known = !!localStorage.getItem('fitjoy.profile')
+    await (known ? Promise.race([pull, new Promise(r => setTimeout(r, 600))]) : pull)
+  }
   applyTheme()
   const { default: App } = await import('./App')
   createRoot(document.getElementById('root')!).render(

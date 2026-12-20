@@ -67,9 +67,10 @@ export const phaseIndex = (day: number) => Math.ceil(clampDay(day) / 30)
 // come from the older exercise library when the title is the same there.
 const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 const inLibrary = (titel: string) => bonusExercises.find(b => plain(b.titel) === plain(titel))
-export const dailyExercises: BonusExercise[] = daily.days.map(({ id, titel, anleitung }) => ({ id, titel, anleitung, kategorie: inLibrary(titel)?.kategorie }))
-/** Videos of the bonus exercises, exercise id → file in public/ (for example V81: 'videos/bonus/V81.mp4'). Until a video is there, its place stays empty. */
-export const bonusVideos: Record<string, string> = {}
+// An exercise that is also in the library takes the library's id, so its demo clip (bonusVideos.ts) and admin picks match.
+export const dailyExercises: BonusExercise[] = daily.days.map(({ id, titel, anleitung }) => { const l = inLibrary(titel); return { id: l?.id ?? id, titel, anleitung, kategorie: l?.kategorie } })
+/** The id in the customer file (bonusDays.*), which keys the Vietnamese texts. */
+const fileId = new Map(dailyExercises.map((b, i) => [b.id, daily.days[i].id]))
 export const exerciseById = (id?: string | null): BonusExercise | undefined => id ? dailyExercises.find(b => b.id === id) ?? bonusExercises.find(b => b.id === id) : undefined
 
 // Days for choosing a favourite or playing a game have no exercise of their own, unless the admin sets one.
@@ -93,7 +94,7 @@ export const localDay = (day: number): ProgramDay => (lang === 'vi' ? { ...dayCo
 export function localExercise(b: BonusExercise): BonusExercise {
   if (lang !== 'vi') return b
   const library = inLibrary(b.titel)
-  return { ...b, ...(bonusVi[b.id] ?? viBonus[b.id] ?? (library && viBonus[library.id])) }
+  return { ...b, ...(bonusVi[fileId.get(b.id) ?? b.id] ?? viBonus[b.id] ?? (library && viBonus[library.id])) }
 }
 export function localBonusFor(day: number): BonusExercise | undefined {
   const b = bonusFor(day)

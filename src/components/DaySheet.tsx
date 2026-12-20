@@ -1,9 +1,9 @@
-import { homeEnglish } from '../data/home.en'
+import { homeInvite } from '../data/homeInvite'
 import VestibuSticker from './VestibuSticker'
 import { Fragment, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, Lock, Play, X } from 'lucide-react'
-import { dayTitle, storyBeat } from '../data/story'
+import { dayTitle } from '../data/story'
 import { SESSIONS_PER_DAY } from '../data/program'
 import { sessionsDone } from '../lib/progress'
 import { L } from '../lib/i18n'
@@ -14,7 +14,8 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
   const [closing, setClosing] = useState(false)
   const done = sessionsDone(day), next = Math.min(SESSIONS_PER_DAY, done + 1)
   const close = () => { setClosing(true); setTimeout(onClose, 260) }
-  const go = (session: number) => navigate(`/workouts/${day}?session=${session}`)
+  // From the map: open on the full-screen day picture first (Home already shows it, so Home skips it).
+  const go = (session: number) => navigate(`/workouts/${day}?session=${session}`, { state: { from: `/map?day=${day}` } })
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
     window.addEventListener('keydown', esc)
@@ -44,7 +45,7 @@ export default function DaySheet({ day, onClose }: { day: number; onClose: () =>
 
       <div className="day-coach">
         <VestibuSticker moment="guide" className="w-20 shrink-0" />
-        <p className="game-speech font-bold leading-6" role="status">{L(storyBeat(day, 1).de, storyBeat(day, 1).vi, homeEnglish[day-1]?.[1])}</p>
+        <p className="game-speech font-bold leading-6" role="status">{L(homeInvite(day).de, homeInvite(day).vi, homeInvite(day).en)}</p>
       </div>
 
       <button type="button" className={`g-btn g-btn--block day-start ${done >= SESSIONS_PER_DAY ? 'g-btn--teal' : 'g-btn--gold'}`} onClick={() => go(done >= SESSIONS_PER_DAY ? SESSIONS_PER_DAY : next)}>

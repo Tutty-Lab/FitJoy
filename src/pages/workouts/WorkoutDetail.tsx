@@ -7,7 +7,8 @@ import { VideoToCome } from '../check/CheckTask'
 import { BATH, Bits, BOAT, Chest, Cloud, FAIR, HeartRain, InFront, Place, Scroll, Ticket } from '../../components/storyProps'
 import { preloadVestibu, VestibuMotion } from '../../components/VestibuMotion'
 import { VideoPlayer, type VideoPlayerHandle } from '../../components/VideoPlayer'
-import { affirmationFor, baseText, baseVideo, bonusVideos, categoryLabel, exerciseById, gamePool, localBonusFor, localDay, localExercise, PRACTICE_SECONDS, PROGRAM_DAYS, SESSIONS_PER_DAY, weekExercises, type BonusExercise } from '../../data/program'
+import { bonusVideo } from '../../data/bonusVideos'
+import { affirmationFor, baseExercise, baseText, baseVideo, categoryLabel, exerciseById, gamePool, localBonusFor, localDay, localExercise, PRACTICE_SECONDS, PROGRAM_DAYS, SESSIONS_PER_DAY, weekExercises, type BonusExercise } from '../../data/program'
 import { bonusKind, GAME_DAYS } from '../../data/bonusSchedule'
 import { completeLesson, heartsTotal, sessionsDone, useCompleted } from '../../lib/progress'
 import { loadProfile, saveProfile } from '../../lib/profile'
@@ -224,7 +225,7 @@ export default function WorkoutDetail() {
         <Hearts />
       </header>
       <div className="adv-scene chk-video wk-video">
-        <VideoPlayer key={day} ref={player} src={`${video}#t=0.1`} loop minimal defaultMuted onPlaybackChange={setRunning} />
+        <VideoPlayer key={day} ref={player} src={`${video}#t=0.1`} poster={video === baseExercise.video ? `${import.meta.env.BASE_URL}videos/workout-sample.webp` : undefined} loop minimal defaultMuted onPlaybackChange={setRunning} />
         {!running && <span className="adv-chapter">{L('Grundübung', 'Bài tập cố\u00a0định')}</span>}
         <InkWatch value={remaining} left={remaining / PRACTICE_SECONDS} label={L(`Noch ${remaining} Sekunden`, `Còn ${remaining} giây`, `${remaining} seconds left`)} />
       </div>
@@ -255,7 +256,7 @@ export default function WorkoutDetail() {
     const heart = gained ? L(' und *ein Mut-Herz* verdient', ' và được tặng *một trái tim quyết tâm*', ' and earned *a courage heart*') : ''
     const words = extra ? L('Du hast noch *eine Minute extra* geübt.', 'Bạn vừa tập *thêm 1 phút* nữa.', 'You’ve practised *one extra minute*.')
       : all && !firstMinute ? `${L('Das war die dritte Minute. Du hast *dein Ziel für heute* geschafft', 'Đây là phút thứ ba, vậy là bạn đã tập *đủ 3 phút hôm nay*', 'That was the third minute. You’ve reached *today’s goal*')}${heart}.`
-      : `${L('Du hast eine Minute geschafft', 'Bạn vừa tập xong 1 phút', 'You’ve completed one minute')}${heart}.`
+      : `${L('Du hast eine Minute geschafft', 'Bạn vừa tập xong 1 phút', 'You’ve completed one minute')}${heart}.${firstMinute ? L(' Ein neues *Puzzleteil* wartet bei den Spielen.', ' Một *mảnh ghép tranh* mới đã mở trong Trò chơi.', ' A new *puzzle piece* is waiting in Games.') : ''}`
     return <main className="adv-page is-ink is-check"><div className="adv-col">
       <header className="adv-top chk-head">
         <button type="button" className="adv-sq" aria-label={L('Zur Startseite', 'Về màn hình chính', 'Home')} onClick={() => navigate('/', { replace: true })}><InkHome /></button>
@@ -279,6 +280,7 @@ export default function WorkoutDetail() {
 
   // The bonus minute; on game days the game comes first, on the same page.
   const exercise = stage === 'bonus' ? pick : known ?? null
+  const clip = bonusVideo(exercise?.id) // the demo clip of this bonus exercise, if there is one
   if (stage === 'bonus' || (stage === 'bonusPick' && (exercise || play))) {
     const open = (i?: number) => {
       if (opening === 1) return
@@ -310,14 +312,14 @@ export default function WorkoutDetail() {
           <Chest part="front" opening={!!opening} /></div>}
         {((game !== 'bubbles' && game !== 'favorite') || !!opening) && <button type="button" className={`wk-chest${opening ? ' is-all' : play.touch}`} aria-label={play.again} onClick={() => open()} />}
       </div> : exercise && <div className={`adv-scene chk-video is-bonus${fromChest ? ' is-new' : ''}`} key="video" ref={scene}>
-        {bonusVideos[exercise.id] ? <video key={exercise.id} src={import.meta.env.BASE_URL + bonusVideos[exercise.id]} autoPlay loop muted playsInline /> : <VideoToCome />}
-        {!running && <span className="adv-chapter">{lead ? lead.split('|')[0] : 'Bonus'}{(lead || exercise.kategorie) && <small>{lead ? lead.split('|')[1] : categoryLabel(exercise.kategorie!)}</small>}</span>}
+        {clip ? <video key={exercise.id} src={clip.src} poster={clip.poster} autoPlay loop muted playsInline /> : <VideoToCome />}
+        {!running && !clip && <span className="adv-chapter">{lead ? lead.split('|')[0] : 'Bonus'}{(lead || exercise.kategorie) && <small>{lead ? lead.split('|')[1] : categoryLabel(exercise.kategorie!)}</small>}</span>}
         <InkWatch value={remaining} left={remaining / PRACTICE_SECONDS} label={L(`Noch ${remaining} Sekunden`, `Còn ${remaining} giây`, `${remaining} seconds left`)} />
       </div>}
       <article className={`adv-talk wk-done wk-bonus${exercise ? ' chk-say' : ''}${exercise && exercise.anleitung.length > 190 ? ' is-long' : ''}${exercise && fromChest ? ' is-new' : ''}`} style={opening ? { minHeight: sayHeight.current } : undefined}>
         {exercise && <div className="chk-peek"><VestibuMotion act="stand" face={face} className={running ? 'is-nod' : ''} /></div>}
         <header><span>Vestibu</span></header>
-        {exercise ? <><h1>{exercise.titel}</h1><p>{exercise.anleitung} <mark>{L('Halte dich bei Bedarf fest.', 'Cần thì vịn chỗ chắc chắn nhé.', 'Hold on if you need to.')}</mark></p></>
+        {exercise ? <>{clip && <p className="wk-kicker">{lead ? lead.split('|')[0] : 'Bonus'}{(lead || exercise.kategorie) && ` · ${lead ? lead.split('|')[1] : categoryLabel(exercise.kategorie!)}`}</p>}<h1>{exercise.titel}</h1><p>{exercise.anleitung} <mark>{L('Halte dich bei Bedarf fest.', 'Cần thì vịn chỗ chắc chắn nhé.', 'Hold on if you need to.')}</mark></p></>
           : <><h1 role="status">{play!.say[opening]}</h1>
             {game === 'favorite' ? <FavoriteList choices={fields} hit={hit} onPick={i => { if (i === hit) return; unlockGameAudio(); playGameSound('tap'); setHit(i) }} />
               : <p>{play!.gives}<mark>{L('eine Überraschungsübung', 'một bài bất ngờ', 'a surprise exercise')}</mark>{L(': freiwillig und nur eine Minute lang.', ', không bắt buộc, chỉ một phút thôi.', ' for you: optional and just one minute long.')}</p>}</>}

@@ -89,7 +89,7 @@ export default function BalanceCheck() {
     {remind && <RemindLater t={(de, en, vi) => L(de, vi, en)} onClose={() => setRemind(false)} onDone={leave} />}
   </Page>
 
-  if (stage === 'part') return <PartDone part={partOf(page)} later={leave} go={() => { setPage(Math.max(0, tasks.findIndex(t => !answered(entries[t.id])))); setStage('tasks') }} />
+  if (stage === 'part') return <PartDone part={partOf(page)} isStart={isStart} later={leave} go={() => { setPage(Math.max(0, tasks.findIndex(t => !answered(entries[t.id])))); setStage('tasks') }} />
 
   // After the day-1 test: appreciation and hand-over to the daily minutes.
   if (stage === 'finish') return <CheckDone leave={() => navigate('/', { replace: true })} />

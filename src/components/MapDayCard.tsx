@@ -59,7 +59,7 @@ export default function MapDayCard({ day, place, onDay, onClose }: { day: number
         {done && <button type="button" className={day === current ? '' : 'is-main'} onClick={() => navigate(`/journal/${day}`, { state: { from: '/map' } })}><InkBook />{L('Tagebuch', 'Nhật ký')}</button>}
         {chest && <button type="button" onClick={() => setTreasure(true)}><InkChest />{L('Truhe', 'Rương')}</button>}
         {(!done || day === current) && (!testDone() ? <button type="button" className="is-main" onClick={() => navigate('/check/start')}><InkTest />{L('Selbsttest', 'Tự kiểm tra', 'Self-test')}</button>
-          : <button type="button" className="is-main" onClick={() => navigate(`/workouts/${day}?session=${Math.min(SESSIONS_PER_DAY, sessionsDone(day) + 1)}`)}><InkPlay />{L('Üben', 'Tập')}</button>)}
+          : <button type="button" className="is-main" onClick={() => navigate(`/workouts/${day}?session=${Math.min(SESSIONS_PER_DAY, sessionsDone(day) + 1)}`, { state: { from: `/map?day=${day}` } })}><InkPlay />{L('Üben', 'Tập')}</button>)}
       </div>}
     </section>
     {treasure && <ChapterTreasure chapter={chapter} onClose={() => setTreasure(false)} />}

@@ -44,25 +44,26 @@ export function MinuteMilestones({ done, className }: { done: number; className?
 
 // Small brass corner clock for the practice screen: a sweeping ring over a 60s session.
 // `progress` is 0..1; `label` is the dynamic, localizable seconds text (never baked in).
-export function PracticeClock({ progress, label, size = 64 }: { progress: number; label: string; size?: number }) {
-  const r = 26
-  const c = 2 * Math.PI * r
+// Countdown on the exercise video: white disc, gold ring that fills, big seconds and a small unit.
+// The last five seconds turn coral and pulse gently (no pulse with reduced motion).
+export function PracticeClock({ progress, label, size = 76 }: { progress: number; label: string; size?: number }) {
+  const secs = parseInt(label, 10)
+  const r = 31, c = 2 * Math.PI * r
   const clamped = Math.max(0, Math.min(1, progress))
+  const ending = Number.isFinite(secs) && secs > 0 && secs <= 5
+  const ring = ending ? '#ff5a5f' : '#ffc800'
   return (
-    <div className="relative inline-flex items-center justify-center" aria-label={label} role="timer">
-      <svg width={size} height={size} viewBox="0 0 64 64">
-        <ellipse cx="32" cy="60" rx="20" ry="4" fill="#0b4a54" opacity="0.15" />
-        <circle cx="32" cy="30" r="30" fill="var(--ui-edge)" />
-        <circle cx="32" cy="29" r="27" fill="var(--ui-card)" />
-        <path d="M9 18a27 27 0 0 1 46 0Z" fill="var(--ui-soft)" opacity="0.6" />
-        <circle cx="32" cy="29" r={r} fill="none" stroke="var(--ui-line)" strokeWidth="5" opacity="0.6" />
-        <circle
-          cx="32" cy="29" r={r} fill="none" stroke="var(--ui-action)" strokeWidth="5" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - clamped)} transform="rotate(-90 32 29)"
-          className="g-clock-ring"
-        />
+    <div className={`practice-clock${ending ? ' is-ending' : ''}`} style={{ width: size, height: size }} role="timer" aria-label={label}>
+      <svg width={size} height={size} viewBox="0 0 76 76" aria-hidden="true">
+        <circle cx="38" cy="38" r="36" fill="#fff" />
+        <circle cx="38" cy="38" r={r} fill="none" stroke="#f1ece0" strokeWidth="7" />
+        <circle cx="38" cy="38" r={r} fill="none" stroke={ring} strokeWidth="7" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - clamped)} transform="rotate(-90 38 38)" className="g-clock-ring" />
       </svg>
-      <span className="absolute text-[15px] font-black text-[var(--ui-ink)] tabular-nums">{label}</span>
+      <span className="practice-clock-text" style={{ color: ending ? '#ff5a5f' : '#3c3c3c' }}>
+        <b>{Number.isFinite(secs) ? secs : label}</b>
+        <small>{label.replace(/^\d+\s*/, '') || 's'}</small>
+      </span>
     </div>
   )
 }

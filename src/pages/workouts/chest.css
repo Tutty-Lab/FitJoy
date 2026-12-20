@@ -93,3 +93,5 @@
 .is-ink .is-bonus.is-new::after { content:""; position:absolute; inset:0; z-index:3; background:var(--paper); pointer-events:none; animation:wk-fade .55s .05s ease-out both; } @keyframes wk-fade { to { opacity:0; } }
 .wk-bonus.is-new > :is(h1,p) { animation:wk-in .45s .1s both; } @keyframes wk-in { from { opacity:0; } }
 @media (max-height:700px) { .wk-boat .adv-study { --side:86cqh; } }
+/* with a demo clip the sign would cover the demonstrator: its words stand above the title instead */
+.is-ink .adv-talk p.wk-kicker { margin:0 0 -4px; color:#8a5a36; font:700 14px/1.1 var(--hand); letter-spacing:.03em; text-transform:uppercase; animation:none; }

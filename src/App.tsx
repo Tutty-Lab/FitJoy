@@ -1,3 +1,4 @@
+import { warmUp } from './lib/warmup'
 import { syncWidget, widgetLaunchRoute } from './lib/widget'
 import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -68,11 +69,12 @@ export default function App() {
   // Warm up the map code while the app is idle, so opening the map later is quick.
   useEffect(() => {
     // Only once the person is inside the app (not on login or intro), and only when the phone is idle.
-    if (pathname !== '/' && !pathname.startsWith('/journal')) return
+    if (['/login', '/signup', '/activate', '/onboarding'].includes(pathname) || pathname.startsWith('/admin')) return
     const idle = (cb: () => void) => 'requestIdleCallback' in window ? window.requestIdleCallback(cb, { timeout: 8000 }) : globalThis.setTimeout(cb, 4000)
     const t = window.setTimeout(() => idle(() => {
+      warmUp()
       void import('./pages/MapScreen').then(m => m.preloadMapModels?.())
-    }), 3000)
+    }), 1500)
     return () => window.clearTimeout(t)
   }, [pathname])
   useEffect(() => {

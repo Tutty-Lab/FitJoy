@@ -48,14 +48,16 @@ for (const language of ['de', 'vi']) {
   assert.ok(p.dailyExercises.every(b => { const t = p.localExercise(b); return t.titel && t.anleitung && (language === 'de') === (t.anleitung === b.anleitung) }), 'Every exercise needs its own text in each language')
   assert.equal(p.weekExercises(7).length, 6)
   for (const day of [21, 56, 84]) assert.equal(p.weekExercises(day).length, 5, 'One day of the week before was a game day')
-  assert.deepEqual([...p.gamePool(11, ['V33'])].map(b => b.id), ['V33', 'N665', 'N289', p.bonusFor(10).id, p.bonusFor(9).id, p.bonusFor(8).id])
+  const ex = n => p.dailyExercises[n - 1].id
+  assert.deepEqual([...p.gamePool(11, [ex(1)])].map(b => b.id), [ex(1), ex(7), ex(11), p.bonusFor(10).id, p.bonusFor(9).id, p.bonusFor(8).id])
+  assert.ok(p.bonusExercises.some(b => b.id === p.bonusFor(1).id), 'Library ids where the title matches')
   assert.equal(p.gamePool(88, []).length, 24)
 
   const b = p.bonusExercises[1]
   setOverrides({ 1: { bonusUebung: b.id }, 2: { bonusUebung: 'removed-exercise' }, 7: { bonusUebung: b.id } })
   assert.equal(p.bonusFor(1).id, b.id)
   assert.equal(p.bonusFor(7).id, b.id)
-  assert.equal(p.bonusFor(2).id, 'V56', 'An unknown id falls back to the plan')
+  assert.equal(p.bonusFor(2).id, ex(2), 'An unknown id falls back to the plan')
 
   setOverrides({ 1: { begruessung: 'Custom greeting', bonusImpuls: 'Custom bonus prompt', affirmation: 'Custom affirmation' } })
   assert.equal(p.localDay(1).begruessung, 'Custom greeting')
