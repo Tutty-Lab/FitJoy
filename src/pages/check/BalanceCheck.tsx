@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ChairProp, GoldButton, Page, Plain, RulerProp, Says, Stopwatch, TopBar } from '../../components/Adventure'
-import { PauseCoin } from '../../components/adventureArt'
-import { RemindLater } from '../../components/RemindLater'
 import { tasks } from '../../data/balanceCheck'
 import { answered, draftKey, emptyEntry, PART_SIZE, partOf, readDraft, saveCheck, todayKey, type Entry, type Phase } from '../../lib/checks'
 import { loadProfile, saveProfile } from '../../lib/profile'
 import { useCompleted } from '../../lib/progress'
 import { L } from '../../lib/i18n'
-import CheckDone, { PartDone } from './CheckDone'
+import CheckDone, { CheckAgain, PartDone } from './CheckDone'
 import CheckTask from './CheckTask'
 import './check.css'
 import { demoMode } from '../../lib/demo'
@@ -27,7 +24,6 @@ export default function BalanceCheck() {
   const [entries, setEntries] = useState<Record<string, Entry>>(() => readDraft(phase))
   const [stage, setStage] = useState<'welcome' | 'prep' | 'tasks' | 'part' | 'finish'>(isStart && showEnd() ? 'finish' : !isStart ? (Object.values(entries).some(answered) ? 'tasks' : 'welcome') : loadProfile()?.introSeen ? 'tasks' : 'prep')
   const [page, setPage] = useState(() => { const open = tasks.findIndex(t => !answered(entries[t.id])); return open < 0 ? tasks.length - 1 : open })
-  const [remind, setRemind] = useState(false)
   // Saving the last task updates state first; finish once that entry is committed.
   const [finishing, setFinishing] = useState(false)
   useEffect(() => {
@@ -60,35 +56,7 @@ export default function BalanceCheck() {
     setFinishing(true)
   } : undefined
 
-  if (stage === 'welcome') return <Page className="is-quest">
-    <TopBar onBack={leave} title={L('Nach 90 Tagen', 'Sau 90 ngày', 'After 90 days')} />
-    <Says as="cheer" className="is-tall"><h1>{L('Dein stiller Regisseur zieht den Hut vor dir!', 'Người đạo diễn thầm lặng ngả mũ trước bạn!')}</h1></Says>
-    <section className="adv-card">
-      <p>{L('Drei Monate lang hast du dir immer wieder deine persönlichen Minuten geschenkt und deinem Gleichgewichtssystem wertvolle Aufmerksamkeit gegeben.', 'Suốt ba tháng, bạn đã đều đặn dành cho mình những phút riêng và dành cho hệ thăng bằng sự quan tâm quý giá.')}</p>
-      <p>{L('Jetzt nehmen wir uns Zeit für eine neue Standortbestimmung: Wie fühlt sich deine Balance heute im Vergleich zu vor 90 Tagen an?', 'Giờ hãy dành thời gian xem lại bạn đang ở đâu: hôm nay bạn cảm thấy thăng bằng thế nào so với 90 ngày trước?')}</p>
-      <p>{L('Lass uns das mit einem zweiten Selbsttest gemeinsam anschauen. Ganz ohne Leistungsdruck – es geht nicht um „besser“ oder „schlechter“, sondern darum, wo du heute stehst.', 'Hãy cùng xem qua bài tự kiểm tra lần hai. Hoàn toàn không áp lực – không phải chuyện “tốt hơn” hay “kém hơn”, mà là hôm nay bạn đang ở đâu.')}</p>
-    </section>
-    <div className="adv-foot"><GoldButton onClick={() => setStage('prep')}>{L('Jetzt Selbsttest starten', 'Bắt đầu tự kiểm tra')}</GoldButton></div>
-  </Page>
-
-  if (stage === 'prep') return <Page className="is-quest">
-    <TopBar onBack={isStart ? leave : () => setStage('welcome')} title={L('Dein Selbsttest', 'Bài tự kiểm tra', 'Your self-test')} />
-    <Says className="is-tall"><h1>{isStart ? L('Schön, dass du dir Zeit für dich nimmst!', 'Thật tốt khi bạn dành thời gian cho mình!') : L('Bereit für deinen Vorher-Nachher-Vergleich?', 'Sẵn sàng so sánh trước và sau?')}</h1></Says>
-    <section className="adv-card is-kit">
-      <h2>{isStart ? L('Das brauchst du für deinen Selbsttest:', 'Bạn cần chuẩn bị cho bài tự kiểm tra:') : L('Damit wir deine Werte von heute mit Tag 1 vergleichen können, gelten dieselben Bedingungen wie beim ersten Mal:', 'Để so sánh kết quả hôm nay với ngày 1, điều kiện sẽ giống như lần đầu:')}</h2>
-      <ul className="chk-needs">
-        <li><span><Stopwatch /></span>{L('Pro Teil etwa 10 ruhige Minuten – 3 Teile, mit Pausen dazwischen.', 'Mỗi phần khoảng 10 phút yên tĩnh – 3 phần, nghỉ giữa các phần.', 'About 10 quiet minutes per part – 3 parts, with breaks in between.')}</li>
-        <li><span><RulerProp /></span>{L('Eine frei begehbare Fläche von ca. 3 Metern, damit du dich sicher bewegen kannst.', 'Một khoảng trống khoảng 3 mét để bạn di chuyển an toàn.')}</li>
-        <li><span><ChairProp /></span>{L('Einen stabilen Stuhl für die Übungen und deine Sicherheit.', 'Một chiếc ghế chắc chắn cho bài tập và sự an toàn của bạn.')}</li>
-      </ul>
-      <p className="adv-thought">{L('Kein Wettkampf. Bei Schwindel Pause machen und hinsetzen.', 'Không phải cuộc thi. Chóng mặt thì nghỉ và ngồi xuống.')}</p>
-    </section>
-    <div className="adv-foot">
-      <GoldButton onClick={() => { saveProfile({ introSeen: true }); setStage('tasks') }}>{isStart ? L('Alles bereit – los geht’s!', 'Sẵn sàng – bắt đầu thôi!') : L('Alles bereit – Vergleich starten!', 'Sẵn sàng – bắt đầu so sánh!')}</GoldButton>
-      {isStart && <Plain onClick={() => setRemind(true)}><PauseCoin />{L('Später erinnern', 'Nhắc tôi sau')}</Plain>}
-    </div>
-    {remind && <RemindLater t={(de, en, vi) => L(de, vi, en)} onClose={() => setRemind(false)} onDone={leave} />}
-  </Page>
+  if (stage === 'welcome') return <CheckAgain leave={leave} start={() => { saveProfile({ introSeen: true }); setStage('tasks') }} />
 
   if (stage === 'part') return <PartDone part={partOf(page)} isStart={isStart} later={leave} go={() => { setPage(Math.max(0, tasks.findIndex(t => !answered(entries[t.id])))); setStage('tasks') }} />
 

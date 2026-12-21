@@ -95,6 +95,8 @@ html .map-card.is-ink .map-card-text p { gap:3px; color:#7a4d2b; font-size:15px;
 .map-card.is-ink .map-card-actions .is-main::before { content:""; position:absolute; left:13px; top:6px; width:14px; height:4.5px; border-radius:99px; background:#fff3c4; transform:rotate(-13deg); }
 .map-card.is-ink .map-card-actions button:active { transform:translateY(2px); box-shadow:inset 0 -2px #f1d9a5; }
 .map-card.is-ink .map-card-actions .is-main:active { box-shadow:inset 0 -3px var(--honey-low); }
+.map-card.is-ink .map-card-actions.is-three { flex-wrap:wrap; }
+.map-card.is-ink .map-card-actions.is-three .is-main { flex:1 0 100%; }
 .map-card.is-ink .map-card-actions svg { width:30px; height:30px; margin-top:-2px; }
 .map-card.is-ink .map-card-locked { color:#7a4d2b; font:700 16px/1.2 var(--hand); }
 html.dark .island-map :is(.map-card,.map-heading) { filter:brightness(.9); }

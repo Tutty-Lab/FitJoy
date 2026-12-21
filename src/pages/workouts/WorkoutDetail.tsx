@@ -81,7 +81,7 @@ export default function WorkoutDetail() {
   const [stage, setStage] = useState<Stage>('practice')
   const [pick, setPick] = useState<BonusExercise | null>(null)
   const [firstMinute, setFirstMinute] = useState(false)
-  const [mapSheet, setMapSheet] = useState<'open' | 'done' | null>(null) // the day's treasure-map piece, handed over after the first minute
+  const [mapSheet, setMapSheet] = useState(false) // the day's treasure-map piece, handed over after the first minute; it stays here until it is put in
   const [gained, setGained] = useState(false) // at most three hearts a day
   const [extra, setExtra] = useState(false) // practised again, this minute was done before
   const [remaining, setRemaining] = useState(PRACTICE_SECONDS)
@@ -102,7 +102,7 @@ export default function WorkoutDetail() {
 
   const reset = () => { remainingMs.current = PRACTICE_SECONDS * 1000; setRemaining(PRACTICE_SECONDS); setRunning(false); spoke.current = false }
   useEffect(() => {
-    reset(); setFirstMinute(false); setMapSheet(null); setStopping(false); setOpening(0); setHit(null); setFromChest(false); setLead('')
+    reset(); setFirstMinute(false); setMapSheet(false); setStopping(false); setOpening(0); setHit(null); setFromChest(false); setLead('')
     setPick(injected?.bonus ?? null)
     // For looking at the page only, never in the real app: ?show=done opens it as after a first minute, without saving anything.
     const show = import.meta.env.DEV && params.get('show') === 'done'
@@ -265,7 +265,7 @@ export default function WorkoutDetail() {
         <Hearts />
       </header>
       <div className="adv-scene is-place wk-stage"><div className="adv-study"><Place name="stage" /><VestibuMotion act={gained ? 'hug' : 'encore'} className={gained ? '' : 'is-jump'} />{all && !extra && !firstMinute && <HeartRain />}</div>
-        {firstMinute && mapSheet !== 'done' && day <= 90 && !mapPlaced().includes(day) && <button type="button" className="wk-piece" onClick={() => setMapSheet('open')}>
+        {firstMinute && day <= 90 && !mapPlaced().includes(day) && <button type="button" className="wk-piece" onClick={() => setMapSheet(true)}>
           <MapPiece day={day} /><span>{L('Einsetzen', 'Chạm để ghép', 'Put it in')}</span>
         </button>}
       </div>
@@ -276,12 +276,12 @@ export default function WorkoutDetail() {
       </article>
       <div className="adv-actions">
         {closing ? <GoldButton next onClick={home}>{L('Zum abschließenden Selbsttest', 'Đến tự kiểm tra cuối hành trình')}</GoldButton>
-          : <GoldButton art={known ? <InkPlus /> : play?.art ?? <InkPlus />} onClick={() => known ? showBonusMinute(known) : setStage('bonusPick')}>
+          : <GoldButton art={known ? <InkPlus /> : play?.art ?? <InkPlus />} onClick={() => { if (known) return showBonusMinute(known); reset(); setStage('bonusPick') }}>
             {known && kind !== 'exercise' ? L('Bonus-Minute starten', 'Tập phút bonus', 'Start bonus minute') : play ? play.to : L('Bonus-Minute starten', 'Thử bài bonus', 'Start bonus minute')}
           </GoldButton>}
       </div>
       {!closing && <p className="chk-links"><button type="button" onClick={leaveBonus}>{firstMinute ? L('Heute nicht · zur Geschichte', 'Bỏ qua · đọc truyện', 'Not today · read the story') : L('Heute nicht', 'Để lúc khác', 'Not today')}</button></p>}
-      {mapSheet === 'open' && <TreasureSheet day={day} onClose={() => setMapSheet('done')} />}
+      {mapSheet && <TreasureSheet day={day} onClose={() => setMapSheet(false)} />}
     </div></main>
   }
 

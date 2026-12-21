@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ChevronDown, Globe } from 'lucide-react'
+import { ChevronDown, Globe, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { LANGUAGES, uiLang, type Lang } from '../lib/i18n'
 import { hasAccount, loadProfile, saveProfile } from '../lib/profile'
@@ -105,7 +105,9 @@ export default function Onboarding() {
   const [picking, setPicking] = useState(false)
   // /onboarding?test=1 tells only how to get ready, for a self-test that was put off.
   const [again] = useState(() => new URLSearchParams(location.search).get('test') === '1' && Boolean(loadProfile()?.gameOnboarded))
-  const [choosing, choose] = useState(!again)
+  // /onboarding?look=1, from Settings: only the three welcome scenes, to look at again; then back to Settings.
+  const [look] = useState(() => new URLSearchParams(location.search).get('look') === '1' && Boolean(loadProfile()?.gameOnboarded))
+  const [choosing, choose] = useState(!again && !look)
   const [scene, setScene] = useState(again ? TEST : 0)
   const [beat, setBeat] = useState(0)
   const [postpone, setPostpone] = useState(false)
@@ -116,11 +118,13 @@ export default function Onboarding() {
 
   function next() {
     if (!lastBeat) return setBeat(beat + 1)
+    if (look && scene === TEST - 1) return open('/profile')
     if (scene < SAFETY) { setScene(scene + 1); setBeat(0) }
     else finish(loadProfile()?.checks?.start ? '/' : '/check/start')
   }
   function back() {
     if (beat > 0) return setBeat(beat - 1)
+    if (look && scene === 0) return open('/profile')
     if (again && scene === TEST) return open('/')
     if (scene > 0) { setScene(scene - 1); setBeat(scenes[language][scene - 1].beats.length - 1) }
     else choose(true)
@@ -169,7 +173,8 @@ export default function Onboarding() {
       <div className="adv-col">
         <header className="adv-top">
           <Brand small lang={language} />
-          <button type="button" className="adv-sq" aria-haspopup="dialog" aria-label={t('Sprache wählen', 'Choose language', 'Chọn ngôn ngữ')} onClick={() => setPicking(true)}>{language.toUpperCase()}</button>
+          {look ? <button type="button" className="adv-sq" aria-label={t('Schließen', 'Close', 'Đóng')} onClick={() => open('/profile')}><X size={24} strokeWidth={3} aria-hidden /></button>
+            : <button type="button" className="adv-sq" aria-haspopup="dialog" aria-label={t('Sprache wählen', 'Choose language', 'Chọn ngôn ngữ')} onClick={() => setPicking(true)}>{language.toUpperCase()}</button>}
         </header>
 
         <SceneArt key={scene} scene={scene} beat={beat} copy={copy} />
@@ -179,7 +184,7 @@ export default function Onboarding() {
         </article>
         <div className="adv-actions">
           {backButton(back)}
-          <GoldButton next onClick={next}>{lastBeat ? copy.end : scene === TEST ? t('Habe ich!', 'I’ve got that!', 'Có rồi!') : scene === SAFETY ? t('Alles klar!', 'Got it!', 'Nhớ rồi!') : t('Weiter', 'Continue', 'Tiếp tục')}</GoldButton>
+          <GoldButton next onClick={next}>{lastBeat ? look && scene === TEST - 1 ? t('Fertig', 'Done', 'Xong') : copy.end : scene === TEST ? t('Habe ich!', 'I’ve got that!', 'Có rồi!') : scene === SAFETY ? t('Alles klar!', 'Got it!', 'Nhớ rồi!') : t('Weiter', 'Continue', 'Tiếp tục')}</GoldButton>
         </div>
         {scene >= TEST && <button type="button" className="adv-later" onClick={() => setPostpone(true)}>{t('Passt es gerade nicht?', 'Not a good time?', 'Chưa tiện lúc này?')} <u>{t('Test später machen', 'Do the test later', 'Làm bài kiểm tra sau')}</u></button>}
         {postpone && <RemindLater t={t} onClose={() => setPostpone(false)} onDone={later} />}

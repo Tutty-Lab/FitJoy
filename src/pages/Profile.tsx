@@ -71,7 +71,7 @@ export default function Profile() {
       <div className="st-list">
         {go(<InkTest />, L('Meine Ergebnisse', 'Kết quả của tôi', 'My results'), '/compare')}
         {go(<InkDice />, L('Spiele & Lieblingsübungen', 'Trò chơi & bài yêu thích', 'Games & favourites'), '/collection')}
-        {go(<InkBook />, L('Einführung ansehen', 'Xem lại giới thiệu', 'See the introduction'), '/onboarding')}
+        {go(<InkBook />, L('Einführung ansehen', 'Xem lại giới thiệu', 'See the introduction'), '/onboarding?look=1')}
       </div>
 
       <h3>{L('Erinnerungen', 'Nhắc nhở', 'Reminders')}</h3>

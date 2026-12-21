@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import './journal.css'
 import './home.css'
-import { BackKey, Chevron, Compass, GoldButton, Hearts, Page, Says, Sheet, TopBar, type FaceMood } from '../components/Adventure'
-import { InkBook, InkDice, InkMood, InkPlay, InkStar, InkTest } from '../components/inkIcons'
+import { BackKey, Chevron, GoldButton, Hearts, Sheet, type FaceMood } from '../components/Adventure'
+import { InkDice, InkMood, InkPlay, InkStar, InkTest } from '../components/inkIcons'
 import { dayPictureFiles } from '../components/DayPicture'
 import { atDesk, DeskPose, HomeScene } from '../components/homeScenes'
 import { bonusKind } from '../data/bonusSchedule'
@@ -55,14 +55,24 @@ export default function Journal() {
   useLayoutEffect(() => { const p = story.current; setLong(!!p && p.scrollHeight > p.clientHeight + 2) }, [day])
 
   const back = () => navigate(fromMap ? (day ? `/map?day=${day}` : '/map') : '/', { replace: true })
-  const top = <TopBar onBack={back} icon={<InkBook />} title={L('Dein Tagebuch', 'Nhật ký của bạn', 'Your journal')} right={<Hearts />} />
 
-  if (day === undefined) return <Page className="is-ink jr">
-    {top}
-    <Says className="is-tall"><strong>{L('Hier entsteht dein Tagebuch.', 'Nhật ký của bạn sẽ ở đây.', 'Your journal will grow here.')}</strong>
-      <p>{L('Nach deiner ersten Übungsminute kannst du hier festhalten, wie du dich gefühlt hast.', 'Sau phút tập đầu tiên, bạn có thể ghi lại cảm nhận của mình tại đây.')}</p></Says>
-    <div className="adv-foot">{testDone() ? <GoldButton onClick={() => navigate('/workouts/1?session=1')}>{L('Erste Minute starten', 'Bắt đầu phút tập đầu tiên')}</GoldButton> : <GoldButton icon={<Compass />} onClick={() => navigate('/check/start')}>{testLabel()}</GoldButton>}</div>
-  </Page>
+  if (day === undefined) return <main className="adv-page is-home is-ink jr">
+    <div className="home-stage">
+      <HomeScene day={1} happy={false} />
+      <div className="home-top">
+        <header><BackKey onClick={back} /><h1 className="jr-title">{L('Tagebuch', 'Nhật ký', 'Journal')}</h1><Hearts /></header>
+        <section className="home-talk jr-talk">
+          <p className="home-tag">{L('Seite 1', 'Trang 1', 'Page 1')}</p>
+          <h2>{L('Hier entsteht dein Tagebuch.', 'Nhật ký của bạn sẽ ở đây.', 'Your journal will grow here.')}</h2>
+          <p className="jr-story">{L('Nach deiner ersten Übungsminute kannst du hier festhalten, wie du dich gefühlt hast.', 'Sau phút tập đầu tiên, bạn có thể ghi lại cảm nhận của mình tại đây.')}</p>
+        </section>
+      </div>
+      <footer className="home-foot">
+        {testDone() ? <GoldButton art={<InkPlay />} onClick={() => navigate('/workouts/1?session=1')}>{L('Erste Minute starten', 'Bắt đầu phút tập đầu tiên')}</GoldButton>
+          : <GoldButton art={<InkTest />} onClick={() => navigate('/check/start')}>{testLabel()}</GoldButton>}
+      </footer>
+    </div>
+  </main>
 
   const idx = pages.indexOf(day)
   const go = (to: number) => { if (to < 0 || to >= pages.length || to === idx) return; setDir(to > idx ? 'next' : 'prev'); setDay(pages[to]) }

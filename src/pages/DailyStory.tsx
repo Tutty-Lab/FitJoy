@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import './home.css'
-import { Brand, Compass, GoldButton, Hearts } from '../components/Adventure'
+import { Brand, GoldButton, Hearts } from '../components/Adventure'
 import { DiceIcon, StarIcon } from '../components/adventureArt'
 import { InkBook, InkDice, InkGear, InkMap, InkPlay, InkTest } from '../components/inkIcons'
 import { SaveInvite } from '../components/SaveInvite'
@@ -95,11 +95,12 @@ export default function DailyStory() {
       {cheer !== 'no' && <div key={tap >> 1} className="home-hearts" style={flight} aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} style={{ '--i': i } as CSSProperties}><Heart size={30} /></i>)}</div>}
 
       <footer className="home-foot">
-        {lastTest && <button type="button" className="home-test" onClick={() => navigate('/check/end')}><Compass />{L('Dein zweiter Selbsttest', 'Bài tự kiểm tra lần hai', 'Your second self-test')}<i>›</i></button>}
+        {lastTest && !full && <button type="button" className="home-test" onClick={() => navigate('/check/end')}><InkTest />{L('Dein zweiter Selbsttest', 'Bài tự kiểm tra lần hai', 'Your second self-test')}<i>›</i></button>}
         <div className="home-row">
           <button ref={can} key={tap >> 1} type="button" className={`home-can ${tap ? 'is-tapped' : ''}`} onClick={encourage}><Heart size={24} />{cheer === 'earned' ? L('+1 Herz', '+1 tim', '+1 heart') : L('Ich schaffe das!', 'Mình làm được!', 'I can do it!')}</button>
         </div>
         {test ? <GoldButton art={<InkTest />} onClick={() => navigate('/check/start')}>{testLabel()}</GoldButton>
+          : lastTest && full ? <GoldButton art={<InkTest />} onClick={() => navigate('/check/end')}>{L('Dein zweiter Selbsttest', 'Bài tự kiểm tra lần hai', 'Your second self-test')}</GoldButton>
           : <GoldButton art={<InkPlay />} onClick={() => navigate(`/workouts/${day}?session=${next}`)}>{full ? L('Nochmal üben', 'Tập lại') : done ? L('Weiter', 'Tiếp tục') : L('Los geht’s', 'Bắt đầu tập', 'Let’s start')}</GoldButton>}
       </footer>
     </div>

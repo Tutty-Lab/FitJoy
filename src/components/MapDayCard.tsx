@@ -38,7 +38,7 @@ export default function MapDayCard({ day, place, onDay, onClose }: { day: number
   const status = statusOf(day), done = status === 'completed', locked = status === 'locked'
   const chapter = Math.floor((day - 1) / 10)
   const chest = day % 10 === 0 && Array.from({ length: 10 }, (_, i) => chapter * 10 + i + 1).every(d => completed.includes(d))
-  const title = dayTitle(day), spot = daySpot(day)
+  const title = dayTitle(day), spot = daySpot(day), minutes = sessionsDone(day)
   return <>
     <section className="map-card is-ink" aria-label={L(`Tag ${day}`, `Ngày ${day}`, `Day ${day}`)}>
       {onClose && <button type="button" className="map-card-x" aria-label={L('Zurück zu heute', 'Về ngày hôm nay')} onClick={onClose}><X size={20} strokeWidth={3} /></button>}
@@ -55,11 +55,11 @@ export default function MapDayCard({ day, place, onDay, onClose }: { day: number
       {place && place.days.length > 1 && <div className="map-card-days" ref={chips} aria-label={L(place.name.de, place.name.vi)}>
         {place.days.map(d => <button type="button" key={d} aria-pressed={d === day} aria-label={L(`Tag ${d}`, `Ngày ${d}`, `Day ${d}`)} className={completed.includes(d) ? 'is-done' : undefined} onClick={() => onDay(d)}>{d}</button>)}
       </div>}
-      {locked ? <p className="map-card-locked">{L('Dieser Tag öffnet sich später.', 'Ngày này sẽ mở sau.')}</p> : <div className="map-card-actions">
+      {locked ? <p className="map-card-locked">{L('Dieser Tag öffnet sich später.', 'Ngày này sẽ mở sau.')}</p> : <div className={`map-card-actions${done && chest && day === current ? ' is-three' : ''}`}>
         {done && <button type="button" className={day === current ? '' : 'is-main'} onClick={() => navigate(`/journal/${day}`, { state: { from: '/map' } })}><InkBook />{L('Tagebuch', 'Nhật ký')}</button>}
         {chest && <button type="button" onClick={() => setTreasure(true)}><InkLetter />{L('Postkarte', 'Thiệp', 'Postcard')}</button>}
         {(!done || day === current) && (!testDone() ? <button type="button" className="is-main" onClick={() => navigate('/check/start')}><InkTest />{L('Selbsttest', 'Tự kiểm tra', 'Self-test')}</button>
-          : <button type="button" className="is-main" onClick={() => navigate(`/workouts/${day}?session=${Math.min(SESSIONS_PER_DAY, sessionsDone(day) + 1)}`, { state: { from: `/map?day=${day}` } })}><InkPlay />{L('Üben', 'Tập')}</button>)}
+          : <button type="button" className="is-main" onClick={() => navigate(`/workouts/${day}?session=${Math.min(SESSIONS_PER_DAY, minutes + 1)}`, { state: { from: `/map?day=${day}` } })}><InkPlay />{minutes >= SESSIONS_PER_DAY ? L('Nochmal üben', 'Tập lại') : minutes ? L('Weiter', 'Tiếp tục') : L('Üben', 'Tập')}</button>)}
       </div>}
     </section>
     {treasure && <ChapterTreasure chapter={chapter} onClose={() => setTreasure(false)} />}
