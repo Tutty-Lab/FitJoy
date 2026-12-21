@@ -68,33 +68,27 @@ function newRound() {
   return {tiles,path,moves:0}
 }
 
+// Trees and the house drawn like Vestibu: brown ink line, flat soft colours.
 function Grove({variant}:{variant:number}) {
+  const ink = { stroke:'#50200a', strokeWidth:3, strokeLinejoin:'round', strokeLinecap:'round' } as const
   return <svg viewBox="0 0 80 80" aria-hidden>
-    <ellipse cx="41" cy="64" rx="27" ry="7" fill="#274b2d33"/>
-    <path d="M38 48h7v16h-7z" fill="#895437"/>
-    {variant%2 ? <>
-      <path d="M41 7 17 43h8l-10 14q26 10 52 0L57 43h8Z" fill="#217456"/>
-      <path d="M41 7 17 43l24 5Z" fill="#50ac65"/>
-      <path d="M41 7 26 28q15 5 30 0Z" fill="#84ca5a"/>
-    </> : <>
-      <circle cx="41" cy="35" r="25" fill="#31814d"/>
-      <circle cx="38" cy="30" r="22" fill="#60b449"/>
-      <path d="M24 29Q27 17 40 16" fill="none" stroke="#a9df67" strokeWidth="6" strokeLinecap="round"/>
-    </>}
-    <circle fill="#fff8e2" cx="14" cy="61" r="3"/><circle fill="#ffe285" cx="19" cy="67" r="2"/>
+    <ellipse cx="40" cy="66" rx="22" ry="5" fill="#50200a1f"/>
+    <path d="M37 50h7v15h-7z" fill="#b5713f" {...ink}/>
+    {variant%2
+      ? <path d="M40 9Q42 9 43 11L58 34Q59 36 56.500 36H52L62 49Q63.500 51.500 60.500 51.500H19.500Q16.500 51.500 18 49L28 36H23.500Q21 36 22 34L37 11Q38 9 40 9Z" fill="#a9bf7e" {...ink}/>
+      : <path d="M40 12C52 12 60 20 60 31C64 35 63 46 55 49C49 54 31 54 25 49C17 46 16 35 20 31C20 20 28 12 40 12Z" fill="#a9bf7e" {...ink}/>}
+    <path d="M30 26Q33 20 39 19" fill="none" stroke="#fffaf0" strokeWidth="3.500" strokeLinecap="round"/>
   </svg>
 }
 
 function Cottage() {
+  const ink = { stroke:'#50200a', strokeWidth:3, strokeLinejoin:'round', strokeLinecap:'round' } as const
   return <svg className="cottage" viewBox="0 0 80 80" aria-hidden>
-    <ellipse cx="40" cy="65" rx="33" ry="7" fill="#22492b44"/>
-    <path d="M52 13h9v23h-9Z" fill="#995132"/>
-    <path d="M14 34 40 14 66 34V65H14Z" fill="#ffe8af" stroke="#9e592e" strokeWidth="3"/>
-    <path d="M8 36 40 8 72 36" stroke="#a74327" strokeWidth="10" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M8 33 40 6 72 33" stroke="#ff8148" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M32 65V49a8 8 0 0 1 16 0v16" fill="#88502e"/>
-    <path d="M19 41h9v12h-9zm33 0h9v12h-9z" fill="#73ccdc" stroke="#965532" strokeWidth="2"/>
-    <circle cx="40" cy="29" r="5" fill="#ffca43" stroke="#965532" strokeWidth="2"/>
+    <ellipse cx="40" cy="67" rx="28" ry="5" fill="#50200a1f"/>
+    <path d="M16 36H64V64Q64 66 62 66H18Q16 66 16 64Z" fill="#fffaf0" {...ink}/>
+    <path d="M9 38Q7 38 8.500 36L38 11Q40 9.500 42 11L71.500 36Q73 38 71 38Z" fill="#f29c22" {...ink}/>
+    <path d="M33 66V52Q33 47 40 47Q47 47 47 52V66" fill="#2c5470" {...ink}/>
+    <path d="M21 44H29V52H21ZM51 44H59V52H51Z" fill="#ffc53d" {...ink}/>
   </svg>
 }
 

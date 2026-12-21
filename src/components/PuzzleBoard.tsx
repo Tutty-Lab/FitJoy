@@ -58,7 +58,9 @@ function piecePath(r: number, c: number, s: ReturnType<typeof buildSeams>) {
 
 const seams = buildSeams()
 const shapes = Array.from({ length: PIECES_PER_PHASE }, (_,i) => piecePath(Math.floor(i/COLS), i%COLS, seams))
-export const picture = (phase:number) => `${import.meta.env.BASE_URL}story/day${PHASE_DAY[phase]}.webp`
+// The client's own day picture that fits each title: the harbour from the window, the forest path, the lighthouse.
+const PICTURE_DAY = [25, 60, 88]
+export const picture = (phase:number) => `${import.meta.env.BASE_URL}days/day${PICTURE_DAY[phase]}.webp`
 
 export function Piece({ phase, index }: { phase:number; index:number }) {
   const id = useId()

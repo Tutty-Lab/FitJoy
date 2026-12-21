@@ -71,7 +71,8 @@ const inLibrary = (titel: string) => bonusExercises.find(b => plain(b.titel) ===
 export const dailyExercises: BonusExercise[] = daily.days.map(({ id, titel, anleitung }) => { const l = inLibrary(titel); return { id: l?.id ?? id, titel, anleitung, kategorie: l?.kategorie } })
 /** The id in the customer file (bonusDays.*), which keys the Vietnamese texts. */
 const fileId = new Map(dailyExercises.map((b, i) => [b.id, daily.days[i].id]))
-export const exerciseById = (id?: string | null): BonusExercise | undefined => id ? dailyExercises.find(b => b.id === id) ?? bonusExercises.find(b => b.id === id) : undefined
+const byFileId = new Map([...fileId].map(([id, file]) => [file, id]))
+export const exerciseById = (id?: string | null): BonusExercise | undefined => { const real = id ? byFileId.get(id) ?? id : undefined; return real ? dailyExercises.find(b => b.id === real) ?? bonusExercises.find(b => b.id === real) : undefined }
 
 // Days for choosing a favourite or playing a game have no exercise of their own, unless the admin sets one.
 export function bonusFor(day: number): BonusExercise | undefined {
