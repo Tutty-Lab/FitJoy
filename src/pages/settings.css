@@ -62,3 +62,18 @@ button.st-row:active { background:#fff0cb; }
 .st-slot.is-off .st-time select { background:#f3e7cf; color:#a98a68; border-color:#a98a68; }
 .st-slot.is-off header > svg, .st-slot.is-off h2 { opacity:.55; }
 .st-note { margin-top:16px; color:#6b4423; font-size:15px; font-weight:700; text-align:center; }
+
+/* Privacy policy: questions on one sheet, each opens its answer */
+.pv .st-talk { margin-bottom:18px; padding-top:28px; }
+.pv .st-list { position:relative; z-index:1; }
+.pv .st-talk h2 { font-size:22px; text-wrap:balance; }
+.pv-hush { position:relative; flex:none; align-self:flex-end; width:114px; aspect-ratio:372/420; margin:0 -4px -3px 6px; } /* he looks over the sheet */
+.pv-hush .vm { left:0; top:0; width:100%; }
+.pv-item + .pv-item { border-top:2px dashed #e2c79b; }
+.pv-item summary { list-style:none; cursor:pointer; min-height:60px; }
+.pv-item summary::-webkit-details-marker { display:none; }
+.pv-item summary:active { background:#fff0cb; }
+.pv-item[open] { background:#fff7e2; }
+.pv-item p { padding:0 16px 16px 57px; color:#4a2410; font-size:16px; line-height:1.5; font-weight:600; text-wrap:pretty; animation:adv-pop .25s both; }
+.pv-open { flex:none; width:22px; height:22px; margin-right:2px; background:linear-gradient(var(--ink) 0 0) center/100% 3.5px no-repeat, linear-gradient(var(--ink) 0 0) center/3.5px 100% no-repeat; border-radius:2px; transition:transform .2s; transform:scale(.72); }
+.pv-item[open] .pv-open { background-size:100% 3.5px, 3.5px 0; }
