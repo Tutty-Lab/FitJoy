@@ -17,11 +17,11 @@
 
 /* the sheet after the first minute */
 .tms .ct-tag { background:var(--honey); color:var(--ink); transform:rotate(1.5deg); }
-.tms h1 { margin-top:auto; padding-top:12px; }
+.ct.tms h1 { margin-top:auto; padding-top:12px; }
 .tms-board { margin-top:14px; padding:9px; border:2.5px solid var(--ink); border-radius:20px 16px 22px 15px/16px 21px 15px 20px; background:var(--paper); box-shadow:0 6px 0 #f1d9a5; transform:rotate(-.8deg); }
 .tms-say { min-height:2.9em; margin-top:16px; color:var(--ink); font:700 18px/1.4 var(--hand); text-align:center; text-wrap:balance; }
 .tms-say mark { padding:0 4px; border-radius:6px; background:#ffe08a; color:inherit; }
 .tms .ct-foot { padding-top:12px; }
-@media (max-height:700px) { .tms h1 { padding-top:4px; font-size:23px; } .tms-board { margin-top:8px; padding:7px; } .tms-say { margin-top:10px; font-size:16.5px; } }
+@media (max-height:700px) { .ct.tms h1 { padding-top:4px; font-size:23px; } .tms-board { margin-top:8px; padding:7px; } .tms-say { margin-top:10px; font-size:16.5px; } }
 @media (max-height:700px) and (max-width:380px) { .tms-board { width:86%; align-self:center; } }
 @media (prefers-reduced-motion:reduce) { .tm-fly { animation-duration:1ms; animation-delay:0s; } .tm-glow { animation:none; opacity:0; } .tm-here { animation:none; } }
