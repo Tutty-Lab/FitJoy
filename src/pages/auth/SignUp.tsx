@@ -1,35 +1,35 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { loadProfile } from '../../lib/profile'
-import { afterSignIn, signUp } from '../../services/auth'
-import { Check, Eye, EyeOff, Lock, LockKeyhole, Smile, User } from 'lucide-react'
-import { GoogleButton } from './GoogleButton'
-import { Brand, Field, GoldButton, IslandScene, pose } from '../../components/Adventure'
+import { GoldButton } from '../../components/Adventure'
+import { InkLock, InkLocks, InkPerson, InkTag, InkTick } from '../../components/inkIcons'
+import { VestibuMotion } from '../../components/VestibuMotion'
+import { PROGRAM_DAYS } from '../../data/program'
 import { L } from '../../lib/i18n'
+import { loadProfile } from '../../lib/profile'
+import { useCompleted } from '../../lib/progress'
+import { afterSignIn, signUp } from '../../services/auth'
+import { AuthPage, InkField, PasswordField } from './AuthParts'
+import { GoogleButton } from './GoogleButton'
 
-const ok = <span className="adv-ok" aria-hidden="true"><Check size={15} strokeWidth={4} /></span>
+const ok = <InkTick className="au-ok" />
+/** What was written, while people read the privacy policy and come back. Never the password. */
+let draft = { name: '', username: '', agree: false }
 
-function PasswordEye({ shown, toggle }: { shown: boolean; toggle: () => void }) {
-  return (
-    <button type="button" aria-label={shown ? L('Passwort verbergen', 'Ẩn mật khẩu') : L('Passwort anzeigen', 'Hiện mật khẩu')} onClick={toggle}>
-      {shown ? <EyeOff size={22} strokeWidth={2.4} aria-hidden /> : <Eye size={22} strokeWidth={2.4} aria-hidden />}
-    </button>
-  )
-}
-
+/** A travel pass that fills in while people write; the stamp lands when everything is there. */
 export default function SignUp() {
   const navigate = useNavigate()
-  const [name, setName] = useState('')
-  const [username, setUsername] = useState('')
+  const { completed } = useCompleted()
+  const [name, setName] = useState(draft.name)
+  const [username, setUsername] = useState(draft.username)
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
-  const [show, setShow] = useState(false)
-  const [show2, setShow2] = useState(false)
-  const [agree, setAgree] = useState(false)
+  const [agree, setAgree] = useState(draft.agree)
+  useEffect(() => { draft = { name, username, agree } }, [name, username, agree])
 
   const usernameOk = username.trim().length > 0 && username.trim().length <= 64
   const match = pw2.length > 0 && pw === pw2
-  const canSubmit = name.trim() && usernameOk && pw.length > 0 && match && agree
+  const wrong = !pw.startsWith(pw2)
+  const canSubmit = Boolean(name.trim() && usernameOk && pw.length > 0 && match && agree)
 
   // Says why the button is still inactive: first what to do, then only what is left.
   const missing = [
@@ -55,59 +55,51 @@ export default function SignUp() {
     const next = res.ok ? await afterSignIn(location.search) : res
     setBusy(false)
     if (!next.ok) return setError(next.error)
+    draft = { name: '', username: '', agree: false }
     navigate(next.to, { replace: true })
   }
 
   // Guests come here to keep what they have already done.
   const [guest] = useState(() => Boolean(loadProfile()?.gameOnboarded))
+  const days = completed.length
 
-  return (
-    <IslandScene compact onBack={guest ? () => navigate('/', { replace: true }) : undefined}>
-      <Brand />
-      <img src={pose('cheer')} alt="Vestibu" className="adv-hero" />
-      <h1 className="adv-bubble">{guest ? L('Sichere deine Reise!', 'Lưu hành trình của bạn!', 'Save your journey!') : L('Erstelle dein Konto!', 'Tạo tài khoản của bạn!')}</h1>
+  return <AuthPage className="au-pass" onBack={guest ? () => navigate('/', { replace: true }) : undefined}>
+    <h1>{guest ? L('Sichere deine Reise!', 'Lưu hành trình của bạn!', 'Save your journey!') : L('Erstelle dein Konto!', 'Tạo tài khoản của bạn!')}</h1>
 
-      <form onSubmit={submit} className="adv-form">
-        <Field icon={Smile}>
-          <input value={name} onChange={e => setName(e.target.value)} autoComplete="name" required placeholder={L('Vollständiger Name', 'Họ và tên')} aria-label={L('Vollständiger Name', 'Họ và tên')} />
-          {name.trim() && ok}
-        </Field>
+    <form onSubmit={submit} className="au-form">
+      <div className="au-card">
+        <span className="st-tag" aria-hidden="true">{L('Reisepass', 'Hộ chiếu', 'Travel pass')}</span>
+        <div className="au-id" aria-hidden="true">
+          <div className="au-photo"><VestibuMotion act="wave" /></div>
+          <dl>
+            <div><dt>{L('Name', 'Tên', 'Name')}</dt><dd>{name}</dd></div>
+            <div><dt>{L('Mit dabei', 'Đi cùng', 'With')}</dt><dd>Vestibu</dd></div>
+            <div>{guest && days
+              ? <><dt>{L('Geschafft', 'Đã tập', 'Done')}</dt><dd>{days} {days === 1 ? L('Tag', 'ngày', 'day') : L('Tage', 'ngày', 'days')}</dd></>
+              : <><dt>{L('Ziel', 'Đích đến', 'Going to')}</dt><dd>{L('Tag', 'Ngày', 'Day')} {PROGRAM_DAYS}</dd></>}</div>
+          </dl>
+          {canSubmit && <svg className="au-stamp" viewBox="0 0 64 64" fill="none" stroke="#a8401f"><circle cx="32" cy="32" r="29" strokeWidth="3" /><circle cx="32" cy="32" r="23.500" strokeWidth="1.600" strokeDasharray="3 3" /><path d="M20 33Q26 37 29 43Q34 28 45 21" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+        </div>
 
-        <Field icon={User}>
-          <input type="text" value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={64} required placeholder={L('Benutzername', 'Tên đăng nhập')} aria-label={L('Benutzername', 'Tên đăng nhập')} />
-          {usernameOk && ok}
-        </Field>
+        <InkField icon={<InkPerson />} label={L('Vollständiger Name', 'Họ và tên')} value={name} onChange={setName} autoComplete="name" enterKeyHint="next" end={name.trim() && ok} />
+        <InkField icon={<InkTag />} label={L('Benutzername', 'Tên đăng nhập')} value={username} onChange={setUsername} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={64} enterKeyHint="next" end={usernameOk && ok} />
+        <PasswordField icon={<InkLock />} label={L('Passwort', 'Mật khẩu')} value={pw} onChange={setPw} autoComplete="new-password" enterKeyHint="next" />
+        <PasswordField icon={<InkLocks />} label={wrong ? L('Passwörter stimmen nicht überein', 'Mật khẩu không khớp') : L('Passwort bestätigen', 'Xác nhận mật khẩu')} wrong={wrong} value={pw2} onChange={setPw2} autoComplete="new-password" enterKeyHint="done" end={match && ok} />
+      </div>
+      <p role="status" className="sr-only">{match ? L('Passwörter stimmen überein', 'Mật khẩu khớp') : wrong ? L('Passwörter stimmen nicht überein', 'Mật khẩu không khớp') : ''}</p>
 
-        <Field icon={Lock}>
-          <input type={show ? 'text' : 'password'} value={pw} onChange={e => setPw(e.target.value)} autoComplete="new-password" required placeholder={L('Passwort', 'Mật khẩu')} aria-label={L('Passwort', 'Mật khẩu')} />
-          <PasswordEye shown={show} toggle={() => setShow(v => !v)} />
-        </Field>
+      <label className="au-consent">
+        <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
+        <span>{L('Ich stimme den ', 'Tôi đồng ý với ')}<a href="#">{L('Nutzungsbedingungen', 'Điều khoản sử dụng')}</a>{L(' und der ', ' và ')}<Link to="/privacy">{L('Datenschutzerklärung', 'Chính sách bảo mật')}</Link>{L(' zu', '')}</span>
+      </label>
 
-        <Field icon={LockKeyhole}>
-          <input type={show2 ? 'text' : 'password'} value={pw2} onChange={e => setPw2(e.target.value)} autoComplete="new-password" required placeholder={L('Passwort bestätigen', 'Xác nhận mật khẩu')} aria-label={L('Passwort bestätigen', 'Xác nhận mật khẩu')} />
-          <PasswordEye shown={show2} toggle={() => setShow2(v => !v)} />
-          {match && ok}
-        </Field>
-        {pw2 && (
-          <p role="status" className={`adv-match ${match ? '' : 'is-wrong'}`}>
-            {match ? L('Passwörter stimmen überein', 'Mật khẩu khớp') : L('Passwörter stimmen nicht überein', 'Mật khẩu không khớp')}
-          </p>
-        )}
+      {error ? <p role="alert" className="au-error">{error}</p> : <p role="status" className="au-missing">{hint}</p>}
+      <GoldButton type="submit" next disabled={!canSubmit} busy={busy}>{guest ? L('Fortschritt sichern', 'Lưu tiến trình', 'Save my progress') : L('90-Tage-Reise starten', 'Bắt đầu hành trình 90 ngày')}</GoldButton>
+      <GoogleButton onError={setError} blocked={agree ? '' : L('Setze zuerst das Häkchen bei den Nutzungsbedingungen.', 'Bạn tích đồng ý điều khoản trước nhé.', 'Please tick the terms first.')} />
+    </form>
 
-        <label className="adv-consent">
-          <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
-          <span>{L('Ich stimme den ', 'Tôi đồng ý với ')}<a href="#">{L('Nutzungsbedingungen', 'Điều khoản sử dụng')}</a>{L(' und der ', ' và ')}<Link to="/privacy">{L('Datenschutzerklärung', 'Chính sách bảo mật')}</Link>{L(' zu', '')}</span>
-        </label>
-
-        <p role="status" className="adv-missing">{hint}</p>
-        {error && <p role="alert" className="adv-error">{error}</p>}
-        <GoldButton type="submit" disabled={!canSubmit} busy={busy}>{guest ? L('Fortschritt sichern', 'Lưu tiến trình', 'Save my progress') : L('90-Tage-Reise starten', 'Bắt đầu hành trình 90 ngày')}</GoldButton>
-        <GoogleButton onError={setError} blocked={agree ? '' : L('Setze zuerst das Häkchen bei den Nutzungsbedingungen.', 'Bạn tích đồng ý điều khoản trước nhé.', 'Please tick the terms first.')} />
-      </form>
-
-      <Link to={`/login${location.search}`} className="adv-link">
-        {L('Schon ein Konto?', 'Đã có tài khoản?', 'Already have an account?')} <u>{L('Zum Login', 'Vào đăng nhập', 'Go to login')}</u>
-      </Link>
-    </IslandScene>
-  )
+    <Link to={`/login${location.search}`} className="au-link">
+      {L('Schon ein Konto?', 'Đã có tài khoản?', 'Already have an account?')} <u>{L('Zum Login', 'Vào đăng nhập', 'Go to login')}</u>
+    </Link>
+  </AuthPage>
 }
