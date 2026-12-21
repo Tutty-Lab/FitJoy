@@ -1,0 +1,61 @@
+/* My results in the ink style of Settings: Vestibu's bubble, felt steadiness, then the tasks in three lists. */
+.rs h3 { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; }
+.rs h3 small { flex-basis:100%; color:#7a4d2b; font:600 14.5px/1.3 var(--adv-font); }
+.rs .st-hello img { width:96px; }
+
+.rs-parts { display:flex; gap:6px; margin-top:12px; }
+.rs-parts i { flex:1; height:13px; border:2.5px solid var(--ink); border-radius:8px 10px 7px 11px; background:#f6e6c4; }
+.rs-parts i.is-done { background:var(--honey); }
+.rs-foot { display:flex; flex-direction:column; align-items:stretch; margin-top:auto; padding-top:22px; }
+.rs-foot .st-link { align-self:center; }
+
+/* felt steadiness: day 1 and the last day side by side */
+.rs-steady { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+.rs-steady > div { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:124px; padding:20px 14px 12px; border:2.5px solid var(--ink); border-radius:22px 18px 24px 17px/18px 23px 17px 22px; background:#fff0cb; color:var(--ink); }
+.rs-steady > div + div { border-radius:18px 23px 17px 22px/22px 18px 24px 17px; }
+.rs-steady > div.is-open { background:#f8eedb; border-style:dashed; }
+.rs-when { position:absolute; left:11px; top:-15px; padding:5px 11px 2px; border:2.5px solid var(--ink); border-radius:11px 14px 10px 15px/14px 10px 15px 11px; background:var(--denim); color:#fff6df; font:700 14px/1.1 var(--hand); transform:rotate(-2deg); }
+.is-open .rs-when { background:var(--paper); color:var(--ink); }
+.rs-steady b { font:800 38px/1 var(--hand); }
+.rs-steady b small { margin-left:2px; color:#7a4d2b; font:700 17px/1 var(--hand); }
+.rs-steady b.is-later { margin-top:6px; color:#8a6a4c; font:800 22px/1.1 var(--hand); }
+.rs-steady > div > small { color:#7a4d2b; font:600 13.5px/1.25 var(--adv-font); }
+.rs-meter { display:block; width:100%; height:12px; overflow:hidden; border:2px solid var(--ink); border-radius:8px 10px 7px 11px; background:var(--paper); }
+.rs-meter i { display:block; height:100%; background:var(--honey); }
+
+/* the tasks */
+.rs-row { align-items:flex-start; padding-top:10px; padding-bottom:9px; }
+.rs-n { flex:none; display:grid; place-items:center; width:30px; height:30px; margin-top:1px; padding-top:2px; border:2.5px solid var(--ink); border-radius:50%; background:#fff0cb; color:var(--ink); font:800 14.5px/1 var(--hand); }
+.rs-row b { font-size:16.5px; }
+.rs-row b small { margin-top:3px; color:#a8401f; }
+.rs-vals { flex:none; display:flex; gap:6px; }
+.rs-v { display:flex; flex-direction:column; align-items:flex-end; min-width:74px; padding-top:2px; text-align:right; }
+.rs-v b { padding:0; font:800 19px/1.1 var(--hand); white-space:nowrap; }
+.rs-v b small { display:inline; color:#7a4d2b; font:700 13px/1 var(--hand); }
+.rs-v > small { color:#7a4d2b; font:600 12.5px/1.3 var(--adv-font); white-space:nowrap; }
+.rs-v.is-none { color:#8a6a4c; font:700 14px/1.3 var(--hand); }
+
+.rs-thanks { margin-top:22px; padding:17px 16px 15px; border:2.5px solid var(--ink); border-radius:24px 19px 26px 18px/19px 25px 18px 24px; background:var(--paper); color:#4a2410; }
+.rs-thanks h2 { color:var(--ink); font:800 21px/1.2 var(--hand); }
+.rs-thanks p { margin-top:8px; font-size:16px; line-height:1.45; font-weight:600; }
+.rs-thanks p b { color:var(--ink); }
+.rs-thought { padding:11px 14px 10px; border:2px dashed #d9b27a; border-radius:16px; background:#fff3d6; color:var(--ink)!important; font:700 16.5px/1.4 var(--hand)!important; }
+.adv-sheet-box .rs-cancel { display:block; margin:6px auto 0; }
+@media (max-width:360px) { .rs-steady { gap:10px; } .rs-steady b { font-size:34px; } .rs-v { min-width:66px; } }
+/* Vestibu on the right of his bubble, turned so his finger points at it */
+.rs .st-hello img { transform:scaleX(-1); }
+.rs-part b { padding-top:5px; }
+.rs-part.is-done b { color:#7a4d2b; }
+.rs-part.is-done .rs-n { background:var(--honey); }
+.rs-part.is-now { background:#fff6e2; }
+.rs .rs-end { flex:none; width:32px; height:32px; }
+.rs-now { flex:none; padding:5px 10px 2px; border:2.5px solid var(--ink); border-radius:12px 14px 11px 15px; background:var(--honey); color:var(--ink); font:700 13.5px/1.1 var(--hand); }
+.rs-part { align-items:center; }
+
+/* day 1 and the last day: both values on their own line under the task, each with its day */
+.rs-row.is-two { flex-wrap:wrap; row-gap:8px; }
+.rs-row.is-two .rs-vals { flex-basis:100%; display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-left:42px; }
+.rs-row.is-two .rs-v { align-items:flex-start; min-width:0; padding:6px 10px 5px; border:2px solid #e2c79b; border-radius:12px 10px 13px 9px; background:#fff6e2; text-align:left; }
+.rs-row.is-two .rs-v + .rs-v { border-color:var(--ink); background:#fff0cb; }
+.rs-v em { color:var(--denim); font:700 12.5px/1.2 var(--hand); font-style:normal; }
+.rs-v.is-none { justify-content:center; }
