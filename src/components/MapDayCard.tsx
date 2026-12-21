@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { LockIcon } from './adventureArt'
-import { InkBook, InkChest, InkPin, InkPlay, InkTest } from './inkIcons'
+import { InkBook, InkPin, InkPlay, InkTest, InkLetter } from './inkIcons'
 import { DayPicture } from './DayPicture'
 import ChapterTreasure from './ChapterTreasure'
 import { daySpot } from '../data/mapPlaces'
@@ -57,7 +57,7 @@ export default function MapDayCard({ day, place, onDay, onClose }: { day: number
       </div>}
       {locked ? <p className="map-card-locked">{L('Dieser Tag öffnet sich später.', 'Ngày này sẽ mở sau.')}</p> : <div className="map-card-actions">
         {done && <button type="button" className={day === current ? '' : 'is-main'} onClick={() => navigate(`/journal/${day}`, { state: { from: '/map' } })}><InkBook />{L('Tagebuch', 'Nhật ký')}</button>}
-        {chest && <button type="button" onClick={() => setTreasure(true)}><InkChest />{L('Truhe', 'Rương')}</button>}
+        {chest && <button type="button" onClick={() => setTreasure(true)}><InkLetter />{L('Postkarte', 'Thiệp', 'Postcard')}</button>}
         {(!done || day === current) && (!testDone() ? <button type="button" className="is-main" onClick={() => navigate('/check/start')}><InkTest />{L('Selbsttest', 'Tự kiểm tra', 'Self-test')}</button>
           : <button type="button" className="is-main" onClick={() => navigate(`/workouts/${day}?session=${Math.min(SESSIONS_PER_DAY, sessionsDone(day) + 1)}`, { state: { from: `/map?day=${day}` } })}><InkPlay />{L('Üben', 'Tập')}</button>)}
       </div>}

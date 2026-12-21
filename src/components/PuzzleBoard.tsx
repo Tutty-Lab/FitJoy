@@ -60,6 +60,7 @@ const seams = buildSeams()
 const shapes = Array.from({ length: PIECES_PER_PHASE }, (_,i) => piecePath(Math.floor(i/COLS), i%COLS, seams))
 // The client's own day picture that fits each title: the harbour from the window, the forest path, the lighthouse.
 const PICTURE_DAY = [25, 60, 88]
+export const puzzleTitle = (phase: number) => [L('Zuhause & Hafen', 'Nhà và bến cảng', 'Home and harbor'), L('Wald & Entdeckung', 'Khám phá khu rừng', 'Forest discoveries'), L('Küste & Leuchtturm', 'Bờ biển và hải đăng', 'Coast and lighthouse')][phase]
 export const picture = (phase:number) => `${import.meta.env.BASE_URL}days/day${PICTURE_DAY[phase]}.webp`
 
 export function Piece({ phase, index }: { phase:number; index:number }) {

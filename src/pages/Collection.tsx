@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { BackKey, Hearts, pose } from '../components/Adventure'
 import { InkBubbles, InkChest, InkDone, InkLock, InkPiece, InkPlay, InkStar, InkWheel } from '../components/inkIcons'
-import { picture, filledForPhase, PIECES_PER_PHASE, PHASE_DAY } from '../components/PuzzleBoard'
+import { picture, puzzleTitle, filledForPhase, PIECES_PER_PHASE, PHASE_DAY } from '../components/PuzzleBoard'
 import WayHome from '../components/WayHome'
 import { GameDialog, Jigsaw } from '../components/CollectionGames'
 import { FAVORITE_DAYS, GAME_DAYS, nextGameDay } from '../data/bonusSchedule'
@@ -14,7 +14,6 @@ import { L } from '../lib/i18n'
 import './settings.css'
 import './collection.css'
 
-const titles = [L('Zuhause & Hafen', 'Nhà và bến cảng', 'Home and harbor'), L('Wald & Entdeckung', 'Khám phá khu rừng', 'Forest discoveries'), L('Küste & Leuchtturm', 'Bờ biển và hải đăng', 'Coast and lighthouse')]
 const trailTitle = L('Der Heimweg', 'Đường về nhà', 'The way home')
 const practice = L('Probepuzzle', 'Ghép tranh thử', 'Practice puzzle')
 const gameNames = { chest: L('Schatztruhe', 'Rương kho báu', 'Treasure chest'), wheel: L('Glücksrad', 'Vòng quay may mắn', 'Lucky wheel'), bubbles: L('Seifenblasen', 'Bong bóng bí mật', 'Bubbles') }
@@ -65,7 +64,7 @@ export default function Collection() {
           const locked = !earned[i], done = placed.length === PIECES_PER_PHASE, waiting = earned[i] - placed.length
           return <button type="button" key={i} className={`st-row ${locked ? 'is-locked' : ''}`} disabled={locked} onClick={() => open(i)}>
             <span className="gm-pic"><img src={picture(i)} alt="" /></span>
-            <b>{titles[i]}
+            <b>{puzzleTitle(i)}
               {locked ? <small>{L(`Ab Tag ${i * 30 + 1}`, `Mở từ ngày ${i * 30 + 1}`, `Opens on day ${i * 30 + 1}`)}</small>
                 : <span className="gm-count"><span className="gm-bar" aria-hidden="true"><i style={{ width: `${placed.length / PIECES_PER_PHASE * 100}%` }} /><em style={{ width: `${Math.max(0, waiting) / PIECES_PER_PHASE * 100}%` }} /></span>{placed.length}/{PIECES_PER_PHASE}</span>}
             </b>
@@ -89,7 +88,7 @@ export default function Collection() {
       </div> : <p className="gm-empty"><InkStar />{L('An Tag 7 wählst du deine erste Lieblingsübung.', 'Đến ngày 7, bạn sẽ chọn bài yêu thích đầu tiên.', 'On day 7 you pick your first favourite.')}</p>}
     </div>
 
-    {view !== null && <GameDialog title={view === 'trail' ? trailTitle : view < 0 ? practice : titles[view]} close={() => open(null)}>
+    {view !== null && <GameDialog title={view === 'trail' ? trailTitle : view < 0 ? practice : puzzleTitle(view)} close={() => open(null)}>
       {view === 'trail' ? <WayHome /> : view < 0 ? <Jigsaw phase={0} unlocked={30} puzzle={trial} save={setTrial} /> : <Jigsaw phase={view} unlocked={earned[view]} puzzle={games[view]} save={next => save(view, next)} />}
       {saveError && <p role="alert">{L('Speichern fehlgeschlagen', 'Không thể lưu trên thiết bị này', 'Could not save on this device')}</p>}
     </GameDialog>}
