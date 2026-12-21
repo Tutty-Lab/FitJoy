@@ -266,7 +266,7 @@ export default function WorkoutDetail() {
       </header>
       <div className="adv-scene is-place wk-stage"><div className="adv-study"><Place name="stage" /><VestibuMotion act={gained ? 'hug' : 'encore'} className={gained ? '' : 'is-jump'} />{all && !extra && !firstMinute && <HeartRain />}</div>
         {firstMinute && mapSheet !== 'done' && day <= 90 && !mapPlaced().includes(day) && <button type="button" className="wk-piece" onClick={() => setMapSheet('open')}>
-          <MapPiece day={day} /><span>{L('Antippen', 'Chạm để đặt', 'Tap to place')}</span>
+          <MapPiece day={day} /><span>{L('Einsetzen', 'Chạm để ghép', 'Put it in')}</span>
         </button>}
       </div>
       <article className="adv-talk wk-done" role="status">

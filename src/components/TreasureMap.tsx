@@ -1,15 +1,14 @@
-import { useId, type CSSProperties } from 'react'
+import { useId } from 'react'
 import { curveCatmullRom, curveCatmullRomClosed, curveBasis, line } from 'd3-shape'
 import { coastAt } from './map3d/SoftClayEngine/world/WorldConfig'
 import { dayPoints, stops, type Point } from '../data/mapPlaces'
 import { L } from '../lib/i18n'
-import { pose } from './Adventure'
 import './treasure-map.css'
 
 /* Vestibu's treasure map: the island of the 3D map drawn in ink on old paper, the dotted way of the 90 days and,
-   at its end by the lighthouse, the X. It is the one game of the app: a jigsaw of 90 pieces (9 × 10). The whole
-   map shows faintly from the start; every practice day brings the piece where that day lies on the way, and
-   the X is always the last one. */
+   at its end by the lighthouse, the X. It is the one game of the app: a jigsaw of 90 pieces (9 × 10) put
+   together by hand, with no picture to go by. Every practice day brings the piece where that day lies on the
+   way – so each new piece carries on the road from the ones before – and the X is always the last one. */
 
 export const MAP_COLS = 9, MAP_ROWS = 10, MAP_PIECES = MAP_COLS * MAP_ROWS
 const CELL = 100, W = MAP_COLS * CELL, H = MAP_ROWS * CELL
@@ -153,41 +152,35 @@ export function MapPiece({ day, className = '' }: { day: number; className?: str
   </svg>
 }
 
-/** The board: the faint map, the pieces brought so far in full colour, and seams round the ones still missing.
-    `coming`: the day whose piece is flying in right now (from below the board to its place); `onLanded` follows.
-    `landed`: the day whose piece just arrived, for a short glow round it. */
-export function TreasureMap({ days, coming, onLanded, landed, here, className = '' }: { days: number[]; coming?: number; onLanded?: (day: number) => void; landed?: number; here?: number; className?: string }) {
+/** Where a day's piece belongs on the board, in board units (the board is MAP_W × MAP_H). */
+export const MAP_W = W, MAP_H = H, MAP_CELL = CELL
+export const slotOf = (day: number): Pt => center(PIECE_OF_DAY[day - 1])
+
+/** The board: nothing of the map shows until its pieces are put in – an empty board is plain paper with the
+    seams of the pieces still missing. `landed`: the day whose piece just went in, for a short glow round it.
+    `hint`: the day whose place glows, when help is due. */
+export function TreasureMap({ days, landed, hint, className = '' }: { days: number[]; landed?: number; hint?: number; className?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const have = new Set(days.filter(d => d >= 1 && d <= MAP_PIECES).map(d => PIECE_OF_DAY[d - 1]))
   const done = have.size === MAP_PIECES
-  const piece = coming ? PIECE_OF_DAY[coming - 1] : undefined
   const glow = landed ? PIECE_OF_DAY[landed - 1] : undefined
+  const help = hint ? PIECE_OF_DAY[hint - 1] : undefined
   const place = (i: number) => ({ left: `${box(i).x / W * 100}%`, top: `${box(i).y / H * 100}%`, width: `${164 / W * 100}%` })
   return <div className={`tm ${done ? 'is-done' : ''} ${className}`}>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={L(`Schatzkarte, ${have.size} von ${MAP_PIECES} Teilen`, `Bản đồ kho báu, ${have.size}/${MAP_PIECES} mảnh`, `Treasure map, ${have.size} of ${MAP_PIECES} pieces`)}>
-      <defs>
-        <filter id={`${id}-pale`}><feColorMatrix type="saturate" values=".15" /></filter>
-        <g id={`${id}-art`}><MapArt /></g>
-        <clipPath id={`${id}-have`}>{[...have].map(i => <path key={i} d={shapes[i]} />)}</clipPath>
-      </defs>
-      {!done && <rect width={W} height={H} fill="#f6e8c8" />}
-      <use href={`#${id}-art`} opacity={done ? 1 : .34} filter={done ? undefined : `url(#${id}-pale)`} />
-      {!done && <>
-        <use href={`#${id}-art`} clipPath={`url(#${id}-have)`} />
+      {done ? <MapArt /> : <>
+        <defs><clipPath id={`${id}-have`}>{[...have].map(i => <path key={i} d={shapes[i]} />)}</clipPath></defs>
+        <rect width={W} height={H} rx="18" fill="#f6e8c8" />
+        <g clipPath={`url(#${id}-have)`}><MapArt /></g>
         {shapes.map((d, i) => have.has(i) ? null : <path key={i} d={d} className="tm-seam" />)}
       </>}
     </svg>
-    {here && here <= MAP_PIECES && <img className="tm-here" src={pose('face')} alt="" style={{ left: `${at(dayPoints[here - 1])[0] / W * 100}%`, top: `${at(dayPoints[here - 1])[1] / H * 100}%` }} />}
+    {help !== undefined && !have.has(help) && <svg key={`h${hint}`} className="tm-hint" viewBox={`${box(help).x} ${box(help).y} 164 164`} style={place(help)} aria-hidden="true">
+      <path d={shapes[help]} fill={HONEY} fillOpacity=".35" stroke={HONEY_LOW} strokeWidth="7" strokeLinejoin="round" />
+    </svg>}
     {glow !== undefined && <svg key={`g${landed}`} className="tm-glow" viewBox={`${box(glow).x} ${box(glow).y} 164 164`} style={place(glow)} aria-hidden="true">
       <path d={shapes[glow]} fill="none" stroke={HONEY} strokeWidth="14" strokeLinejoin="round" />
       <path d={shapes[glow]} fill="none" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-    </svg>}
-    {piece !== undefined && <svg key={coming} className="tm-fly" viewBox={`${box(piece).x} ${box(piece).y} 164 164`} aria-hidden="true"
-      style={{ ...place(piece), '--fx': `${(W / 2 - center(piece)[0]) / 164 * 100}%`, '--fy': `${(H + 70 - center(piece)[1]) / 164 * 100}%` } as CSSProperties}
-      onAnimationEnd={() => onLanded?.(coming!)}>
-      <defs><clipPath id={`${id}-one`}><path d={shapes[piece]} /></clipPath></defs>
-      <use href={`#${id}-art`} clipPath={`url(#${id}-one)`} />
-      <path d={shapes[piece]} fill="none" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
     </svg>}
   </div>
 }

@@ -1,27 +1,38 @@
-/* Vestibu's treasure map (TreasureMap.tsx): the board, the piece flying in, the glow where it lands, Vestibu's
-   face on today's spot of the way; and the sheet that opens after the day's first minute (TreasureSheet.tsx). */
+/* Vestibu's treasure map (TreasureMap.tsx): the board, the glow where a piece went in, the hint; the puzzle
+   around it (MapPuzzle.tsx): the piece to put in, dragged or placed with a tap; and the sheet that opens after
+   the day's first minute (TreasureSheet.tsx). */
 .tm { position:relative; }
 .tm > svg:first-child { display:block; width:100%; height:auto; border-radius:12px; }
-.tm-seam { fill:none; stroke:#50200a; stroke-opacity:.26; stroke-width:2.5; stroke-linejoin:round; }
-.tm-fly, .tm-glow { position:absolute; aspect-ratio:1; height:auto; overflow:visible; pointer-events:none; }
-.tm-fly { z-index:3; filter:drop-shadow(0 5px 0 rgba(80,32,10,.22)); animation:tm-fly 1s cubic-bezier(.5,.05,.3,1) .45s both; }
-@keyframes tm-fly {
-  0% { transform:translate(var(--fx),var(--fy)) scale(2.3) rotate(-14deg); }
-  55% { transform:translate(calc(var(--fx) * .3),calc(var(--fy) * .25)) scale(1.8) rotate(7deg); }
-  100% { transform:none; }
-}
+.tm-seam { fill:none; stroke:#50200a; stroke-opacity:.24; stroke-width:2.5; stroke-linejoin:round; }
+.tm-glow, .tm-hint { position:absolute; aspect-ratio:1; height:auto; overflow:visible; pointer-events:none; }
 .tm-glow { z-index:2; animation:tm-glow 1.3s ease-out both; }
 @keyframes tm-glow { 0% { opacity:1; transform:scale(1.3); } 35% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(1); } }
-.tm-here { position:absolute; z-index:1; width:15%; height:auto; aspect-ratio:525/480; object-fit:contain; transform:translate(-50%,-78%); filter:drop-shadow(1.5px 0 #50200a) drop-shadow(-1.5px 0 #50200a) drop-shadow(0 1.5px #50200a) drop-shadow(0 -1.5px #50200a) drop-shadow(0 3px 0 rgba(80,32,10,.25)); animation:tm-here 2.4s ease-in-out infinite; pointer-events:none; }
-@keyframes tm-here { 0%,100% { transform:translate(-50%,-78%); } 50% { transform:translate(-50%,-90%); } }
+.tm-hint { z-index:1; animation:tm-hint 1.4s ease-in-out infinite; }
+@keyframes tm-hint { 0%,100% { opacity:.45; } 50% { opacity:1; } }
+
+/* the puzzle: board you tap or drop on, and the piece waiting below it */
+.mp-board { cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.mp-tray { display:flex; align-items:center; gap:12px; margin-top:16px; padding:8px 14px 8px 8px; border:2px dashed #d9b27a; border-radius:18px; background:#fff6e2; }
+.mp-piece { flex:none; display:grid; place-items:center; width:84px; height:84px; touch-action:none; cursor:grab; }
+.mp-piece svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 4px 0 rgba(80,32,10,.22)); animation:mp-bob 2.6s ease-in-out infinite; }
+.mp-piece.is-lifted svg { opacity:.25; animation:none; }
+.mp-piece .is-miss { display:block; width:100%; height:100%; animation:mp-miss .45s ease-in-out; }
+@keyframes mp-bob { 0%,100% { transform:rotate(-5deg); } 50% { transform:translateY(-4px) rotate(4deg); } }
+@keyframes mp-miss { 20% { transform:translateX(-9px) rotate(-8deg); } 40% { transform:translateX(8px) rotate(6deg); } 60% { transform:translateX(-6px); } 80% { transform:translateX(4px); } }
+.mp-text { flex:1; min-width:0; color:#4a2410; font:600 14.5px/1.35 var(--adv-font); text-wrap:pretty; }
+.mp-text b { display:block; color:var(--ink); font:800 17px/1.2 var(--hand); }
+.mp-text .is-miss { color:#b4441f; font-weight:700; }
+.mp-say { margin-top:14px; color:var(--ink); font:700 17px/1.4 var(--hand); text-align:center; text-wrap:balance; }
+.mp-say mark { padding:0 4px; border-radius:6px; background:#ffe08a; color:inherit; }
+.mp-ghost { position:fixed; z-index:200; pointer-events:none; filter:drop-shadow(0 8px 4px rgba(80,32,10,.3)); }
+.mp-ghost svg { display:block; width:100%; height:100%; overflow:visible; }
 
 /* the sheet after the first minute */
 .tms .ct-tag { background:var(--honey); color:var(--ink); transform:rotate(1.5deg); }
 .ct.tms h1 { margin-top:auto; padding-top:12px; }
-.tms-board { margin-top:14px; padding:9px; border:2.5px solid var(--ink); border-radius:20px 16px 22px 15px/16px 21px 15px 20px; background:var(--paper); box-shadow:0 6px 0 #f1d9a5; transform:rotate(-.8deg); }
-.tms-say { min-height:2.9em; margin-top:16px; color:var(--ink); font:700 18px/1.4 var(--hand); text-align:center; text-wrap:balance; }
-.tms-say mark { padding:0 4px; border-radius:6px; background:#ffe08a; color:inherit; }
+.tms-board { margin-top:14px; padding:9px; border:2.5px solid var(--ink); border-radius:20px 16px 22px 15px/16px 21px 15px 20px; background:var(--paper); box-shadow:0 6px 0 #f1d9a5; }
 .tms .ct-foot { padding-top:12px; }
-@media (max-height:700px) { .ct.tms h1 { padding-top:4px; font-size:23px; } .tms-board { margin-top:8px; padding:7px; } .tms-say { margin-top:10px; font-size:16.5px; } }
-@media (max-height:700px) and (max-width:380px) { .tms-board { width:86%; align-self:center; } }
-@media (prefers-reduced-motion:reduce) { .tm-fly { animation-duration:1ms; animation-delay:0s; } .tm-glow { animation:none; opacity:0; } .tm-here { animation:none; } }
+.tms .pc-later { align-self:center; }
+@media (max-height:700px) { .ct.tms h1 { padding-top:2px; font-size:22px; } .tms-board { margin-top:8px; padding:7px; } .tms .mp-tray { margin-top:10px; padding-block:4px; } .tms .mp-piece { width:68px; height:68px; } .tms .mp-text { font-size:13.5px; } .tms .mp-text b { font-size:15.5px; } .tms .ct-foot { padding-top:6px; } }
+@media (max-height:700px) and (max-width:380px) { .tms-board { width:80%; align-self:center; } }
+@media (prefers-reduced-motion:reduce) { .tm-glow { animation:none; opacity:0; } .tm-hint, .mp-piece svg, .mp-piece .is-miss { animation:none; } .tm-hint { opacity:.8; } }

@@ -136,13 +136,10 @@ html .gm .coll2-btn { gap:10px; min-height:58px; border:2.5px solid var(--ink); 
 
 /* One game: the treasure map (see components/treasure-map.css for the board itself). */
 .gm-map { margin-top:12px; padding:9px; border:2.5px solid var(--ink); border-radius:20px 16px 22px 15px/16px 21px 15px 20px; background:var(--paper); box-shadow:0 6px 0 #f1d9a5; }
-.gm-place { display:flex; flex-direction:column; align-items:stretch; gap:6px; margin-top:20px; }
-.gm-place .adv-gold { margin:0; }
-.gm-waiting { align-self:center; color:#7a4d2b; font:700 14.5px/1.2 var(--hand); }
 .gm-soon, .gm-found { display:flex; align-items:center; gap:12px; margin-top:18px; padding:12px 15px; border:2px dashed #d9b27a; border-radius:18px; background:#fff6e2; color:#4a2410; font:700 15.5px/1.35 var(--hand); text-align:left; }
 .gm-found { width:100%; border:2.5px solid var(--ink); background:#fff0cb; }
 .gm-soon svg, .gm-found svg { flex:none; width:34px; height:34px; }
-.gm-map + .gm-place + h3, .gm-map + .gm-soon + h3, .gm-map + .gm-found + h3 { margin-top:30px; }
+.gm h3:last-of-type { margin-top:30px; }
 .gm-pic.is-map { background:#f6e8c8; }
 .gm-pic.is-map .tm { height:100%; aspect-ratio:9/10; }
 .gm-pic.is-map .tm > svg:first-child { height:100%; width:auto; }

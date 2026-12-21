@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { GoldButton, pose } from './Adventure'
 import { InkStar } from './inkIcons'
-import { MAP_PIECES, TreasureCrop, TreasureMap } from './TreasureMap'
+import { MAP_PIECES, TreasureCrop } from './TreasureMap'
+import MapPuzzle from './MapPuzzle'
 import { playGameSound } from '../lib/gameAudio'
 import { loadProfile } from '../lib/profile'
 import { mapPlaced, placeOnMap } from '../lib/treasureMap'
@@ -11,7 +12,7 @@ import { L } from '../lib/i18n'
 import '../pages/settings.css'
 import './chapter-postcard.css'
 
-const chime = (sound: 'success' | 'sparkle') => { if (loadProfile()?.chime ?? true) playGameSound(sound) }
+const chime = (sound: 'success') => { if (loadProfile()?.chime ?? true) playGameSound(sound) }
 
 function useSheet(onClose: () => void) {
   const [closing, setClosing] = useState(false)
@@ -26,19 +27,18 @@ function useSheet(onClose: () => void) {
   return { closing, close }
 }
 
-/** Right after the day's first minute: the treasure map opens and the day's piece flies into its place. */
+/** Right after the day's first minute: the treasure map opens with the day's piece below it, to put in by hand.
+    "Later" leaves it waiting on the Games page. */
 export default function TreasureSheet({ day, onClose }: { day: number; onClose: () => void }) {
   const [placed, setPlaced] = useState(mapPlaced)
-  const [coming, setComing] = useState<number | undefined>(() => placed.includes(day) ? undefined : day)
-  const [landed, setLanded] = useState<number>()
   const [card, setCard] = useState(false)
-  const { closing, close } = useSheet(() => { if (coming) placeOnMap(coming); onClose() })
-  const land = (d: number) => {
+  const { closing, close } = useSheet(onClose)
+  const place = (d: number) => {
     const next = placeOnMap(d)
-    setPlaced(next); setComing(undefined); setLanded(d); chime('sparkle')
+    setPlaced(next)
     if (next.length === MAP_PIECES) setTimeout(() => setCard(true), 1300)
   }
-  const left = MAP_PIECES - placed.length
+  const waiting = placed.includes(day) ? [] : [day]
 
   return createPortal(<div className={`adv-page is-flow is-ink ct tms ${closing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-label={L('Schatzkarte', 'Bản đồ kho báu', 'Treasure map')}>
     <div className="adv-col">
@@ -48,11 +48,9 @@ export default function TreasureSheet({ day, onClose }: { day: number; onClose: 
         <i className="ct-gap" />
       </header>
       <h1>{L('Deine Schatzkarte', 'Bản đồ kho báu của bạn', 'Your treasure map')}</h1>
-      <div className="tms-board"><TreasureMap days={placed} coming={coming} onLanded={land} landed={landed} here={day < MAP_PIECES ? day : undefined} /></div>
-      <p className="tms-say" role="status">{coming ? L('Dein Kartenteil fliegt an seinen Platz …', 'Mảnh bản đồ đang bay về đúng chỗ …', 'Your piece is flying to its place …')
-        : left ? <>{L('Geschafft! ', 'Xong! ', 'Done! ')}<mark>{L(`Noch ${left} Teile`, `Còn ${left} mảnh`, `${left} pieces more`)}</mark>{L(' bis zum Schatz.', ' nữa là tới kho báu.', ' to the treasure.')}</>
-        : L('Die Karte ist ganz – der Schatz ist gefunden!', 'Bản đồ đã trọn vẹn – kho báu đã tìm thấy!', 'The map is whole – the treasure is found!')}</p>
-      <footer className="ct-foot"><GoldButton next onClick={close}>{L('Weiter', 'Tiếp tục', 'Continue')}</GoldButton></footer>
+      <MapPuzzle placed={placed} waiting={waiting} onPlaced={place} frame="tms-board" />
+      <footer className="ct-foot">{waiting.length ? <button type="button" className="pc-later" onClick={close}>{L('Später', 'Để sau', 'Later')}</button>
+        : <GoldButton next onClick={close}>{L('Weiter', 'Tiếp tục', 'Continue')}</GoldButton>}</footer>
     </div>
     {card && <TreasurePostcard onClose={() => setCard(false)} />}
   </div>, document.body)
