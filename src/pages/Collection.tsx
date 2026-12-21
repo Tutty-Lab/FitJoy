@@ -11,6 +11,7 @@ import { loadProfile } from '../lib/profile'
 import { newPuzzle, readPuzzle, savePuzzle, type Puzzle } from '../lib/puzzle'
 import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
+import { demoMode } from '../lib/demo'
 import './settings.css'
 import './collection.css'
 
@@ -52,6 +53,7 @@ export default function Collection() {
         <small>{today ? L('Spieltag – los geht’s', 'Ngày trò chơi – chơi thôi', 'Game day – let’s play') : gameDay === current ? L('Nach deiner ersten Minute', 'Mở sau phút tập đầu', 'After your first minute') : L('Öffnet nach der Übung', 'Mở sau khi tập hôm đó', 'Opens after that day’s practice')}</small></span>
         <i className="gm-badge">{today ? <InkPlay /> : <InkLock />}</i>
       </button>}
+      {kind && !today && demoMode && <button type="button" className="gm-demo" onClick={() => navigate(`/workouts/${gameDay}?bonus=1&show=game`)}>{L('Jetzt ausprobieren · Demo', 'Chơi thử ngay · demo', 'Try it now · demo')}</button>}
 
       <h3>{L('Puzzle', 'Ghép tranh', 'Puzzles')}<small>{L('Jeder Übungstag öffnet ein Teil. Ist ein Bild fertig, leuchtet sein Ort auf der Karte.', 'Mỗi ngày tập mở một mảnh. Ghép xong tranh, nơi đó trên bản đồ sẽ sáng lên.', 'Every practice day opens a piece. A finished picture lights up its place on the map.')}</small></h3>
       <div className="st-list gm-puzzles">

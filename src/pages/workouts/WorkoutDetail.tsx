@@ -69,7 +69,7 @@ export default function WorkoutDetail() {
 
   const kind = bonusKind(day)
   const own = localBonusFor(day), game = kind === 'favorite' ? kind : GAME_DAYS[day], play = game && GAMES[game] // the games and the choice are on the page of the bonus minute
-  const again = import.meta.env.DEV && params.get('show') === 'game' // for looking only: the games can be played again and again
+  const again = (import.meta.env.DEV || demoMode) && params.get('show') === 'game' // for looking only (and the demo key on the Games page): the games can be played again and again, nothing is saved
   const saved = again ? undefined : kind === 'favorite' ? loadProfile()?.favorites?.[day] : kind === 'game' ? loadProfile()?.games?.[day] : undefined
   const chosen = exerciseById(saved)
   const known = own ?? (chosen && localExercise(chosen))

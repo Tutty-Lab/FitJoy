@@ -15,9 +15,9 @@ html .game-dialog { width:min(94vw,430px); max-height:92dvh; overflow:auto; marg
 .game-stats button:disabled { opacity:.45; }
 .jig-pages { gap:4px; }
 html .games .coll2-btn { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-height:54px; border:2px solid #ffe9a6; border-radius:99px; background:linear-gradient(#ffdc7a,var(--gold)); box-shadow:0 4px #b9842a; color:#6b3d16; font-size:17px; font-weight:900; }
-.games .puzzle-board {position:relative;overflow:hidden;border-radius:12px;background:#e9c27a;isolation:isolate}
-.games .jig-empty {fill:#6b411824;stroke:#edfdf9aa;stroke-dasharray:none;stroke-width:2}
-.games .jig-hint {stroke:#ffd449;stroke-width:6;fill:#ffd44966}
+:is(.games, .gm) .puzzle-board {position:relative;overflow:hidden;border-radius:12px;background:#e9c27a;isolation:isolate}
+:is(.games, .gm) .jig-empty {fill:#6b411824;stroke:#edfdf9aa;stroke-dasharray:none;stroke-width:2}
+:is(.games, .gm) .jig-hint {stroke:#ffd449;stroke-width:6;fill:#ffd44966}
 .jig-slots {position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr)}
 .jig-slots button:focus-visible {outline:3px solid #ffe064;outline-offset:-3px}
 .game-guide {font-size:16px;font-weight:700;text-align:center;line-height:1.4;color:var(--sub);margin:14px 0}
@@ -131,3 +131,5 @@ html .gm .coll2-btn { gap:10px; min-height:58px; border:2.5px solid var(--ink); 
 .gm-next .gm-badge { position:static; flex:none; }
 .st-row b .gm-lit { display:flex; align-items:center; gap:5px; margin-top:3px; color:#8a5a00; font:700 13.5px/1.2 var(--hand); }
 .gm-lit::before { content:''; flex:none; width:10px; height:10px; border:2px solid var(--ink); border-radius:50%; background:var(--honey); box-shadow:0 0 6px 2px #ffc53d; }
+/* Demo key under a locked game day (lib/demo.ts): plays it now, saves nothing. */
+.gm-demo { align-self:flex-end; min-height:40px; margin-top:2px; padding:4px 6px; color:#8a7458; font:600 13.5px/1.2 var(--adv-font); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
