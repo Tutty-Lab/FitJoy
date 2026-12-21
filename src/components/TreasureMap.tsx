@@ -127,7 +127,7 @@ function MapArt() {
     </g>
     <g transform="translate(150 900) rotate(-4)">
       <path d="M-120 -30H120L106 0 120 30H-120L-106 0Z" fill={LAND} {...ink} />
-      <text y="11" textAnchor="middle" fontSize="31" fontWeight="800" fill={INK} fontFamily="Grandstander, Nunito, sans-serif">{L('Schatzkarte', 'Bản đồ kho báu', 'Treasure map')}</text>
+      <text y="11" textAnchor="middle" fontSize={L('31', '25', '29')} fontWeight="800" fill={INK} fontFamily="Grandstander, Nunito, sans-serif">{L('Schatzkarte', 'Bản đồ kho báu', 'Treasure map')}</text>
     </g>
     <rect x="14" y="14" width={W - 28} height={H - 28} rx="22" fill="none" {...ink} strokeWidth={4} />
   </g>
