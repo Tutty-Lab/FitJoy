@@ -59,6 +59,9 @@ export function stopForDay(day: number): Stop {
 }
 
 export type MapPlace = { stop: Stop; main?: boolean; name: Copy; days: number[] }
+// The three puzzle pictures of the Games page light up these places once complete; the map opens on that day.
+export const pictureStops: Stop[][] = [['home', 'harbor'], ['brook'], ['coast', 'tower']]
+export const pictureMapDay = [25, 53, 88]
 export const mapPlaces: MapPlace[] = [
   { stop: 'home', main: true, name: { de: 'Vestibus Haus', vi: 'Nhà Vestibu' }, days: daysAt('KTLHDFWOSB') },
   { stop: 'harbor', main: true, name: SPOTS.P, days: daysAt('P') },

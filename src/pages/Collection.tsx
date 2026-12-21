@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { BackKey, Hearts, pose } from '../components/Adventure'
+import { BackKey, Hearts } from '../components/Adventure'
 import { InkBubbles, InkChest, InkDone, InkLock, InkPiece, InkPlay, InkStar, InkWheel } from '../components/inkIcons'
 import { picture, puzzleTitle, filledForPhase, PIECES_PER_PHASE, PHASE_DAY } from '../components/PuzzleBoard'
-import WayHome from '../components/WayHome'
+import PicturePostcard from '../components/PicturePostcard'
 import { GameDialog, Jigsaw } from '../components/CollectionGames'
 import { FAVORITE_DAYS, GAME_DAYS, nextGameDay } from '../data/bonusSchedule'
 import { exerciseById, localExercise } from '../data/program'
@@ -14,22 +14,25 @@ import { L } from '../lib/i18n'
 import './settings.css'
 import './collection.css'
 
-const trailTitle = L('Der Heimweg', 'Đường về nhà', 'The way home')
 const practice = L('Probepuzzle', 'Ghép tranh thử', 'Practice puzzle')
 const gameNames = { chest: L('Schatztruhe', 'Rương kho báu', 'Treasure chest'), wheel: L('Glücksrad', 'Vòng quay may mắn', 'Lucky wheel'), bubbles: L('Seifenblasen', 'Bong bóng bí mật', 'Bubbles') }
 
-/** Games page in the ink style of Home and Settings: two game tiles side by side, the three puzzles of the
-    journey with how many pieces wait, and the favourite exercises collected every week. */
+/** Games page in the ink style of Home and Settings: the next game day, the three puzzles of the journey with how
+    many pieces wait, and the favourite exercises collected every week. Placing the last piece of a picture brings a
+    postcard from Vestibu, and its places light up on the map. */
 export default function Collection() {
   const navigate = useNavigate()
   const from = (useLocation().state as { from?: string } | null)?.from
   const { completed, current } = useCompleted()
-  const [view, open] = useState<number | 'trail' | null>(null)
+  const [view, open] = useState<number | null>(null)
+  const [card, setCard] = useState<number | null>(null)
   const [games, setGames] = useState(() => PHASE_DAY.map((_, i) => readPuzzle(i)))
   const [trial, setTrial] = useState(newPuzzle)
   const [saveError, setError] = useState(false)
   const earned = PHASE_DAY.map((_, i) => filledForPhase(i, completed))
   function save(i: number, next: Puzzle) {
+    // The last piece: a moment to look at the whole picture, then Vestibu's postcard.
+    if (games[i].placed.length < PIECES_PER_PHASE && next.placed.length === PIECES_PER_PHASE) setTimeout(() => { open(null); setCard(i) }, 1600)
     setGames(games.map((game, index) => index === i ? next : game))
     try { savePuzzle(i, next); setError(false) } catch { setError(true) }
   }
@@ -42,23 +45,15 @@ export default function Collection() {
     <div className="adv-col">
       <header className="st-top"><BackKey onClick={() => navigate(from === '/map' ? '/map' : '/', { replace: true })} /><h1>{L('Spiele', 'Trò chơi', 'Games')}</h1><Hearts /></header>
 
-      <div className="gm-pair">
-        {kind && <button type="button" className={`gm-tile ${today ? 'is-today' : 'is-later'}`} disabled={!today} onClick={() => navigate(`/workouts/${gameDay}?bonus=1`)}>
-          <span className="gm-when">{today ? L('Heute!', 'Hôm nay!', 'Today!') : L(`Tag ${gameDay}`, `Ngày ${gameDay}`, `Day ${gameDay}`)}</span>
-          {kind === 'chest' ? <InkChest /> : kind === 'wheel' ? <InkWheel /> : <InkBubbles />}
-          <b>{gameNames[kind]}</b>
-          <small>{today ? L('Spieltag – los geht’s', 'Ngày trò chơi – chơi thôi', 'Game day – let’s play') : gameDay === current ? L('Nach deiner ersten Minute', 'Mở sau phút tập đầu', 'After your first minute') : L('Öffnet nach der Übung', 'Mở sau khi tập hôm đó', 'Opens after that day’s practice')}</small>
-          <i className="gm-badge">{today ? <InkPlay /> : <InkLock />}</i>
-        </button>}
-        <button type="button" className="gm-tile" onClick={() => open('trail')}>
-          <img src={pose('face')} alt="" />
-          <b>{trailTitle}</b>
-          <small>{L('Drehe die Wege für Vestibu', 'Xoay ô, dẫn Vestibu về nhà', 'Turn the tiles to guide Vestibu')}</small>
-          <i className="gm-badge"><InkPlay /></i>
-        </button>
-      </div>
+      {kind && <button type="button" className={`gm-tile gm-next ${today ? 'is-today' : 'is-later'}`} disabled={!today} onClick={() => navigate(`/workouts/${gameDay}?bonus=1`)}>
+        <span className="gm-when">{today ? L('Heute!', 'Hôm nay!', 'Today!') : L(`Tag ${gameDay}`, `Ngày ${gameDay}`, `Day ${gameDay}`)}</span>
+        {kind === 'chest' ? <InkChest /> : kind === 'wheel' ? <InkWheel /> : <InkBubbles />}
+        <span className="gm-next-text"><b>{gameNames[kind]}</b>
+        <small>{today ? L('Spieltag – los geht’s', 'Ngày trò chơi – chơi thôi', 'Game day – let’s play') : gameDay === current ? L('Nach deiner ersten Minute', 'Mở sau phút tập đầu', 'After your first minute') : L('Öffnet nach der Übung', 'Mở sau khi tập hôm đó', 'Opens after that day’s practice')}</small></span>
+        <i className="gm-badge">{today ? <InkPlay /> : <InkLock />}</i>
+      </button>}
 
-      <h3>{L('Puzzle', 'Ghép tranh', 'Puzzles')}<small>{L('Jeder Übungstag öffnet ein Teil', 'Mỗi ngày tập mở một mảnh ghép', 'Every practice day opens a piece')}</small></h3>
+      <h3>{L('Puzzle', 'Ghép tranh', 'Puzzles')}<small>{L('Jeder Übungstag öffnet ein Teil. Ist ein Bild fertig, leuchtet sein Ort auf der Karte.', 'Mỗi ngày tập mở một mảnh. Ghép xong tranh, nơi đó trên bản đồ sẽ sáng lên.', 'Every practice day opens a piece. A finished picture lights up its place on the map.')}</small></h3>
       <div className="st-list gm-puzzles">
         {games.map(({ placed }, i) => {
           const locked = !earned[i], done = placed.length === PIECES_PER_PHASE, waiting = earned[i] - placed.length
@@ -66,6 +61,7 @@ export default function Collection() {
             <span className="gm-pic"><img src={picture(i)} alt="" /></span>
             <b>{puzzleTitle(i)}
               {locked ? <small>{L(`Ab Tag ${i * 30 + 1}`, `Mở từ ngày ${i * 30 + 1}`, `Opens on day ${i * 30 + 1}`)}</small>
+                : done ? <small className="gm-lit">{L('Leuchtet auf der Karte', 'Đã sáng lên trên bản đồ', 'Glows on the map')}</small>
                 : <span className="gm-count"><span className="gm-bar" aria-hidden="true"><i style={{ width: `${placed.length / PIECES_PER_PHASE * 100}%` }} /><em style={{ width: `${Math.max(0, waiting) / PIECES_PER_PHASE * 100}%` }} /></span>{placed.length}/{PIECES_PER_PHASE}</span>}
             </b>
             {locked ? <InkLock className="gm-end" /> : done ? <InkDone className="gm-end" />
@@ -88,9 +84,10 @@ export default function Collection() {
       </div> : <p className="gm-empty"><InkStar />{L('An Tag 7 wählst du deine erste Lieblingsübung.', 'Đến ngày 7, bạn sẽ chọn bài yêu thích đầu tiên.', 'On day 7 you pick your first favourite.')}</p>}
     </div>
 
-    {view !== null && <GameDialog title={view === 'trail' ? trailTitle : view < 0 ? practice : puzzleTitle(view)} close={() => open(null)}>
-      {view === 'trail' ? <WayHome /> : view < 0 ? <Jigsaw phase={0} unlocked={30} puzzle={trial} save={setTrial} /> : <Jigsaw phase={view} unlocked={earned[view]} puzzle={games[view]} save={next => save(view, next)} />}
+    {view !== null && <GameDialog title={view < 0 ? practice : puzzleTitle(view)} close={() => open(null)}>
+      {view < 0 ? <Jigsaw phase={0} unlocked={30} puzzle={trial} save={setTrial} /> : <Jigsaw phase={view} unlocked={earned[view]} puzzle={games[view]} save={next => save(view, next)} />}
       {saveError && <p role="alert">{L('Speichern fehlgeschlagen', 'Không thể lưu trên thiết bị này', 'Could not save on this device')}</p>}
     </GameDialog>}
+    {card !== null && <PicturePostcard phase={card} onClose={() => setCard(null)} />}
   </main>
 }

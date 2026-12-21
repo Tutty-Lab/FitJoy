@@ -14,7 +14,7 @@ export default function IslandScene({ current, vestibuUrl, reducedMotion, onRead
   if (kept) kept.on = { ready: onReady, pick: onPick, place: onPlace }
   useEffect(() => {
     const mount = mountRef.current!
-    const key = JSON.stringify([current, vestibuUrl, reducedMotion, completed, places?.length, dayWord])
+    const key = JSON.stringify([current, vestibuUrl, reducedMotion, completed, places?.map(p => p.lit ? 1 : 0).join(''), dayWord])
     let arrival: Animation | undefined
     const finishArrival = () => arrival?.cancel()
     let timer = 0, frame = 0

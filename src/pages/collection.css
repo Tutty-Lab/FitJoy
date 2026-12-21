@@ -123,3 +123,11 @@ html .gm .coll2-btn { gap:10px; min-height:58px; border:2.5px solid var(--ink); 
 .gm .trail-cell:focus-visible { outline-color:var(--denim); }
 @media (max-width:360px) { .gm-pair { gap:10px; } .gm-tile { padding:13px 11px 12px; } .gm-tile b { font-size:17px; } .gm-pic { width:58px; height:48px; } }
 .gm .st-row > svg:first-child path, .gm-empty svg path { fill:var(--honey); }
+
+/* The next game day alone, as one wide tile (the way-home game left the page). */
+.gm-next { flex-direction:row; align-items:center; gap:12px; width:100%; min-height:98px; margin-top:26px; padding:14px 14px 14px 12px; }
+.gm-next > svg { flex:none; width:62px; height:62px; margin:0; }
+.gm-next-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; text-align:left; }
+.gm-next .gm-badge { position:static; flex:none; }
+.st-row b .gm-lit { display:flex; align-items:center; gap:5px; margin-top:3px; color:#8a5a00; font:700 13.5px/1.2 var(--hand); }
+.gm-lit::before { content:''; flex:none; width:10px; height:10px; border:2px solid var(--ink); border-radius:50%; background:var(--honey); box-shadow:0 0 6px 2px #ffc53d; }

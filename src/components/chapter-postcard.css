@@ -42,3 +42,16 @@
 .ct-puzzle b { flex:1; min-width:0; padding-top:3px; font:700 16.5px/1.2 var(--hand); }
 @media (max-width:360px) { .ct h1 { font-size:24px; } .ct-say { font-size:16.5px; } .ct-note { font-size:16px; } }
 @media (prefers-reduced-motion:reduce) { .ct, .ct-card.is-new, .ct-card.is-new .ct-stamp, .ct-env:not(.is-opening) { animation:none; } .ct-flap { transition:none; } }
+
+/* The postcard of a finished puzzle (PicturePostcard): honey tag, star stamp, Vestibu signs it. */
+.pc .ct-tag { background:var(--honey); color:var(--ink); transform:rotate(1.5deg); }
+.pc h1 { margin-top:auto; padding-top:14px; }
+.pc .ct-card { margin-top:22px; transform:rotate(1deg); }
+.pc .ct-stamp { left:-8px; right:auto; transform:rotate(-8deg); }
+.pc .ct-stamp svg { width:40px; height:40px; }
+.pc-sign { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:6px; color:var(--ink); font:800 18px/1 var(--hand); }
+.pc-sign img { width:40px; height:40px; border:2px solid var(--ink); border-radius:50%; background:#fff0cb; object-fit:cover; object-position:50% 30%; }
+.pc .ct-foot { gap:4px; }
+.pc .ct-foot .adv-gold { margin:0; }
+.pc-later { align-self:center; min-height:44px; padding:6px 16px; color:#7a3a10; font:700 15.5px/1.2 var(--hand); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; }
+@media (max-height:700px) { .pc h1 { margin-top:8px; font-size:24px; } .pc .ct-note { font-size:16px; } .pc .ct-foot { padding-top:14px; } }
