@@ -28,7 +28,7 @@ export type BuildOpts = {
   onReady?: () => void
   completed?: number[]
   onPick?: (day: number) => void
-  places?: { text: string; main?: boolean; stop: Stop; img?: string; seen?: boolean; lit?: boolean }[]
+  places?: { text: string; main?: boolean; stop: Stop; img?: string; seen?: boolean }[]
   onPlace?: (index: number) => void
   focusDay?: number // day to show close up once the island is ready
   dayWord?: string
@@ -191,7 +191,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if (!!place.main !== main) return
     const p = point(place.stop)
     if (place.stop === 'home') p.y += 2.2
-    addTag(`map-place${main ? ' is-main' : ''}${place.seen ? '' : ' is-ahead'}${place.lit ? ' is-lit' : ''}`, place.text, p, { place: i, minZoom: main ? 0 : 1.6, dy: 12 }, place.img)
+    addTag(`map-place${main ? ' is-main' : ''}${place.seen ? '' : ' is-ahead'}`, place.text, p, { place: i, minZoom: main ? 0 : 1.6, dy: 12 }, place.img)
   })
   const dayTag = (d: number, minZoom: number) => { if (d !== day) addTag(`map-day${done.has(d) ? ' is-done' : ''}`, String(d), dayPoint(d), { day: d, minZoom, dy: -11 }) }
   for (const d of markers) if (d % 10 === 0) dayTag(d, 0)

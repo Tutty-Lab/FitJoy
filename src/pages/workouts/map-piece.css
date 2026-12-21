@@ -1,0 +1,9 @@
+/* The day's treasure-map piece on the "Well done!" page, next to Vestibu: a tap opens the map and it flies in. */
+.wk-piece { position:absolute; right:8px; bottom:8px; z-index:2; display:flex; flex-direction:column-reverse; align-items:center; gap:0; width:104px; animation:wk-piece-in .55s .5s cubic-bezier(.3,1.5,.5,1) both; }
+.wk-piece svg { width:104px; height:104px; margin:-8px 0 -10px; overflow:visible; filter:drop-shadow(0 4px 0 rgba(80,32,10,.22)); animation:wk-piece-bob 2.6s 1.1s ease-in-out infinite; }
+.wk-piece span { position:relative; z-index:1; margin-bottom:-8px; padding:4px 9px 2px; border:2.5px solid var(--ink); border-radius:11px 14px 10px 15px/14px 10px 15px 11px; background:var(--honey); color:var(--ink); font:800 13.5px/1.1 var(--hand); white-space:nowrap; transform:rotate(-2deg); }
+.wk-piece:active svg { transform:scale(.94); }
+@keyframes wk-piece-in { from { opacity:0; transform:translateY(-30px) rotate(-20deg) scale(.4); } }
+@keyframes wk-piece-bob { 0%,100% { transform:rotate(-6deg); } 50% { transform:translateY(-6px) rotate(4deg); } }
+@media (max-height:700px) { .wk-piece { width:88px; bottom:4px; } .wk-piece svg { width:88px; height:88px; } }
+@media (prefers-reduced-motion:reduce) { .wk-piece, .wk-piece svg { animation:none; } }

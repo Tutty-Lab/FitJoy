@@ -31,6 +31,8 @@ export type Profile = {
   spins?: number[]
   /** Chapter indices (0-8) whose treasure chest has been opened. */
   treasures?: number[]
+  /** Days whose piece of the treasure map has been put in place (1..90); a completed day not in here still waits. */
+  mapPieces?: number[]
   // Date (YYYY-MM-DD) each day was first completed; drives the advent-calendar unlock.
   dayDates?: Record<number, string>
   name: string

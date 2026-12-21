@@ -10,9 +10,7 @@ import { InkBook, InkFit } from '../components/inkIcons'
 import { placeIcon } from '../components/placeIcons'
 import Map2D from './Map2D'
 import { regions } from '../data/story'
-import { dayPoints, mapPlaces, pictureStops, stops } from '../data/mapPlaces'
-import { readPuzzle } from '../lib/puzzle'
-import { PIECES_PER_PHASE } from '../components/PuzzleBoard'
+import { dayPoints, mapPlaces, stops } from '../data/mapPlaces'
 import type { MapPlace } from '../data/mapPlaces'
 import { useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
@@ -37,14 +35,11 @@ function Map3D() {
   const { day, linked, setDay, back } = useMapDay()
   const region = regions.find(r => day >= r.start && day <= r.end) ?? regions[0]
 
-  // Each sign shows a small ink picture of its place; places still ahead stay grey, and the places of a finished puzzle glow.
-  const places = useMemo(() => {
-    const lit = pictureStops.flatMap((at, i) => readPuzzle(i).placed.length === PIECES_PER_PHASE ? at : [])
-    return mapPlaces.map(p => {
-      const seen = p.days.filter(d => completed.includes(d))
-      return { ...p, text: L(p.name.de, p.name.vi), img: placeIcon(p.stop, p.main), seen: seen.length > 0 || p.days.includes(current), lit: !!p.main && lit.includes(p.stop) }
-    })
-  }, [completed, current])
+  // Each sign shows a small ink picture of its place; places still ahead stay grey.
+  const places = useMemo(() => mapPlaces.map(p => {
+    const seen = p.days.filter(d => completed.includes(d))
+    return { ...p, text: L(p.name.de, p.name.vi), img: placeIcon(p.stop, p.main), seen: seen.length > 0 || p.days.includes(current) }
+  }), [completed, current])
 
   const [place, setPlace] = useState<MapPlace>()
   const [ready, setReady] = useState(false)

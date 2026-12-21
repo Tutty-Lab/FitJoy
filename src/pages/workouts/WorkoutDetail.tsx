@@ -26,6 +26,10 @@ import { BUBBLE_COUNT, Bubbles } from './Bubbles'
 import './bubbles.css'
 import './bonus-done.css'
 import { demoMode } from '../../lib/demo'
+import { MapPiece } from '../../components/TreasureMap'
+import TreasureSheet from '../../components/TreasureSheet'
+import { mapPlaced } from '../../lib/treasureMap'
+import './map-piece.css'
 
 // One visit: base minute → done → bonus of the day (exercise, favourite or game) → bonus minute → story of the day.
 type Stage = 'practice' | 'done' | 'bonusPick' | 'bonus' | 'bonusDone' | 'story'
@@ -77,6 +81,7 @@ export default function WorkoutDetail() {
   const [stage, setStage] = useState<Stage>('practice')
   const [pick, setPick] = useState<BonusExercise | null>(null)
   const [firstMinute, setFirstMinute] = useState(false)
+  const [mapSheet, setMapSheet] = useState<'open' | 'done' | null>(null) // the day's treasure-map piece, handed over after the first minute
   const [gained, setGained] = useState(false) // at most three hearts a day
   const [extra, setExtra] = useState(false) // practised again, this minute was done before
   const [remaining, setRemaining] = useState(PRACTICE_SECONDS)
@@ -97,7 +102,7 @@ export default function WorkoutDetail() {
 
   const reset = () => { remainingMs.current = PRACTICE_SECONDS * 1000; setRemaining(PRACTICE_SECONDS); setRunning(false); spoke.current = false }
   useEffect(() => {
-    reset(); setFirstMinute(false); setStopping(false); setOpening(0); setHit(null); setFromChest(false); setLead('')
+    reset(); setFirstMinute(false); setMapSheet(null); setStopping(false); setOpening(0); setHit(null); setFromChest(false); setLead('')
     setPick(injected?.bonus ?? null)
     // For looking at the page only, never in the real app: ?show=done opens it as after a first minute, without saving anything.
     const show = import.meta.env.DEV && params.get('show') === 'done'
@@ -253,13 +258,17 @@ export default function WorkoutDetail() {
     const heart = gained ? L(' und *ein Mut-Herz* verdient', ' và được tặng *một trái tim quyết tâm*', ' and earned *a courage heart*') : ''
     const words = extra ? L('Du hast noch *eine Minute extra* geübt.', 'Bạn vừa tập *thêm 1 phút* nữa.', 'You’ve practised *one extra minute*.')
       : all && !firstMinute ? `${L('Das war die dritte Minute. Du hast *dein Ziel für heute* geschafft', 'Đây là phút thứ ba, vậy là bạn đã tập *đủ 3 phút hôm nay*', 'That was the third minute. You’ve reached *today’s goal*')}${heart}.`
-      : `${L('Du hast eine Minute geschafft', 'Bạn vừa tập xong 1 phút', 'You’ve completed one minute')}${heart}.${firstMinute ? L(' Ein neues *Puzzleteil* wartet bei den Spielen.', ' Một *mảnh ghép tranh* mới đã mở trong Trò chơi.', ' A new *puzzle piece* is waiting in Games.') : ''}`
+      : `${L('Du hast eine Minute geschafft', 'Bạn vừa tập xong 1 phút', 'You’ve completed one minute')}${heart}.${firstMinute ? L(' Dafür bekommst du *ein Teil der Schatzkarte*.', ' Bạn nhận được *một mảnh bản đồ kho báu*.', ' You get *a piece of the treasure map*.') : ''}`
     return <main className="adv-page is-ink is-check"><div className="adv-col">
       <header className="adv-top chk-head">
         <button type="button" className="adv-sq" aria-label={L('Zur Startseite', 'Về màn hình chính', 'Home')} onClick={() => navigate('/', { replace: true })}><InkHome /></button>
         <Hearts />
       </header>
-      <div className="adv-scene is-place wk-stage"><div className="adv-study"><Place name="stage" /><VestibuMotion act={gained ? 'hug' : 'encore'} className={gained ? '' : 'is-jump'} />{all && !extra && !firstMinute && <HeartRain />}</div></div>
+      <div className="adv-scene is-place wk-stage"><div className="adv-study"><Place name="stage" /><VestibuMotion act={gained ? 'hug' : 'encore'} className={gained ? '' : 'is-jump'} />{all && !extra && !firstMinute && <HeartRain />}</div>
+        {firstMinute && mapSheet !== 'done' && day <= 90 && !mapPlaced().includes(day) && <button type="button" className="wk-piece" onClick={() => setMapSheet('open')}>
+          <MapPiece day={day} /><span>{L('Antippen', 'Chạm để đặt', 'Tap to place')}</span>
+        </button>}
+      </div>
       <article className="adv-talk wk-done" role="status">
         <header><span>Vestibu</span></header>
         <h1>{L('Super gemacht!', 'Giỏi lắm!', 'Well done!')}</h1>
@@ -272,6 +281,7 @@ export default function WorkoutDetail() {
           </GoldButton>}
       </div>
       {!closing && <p className="chk-links"><button type="button" onClick={leaveBonus}>{firstMinute ? L('Heute nicht · zur Geschichte', 'Bỏ qua · đọc truyện', 'Not today · read the story') : L('Heute nicht', 'Để lúc khác', 'Not today')}</button></p>}
+      {mapSheet === 'open' && <TreasureSheet day={day} onClose={() => setMapSheet('done')} />}
     </div></main>
   }
 

@@ -7,8 +7,8 @@ import { InkLetter, InkShell } from './inkIcons'
 import { VestibuMotion } from './VestibuMotion'
 import { chapterFor } from '../data/story'
 import { dayArt } from '../data/dayArt'
-import { phaseOf, filledForPhase, picture, puzzleTitle, PIECES_PER_PHASE } from './PuzzleBoard'
-import { readPuzzle } from '../lib/puzzle'
+import { MAP_PIECES, TreasureMap } from './TreasureMap'
+import { mapPlaced, mapWaiting } from '../lib/treasureMap'
 import { useCompleted } from '../lib/progress'
 import { loadProfile, saveProfile } from '../lib/profile'
 import { playGameSound } from '../lib/gameAudio'
@@ -31,7 +31,7 @@ function Envelope({ opening }: { opening: boolean }) {
 }
 
 /** When every day of a chapter is done, the mailbox holds a postcard, as in the story: the client's picture of the
-    chapter's last day, its closing words and the shell stamp. Below it, how far the puzzle of this part has come. */
+    chapter's last day, its closing words and the shell stamp. Below it, how far the treasure map has come. */
 export default function ChapterTreasure({ chapter, onClose }: { chapter: number; onClose: () => void }) {
   const navigate = useNavigate()
   const origin = useLocation().pathname
@@ -41,7 +41,7 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
   const [opening, setOpening] = useState(already)
   const [open, setOpen] = useState(already)
   const [closing, setClosing] = useState(false)
-  const phase = phaseOf(chapter), filled = filledForPhase(phase, completed), { placed } = readPuzzle(phase)
+  const placed = mapPlaced(), waiting = mapWaiting(completed, placed).length
   useEffect(() => {
     const els = [document.documentElement, document.body], o = els.map(e => e.style.overflow)
     els.forEach(e => { e.style.overflow = 'hidden' })
@@ -83,10 +83,10 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
           <p className="ct-note">{info.ending[lang]}</p>
         </article>
         <button type="button" className="ct-puzzle" onClick={toPuzzle}>
-          <span className="gm-pic"><img src={picture(phase)} alt="" /></span>
-          <b>{L('Puzzle', 'Tranh ghép', 'Puzzle')} · {puzzleTitle(phase)}
-            <span className="gm-count">{placed.length === PIECES_PER_PHASE ? L('Bild vollständig!', 'Đã ghép xong!', 'Complete!')
-              : <><span className="gm-bar" aria-hidden="true"><i style={{ width: `${placed.length / PIECES_PER_PHASE * 100}%` }} /><em style={{ width: `${Math.max(0, filled - placed.length) / PIECES_PER_PHASE * 100}%` }} /></span>{L(`${filled}/${PIECES_PER_PHASE} offen`, `Đã mở ${filled}/${PIECES_PER_PHASE}`, `${filled}/${PIECES_PER_PHASE} open`)}</>}</span>
+          <span className="gm-pic is-map" aria-hidden="true"><TreasureMap days={placed} /></span>
+          <b>{L('Schatzkarte', 'Bản đồ kho báu', 'Treasure map')}
+            <span className="gm-count">{placed.length === MAP_PIECES ? L('Schatz gefunden!', 'Đã tìm ra kho báu!', 'Treasure found!')
+              : <><span className="gm-bar" aria-hidden="true"><i style={{ width: `${placed.length / MAP_PIECES * 100}%` }} /><em style={{ width: `${waiting / MAP_PIECES * 100}%` }} /></span>{placed.length}/{MAP_PIECES}{waiting > 0 && L(` · ${waiting} warten`, ` · ${waiting} mảnh chờ`, ` · ${waiting} waiting`)}</>}</span>
           </b>
           <i className="st-go" aria-hidden="true" />
         </button>

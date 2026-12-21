@@ -50,7 +50,7 @@
 .pc .ct-stamp { left:-8px; right:auto; transform:rotate(-8deg); }
 .pc .ct-stamp svg { width:40px; height:40px; }
 .pc-sign { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:6px; color:var(--ink); font:800 18px/1 var(--hand); }
-.pc-sign img { width:40px; height:40px; border:2px solid var(--ink); border-radius:50%; background:#fff0cb; object-fit:cover; object-position:50% 30%; }
+.pc-sign img { width:46px; height:42px; object-fit:contain; filter:drop-shadow(1.2px 0 #50200a) drop-shadow(-1.2px 0 #50200a) drop-shadow(0 1.2px #50200a) drop-shadow(0 -1.2px #50200a); }
 .pc .ct-foot { gap:4px; }
 .pc .ct-foot .adv-gold { margin:0; }
 .pc-later { align-self:center; min-height:44px; padding:6px 16px; color:#7a3a10; font:700 15.5px/1.2 var(--hand); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; }
