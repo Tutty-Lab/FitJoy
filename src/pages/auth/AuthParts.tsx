@@ -3,7 +3,7 @@ import '../settings.css'
 import './auth.css'
 import { BackKey, Brand } from '../../components/Adventure'
 import { InkEye } from '../../components/inkIcons'
-import { preloadVestibu } from '../../components/VestibuMotion'
+import { preloadVestibu, VestibuMotion, type Act } from '../../components/VestibuMotion'
 import { L } from '../../lib/i18n'
 
 // Login and sign-up in the ink style: one paper sheet with the fields, like the lists in Settings.
@@ -17,6 +17,12 @@ export function AuthPage({ onBack, className = '', children }: { onBack?: () => 
     </div>
   </main>
 }
+
+/** Vestibu behind the sheet that follows. `wide`: room for both arms. */
+export const AuthStage = ({ act, face, wide }: { act: Act; face?: string; wide?: boolean }) =>
+  <div className={`au-stage ${wide ? 'is-wide' : ''}`}><VestibuMotion key={act} act={act} face={face} canvas={wide ? [-60, -16, 550, 420] : [20, -16, 440, 420]} /></div>
+/** Three dots hopping while something loads. */
+export const Dots = () => <span className="au-dots" aria-hidden="true"><i /><i /><i /></span>
 
 type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> & { icon: ReactNode; label: string; wrong?: boolean; onChange: (value: string) => void; end?: ReactNode }
 /** One line on the sheet. Its label steps up as soon as something is written. */

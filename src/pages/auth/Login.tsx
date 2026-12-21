@@ -2,11 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { GoldButton } from '../../components/Adventure'
 import { InkLock, InkTag } from '../../components/inkIcons'
-import { VestibuMotion } from '../../components/VestibuMotion'
 import { L } from '../../lib/i18n'
 import { loadProfile } from '../../lib/profile'
 import { afterSignIn, signIn } from '../../services/auth'
-import { AuthPage, InkField, PasswordField } from './AuthParts'
+import { AuthPage, AuthStage, InkField, PasswordField } from './AuthParts'
 import { GoogleButton } from './GoogleButton'
 
 /** Vestibu waves from behind the sheet; while the password is typed he keeps it secret: "psst". */
@@ -37,7 +36,7 @@ export default function Login() {
 
   return <AuthPage onBack={guest ? () => navigate('/profile', { replace: true }) : undefined}>
     <h1 className="adv-bubble au-hi">{L('Willkommen zurück!', 'Chào mừng bạn quay lại!')}</h1>
-    <div className="au-stage"><VestibuMotion act={secret ? 'quiet' : 'wave'} canvas={[20, -16, 440, 420]} /></div>
+    <AuthStage act={secret ? 'quiet' : 'wave'} />
 
     <form onSubmit={submit} className="au-form">
       <div className="st-list">
