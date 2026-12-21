@@ -1,8 +1,7 @@
 import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { GoldButton, Hearts, Page, Plain, pose, Sheet, Steps, TopBar, Trail } from '../../components/Adventure'
-import { HouseIcon, ScrollIcon, StarIcon } from '../../components/adventureArt'
-import { InkBubbles, InkChest, InkPlus, InkHome, InkPause, InkPlay, InkStar, InkWatch, InkWheel } from '../../components/inkIcons'
+import { GoldButton, Hearts, Plain, Sheet, Steps } from '../../components/Adventure'
+import { InkBook, InkBubbles, InkChest, InkDone, InkPlus, InkHome, InkPause, InkPlay, InkStar, InkWatch, InkWheel } from '../../components/inkIcons'
 import { VideoToCome } from '../check/CheckTask'
 import { BATH, Bits, BOAT, Chest, Cloud, FAIR, HeartRain, InFront, Place, Scroll, Ticket } from '../../components/storyProps'
 import { preloadVestibu, VestibuMotion } from '../../components/VestibuMotion'
@@ -25,6 +24,7 @@ import { FairWheel, Sign, WHEEL_FIELDS } from './Wheel'
 import './wheel.css'
 import { BUBBLE_COUNT, Bubbles } from './Bubbles'
 import './bubbles.css'
+import './bonus-done.css'
 import { demoMode } from '../../lib/demo'
 
 // One visit: base minute → done → bonus of the day (exercise, favourite or game) → bonus minute → story of the day.
@@ -192,9 +192,6 @@ export default function WorkoutDetail() {
   }
   const go = () => { unlockGameAudio(); if (stage === 'practice') player.current?.play(); else setRunning(true) }
   const pauseNow = () => { if (stage === 'practice') player.current?.pause(); setRunning(false); hush() }
-  const top = <TopBar onBack={back} right={<Hearts />}>
-    <Trail count={SESSIONS_PER_DAY} at={session} done={done} label={L(`Minute ${session} von 3`, `Phút ${session}/3`, `Minute ${session} of 3`)} />
-  </TopBar>
   const stopSheet = stopping && <Sheet title={L('Übung beenden?', 'Dừng lượt tập?')} onClose={() => { setStopping(false); if (resume.current) go() }}>
     <p>{L('Diese unvollständige Minute wird nicht gezählt.', 'Phút chưa hoàn thành sẽ không được ghi nhận.')}</p>
     <GoldButton onClick={() => { setStopping(false); if (resume.current) go() }}>{L('Weiter üben', 'Tiếp tục tập')}</GoldButton>
@@ -243,7 +240,6 @@ export default function WorkoutDetail() {
         {!fresh && <button type="button" onClick={back}>{L('Übung beenden', 'Dừng tập', 'Stop')}</button>}
         {demoMode && <button type="button" className="is-demo" onClick={() => { remainingMs.current = 0; setRemaining(0) }}>{L('Demo: weiter', 'Bỏ qua · demo', 'Skip · demo')}</button>}
       </p>
-      <link rel="preload" as="image" href={pose('cheer')} />
       {guideSheet}{stopSheet}
     </div></main>
   }
@@ -338,19 +334,25 @@ export default function WorkoutDetail() {
     </div></main>
   }
 
-  return <Page className="is-glow">
-    {top}
-    <div className="adv-win">
-      <div className="adv-word" role="status"><small>{L('Bonus · geschafft', 'Bonus · hoàn thành', 'Bonus · done')}</small>
-        <strong>{L('Super gemacht!', 'Giỏi lắm!', 'Well done!')}</strong>
-        <p>{L('Bonus geschafft! Dein Gleichgewicht dankt dir.', 'Bài bonus xong rồi! Thăng bằng của bạn cảm ơn bạn đó.')}</p></div>
-      <div className="adv-cheer"><img src={pose('cheer')} alt="Vestibu" draggable={false} /></div>
-      {pick && <span className="adv-gain"><InkPlus />{pick.titel}</span>}
+  // The bonus is done: Vestibu dances under a little sun, and a ticket names the exercise he ticked off.
+  const onward = firstMinute ? L('Geschichte des Tages lesen', 'Đọc truyện hôm nay', 'Read today’s story') : injected?.from ? L('Fertig', 'Xong', 'Done') : L('Zur Startseite', 'Về màn chính', 'Home')
+  return <main className="adv-page is-ink is-check bd"><div className="adv-col">
+    <header className="adv-top chk-head">
+      <button type="button" className="adv-sq" aria-label={L('Zur Startseite', 'Về màn hình chính', 'Home')} onClick={() => navigate('/', { replace: true })}><InkHome /></button>
+      <Hearts />
+    </header>
+    <div className="bd-hero" aria-hidden="true">
+      <svg className="bd-sun" viewBox="0 0 200 200"><g className="bd-rays">{Array.from({ length: 12 }, (_, i) => <path key={i} d="M100 8Q108 22 100 36Q92 22 100 8Z" transform={`rotate(${i * 30 + 15} 100 100)`} />)}</g><circle cx="100" cy="100" r="60" /></svg>
+      <VestibuMotion act="dance" />
     </div>
-    <div className="adv-foot">
-      <GoldButton art={firstMinute ? <ScrollIcon /> : <HouseIcon />} onClick={leaveBonus}>
-        {firstMinute ? L('Geschichte des Tages lesen', 'Đọc truyện hôm nay', 'Read today’s story') : injected?.from ? L('Fertig', 'Xong', 'Done') : L('Zur Startseite', 'Về màn chính')}
-      </GoldButton>
-    </div>
-  </Page>
+    <article className="bd-card" role="status">
+      <span className="bd-tag">{L('Bonus · geschafft', 'Bonus · xong', 'Bonus · done')}</span>
+      <h1>{L('Super gemacht!', 'Giỏi lắm!', 'Well done!')}</h1>
+      <p>{L('Bonus geschafft! Dein Gleichgewicht dankt dir.', 'Bài bonus xong rồi! Thăng bằng của bạn cảm ơn bạn đó.', 'Bonus done! Your balance thanks you.')}</p>
+      {pick && <p className="bd-ticket"><InkDone /><span><small>{categoryLabel(pick.kategorie)}</small>{pick.titel}</span></p>}
+    </article>
+    <footer className="bd-foot">
+      <GoldButton art={firstMinute ? <InkBook /> : injected?.from ? <InkDone /> : <InkHome />} onClick={leaveBonus}>{onward}</GoldButton>
+    </footer>
+  </div></main>
 }

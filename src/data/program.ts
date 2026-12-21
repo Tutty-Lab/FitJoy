@@ -18,7 +18,7 @@ export const PRACTICE_SECONDS = 60
 // Local dev only: every day is open for reviewing screens. Production builds stay locked.
 export const TEST_UNLOCK_ALL = import.meta.env.DEV
 
-export type BonusCategory = 'Gleichgewicht' | 'Wahrnehmung' | 'Entspannung' | 'Bewegung'
+export type BonusCategory = 'Gleichgewicht' | 'Wahrnehmung' | 'Entspannung' | 'Bewegung' | 'Ergänzung'
 export type BonusExercise = { id: string; nr?: string; kategorie?: BonusCategory; titel: string; anleitung: string }
 export type ProgramDay = { tag: number; phase: string; begruessung: string; affirmation: string; bonusImpuls: string; bonusUebung: string | null }
 
@@ -118,8 +118,9 @@ export function bonusesUpTo(day: number): BonusExercise[] {
   for (let d = 1; d <= clampDay(day); d++) { const b = localBonusFor(d); if (b) seen.set(b.id, b) }
   return [...seen.values()]
 }
-const categoryVi: Record<BonusCategory, string> = { Gleichgewicht: 'Thăng bằng', Wahrnehmung: 'Cảm nhận', Entspannung: 'Thư giãn', Bewegung: 'Vận động' }
-export const categoryLabel = (c?: BonusCategory) => c ? L(c, categoryVi[c] ?? c) : L('Bonusübung', 'Bài bonus', 'Bonus exercise')
+const categoryVi: Record<BonusCategory, string> = { Gleichgewicht: 'Thăng bằng', Wahrnehmung: 'Cảm nhận', Entspannung: 'Thư giãn', Bewegung: 'Vận động', Ergänzung: 'Bổ trợ' }
+const categoryEn: Record<BonusCategory, string> = { Gleichgewicht: 'Balance', Wahrnehmung: 'Awareness', Entspannung: 'Relaxation', Bewegung: 'Movement', Ergänzung: 'Extra' }
+export const categoryLabel = (c?: BonusCategory) => c ? L(c, categoryVi[c] ?? c, categoryEn[c] ?? c) : L('Bonusübung', 'Bài bonus', 'Bonus exercise')
 
 // Base exercise steps per language; the admin can replace them (catalog day 0 → steps).
 export const baseStepsOriginal: Record<'de' | 'vi' | 'en', string[]> = {

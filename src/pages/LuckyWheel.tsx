@@ -20,7 +20,7 @@ const nextMilestone = (current: number) => { for (let d = current + 1; d <= 90; 
 
 const SEG = ['#13707e', '#48c5ad', '#f6b73c', '#2a4a9e', '#7a3aa0', '#c2410c']
 // Each bonus category gets a friendly vector icon on the wheel instead of its name.
-const CAT_ICON: Record<BonusCategory, IconType> = { Gleichgewicht: GiBodyBalance, Wahrnehmung: GiEyeball, Entspannung: GiMeditation, Bewegung: GiRun }
+const CAT_ICON: Record<BonusCategory, IconType> = { Gleichgewicht: GiBodyBalance, Wahrnehmung: GiEyeball, Entspannung: GiMeditation, Bewegung: GiRun, Ergänzung: GiBodyBalance }
 
 export default function LuckyWheel() {
   const navigate = useNavigate()

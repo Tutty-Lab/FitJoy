@@ -1,0 +1,21 @@
+/* Bonus done: Vestibu dances under a small ink sun, a paper card with a ticket of the exercise he ticked off. */
+.bd .adv-col { gap:0; padding-bottom:calc(env(safe-area-inset-bottom) + 18px); }
+.bd-hero { position:relative; flex:1 1 300px; min-height:230px; max-height:360px; display:grid; place-items:end center; margin-top:4px; }
+.bd-sun { position:absolute; left:50%; top:40%; width:min(92%,350px); translate:-50% -50%; overflow:visible; }
+.bd-sun circle { fill:#ffe9b0; }
+.bd-rays { transform-origin:100px 100px; animation:bd-turn 26s linear infinite; }
+.bd-rays path { fill:var(--honey); stroke:var(--ink); stroke-width:2.2; stroke-linejoin:round; }
+@keyframes bd-turn { to { rotate:360deg; } }
+.bd-hero .vm { position:relative; inset:auto; width:min(88%,340px); }
+.bd-card { position:relative; margin-top:16px; padding:24px 16px 15px; border:2.5px solid var(--ink); border-radius:26px 21px 28px 20px/21px 27px 20px 26px; background:var(--paper); color:#4a2410; text-align:center; animation:adv-pop .4s both; }
+.bd-tag { position:absolute; left:50%; top:-17px; translate:-50% 0; padding:6px 14px 3px; border:2.5px solid var(--ink); border-radius:12px 15px 11px 16px/15px 11px 16px 12px; background:var(--denim); color:#fff6df; font:700 15px/1.1 var(--hand); white-space:nowrap; rotate:-2deg; }
+.bd-card h1 { color:var(--ink); font:800 clamp(28px,8.600vw,36px)/1.05 var(--hand); }
+.bd-card > p { margin-top:6px; font-size:17px; line-height:1.4; font-weight:600; text-wrap:pretty; }
+.bd-ticket { display:flex; align-items:center; gap:10px; margin-top:13px; padding:9px 12px 8px; border:2px dashed #d9b27a; border-radius:16px; background:#fff3d6; text-align:left; }
+.bd-ticket svg { flex:none; width:34px; height:34px; }
+.bd-ticket span { color:var(--ink); font:700 17px/1.25 var(--hand); }
+.bd-ticket small { display:block; margin-bottom:2px; color:#8a5a36; font:700 12.5px/1.1 var(--hand); letter-spacing:.03em; text-transform:uppercase; }
+.bd-foot { display:flex; flex-direction:column; align-items:stretch; margin-top:auto; padding-top:18px; }
+.bd-foot .adv-gold { margin:0; }
+@media (max-height:700px) { .bd-hero { flex-basis:170px; min-height:150px; } .bd-card { margin-top:14px; padding:21px 14px 12px; } .bd-card h1 { font-size:27px; } .bd-card > p { margin-top:4px; font-size:16px; } .bd-ticket { margin-top:10px; padding:7px 11px 6px; } .bd-foot { padding-top:14px; } }
+@media (prefers-reduced-motion:reduce) { .bd-rays { animation:none; } }
