@@ -1,5 +1,5 @@
 /* A plain form: white page, system font, thin grey lines, one blue. */
-* { box-sizing:border-box; } [hidden] { display:none !important; }
+* { box-sizing:border-box; } [hidden], vercel-live-feedback { display:none !important; } /* the second one is the button Vercel puts on every preview */
 body { margin:0; background:#fff; color:#222; font:16px/1.5 Arial, Helvetica, sans-serif; }
 h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:17px; margin:28px 0 8px; } p { margin:0 0 12px; }
 a { color:#1558a6; } button, input, select, textarea { font:inherit; color:inherit; } button { cursor:pointer; }
