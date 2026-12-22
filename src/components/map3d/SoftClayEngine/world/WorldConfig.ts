@@ -1,13 +1,13 @@
-import { stops, dayPoints, type Point } from '../../../../data/mapPlaces'
+import { stops, dayPoints, ROOM, type Point } from '../../../../data/mapPlaces'
 // WorldConfig — all the tunable data for the Soft Clay island in one place: palette, camera fit,
 // and the deliberate placement of every building, grove, bush, rock and path. Generators and the
 // WorldBuilder read from here so the composition can be adjusted without touching engine code.
 
 
 // World size (the island square in world units) and the percent→world mapping origin.
-export const FOREST_EXTENSION = 6
-export const LAND_WIDTH_SCALE = 1.75
-export const LAND_LENGTH_SCALE = 2.2
+export const FOREST_EXTENSION = 6 * ROOM
+export const LAND_WIDTH_SCALE = 1.75 * ROOM
+export const LAND_LENGTH_SCALE = 2.2 * ROOM
 export const S = 24
 
 // Controlled, harmonious pastel palette.
@@ -76,14 +76,15 @@ export const promenade: [number,number][] = Array.from({length:33}, (_, i) => {
 // Convert story paths to the percent grid used by the road and parcel generators.
 export const percent = ([x,z]: Point): Point => [50 + 100*x/(S*LAND_WIDTH_SCALE), 50 + 100*z/(S*LAND_LENGTH_SCALE)]
 const road = (...points: Point[]) => points.map(percent)
+const at = (x: number, z: number): Point => [x * ROOM, z * ROOM]
 export const PATHS: Point[][] = [
   dayPoints.map(percent),
   promenade,
-  road(stops.home, [3,19], [4,13], stops.street),
-  road([4,13], [-1,10], [-6,10], dayPoints[6]),
-  road([-6,10], [-6,4], dayPoints[39]),
-  road(dayPoints[37], [5,-8], dayPoints[55]),
-  road(dayPoints[55], [5,-16], dayPoints[75]),
+  road(stops.home, at(3,19), at(4,13), stops.street),
+  road(at(4,13), at(-1,10), at(-6,10), dayPoints[6]),
+  road(at(-6,10), at(-6,4), dayPoints[39]),
+  road(dayPoints[37], at(5,-8), dayPoints[55]),
+  road(dayPoints[55], at(5,-16), dayPoints[75]),
 ]
 export const GROVES: [number, number, number][] = [
   [12,44,1.05],[18,51,.95],[23,42,1.2],[17,33,.9],[27,31,1.1],

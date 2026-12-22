@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { ROOM } from '../../../../data/mapPlaces'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { CAMERA_POS, CAMERA_TARGET, FOREST_EXTENSION, LAND_LENGTH_SCALE, LAND_WIDTH_SCALE } from '../world/WorldConfig'
 
@@ -33,7 +34,7 @@ export function createControls(camera: THREE.OrthographicCamera, dom: HTMLElemen
   const controls = new OrbitControls(camera, dom)
   controls.enableDamping = false
   controls.enableRotate = false
-  controls.enableZoom = true; controls.minZoom = 1; controls.maxZoom = 6
+  controls.enableZoom = true; controls.minZoom = 1; controls.maxZoom = 8 * ROOM
   controls.enablePan = true; controls.touches.ONE = THREE.TOUCH.PAN; controls.screenSpacePanning = false; controls.panSpeed = 1
   controls.touches.TWO = THREE.TOUCH.DOLLY_PAN
   controls.mouseButtons.LEFT = THREE.MOUSE.PAN // drag with the mouse to roam the map (was locked)
@@ -41,8 +42,8 @@ export function createControls(camera: THREE.OrthographicCamera, dom: HTMLElemen
   controls.addEventListener('change', () => {
     // Include the harbour and northern headland beyond the original oval.
     const t = controls.target
-    const cx = THREE.MathUtils.clamp(t.x, -18, 20)
-    const cz = THREE.MathUtils.clamp(t.z, -37, 40)
+    const cx = THREE.MathUtils.clamp(t.x, -18 * ROOM, 20 * ROOM)
+    const cz = THREE.MathUtils.clamp(t.z, -37 * ROOM, 40 * ROOM)
     camera.position.x += cx - t.x; camera.position.z += cz - t.z
     t.x = cx; t.z = cz
   })

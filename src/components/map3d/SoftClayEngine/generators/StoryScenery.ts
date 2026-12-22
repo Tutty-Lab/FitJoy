@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { stops, type Point } from '../../../../data/mapPlaces'
+import { ROOM, stops, type Point } from '../../../../data/mapPlaces'
 import { roundedBox } from '../geometry/RoundedGeometry'
 import { clay } from '../materials/ClayMaterial'
 import { heightAt } from './IslandGenerator'
@@ -83,22 +83,22 @@ export function storyScenery(scene: THREE.Scene, reserve: Reserve) {
 
   // A continuous stream from the spring to the west shore, above the sand paths.
   const [mx,mz] = stops.bridge, [kx,kz] = stops.stones, [rx,rz] = stops.brook
-  const course: Point[] = [[rx+.4,rz-2.6],[rx-2,rz],stops.stones,[-10,-4],[-13,-1],[-17.95,1]]
+  const course: Point[] = [[rx+.4,rz-2.6],[rx-2,rz],stops.stones,[-10*ROOM,-4*ROOM],[-13*ROOM,-1*ROOM],[-17.95*ROOM,1*ROOM]]
   const river = new THREE.CatmullRomCurve3(course.map(([x,z]) => new THREE.Vector3(x,0,z)))
   for (const [width,y,c] of [[1.25,.11,0xf0d195],[1.04,.15,water]]) {
     add(new THREE.TubeGeometry(river,72,width,12,false).scale(1,.035,1),c,0,y,0)
   }
-  river.getSpacedPoints(40).forEach(({x,z},i) => {
+  river.getSpacedPoints(Math.round(40*ROOM)).forEach(({x,z},i) => {
     reserve(x,z,1.32)
     if (i%3 === 0) oval(0xb7ecdf,x+.35*Math.sin(i),.19,z,.24,.015,.06)
     if (i%4 === 1) oval(slate,x-1,.13,z-.4,.34,.27,.3)
   })
   oval(water,rx+.4,.13,rz-2.6,1.28,.09,1.1)
-  const creek = new THREE.CatmullRomCurve3([[mx+1,mz-3],[mx,mz],[mx-1,mz+3],[-12.4,24]].map(([x,z]) => new THREE.Vector3(x,0,z)))
+  const creek = new THREE.CatmullRomCurve3([[mx+1,mz-3],[mx,mz],[mx-1,mz+3],[-12.4*ROOM,24*ROOM]].map(([x,z]) => new THREE.Vector3(x,0,z)))
   for (const [width,y,c] of [[1.18,.11,0xf0d195],[.94,.15,water]]) {
     add(new THREE.TubeGeometry(creek,42,width,12,false).scale(1,.035,1),c,0,y,0)
   }
-  creek.getSpacedPoints(16).forEach(({x,z}) => reserve(x,z,1.25))
+  creek.getSpacedPoints(Math.round(16*ROOM)).forEach(({x,z}) => reserve(x,z,1.25))
   oval(water,mx+1,.13,mz-3,1.32,.09,1.1)
   for (let i=-6;i<=6;i++) box(i%2 ? wood : honey,mx+i*.31,.24,mz,.3,.18,1.82)
   for (const side of [-1,1]) {
@@ -124,7 +124,7 @@ export function storyScenery(scene: THREE.Scene, reserve: Reserve) {
   add(new THREE.CylinderGeometry(.35,.19,.26,14),teal,fx-.7,.15,fz+.8)
   oval(water,fx-.7,.29,fz+.8,.29,.02,.29)
   reserve(kx+.4,kz+2,1.6)
-  const trees = [[ax-2.6,az-2],[ax+2.6,az-2],[-6,-2],[-8,0],[-12.7,-12.2],[-9,-12],[-8,-14],[-5,-15.1],[1,-14],[-.5,-6]]
+  const trees = [[ax-2.6,az-2],[ax+2.6,az-2],...[[-6,-2],[-8,0],[-12.7,-12.2],[-9,-12],[-8,-14],[-5,-15.1],[1,-14],[-.5,-6]].map(([x,z]) => [x*ROOM,z*ROOM])]
   scene.add(buildForest(trees.map(([x,z],i) => {
     reserve(x,z,1.35)
     return { x,z,y:heightAt(x,z),s:1.05+(i%3)*.13,rot:i }

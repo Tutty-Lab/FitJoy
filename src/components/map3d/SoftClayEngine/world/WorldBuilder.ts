@@ -8,7 +8,7 @@ import { createWater } from '../materials/WaterMaterial'
 import { contactShadowTexture } from '../materials/ClayMaterial'
 import { coastAt, createIsland, heightAt, wx, wz } from '../generators/IslandGenerator'
 import { cottage } from '../generators/HouseGenerator'
-import { dayPoints, stops, stopForDay, type Stop } from '../../../../data/mapPlaces'
+import { dayPoints, ROOM, stops, stopForDay, type Stop } from '../../../../data/mapPlaces'
 import { storyScenery } from '../generators/StoryScenery'
 import { lighthouse } from '../generators/LighthouseGenerator'
 import { createHarbor } from '../generators/HarborGenerator'
@@ -137,12 +137,12 @@ function* assemble(host: HTMLElement, opts: BuildOpts, renderer: THREE.WebGLRend
   shadowTf.push({x:vPos.x, y:vPos.y+.03, z:vPos.z, r:.65})
   // ---- one dot per day, real 3D discs on the ground (so Vestibu and scenery can stand in front) ----
   const done = new Set(opts.completed ?? [])
-  const dots = new THREE.InstancedMesh(new THREE.CylinderGeometry(.36, .36, .1, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }), markers.length)
+  const dots = new THREE.InstancedMesh(new THREE.CylinderGeometry(.62, .62, .1, 32), new THREE.MeshBasicMaterial({ color: 0xffffff }), markers.length)
   // Raised brass bases keep the inlaid day markers distinct from the sand.
-  const rims = new THREE.InstancedMesh(new THREE.CylinderGeometry(.46, .49, .10, 24), new THREE.MeshStandardMaterial({ color: 0xb77638, roughness: .72 }), markers.length)
+  const rims = new THREE.InstancedMesh(new THREE.CylinderGeometry(.75, .79, .10, 32), new THREE.MeshStandardMaterial({ color: 0xb77638, roughness: .72 }), markers.length)
   const dm = new THREE.Matrix4(), dc = new THREE.Color()
   markers.forEach((d, index) => {
-    const p = dayPoint(d), k = d === day ? 1.6 : d % 10 === 0 ? 1.3 : 1
+    const p = dayPoint(d), k = d === day ? 1.3 : d % 10 === 0 ? 1.12 : 1
     dm.makeScale(k, 1, k); dm.setPosition(p.x, p.y + .12, p.z); dots.setMatrixAt(index, dm)
     dm.setPosition(p.x, p.y + .08, p.z); rims.setMatrixAt(index, dm)
     dots.setColorAt(index, dc.set(d === day ? 0xffc800 : done.has(d) ? 0xf8bd38 : 0xfffcf0))
@@ -163,7 +163,7 @@ function* assemble(host: HTMLElement, opts: BuildOpts, renderer: THREE.WebGLRend
     if (tag?.place !== undefined) { opts.onPlace?.(tag.place); return }
     if (tag?.day) { opts.onPick?.(tag.day); return }
     const r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3()
-    let best = 0, bestD = 22
+    let best = 0, bestD = 34
     hitPts.forEach((p, i) => { v.copy(p).project(camera); const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height
       const dd = Math.hypot(sx - e.clientX, sy - e.clientY); if (dd < bestD) { bestD = dd; best = markers[i] } })
     if (best) opts.onPick?.(best)
@@ -193,11 +193,11 @@ function* assemble(host: HTMLElement, opts: BuildOpts, renderer: THREE.WebGLRend
   shadows.instanceMatrix.needsUpdate = true; decor.add(shadows)
 
   // ---- ring around the chosen day ----
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .095, 10, 40), new THREE.MeshBasicMaterial({ color: 0x854224 }))
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.98, .12, 10, 48), new THREE.MeshBasicMaterial({ color: 0x854224 }))
   ring.rotation.x = Math.PI / 2; ring.visible = false; scene.add(ring)
 
   // ---- signs: HTML tags that follow their spot. Earlier tags win when two would overlap. ----
-  type Tag = { el: HTMLElement; p: THREE.Vector3; minZoom: number; dy: number; w: number; h: number; shown: boolean; place?: number; day?: number }
+  type Tag = { el: HTMLElement; p: THREE.Vector3; minZoom: number; dy?: number; w: number; h: number; shown: boolean; place?: number; day?: number }
   const tags: Tag[] = []
   let tagsDirty = true
   const addTag = (cls: string, text: string, p: THREE.Vector3, more: Partial<Tag>, img?: string) => {
@@ -210,18 +210,18 @@ function* assemble(host: HTMLElement, opts: BuildOpts, renderer: THREE.WebGLRend
   const word = opts.dayWord ?? ''
   const selectedTag = addTag('map-day is-picked', `${word} 90`, dayPoint(day), { dy: 9 })
   selectedTag.minZoom = Infinity
-  addTag('map-day is-today', `${word} ${day}`, vPos, { dy: 10, day })
+  addTag('map-day is-today', `${word} ${day}`, vPos, { dy: 6, day })
   const placeTags = (main: boolean) => (opts.places ?? []).forEach((place, i) => {
     if (!!place.main !== main) return
     const p = point(place.stop)
     if (place.stop === 'home') p.y += 2.2
-    addTag(`map-place${main ? ' is-main' : ''}${place.seen ? '' : ' is-ahead'}`, place.text, p, { place: i, minZoom: main ? 0 : 1.6, dy: 12 }, place.img)
+    addTag(`map-place${main ? ' is-main' : ''}${place.seen ? '' : ' is-ahead'}`, place.text, p, { place: i, minZoom: main ? 0 : 1.6 * ROOM, dy: 16 }, place.img)
   })
-  const dayTag = (d: number, minZoom: number) => { if (d !== day) addTag(`map-day${done.has(d) ? ' is-done' : ''}`, String(d), dayPoint(d), { day: d, minZoom, dy: -11 }) }
+  const dayTag = (d: number, minZoom: number) => { if (d !== day) addTag(`map-day${done.has(d) ? ' is-done' : ''}`, String(d), dayPoint(d), { day: d, minZoom, dy: undefined }) }
   for (const d of markers) if (d % 10 === 0) dayTag(d, 0)
   placeTags(true)
   placeTags(false)
-  for (const d of markers) if (d % 10 !== 0) dayTag(d, d % 5 === 0 ? 1.6 : 2.3)
+  for (const d of markers) if (d % 10 !== 0) dayTag(d, (d % 5 === 0 ? 1.6 : 2.3) * ROOM)
   yield
   const measure = () => { tagsDirty = true; for (const t of tags) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight } }
   measure()
@@ -237,9 +237,13 @@ function* assemble(host: HTMLElement, opts: BuildOpts, renderer: THREE.WebGLRend
     selectedTag.w = selectedTag.el.offsetWidth
   }
   const lv = new THREE.Vector3()
+  let far: boolean | undefined
   const updateTags = () => {
     const w = host.clientWidth, h = host.clientHeight
     if (!w || !h) return // detached while kept in memory
+    // Seen from far away the numbers are smaller, so they all find room.
+    const overview = camera.zoom < 1.6 * ROOM
+    if (overview !== far) { far = overview; host.classList.toggle('is-far', far); measure() }
     const taken: number[][] = []
     for (const t of tags) {
       if (camera.zoom < t.minZoom && !t.shown) continue
@@ -247,13 +251,12 @@ function* assemble(host: HTMLElement, opts: BuildOpts, renderer: THREE.WebGLRend
       let x = (lv.x + 1) / 2 * w - t.w / 2
       const place = t.place !== undefined ? opts.places?.[t.place] : undefined
       const active = place && (t.p.distanceToSquared(selectedTag.p) < 2 || t.p.distanceToSquared(vPos) < 2)
-      const overview = camera.zoom < 1.6
-      let y = (1 - lv.y) / 2 * h + (place && active ? 39 : t.dy)
+      let y = (1 - lv.y) / 2 * h + (place && active ? 39 : t.dy ?? -4 - t.h / 2) // numbers lie in the middle of their marker
       if (overview && t.day === 60) x -= 16
       if (overview && place?.stop === 'tower') x += 51
       if (overview && place?.stop === 'coast') { x -= 75; y -= 23 }
       if (overview && place?.stop === 'brook') { x -= 103; y -= 16 }
-      if (!overview && place?.stop === 'home') y = (1-lv.y)/2*h - 46 - 13*camera.zoom
+      if (!overview && place?.stop === 'home') y = (1-lv.y)/2*h - 46 - 13*camera.zoom/ROOM
       if (overview && place?.stop === 'home') {
         y -= active ? 130 : 103
       }
@@ -296,7 +299,7 @@ function* assemble(host: HTMLElement, opts: BuildOpts, renderer: THREE.WebGLRend
   const home = (): Pose => ({ p: new THREE.Vector3(4, 20, 25 + focusZ), t: new THREE.Vector3(0, 0, focusZ), z: 1 })
   const closeUp = (d: number): Pose => {
     const t = dayPoint(d); t.y = 1.2
-    return { p: new THREE.Vector3(t.x + 4, 20, t.z + 25), t, z: 5.2 }
+    return { p: new THREE.Vector3(t.x + 4, 20, t.z + 25), t, z: Math.max(5.2 * ROOM, 82 * camera.right / Math.max(1, host.clientWidth)) } // on low phones too, a step on the way is wide enough for its number
   }
   let tween: { from: Pose; to: Pose; t0: number; dur: number } | null = null
   const flyTo = (to: Pose, dur = 750) => {

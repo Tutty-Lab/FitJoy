@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { clay } from '../materials/ClayMaterial'
 import { coastAt, heightAt } from './IslandGenerator'
+import { ROOM } from '../../../../data/mapPlaces'
 import type { FreeSpot } from './PathGenerator'
 import type { Steps } from '../core/Steps'
 
@@ -52,7 +53,7 @@ export function* landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:num
     fir(x,y,z,s,s,s,rand()>.5 ? 0x96522e : 0xb77a32)
   }
   for (const [x,z] of [[1,3],[14,4],[8,-8],[3,-24],[-10,5]]) {
-    const pt = freeSpot(x,z,2.15)
+    const pt = freeSpot(x*ROOM,z*ROOM,2.15)
     if (!pt) continue
     const y = heightAt(pt.x,pt.z), h = .95+rand()*.68
     hill(pt.x,y-.16,pt.z,2.08,h,2.08,0xe6ac46)
@@ -61,18 +62,18 @@ export function* landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:num
   }
   for (let i=0; i<28; i++) {
     if (i%7 === 0) yield
-    const x = (i%2 ? -1 : 1)*(4+rand()*10), z = rand()*25-24
+    const x = (i%2 ? -1 : 1)*(4+rand()*10)*ROOM, z = (rand()*25-24)*ROOM
     const pt = freeSpot(x,z,.74)
     if (pt) pine(pt.x,heightAt(pt.x,pt.z),pt.z,.65+rand()*.48)
   }
 
   const tuft = batch(mergeGeometries([-.6,0,.6].map(a =>
-    new THREE.SphereGeometry(1,6,4).scale(.055,.18,.067).translate(0,.134,0).rotateZ(a))),1800)
-  const bloom = batch(new THREE.IcosahedronGeometry(1,0),1800)
+    new THREE.SphereGeometry(1,6,4).scale(.055,.18,.067).translate(0,.134,0).rotateZ(a))),2700)
+  const bloom = batch(new THREE.IcosahedronGeometry(1,0),2700)
   const petals = [0xffc329,0xfff6d9,0xff896f,0xfff6d9]
-  for (let i=0;i<600;i++) {
+  for (let i=0;i<900;i++) {
     if (i%60 === 0) yield
-    const x = rand()*36-18, z = rand()*68-34
+    const x = (rand()*36-18)*ROOM, z = (rand()*68-34)*ROOM
     if (Math.hypot(x,z)+1.6 > coastAt(Math.atan2(z,x)) || !clear(x,z)) continue
     const color = petals[i%4]
     for (let j=0;j<3;j++) {

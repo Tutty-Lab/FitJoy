@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { curveCatmullRom, curveCatmullRomClosed, curveBasis, line } from 'd3-shape'
 import { coastAt } from './map3d/SoftClayEngine/world/WorldConfig'
-import { dayPoints, stops, type Point } from '../data/mapPlaces'
+import { near as stops, ROOM, steps as dayPoints, type Point } from '../data/mapPlaces' // the first measures, so the picture and its pieces stay as they are
 import { L } from '../lib/i18n'
 import './treasure-map.css'
 
@@ -55,7 +55,7 @@ export const PIECE_OF_DAY: number[] = (() => {
 
 // ---- the drawing ----
 const outline = (k = 1): Pt[] => Array.from({ length: 96 }, (_, i) => {
-  const th = i / 96 * Math.PI * 2, r = coastAt(th) * k
+  const th = i / 96 * Math.PI * 2, r = coastAt(th) / ROOM * k
   return at([Math.cos(th) * r, Math.sin(th) * r])
 })
 const closed = line().curve(curveCatmullRomClosed.alpha(.5)), open = line().curve(curveCatmullRom.alpha(.5))

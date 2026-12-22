@@ -64,7 +64,7 @@ const props: { file: string; folder: string; h: number; spots: Spot[] }[] = [
   { file: 'boat-ship', folder: 'kenney-extra', h: 1.9, spots: [[6.6, -9.8, -0.5], [-6.9, -6.4, 2.3]] },
   { file: 'rock-formation', folder: 'kenney-extra', h: 1.2, spots: [[-7.4, 1.2], [6.9, 5.4, 1.1]] },
   { file: 'rock', folder: 'kenney-extra', h: 0.5, spots: [[7.1, 3.0], [-6.6, -4.2], [5.8, -6.1], [-5.2, -9.4], [4.4, -10.6]] },
-  { file: 'rock-flat', folder: 'kenney-extra', h: 0.4, spots: [[5.0, 6.8], [-5.9, 7.6], [-4.6, -11.4]] },
+  { file: 'rock-flat', folder: 'kenney-extra', h: 0.2, spots: [[5.0, 6.8], [-5.9, 7.6], [-4.6, -11.4]] },
   { file: 'rock-flat-grass', folder: 'kenney-extra', h: 0.5, spots: [[-6.2, 3.4], [6.3, -2.1], [5.6, -9.0]] },
   { file: 'campfire', folder: 'kenney-extra', h: 0.6, spots: [[-2.3, -6.0]] },
   { file: 'pot-stew', folder: 'kenney-extra', h: 0.5, spots: [[-2.9, -5.5, 0.6]] },

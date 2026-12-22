@@ -12,7 +12,7 @@ export function createPaths(scene: THREE.Scene) {
     const primary = index === 0
     const v = pts.map(([px, py]) => new THREE.Vector3(wx(px), 0, wz(py)))
     const curve = new THREE.CatmullRomCurve3(v, false, 'catmullrom', 0.5)
-    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(90, pts.length * 6), primary ? .68 : .4, 10, false), primary ? trail : lane)
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(90, pts.length * 6), primary ? .9 : .46, 10, false), primary ? trail : lane)
     m.scale.y = 0.1; m.position.y = heightAt(0,0)+0.035; m.receiveShadow = true; scene.add(m)
   }
 }
@@ -37,7 +37,7 @@ export function createParcelPlacer(scene: THREE.Scene) {
         const center = new THREE.Vector3(px,0,pz)
         const join = road.reduce((a,b) => a.distanceToSquared(center) < b.distanceToSquared(center) ? a : b)
         const length = join.distanceTo(center)
-        if (length < radius + .85) continue
+        if (length < radius + 1.6) continue
         const drive = new THREE.Line3(center,join)
         if (occupied.some(p => {
           const point = new THREE.Vector3(p.x,0,p.z)
@@ -69,7 +69,7 @@ export function createParcelPlacer(scene: THREE.Scene) {
         const angle=2*Math.PI*i/count
         const px=x+.55*ring*Math.cos(angle), pz=z+.55*ring*Math.sin(angle)
         if (Math.hypot(px,pz)+radius+.25 >= coastAt(Math.atan2(pz,px))) continue
-        if (road.some(p => (p.x-px)**2+(p.z-pz)**2 < (radius+.9)**2)) continue
+        if (road.some(p => (p.x-px)**2+(p.z-pz)**2 < (radius+1.35)**2)) continue
         if (occupied.some(p => (p.x-px)**2+(p.z-pz)**2 < (p.radius+radius+.1)**2)) continue
         occupied.push({x:px,z:pz,radius})
         return {x:px,z:pz}

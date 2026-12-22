@@ -37,13 +37,17 @@ const daysAt = (keys: string) => Array.from({ length: 90 }, (_, i) => i + 1).fil
 
 // World-space stops. Signs stay at the landmark, independent of the individual day markers.
 export type Point = [number, number]
-export const stops = {
+/** How roomy the island is (1: the first, tight one). Places and ways move apart; houses, trees and Vestibu keep their size. */
+export const ROOM = 1.6
+/** The places as first measured; the puzzle picture is drawn from these. */
+export const near = {
   home: [0, 23], garden: [-5, 26], harbor: [0, 33.4],
   street: [10, 10], bus: [11, 7], park: [11, 0],
   bridge: [-8, 20], stones: [-8, -9], brook: [-5, -13],
   lookout: [-10, -19], coast: [-9, -28], tower: [2, -31],
 } satisfies Record<string, Point>
-export type Stop = keyof typeof stops
+export type Stop = keyof typeof near
+export const stops = Object.fromEntries(Object.entries(near).map(([name, [x, z]]) => [name, [x * ROOM, z * ROOM]])) as Record<Stop, Point>
 export function stopForDay(day: number): Stop {
   switch (spotKey(day)) {
     case 'G': return 'garden'
@@ -78,41 +82,42 @@ export const mapPlaces: MapPlace[] = [
 // The journey follows the island, even when a chapter returns to an indoor scene.
 // Fix landmark days first, then space the intervening days by distance along each leg.
 const itinerary: [number, Point, ...Point[]][] = [
-  [1, stops.home],
-  [14, [-2.9,23], [-3,15], [-8,12], [-12,15], [-11,20], stops.bridge],
-  [18, [-6,20], [-5.8,22], stops.garden],
-  [25, [-8,26], [-9,29], [-6,32], stops.harbor],
-  [33, [3,30.5], [7,27], [7.6,23], [12,16], stops.street],
-  [34, stops.bus],
-  [36, [6.5,5], [7,2], stops.park],
-  [42, [5,-2], [-3,-6], [-5,-9], stops.stones],
+  [1, near.home],
+  [14, [-2.9,23], [-3,15], [-8,12], [-12,15], [-11,20], near.bridge],
+  [18, [-6,20], [-5.8,22], near.garden],
+  [25, [-8,26], [-9,29], [-6,32], near.harbor],
+  [33, [3,30.5], [7,27], [7.6,23], [12,16], near.street],
+  [34, near.bus],
+  [36, [6.5,5], [7,2], near.park],
+  [42, [5,-2], [-3,-6], [-5,-9], near.stones],
   [46, [-11,-9], [-12,-6], [-12,-2.6]],
   [49, [-15.4,-4], [-14,-11], [-11,-14]],
-  [53, [-8,-17], [-3,-17], [0,-12], stops.brook],
+  [53, [-8,-17], [-3,-17], [0,-12], near.brook],
   [56, [-3,-9], [2,-9], [3,-14]],
-  [60, [1,-18], [-4,-20], stops.lookout],
+  [60, [1,-18], [-4,-20], near.lookout],
   [63, [-10,-21], [-9,-24]],
-  [70, [-6,-23], [-3,-25], [-4,-28], stops.coast],
+  [70, [-6,-23], [-3,-25], [-4,-28], near.coast],
   [76, [-9,-31], [-5,-32], [0,-28], [2,-23], [6,-20]],
   [82, [9,-15], [12,-17], [11,-24]],
-  [88, [9,-28], [6,-31], stops.tower],
+  [88, [9,-28], [6,-31], near.tower],
   [90, [-1,-32], [-2,-34]],
 ]
-export const dayPoints: Point[] = [itinerary[0][1]]
+export const steps: Point[] = [itinerary[0][1]]
 for (const [end, ...waypoints] of itinerary.slice(1)) {
-  const points = [dayPoints[dayPoints.length-1], ...waypoints]
+  const points = [steps[steps.length-1], ...waypoints]
   const lengths = [0]
   for (let i = 1; i < points.length; i++) {
     const [x,z] = points[i], [a,b] = points[i-1]
     lengths.push(lengths[i-1] + Math.hypot(x-a,z-b))
   }
-  const count = end-dayPoints.length
+  const count = end-steps.length
   for (let step=1; step<count; step++) {
     const distance = lengths[lengths.length-1] * step/count
     const i = lengths.findIndex(n => n >= distance)
     const t = (distance-lengths[i-1]) / (lengths[i]-lengths[i-1])
     const [x,z] = points[i-1], [a,b] = points[i]
-    dayPoints.push([x+(a-x)*t, z+(b-z)*t])
+    steps.push([x+(a-x)*t, z+(b-z)*t])
   }
-  dayPoints.push(points[points.length-1])
+  steps.push(points[points.length-1])
 }
+export const dayPoints: Point[] = steps.map(([x, z]) => [x * ROOM, z * ROOM])
