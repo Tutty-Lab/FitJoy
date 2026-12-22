@@ -8,7 +8,6 @@
 .adv-page.is-flow { background:linear-gradient(#fcecc0 0%,#fdf4dc 24%,#fefaf0 58%,#fffdf8 100%); color:var(--ink); }
 .adv-page.is-glow { background:radial-gradient(ellipse at 50% 62%,#fffdf8 0%,#fdf6e4 48%,#fbecc6 100%); }
 .adv-page.is-quest { background:radial-gradient(ellipse at 50% 34%,#fffdf8 0%,#fdf6e4 48%,#fbecc6 100%); }
-.adv-page.is-room { background:#f4e8cd url('/home/prep-room-warm.webp') 50% 50%/cover no-repeat; }
 .is-flow .adv-col { gap:12px; max-width:440px; min-height:min(100dvh,980px); padding:calc(env(safe-area-inset-top) + 17px) 17px calc(env(safe-area-inset-bottom) + 22px); }
 .is-flow :is(h1,h2,h3,strong,b), .adv-sheet-box :is(h2,b) { font-weight:950; }
 

@@ -26,7 +26,9 @@ function fit(c: CanvasRenderingContext2D, text: string, width: number, size: num
 }
 /** A frame with uneven corners, like the cards of the app. */
 function box(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, dashed = false) {
-  c.beginPath(); c.roundRect(x, y, w, h, [r, r * .78, r * 1.1, r * .72])
+  c.beginPath()
+  if (c.roundRect) c.roundRect(x, y, w, h, [r, r * .78, r * 1.1, r * .72])
+  else c.rect(x, y, w, h) // iPhones before iOS 16
   c.fillStyle = fill; c.fill()
   c.strokeStyle = dashed ? '#d9b27a' : INK; c.lineWidth = dashed ? 5 : 7; c.setLineDash(dashed ? [16, 13] : []); c.stroke(); c.setLineDash([])
 }

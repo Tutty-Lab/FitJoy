@@ -67,7 +67,7 @@ export default function MapPuzzle({ placed, waiting, onPlaced, frame }: { placed
       </p>
     </div>
       : landed ? <p className="mp-say" role="status">{left ? <>{L('Passt! ', 'Khớp rồi! ', 'It fits! ')}<mark>{L(`Noch ${left} Teile`, `Còn ${left} mảnh`, `${left} pieces more`)}</mark>{L(' bis zum Schatz.', ' nữa là tới kho báu.', ' to the treasure.')}</>
-        : L('Die Karte ist ganz – der Schatz ist gefunden!', 'Bản đồ đã trọn vẹn – kho báu đã tìm thấy!', 'The map is whole – the treasure is found!')}</p>
+        : L('Die Karte ist ganz – das X zeigt dir den Schatz!', 'Bản đồ đã trọn vẹn – dấu X chỉ chỗ kho báu!', 'The map is whole – the X shows you the treasure!')}</p>
       : null}
     {drag && day && createPortal(<div className="mp-ghost" style={{ left: drag.x - drag.size / 2, top: drag.y - drag.size / 2, width: drag.size, height: drag.size }}><MapPiece day={day} /></div>, document.body)}
   </>

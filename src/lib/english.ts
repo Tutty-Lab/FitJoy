@@ -5,7 +5,7 @@ export const english: Record<string,string> = {
   Zurück:'Back', Reise:'Journey', Tagebuch:'Journal', 'Deine Reise':'Your journey', Tage:'days',
   Gleichgewicht:'Balance', 'Einführung ansehen':'View introduction', Benachrichtigungen:'Notifications',
   Erinnerungszeiten:'Practice reminders', 'Erinnerungen in der App':'In-app reminders', Signalton:'Sound effects',
-  Dunkelmodus:'Dark mode', Datenschutz:'Privacy policy', 'Konto löschen':'Delete account',
+  Datenschutz:'Privacy policy', 'Konto löschen':'Delete account',
   'Konto und Fortschritt dauerhaft löschen?':'Permanently delete your account and progress?', Abmelden:'Sign out',
   '3 × 1 Minute am Tag':'3 × 1 minute a day', Morgens:'Morning', Mittags:'Noon', Abends:'Evening',
   Erinnerung:'Reminder', Stunde:'Hour', Gespeichert:'Saved', Tag:'Day', Heute:'Today', 'Tag 01':'Day 01',

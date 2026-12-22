@@ -1,7 +1,7 @@
 type Data = Record<string, unknown>
 const isMap = (v: unknown): v is Data => typeof v === 'object' && v !== null && !Array.isArray(v)
 // Lists that only ever grow. Other lists (reminder times, focus…) are settings: the account's version wins.
-const GROWING = ['lessonCompletions', 'heartEvents', 'treasures', 'spins', 'frozenDates']
+const GROWING = ['lessonCompletions', 'heartEvents', 'treasures', 'mapPieces', 'spins', 'frozenDates']
 // Heart events end in "@date"; the part before it may count only once.
 const idOf = (v: unknown) => String(v).split('@')[0]
 

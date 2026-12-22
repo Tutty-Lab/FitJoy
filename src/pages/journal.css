@@ -61,3 +61,4 @@
   .jr-feel { padding:5px 9px 4px; } .jr-feel > p { font-size:14.5px; } .jr-moods button { height:42px; } .jr-moods svg { width:38px; height:38px; }
   .jr-home { min-height:56px; }
 }
+@media (max-width:350px) { .jr-row .adv-gold { padding-inline:6px; font-size:14.5px; } .jr-row .adv-gold svg { display:none; } .jr .jr-place { font-size:13.5px; } }

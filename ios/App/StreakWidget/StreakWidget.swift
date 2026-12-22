@@ -2,18 +2,19 @@ import WidgetKit
 import SwiftUI
 
 private let group = "group.com.tuttylab.fitjoy"
+private let ink = Color(red: 0.31, green: 0.13, blue: 0.04)
 
 struct StreakEntry: TimelineEntry {
     let date: Date
-    let streak: Int
+    let days: Int // practised days so far; the approved concept has no streak
     let done: Bool
-    let signedIn: Bool
-    let vietnamese: Bool
+    let language: String
+    func say(_ de: String, _ vi: String, _ en: String) -> String { language == "vi" ? vi : language == "en" ? en : de }
 }
 
 struct StreakProvider: TimelineProvider {
     func placeholder(in context: Context) -> StreakEntry {
-        StreakEntry(date: Date(), streak: 7, done: true, signedIn: true, vietnamese: false)
+        StreakEntry(date: Date(), days: 7, done: true, language: Locale.current.identifier.hasPrefix("vi") ? "vi" : Locale.current.identifier.hasPrefix("en") ? "en" : "de")
     }
     func getSnapshot(in context: Context, completion: @escaping (StreakEntry) -> Void) {
         completion(context.isPreview ? placeholder(in: context) : entry(at: Date()))
@@ -26,13 +27,7 @@ struct StreakProvider: TimelineProvider {
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.dateFormat = "yyyy-MM-dd"
         let done = dates.contains(formatter.string(from: now))
-        var cursor = done ? now : Calendar.current.date(byAdding: .day, value: -1, to: now)!
-        var streak = 0
-        while dates.contains(formatter.string(from: cursor)) {
-            streak += 1
-            cursor = Calendar.current.date(byAdding: .day, value: -1, to: cursor)!
-        }
-        return StreakEntry(date: now, streak: streak, done: done, signedIn: defaults?.bool(forKey: "signedIn") ?? false, vietnamese: defaults?.string(forKey: "language") == "vi")
+        return StreakEntry(date: now, days: dates.count, done: done, language: defaults?.string(forKey: "language") ?? "de")
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<StreakEntry>) -> Void) {
         let now = Date()
@@ -47,15 +42,14 @@ struct StreakView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Image(systemName: "flame.fill").font(.system(size: 42)).foregroundColor(entry.done ? .orange : .gray)
+                Image(systemName: entry.done ? "heart.fill" : "heart").font(.system(size: 38)).foregroundColor(Color(red: 0.88, green: 0.44, blue: 0.38))
                 Spacer()
                 Image("Vestibu").resizable().scaledToFit().frame(width: 44, height: 50).accessibilityHidden(true)
-                Text("FitJoy").font(.headline).foregroundColor(Color(red: 0.07, green: 0.44, blue: 0.49))
             }
-            Text(entry.signedIn ? "\(entry.streak) " + (entry.vietnamese ? "ngày" : "Tage") : (entry.vietnamese ? "Cùng tập nhé!" : "Los geht’s!"))
-                .font(.system(size: 28, weight: .heavy, design: .rounded)).minimumScaleFactor(0.7).lineLimit(1)
-            Text(!entry.signedIn ? (entry.vietnamese ? "Mở FitJoy để đăng nhập" : "FitJoy öffnen und anmelden") : entry.done ? (entry.vietnamese ? "Hôm nay đã hoàn thành!" : "Heute geschafft!") : (entry.vietnamese ? "Một phút để giữ lửa" : "Eine Minute für deinen Streak"))
-                .font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundColor(.secondary)
+            Text(entry.days == 0 ? entry.say("Los geht’s!", "Cùng tập nhé!", "Let’s go!") : "\(entry.days) " + (entry.days == 1 ? entry.say("Tag geübt", "ngày đã tập", "day practised") : entry.say("Tage geübt", "ngày đã tập", "days practised")))
+                .font(.system(size: 24, weight: .heavy, design: .rounded)).foregroundColor(ink).minimumScaleFactor(0.6).lineLimit(1)
+            Text(entry.done ? entry.say("Heute geschafft!", "Hôm nay tập xong rồi!", "Done for today!") : entry.say("Eine Minute für heute", "Hôm nay một phút nhé", "One minute for today"))
+                .font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundColor(ink.opacity(0.75))
         }
         .padding(16)
         .widgetURL(URL(string: "fitjoy://streak"))
@@ -72,8 +66,8 @@ struct FitJoyStreakWidget: Widget {
                 StreakView(entry: entry).background(Color(red: 1, green: 0.97, blue: 0.90))
             }
         }
-        .configurationDisplayName("FitJoy Streak")
-        .description("Deine tägliche Minute im Blick. / Theo dõi chuỗi ngày luyện tập.")
+        .configurationDisplayName("Gleichgewichts-Code")
+        .description("Deine tägliche Minute im Blick. / Một phút mỗi ngày. / Your daily minute.")
         .supportedFamilies([.systemSmall, .systemMedium])
         .contentMarginsDisabled()
     }

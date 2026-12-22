@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
     },
     workbox: {
       // With Vestibu, his room and the models of the island, so the app also opens without a network. The admin pages need one anyway.
-      globPatterns: ['**/*.{js,css,html,png,svg,woff2}', 'audio/{tap,tick}.wav', 'audio/*.mp3', 'vestibu/{motion,days,line}/*.webp', 'home/study.webp', 'map/island-warm.webp', 'map/kenney-*/*.glb'],
+      globPatterns: ['**/*.{js,css,html,png,svg,woff2}', 'audio/{tap,tick}.wav', 'audio/*.mp3', 'vestibu/{motion,days,line}/*.webp', 'home/study.webp', 'days/day[1-9]0.webp', 'map/island-warm.webp', 'map/kenney-*/*.glb'],
       globIgnores: ['**/node_modules/**/*', 'assets/AdminApp-*'],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       navigateFallbackDenylist: [/^\/api(?:\/|$)/],

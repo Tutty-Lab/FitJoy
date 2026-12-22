@@ -17,6 +17,10 @@
 .home-place { position:absolute; inset:0; z-index:-1; overflow:hidden; }
 .home-place .adv-study { --busy:508px; --low:154px; --safe:env(safe-area-inset-top) + env(safe-area-inset-bottom); --w:min(108vw,475px,(min(100dvh,980px) - var(--busy) - (var(--safe)))*1.235); bottom:calc(env(safe-area-inset-bottom) + var(--low) - var(--w)*.1615); width:var(--w); }
 @media (max-height:720px) { .home-place .adv-study { --busy:415px; --low:142px; } }
+/* one more key at the end of the journey (second self-test, chest): he stands higher, so it does not cover him */
+.home-stage:has(.home-test) .home-place .adv-study { --busy:530px; --low:210px; }
+@media (max-height:720px) { .home-stage:has(.home-test) .home-place .adv-study { --busy:446px; --low:196px; } }
+.home-stage.is-busy:has(.home-test) :is(.home-room,.home-vestibu) { translate:0 -62px; } .home-stage.is-busy:has(.home-test) { background:linear-gradient(transparent calc(100% - 68px),#94603f 0); }
 .hs-things, .home-place .sp-snail { transition:opacity .3s; } .home-stage:has(.home-mini) :is(.hs-things,.sp-snail) { opacity:0; }
 .home-face { position:absolute; left:26%; top:47%; width:48%; height:27%; border-radius:30px; -webkit-tap-highlight-color:transparent; }
 

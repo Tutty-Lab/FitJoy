@@ -106,7 +106,7 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
         <button type="button" className="ct-puzzle" onClick={toPuzzle}>
           <span className="gm-pic is-map" aria-hidden="true"><TreasureMap days={placed} /></span>
           <b>{L('Schatzkarte', 'Bản đồ kho báu', 'Treasure map')}
-            <span className="gm-count">{placed.length === MAP_PIECES ? L('Schatz gefunden!', 'Đã tìm ra kho báu!', 'Treasure found!')
+            <span className="gm-count">{placed.length === MAP_PIECES ? L('Die Karte ist ganz!', 'Đủ 90 mảnh rồi!', 'The map is whole!')
               : <><span className="gm-bar" aria-hidden="true"><i style={{ width: `${placed.length / MAP_PIECES * 100}%` }} /><em style={{ width: `${waiting / MAP_PIECES * 100}%` }} /></span>{placed.length}/{MAP_PIECES}{waiting > 0 && L(` · ${waiting} warten`, ` · ${waiting} mảnh chờ`, ` · ${waiting} waiting`)}</>}</span>
           </b>
           <i className="st-go" aria-hidden="true" />
