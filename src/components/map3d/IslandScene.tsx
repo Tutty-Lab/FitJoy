@@ -1,63 +1,85 @@
-import { useEffect, useRef } from 'react'
-import { buildWorld } from './SoftClayEngine/world/WorldBuilder'
-import type { BuildOpts } from './SoftClayEngine/world/WorldBuilder'
+import { useLayoutEffect, useRef } from 'react'
+import { inSteps } from './SoftClayEngine/core/Steps'
+import { buildWorld, type BuildOpts, type World } from './SoftClayEngine/world/WorldBuilder'
 
-// The built island stays in memory after leaving the map, so coming back is instant.
-// It is rebuilt only when what it shows changes (days done, today, language, motion setting).
-type Kept = { key: string; host: HTMLDivElement; world: ReturnType<typeof buildWorld>; ready: boolean
-  on: { ready?: () => void; pick?: (d: number) => void; place?: (i: number) => void } }
+// The island is built ahead, a few milliseconds at a time, while the person is on Home. After that it stays in memory:
+// opening the map only shows it. It is rebuilt when what it shows changes (days done, today, language, motion setting).
+type Taps = { onReady?: () => void; onPick?: (d: number) => void; onPlace?: (i: number) => void }
+export type Island = Omit<BuildOpts, 'onPick' | 'onPlace'>
+type Kept = { key: string; host: HTMLDivElement; world?: World; open: boolean; gone: boolean; on: Taps }
 let kept: Kept | null = null
 
-export default function IslandScene({ current, vestibuUrl, reducedMotion, onReady, completed, onPick, places, onPlace, focusDay, dayWord, fromJournal }: BuildOpts & { fromJournal?: boolean }) {
-  const focusRef = useRef(focusDay); focusRef.current = focusDay
+const keyOf = ({ current, completed, vestibuUrl, reducedMotion, places, dayWord }: Island) => JSON.stringify([current, vestibuUrl, reducedMotion, completed, places?.length, dayWord])
+export const islandReady = (island: Island) => kept?.key === keyOf(island) && !!kept.world
+
+/** A place outside the screen, as large as the screen, where the island waits. */
+let waiting: HTMLDivElement | undefined
+function waitingRoom() {
+  if (!waiting) {
+    waiting = document.createElement('div')
+    waiting.className = 'island-map is-ink'
+    waiting.setAttribute('aria-hidden', 'true')
+    waiting.style.cssText = 'position:fixed;top:0;left:-200vw;width:100vw;height:100dvh;overflow:hidden;visibility:hidden;pointer-events:none'
+    document.body.append(waiting)
+  }
+  return waiting
+}
+
+export function prepareIsland(island: Island): Kept {
+  const key = keyOf(island)
+  if (kept?.key === key) return kept
+  if (kept) { kept.gone = true; kept.world?.dispose(); kept.host.remove() }
+  const host = document.createElement('div')
+  host.className = 'absolute inset-0 touch-none'
+  waitingRoom().append(host)
+  const entry: Kept = kept = { key, host, open: false, gone: false, on: {} }
+  const steps = buildWorld(host, { ...island, onPick: d => entry.on.onPick?.(d), onPlace: i => entry.on.onPlace?.(i) })
+  // Short steps in the background, longer ones when the person is waiting for the map.
+  void inSteps(steps, () => entry.open ? 60 : 8, () => entry.gone).then(world => {
+    if (!world) return
+    if (entry.gone) { world.dispose(); return }
+    entry.world = world
+    entry.on.onReady?.()
+  }).catch(error => { console.error(error); if (kept === entry) kept = null })
+  return entry
+}
+
+export default function IslandScene({ island, focusDay, fromJournal, onReady, onPick, onPlace }: Taps & { island: Island; focusDay: number; fromJournal?: boolean }) {
   const mountRef = useRef<HTMLDivElement>(null)
-  if (kept) kept.on = { ready: onReady, pick: onPick, place: onPlace }
-  useEffect(() => {
-    const mount = mountRef.current!
-    const key = JSON.stringify([current, vestibuUrl, reducedMotion, completed, places?.length, dayWord])
+  const latest = useRef({ focusDay, fromJournal, onReady, onPick, onPlace }); latest.current = { focusDay, fromJournal, onReady, onPick, onPlace }
+  const key = keyOf(island)
+  useLayoutEffect(() => {
+    const entry = prepareIsland(island)
     let arrival: Animation | undefined
     const finishArrival = () => arrival?.cancel()
-    let timer = 0, frame = 0
-    if (kept && kept.key === key) {
-      // Same island: put it back and carry on.
-      mount.appendChild(kept.host)
-      kept.on = { ready: onReady, pick: onPick, place: onPlace }
-      kept.world.resume()
-      if (focusRef.current) window.dispatchEvent(new CustomEvent('fitjoy:map-camera', { detail: 'day:' + focusRef.current }))
-      if (kept.ready) frame = requestAnimationFrame(() => kept?.on.ready?.())
-    } else {
-      kept?.world(); kept = null
-      const host = document.createElement('div')
-      host.className = 'absolute inset-0 touch-none'
-      mount.appendChild(host)
-      const entry: Kept = { key, host, world: null!, ready: false, on: { ready: onReady, pick: onPick, place: onPlace } }
-      kept = entry
-      // Build after the loading screen has been painted, so tapping the map shows the loader at once instead of freezing.
-      frame = requestAnimationFrame(() => { timer = window.setTimeout(() => {
-        entry.world = buildWorld(host, { current, vestibuUrl, reducedMotion, onReady: () => { entry.ready = true; entry.on.ready?.() }, completed,
-          onPick: d => entry.on.pick?.(d), places, onPlace: i => entry.on.place?.(i), focusDay: focusRef.current, dayWord })
-        // Ease in from the journal picture to the island.
-        if (fromJournal && focusRef.current && !reducedMotion && host.animate) {
-          arrival = host.animate([
-            { transform: 'translateY(2.5%) scale(1.16)' },
-            { transform: 'translateY(0) scale(1)' },
-          ], { duration: 440, easing: 'cubic-bezier(.2,.68,.25,1)' })
-          host.addEventListener('pointerdown', finishArrival, { capture: true, once: true })
-          host.addEventListener('wheel', finishArrival, { capture: true, once: true, passive: true })
-          window.addEventListener('fitjoy:map-camera', finishArrival, { once: true })
-        }
-      }, 30) })
+    const show = () => {
+      mountRef.current!.append(entry.host)
+      entry.world!.show(latest.current.focusDay) // always opens close to the day, never far above the island
+      entry.world!.resume()
+      latest.current.onReady?.()
+      // Ease in from the journal picture to the island.
+      if (latest.current.fromJournal && !island.reducedMotion && entry.host.animate) {
+        arrival = entry.host.animate([
+          { transform: 'translateY(2.5%) scale(1.16)' },
+          { transform: 'translateY(0) scale(1)' },
+        ], { duration: 440, easing: 'cubic-bezier(.2,.68,.25,1)' })
+        entry.host.addEventListener('pointerdown', finishArrival, { capture: true, once: true })
+        entry.host.addEventListener('wheel', finishArrival, { capture: true, once: true, passive: true })
+        window.addEventListener('fitjoy:map-camera', finishArrival, { once: true })
+      }
     }
+    entry.open = true
+    entry.on = { onReady: show, onPick: d => latest.current.onPick?.(d), onPlace: i => latest.current.onPlace?.(i) }
+    if (entry.world) show()
     return () => {
       finishArrival()
       window.removeEventListener('fitjoy:map-camera', finishArrival)
-      cancelAnimationFrame(frame)
-      clearTimeout(timer)
-      if (kept && !kept.world) { kept = null; return } // left before it was built
-      kept?.world.pause()
-      kept?.host.remove()
+      entry.open = false
+      entry.on = {}
+      if (entry.gone) return
+      entry.world?.pause()
+      waitingRoom().append(entry.host)
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, vestibuUrl, reducedMotion, completed?.join(), places, dayWord, fromJournal])
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return <div ref={mountRef} className="absolute inset-0 touch-none" />
 }

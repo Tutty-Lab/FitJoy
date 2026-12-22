@@ -27,7 +27,7 @@ const marked = (text: string) => text.split('*').map((part, i) => i % 2 ? <mark 
 export default function CheckDone({ leave }: { leave: () => void }) {
   const [beat, setBeat] = useState(0)
   const story = beats(), { place, act, words } = story[beat], last = beat === story.length - 1
-  useEffect(() => { preloadVestibu(); playGameSound('streak') }, [])
+  useEffect(() => { void preloadVestibu(); playGameSound('streak') }, [])
   return <main className="adv-page is-ink is-check"><div className="adv-col">
     <header className="adv-top chk-head">
       <span className="chk-bar" aria-hidden="true"><i style={{ width: '100%' }} /></span>
@@ -76,7 +76,7 @@ const againBeats = (): { place: PlaceName; act: Act; words: string; key?: string
 export function CheckAgain({ start, leave }: { start: () => void; leave: () => void }) {
   const [beat, setBeat] = useState(0)
   const story = againBeats(), { place, act, words, key } = story[beat], needs = beat >= 3
-  useEffect(preloadVestibu, [])
+  useEffect(() => { void preloadVestibu() }, [])
   return <main className="adv-page is-ink is-check"><div className="adv-col">
     <header className="adv-top chk-head">
       <button type="button" className="adv-sq" aria-label={L('Zur Startseite', 'Về màn hình chính', 'Home')} onClick={leave}><InkHome /></button>
@@ -97,7 +97,7 @@ export function CheckAgain({ start, leave }: { start: () => void; leave: () => v
 
 /** After part 1 or 2 of 3: Vestibu sits down for a pause. On now, or later from Home; practising opens only after all three parts. */
 export function PartDone({ part, go, later, isStart = true }: { part: number; go: () => void; later: () => void; isStart?: boolean }) {
-  useEffect(() => { preloadVestibu(); playGameSound('streak') }, [])
+  useEffect(() => { void preloadVestibu(); playGameSound('streak') }, [])
   const [place, act]: [PlaceName, Act] = part === 0 ? ['terrace', 'yay'] : ['garden', 'jump']
   const words = !isStart ? (part === 0
     ? L('*Teil 1 geschafft!* Gönn dir eine kleine Pause. Noch *2 Teile*, je etwa *10 Minuten* – gleich weiter oder später. Danach vergleichen wir mit Tag 1!',

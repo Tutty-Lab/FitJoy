@@ -56,3 +56,5 @@
 .hs-sway { animation:hs-sway 3s ease-in-out infinite; } @keyframes hs-sway { 0%,100% { transform:translateX(-12px); } 50% { transform:translateX(12px); } }
 .hs-draw { stroke-dasharray:1; stroke-dashoffset:1; animation:hs-draw 4.8s linear infinite; } @keyframes hs-draw { 0% { stroke-dashoffset:1; opacity:1; } 66%,86% { stroke-dashoffset:0; opacity:1; } 100% { stroke-dashoffset:0; opacity:0; } }
 @media (prefers-reduced-motion:reduce) { .dp *, .dp, [class^="hs-"] { animation:none !important; } }
+/* Until all his pictures are there he stays away and his movement waits, so he never appears in pieces. */
+.dp.is-coming,.dp.is-coming *{visibility:hidden!important;animation-play-state:paused!important}

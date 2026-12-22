@@ -1,11 +1,19 @@
 import * as THREE from 'three'
-import { roundedBox } from '../geometry/RoundedGeometry'
+import { sameRoundedBox as roundedBox } from '../geometry/RoundedGeometry'
 import { gableRoofGeometry } from '../geometry/BeveledGeometry'
 import { clay } from '../materials/ClayMaterial'
 import { PAL } from '../world/WorldConfig'
 
+const built = new Map<string, THREE.Group>()
 // A cozy rounded cottage: soft-cornered walls, a bevelled gable roof, door, two windows and a chimney.
+// The village repeats its houses, so each kind is made once and copied.
 export function cottage(wallC: number, roofC: number, w = 1.7, h = 1.25, d = 1.5) {
+  const key = [wallC, roofC, w, h, d].join()
+  if (!built.has(key)) built.set(key, makeCottage(wallC, roofC, w, h, d))
+  return built.get(key)!.clone()
+}
+
+function makeCottage(wallC: number, roofC: number, w: number, h: number, d: number) {
   const g = new THREE.Group()
   const body = new THREE.Mesh(roundedBox(w, h, d, 0.16), clay(wallC)); body.position.y = h / 2; g.add(body)
 

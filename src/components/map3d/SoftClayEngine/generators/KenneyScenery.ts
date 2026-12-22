@@ -1,8 +1,8 @@
-import { autumnTree } from '../materials/Autumn'
 import type { FreeSpot } from './PathGenerator'
 import { LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { loadModel } from '../core/Models'
+import type { Steps } from '../core/Steps'
 
 type Placement = [x: number, z: number, height: number, rotation?: number]
 
@@ -37,42 +37,27 @@ const scenery: Record<string, Placement[]> = {
   flag: [[-5.8,8,1.65],[5,-11.4,1.45]],
 }
 
-export function addKenneyScenery(scene: THREE.Scene, freeSpot: FreeSpot, manager: THREE.LoadingManager) {
-  const loader = new GLTFLoader(manager)
-  let active = true
-  const textures = new Set<THREE.Texture>()
-  for (const [name, placements] of Object.entries(scenery)) {
-    loader.load(import.meta.env.BASE_URL + 'map/kenney-platformer/' + name + '.glb', ({ scene: model }) => {
-      if (name.startsWith('tree')) autumnTree(model)
-      model.traverse(node => {
-        if (!(node instanceof THREE.Mesh)) return
-        node.castShadow = node.receiveShadow = true
-        for (const material of ([] as THREE.Material[]).concat(node.material)) {
-          const texture = (material as THREE.MeshStandardMaterial).map
-          if (texture) {
-            if (active) textures.add(texture)
-            else texture.dispose()
-          }
-          if (!active) material.dispose()
-        }
-        if (!active) node.geometry.dispose()
-      })
-      if (!active) return
-      const bounds = new THREE.Box3().setFromObject(model)
-      const center = bounds.getCenter(new THREE.Vector3())
-      model.position.set(-center.x, -bounds.min.y, -center.z)
-      for (const [x,z,height,rotation = 0] of placements) {
-        const prop = new THREE.Group()
-        prop.add(model.clone(true))
-        prop.scale.setScalar(height / (bounds.max.y - bounds.min.y))
-        const radius = .5 * Math.hypot(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z) * prop.scale.x
-        const pt = freeSpot(x*LAND_WIDTH_SCALE,z*LAND_LENGTH_SCALE,radius)
-        if (!pt) continue
-        prop.position.set(pt.x,.55,pt.z)
-        prop.rotation.y = rotation
-        scene.add(prop)
-      }
-    })
+export const sceneryModels = Object.keys(scenery).map(name => `kenney-platformer/${name}`)
+
+export function* addKenneyScenery(scene: THREE.Scene, freeSpot: FreeSpot): Steps {
+  for (const [i, placements] of Object.values(scenery).entries()) {
+    const file = yield loadModel(sceneryModels[i])
+    if (!file) continue
+    const model = file.clone()
+    const bounds = new THREE.Box3().setFromObject(model)
+    const center = bounds.getCenter(new THREE.Vector3())
+    model.position.set(-center.x, -bounds.min.y, -center.z)
+    for (const [x,z,height,rotation = 0] of placements) {
+      const prop = new THREE.Group()
+      prop.add(model.clone(true))
+      prop.scale.setScalar(height / (bounds.max.y - bounds.min.y))
+      const radius = .5 * Math.hypot(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z) * prop.scale.x
+      const pt = freeSpot(x*LAND_WIDTH_SCALE,z*LAND_LENGTH_SCALE,radius)
+      if (!pt) continue
+      prop.position.set(pt.x,.55,pt.z)
+      prop.rotation.y = rotation
+      scene.add(prop)
+    }
+    yield
   }
-  return () => { active = false; textures.forEach(texture => texture.dispose()) }
 }

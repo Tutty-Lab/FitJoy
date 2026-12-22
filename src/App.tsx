@@ -1,6 +1,6 @@
 import { warmUp } from './lib/warmup'
 import { syncWidget, widgetLaunchRoute } from './lib/widget'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Loader from './components/Loader'
 import DailyStory from './pages/DailyStory'
@@ -25,9 +25,19 @@ import { FREE_DAYS } from './data/program'
 import { testDone } from './lib/checks'
 import { loadProfile } from './lib/profile'
 import { useReminderScheduler } from './lib/reminders'
+import { homeFiles } from './components/homeScenes'
+import { loadPicture } from './lib/pictures'
+import { progressNow } from './lib/progress'
 
 const AdminApp = lazy(() => import('./admin/AdminApp'))
-const MapScreen = lazy(() => import('./pages/MapScreen'))
+let MapReady: typeof import('./pages/MapScreen').default | undefined
+const loadMap = () => import('./pages/MapScreen').then(m => { MapReady = m.default; return m })
+const MapScreen = lazy(loadMap)
+/** Loaded ahead as a rule; then it opens without even a blink of the loader. */
+function MapRoute() {
+  const [Ready] = useState(() => MapReady)
+  return Ready ? <Ready /> : <Suspense fallback={<Loader />}><MapScreen /></Suspense>
+}
 
 function StreakRoute() {
   const up = new URLSearchParams(useLocation().search).get('up') === '1'
@@ -66,15 +76,15 @@ function AppGate({ onboarded }: { onboarded?: boolean }) {
 export default function App() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  // Warm up the map code while the app is idle, so opening the map later is quick.
+  // Gets the map and the next Vestibu ready in small steps as soon as a calm screen stands; not during exercises, tests or the intro.
   useEffect(() => {
-    // Only once the person is inside the app (not on login or intro), and only when the phone is idle.
-    if (['/login', '/signup', '/activate', '/onboarding'].includes(pathname) || pathname.startsWith('/admin')) return
-    const idle = (cb: () => void) => 'requestIdleCallback' in window ? window.requestIdleCallback(cb, { timeout: 8000 }) : globalThis.setTimeout(cb, 4000)
-    const t = window.setTimeout(() => idle(() => {
+    if (!/^\/($|journal|collection|profile|reminders|compare)/.test(pathname)) return
+    const t = window.setTimeout(() => {
       warmUp()
-      void import('./pages/MapScreen').then(m => m.preloadMapModels?.())
-    }), 1500)
+      const { current } = progressNow()
+      for (const src of [current, Math.min(90, current + 1)].flatMap(homeFiles)) void loadPicture(src)
+      void loadMap().then(m => m.prepareMap()).catch(() => {}) // the map loads it again when it opens
+    }, 500)
     return () => window.clearTimeout(t)
   }, [pathname])
   useEffect(() => {
@@ -112,7 +122,7 @@ export default function App() {
         <Route path="/workouts/:day" element={<WorkoutDetail />} />
         <Route path="/celebrate/:day" element={<Celebration />} />
         <Route path="/lucky" element={<Navigate to="/collection" replace />} />
-        <Route path="/map" element={<Suspense fallback={<Loader />}><MapScreen /></Suspense>} />
+        <Route path="/map" element={<MapRoute />} />
         <Route path="/journal" element={<Journal />} />
         <Route path="/journal/:day" element={<Journal />} />
         <Route path="/" element={<DailyStory />} />

@@ -69,6 +69,16 @@ export function applyFreeze(dates: string[]) {
   if (!covered.has(dayKey(y)) && covered.has(dayKey(yy))) saveProfile({ freezes: p.freezes - 1, frozenDates: [...(p.frozenDates ?? []), dayKey(y)] })
 }
 
+/** The day that is open now. */
+export function progressNow() {
+  const { completed } = cache
+  const firstOpen = Array.from({ length: PROGRAM_DAYS }, (_, i) => i + 1).find(d => !completed.includes(d))
+  // Advent calendar: the next door opens once the previous day has a session AND a new calendar day has begun.
+  const prev = (firstOpen ?? PROGRAM_DAYS + 1) - 1
+  const waiting = firstOpen !== undefined && prev >= 1 && loadProfile()?.dayDates?.[prev] === today()
+  return { completed, waiting, current: firstOpen === undefined ? PROGRAM_DAYS : waiting ? prev : firstOpen }
+}
+
 export function useCompleted() {
   useEffect(() => {
     let last = today()
@@ -86,12 +96,7 @@ export function useCompleted() {
     },
     () => cache,
   )
-  const dayDates = loadProfile()?.dayDates ?? {}
-  const firstOpen = Array.from({ length: PROGRAM_DAYS }, (_, i) => i + 1).find(d => !completed.includes(d))
-  // Advent calendar: the next door opens once the previous day has a session AND a new calendar day has begun.
-  const prev = (firstOpen ?? PROGRAM_DAYS + 1) - 1
-  const waiting = firstOpen !== undefined && prev >= 1 && dayDates[prev] === today()
-  const current = firstOpen === undefined ? PROGRAM_DAYS : waiting ? prev : firstOpen
+  const { waiting, current } = progressNow()
   const statusOf = (day: number) =>
     (TEST_UNLOCK_ALL && !completed.includes(day) ? 'current' : day === current && !completed.includes(day) ? 'current' : completed.includes(day) ? 'completed' : 'locked') as 'completed' | 'current' | 'locked'
   return {

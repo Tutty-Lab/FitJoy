@@ -112,7 +112,7 @@ export default function Onboarding() {
   const [beat, setBeat] = useState(0)
   const [postpone, setPostpone] = useState(false)
   const t = (de: string, en: string, vi: string) => ({ de, en, vi })[language]
-  useEffect(preloadVestibu, [])
+  useEffect(() => { void preloadVestibu('wave', 'balance', 'hush', 'bell') }, [])
   const copy = scenes[language][scene]
   const lastBeat = beat === copy.beats.length - 1
 

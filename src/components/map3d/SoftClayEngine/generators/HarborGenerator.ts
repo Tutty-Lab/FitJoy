@@ -1,6 +1,6 @@
 import { coastAt } from './IslandGenerator'
 import * as THREE from 'three'
-import { roundedBox } from '../geometry/RoundedGeometry'
+import { sameRoundedBox as roundedBox } from '../geometry/RoundedGeometry'
 import { clay } from '../materials/ClayMaterial'
 
 export function createHarbor(scene:THREE.Scene) {
@@ -77,6 +77,6 @@ export function createHarbor(scene:THREE.Scene) {
     })
   }
   update(0)
-  return update
+  return { update, moving: fleet.map(f => f.boat as THREE.Object3D) }
 
 }

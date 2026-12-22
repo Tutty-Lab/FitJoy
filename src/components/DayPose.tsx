@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import data from '../data/dayPoses.json'
+import { usePictures } from '../lib/pictures'
 import '../day-pose.css'
 import type { Box } from './VestibuMotion'
 
@@ -23,6 +24,7 @@ export const poseFiles = (name: PoseName) => partsOf(poses[name]).map(file)
 
 export function DayPose({ name, canvas = poseCanvas(name) }: { name: PoseName; canvas?: Box }) {
   const pose = poses[name], [cx, cy, cw, ch] = canvas, { whole } = pose
+  const ready = usePictures(poseFiles(name))
   const show = (part: string, more = '') => {
     const [x, y, w, h, count] = parts[part]
     const style: CSSProperties = { left: `${(x - cx) / cw * 100}%`, top: `${(y - cy) / ch * 100}%`, width: `${w / cw * 100}%`, height: `${h / ch * 100}%`, backgroundImage: `url(${file(part)})`, backgroundSize: `100% ${count * 100}%` }
@@ -33,7 +35,7 @@ export function DayPose({ name, canvas = poseCanvas(name) }: { name: PoseName; c
     const at = ([r = 0, dx = 0, dy = 0, sx = 1, sy = 1]: Place) => `translate(${dx / cw * 100}%,${dy / ch * 100}%) rotate(${r}deg) scale(${sx},${sy})`
     return { '--a': at(a), '--b': at(b), transformOrigin: `${(x - cx) / cw * 100}% ${(y - cy) / ch * 100}%` } as CSSProperties
   }
-  return <div className={`dp is-${pose.rhythm ?? 'ab'}`} aria-hidden="true">
+  return <div className={`dp is-${pose.rhythm ?? 'ab'} ${ready ? '' : 'is-coming'}`} aria-hidden="true">
     <div className="dp-move" style={move(pose.body, 209, whole === 'sit' ? 530 : whole ? 495 : 395)}>
       {pose.then ? <><div className="dp-first">{pose.under.map(p => show(p))}</div><div className="dp-second">{pose.then.map(p => show(p))}</div></> : pose.under.map(p => show(p))}
       <div className="dp-move" style={move(pose.head, 205, 288)}>{show('blank')}{show(`face-${pose.face[0]}`, 'dp-face dp-first')}{show(`face-${pose.face[1]}`, 'dp-face dp-second')}</div>

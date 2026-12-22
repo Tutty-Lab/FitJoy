@@ -3,9 +3,10 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { clay } from '../materials/ClayMaterial'
 import { coastAt, heightAt } from './IslandGenerator'
 import type { FreeSpot } from './PathGenerator'
+import type { Steps } from '../core/Steps'
 
 // Instanced scenery. Keep the same outcrops and flower beds on every journal return.
-export function landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:number,z:number) => boolean) {
+export function* landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:number,z:number) => boolean): Steps {
   let seed = 512
   const rand = () => {
     seed = (Math.imul(seed,1664525)+1013904223) >>> 0
@@ -41,6 +42,7 @@ export function landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:numb
     }
   }
 
+  yield
   const hill = batch(new THREE.SphereGeometry(1,18,10),10,true)
   const fir = batch(mergeGeometries([0,1,2].map(i =>
     new THREE.ConeGeometry(.84-i*.14,1.55,9).translate(0,1.06+i*.67,0))),60,true)
@@ -58,6 +60,7 @@ export function landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:numb
     pine(pt.x+.7,y+h-.35,pt.z-.42,.58)
   }
   for (let i=0; i<28; i++) {
+    if (i%7 === 0) yield
     const x = (i%2 ? -1 : 1)*(4+rand()*10), z = rand()*25-24
     const pt = freeSpot(x,z,.74)
     if (pt) pine(pt.x,heightAt(pt.x,pt.z),pt.z,.65+rand()*.48)
@@ -68,6 +71,7 @@ export function landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:numb
   const bloom = batch(new THREE.IcosahedronGeometry(1,0),1800)
   const petals = [0xffc329,0xfff6d9,0xff896f,0xfff6d9]
   for (let i=0;i<600;i++) {
+    if (i%60 === 0) yield
     const x = rand()*36-18, z = rand()*68-34
     if (Math.hypot(x,z)+1.6 > coastAt(Math.atan2(z,x)) || !clear(x,z)) continue
     const color = petals[i%4]

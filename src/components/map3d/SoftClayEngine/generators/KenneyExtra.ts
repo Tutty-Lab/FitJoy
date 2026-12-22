@@ -1,7 +1,7 @@
-import { autumnTree } from '../materials/Autumn'
 import type { FreeSpot } from './PathGenerator'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { loadModel } from '../core/Models'
+import type { Steps } from '../core/Steps'
 import { COTTAGES, PATHS, LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
 import { coastAt, heightAt, wx, wz } from '../generators/IslandGenerator'
 import { civicHouse, cottage } from '../generators/HouseGenerator'
@@ -10,9 +10,8 @@ import { bush } from '../generators/VegetationGenerator'
 // Extra scenery that thickens the island into a proper little town + forest, built from free CC0
 // Kenney props. The forest reuses the platformer-kit trees (public/map/kenney-platformer) so it
 // matches the rest of the scenery; the hand-picked props come from public/map/kenney-extra.
-// Everything lives in one group with its own disposer and never touches the other generators.
+// Everything lives in one group and never touches the other generators.
 
-const BASE = import.meta.env.BASE_URL
 const GROUND = 0.55 // flat island top (heightAt returns 0.55)
 
 // Deterministic RNG so the layout is identical every load.
@@ -48,30 +47,40 @@ const onLand = (x: number, z: number, margin: number) =>
 const far = (x: number, z: number, pts: [number, number][], d: number) =>
   pts.every(([px, pz]) => Math.hypot(x - px, z - pz) > d)
 
-// Load one GLB, recentre it onto its base, scale to a target height, return a reusable prototype.
-function loadProto(loader: GLTFLoader, url: string, targetH: number): Promise<THREE.Object3D> {
-  return new Promise((resolve, reject) => {
-    loader.load(url, ({ scene: model }) => {
-      if (url.includes('/tree')) autumnTree(model)
-      model.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
-      const box = new THREE.Box3().setFromObject(model); const size = new THREE.Vector3(); box.getSize(size)
-      const center = new THREE.Vector3(); box.getCenter(center)
-      model.position.set(-center.x, -box.min.y, -center.z)
-      const s = targetH / Math.max(size.y, 0.001)
-      const wrap = new THREE.Group(); wrap.add(model); wrap.scale.setScalar(s)
-      resolve(wrap)
-    }, undefined, reject)
-  })
+// Recentre a model onto its base and scale it to a target height: a prototype to copy.
+function proto(file: THREE.Object3D, targetH: number) {
+  const model = file.clone()
+  const box = new THREE.Box3().setFromObject(model); const size = new THREE.Vector3(); box.getSize(size)
+  const center = new THREE.Vector3(); box.getCenter(center)
+  model.position.set(-center.x, -box.min.y, -center.z)
+  const wrap = new THREE.Group(); wrap.add(model); wrap.scale.setScalar(targetH / Math.max(size.y, 0.001))
+  return wrap
 }
 
 type Spot = [x: number, z: number, rot?: number]
 
-export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Object3D, x: number, z: number) => boolean, freeSpot: FreeSpot, manager: THREE.LoadingManager) {
+// ---- hand-placed props (coords from kenney-extra/README) ----
+const props: { file: string; folder: string; h: number; spots: Spot[] }[] = [
+  { file: 'boat-ship', folder: 'kenney-extra', h: 1.9, spots: [[6.6, -9.8, -0.5], [-6.9, -6.4, 2.3]] },
+  { file: 'rock-formation', folder: 'kenney-extra', h: 1.2, spots: [[-7.4, 1.2], [6.9, 5.4, 1.1]] },
+  { file: 'rock', folder: 'kenney-extra', h: 0.5, spots: [[7.1, 3.0], [-6.6, -4.2], [5.8, -6.1], [-5.2, -9.4], [4.4, -10.6]] },
+  { file: 'rock-flat', folder: 'kenney-extra', h: 0.4, spots: [[5.0, 6.8], [-5.9, 7.6], [-4.6, -11.4]] },
+  { file: 'rock-flat-grass', folder: 'kenney-extra', h: 0.5, spots: [[-6.2, 3.4], [6.3, -2.1], [5.6, -9.0]] },
+  { file: 'campfire', folder: 'kenney-extra', h: 0.6, spots: [[-2.3, -6.0]] },
+  { file: 'pot-stew', folder: 'kenney-extra', h: 0.5, spots: [[-2.9, -5.5, 0.6]] },
+  { file: 'tent', folder: 'kenney-extra', h: 1.2, spots: [[-3.6, -6.4, 0.3]] },
+  { file: 'lounge-chair', folder: 'kenney-extra', h: 0.6, spots: [[4.3, 9.0, -0.6]] },
+  { file: 'lamp-post', folder: 'kenney-extra', h: 1.5, spots: [[1.4, 4.7, 0], [-1.5, 2.0, 0], [2.2, 7.4, 0], [1.9, -2.6, 0], [-0.4, -8.4, 0]] },
+  { file: 'signpost', folder: 'kenney-extra', h: 1.1, spots: [[0.5, 6.9, -0.2], [1.1, -5.2, 0.3]] },
+  { file: 'barrel-open', folder: 'kenney-extra', h: 0.7, spots: [[5.4, -8.2, 0.4], [4.8, -8.6, -0.3]] },
+]
+const FLOWERS = ['flowers', 'flowers-tall'].map(f => `kenney-platformer/${f}`), PINE = 'kenney-platformer/tree-pine', TREE = 'kenney-platformer/tree'
+const path = (p: { folder: string; file: string }) => `${p.folder}/${p.file}`
+export const extraModels = [...FLOWERS, PINE, TREE, ...props.map(path)]
+
+export function* addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Object3D, x: number, z: number) => boolean, freeSpot: FreeSpot): Steps<{ update: (t: number) => void; placeModels: () => Steps<THREE.Object3D[]> }> {
   const group = new THREE.Group()
   scene.add(group)
-  const loader = new GLTFLoader(manager)
-  let alive = true
-
   const scatter = (proto: THREE.Object3D, spots: Spot[], jitterScale = 0) => {
     const rng = mulberry32(spots.length * 131 + 7)
     for (const [x, z, rot = 0] of spots) {
@@ -90,12 +99,13 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
   // The civic buildings share the cottage palette but have distinct rooflines.
   // ---- extra cottages: expand the town across the sparse southern half, same clay style ----
   const allHomes: [number, number][] = [...HOMES]
-  EXTRA_HOMES.forEach(([x, z], i) => {
+  for (const [i, [x, z]] of EXTRA_HOMES.entries()) {
+    yield
     const c = COTTAGES[(i + 4) % COTTAGES.length]
     const house = i === 1 || i === 5 ? civicHouse(i === 5) : cottage(c.wall, c.roof, c.w, c.h, c.d)
     house.scale.setScalar(i === 1 || i === 5 ? 1 : .84)
     house.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
-    if (!placeParcel(house, x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE)) return
+    if (!placeParcel(house, x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE)) continue
     group.add(house)
     allHomes.push([house.position.x / LAND_WIDTH_SCALE, house.position.z / LAND_LENGTH_SCALE])
     // a couple of bushes nestled by each new house
@@ -103,16 +113,17 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
       const b = bush(0.55 + (i % 3) * 0.08)
       b.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
       const site = freeSpot(house.position.x + 1.1, house.position.z + .7, .6)
-      if (!site) return
+      if (!site) continue
       b.position.set(site.x, GROUND, site.z); b.rotation.y = i
       group.add(b)
     }
-  })
+  }
 
   // Fill gaps beside the market streets while leaving road and doorway clearance.
   const lanes: [number, number][] = [[-4.6, 8.8], [-2.8, 10.2], [3.1, 9.7], [5.1, 6.6],
     [-5.6, 4.3], [4.9, 3.7], [2.8, 0.8], [-4.7, -1.5], [3.7, -5.9], [-3.7, -11.3]]
   for (const [x, z] of lanes) {
+    yield
     const px = x * LAND_WIDTH_SCALE, pz = z * LAND_LENGTH_SCALE
     if (!onLand(px, pz, 1.6) || !far(x, z, allHomes, 1.5)) continue
     const nearest = roads.reduce((a, b) => Math.hypot(a.x - px, a.z - pz) < Math.hypot(b.x - px, b.z - pz) ? a : b)
@@ -132,7 +143,7 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
   const groves = [[-6,-3],[-5,-8],[6,-1],[5,-8]]
   let tries = 0
   while (trees.length < 64 && tries < 9000) {
-    tries++
+    if (tries++ % 60 === 0) yield
     const [cx, cz] = groves[tries % groves.length]
     const bearing = rng() * Math.PI * 2, distance = Math.sqrt(rng())
     const x = cx + Math.cos(bearing) * distance * 2.9
@@ -145,22 +156,6 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
   }
   const pines = trees.filter((_, i) => i % 3 !== 0)
   const leafy = trees.filter((_, i) => i % 3 === 0)
-
-  // ---- hand-placed props (coords from kenney-extra/README) ----
-  const props: { file: string; folder: string; h: number; spots: Spot[] }[] = [
-    { file: 'boat-ship', folder: 'kenney-extra', h: 1.9, spots: [[6.6, -9.8, -0.5], [-6.9, -6.4, 2.3]] },
-    { file: 'rock-formation', folder: 'kenney-extra', h: 1.2, spots: [[-7.4, 1.2], [6.9, 5.4, 1.1]] },
-    { file: 'rock', folder: 'kenney-extra', h: 0.5, spots: [[7.1, 3.0], [-6.6, -4.2], [5.8, -6.1], [-5.2, -9.4], [4.4, -10.6]] },
-    { file: 'rock-flat', folder: 'kenney-extra', h: 0.4, spots: [[5.0, 6.8], [-5.9, 7.6], [-4.6, -11.4]] },
-    { file: 'rock-flat-grass', folder: 'kenney-extra', h: 0.5, spots: [[-6.2, 3.4], [6.3, -2.1], [5.6, -9.0]] },
-    { file: 'campfire', folder: 'kenney-extra', h: 0.6, spots: [[-2.3, -6.0]] },
-    { file: 'pot-stew', folder: 'kenney-extra', h: 0.5, spots: [[-2.9, -5.5, 0.6]] },
-    { file: 'tent', folder: 'kenney-extra', h: 1.2, spots: [[-3.6, -6.4, 0.3]] },
-    { file: 'lounge-chair', folder: 'kenney-extra', h: 0.6, spots: [[4.3, 9.0, -0.6]] },
-    { file: 'lamp-post', folder: 'kenney-extra', h: 1.5, spots: [[1.4, 4.7, 0], [-1.5, 2.0, 0], [2.2, 7.4, 0], [1.9, -2.6, 0], [-0.4, -8.4, 0]] },
-    { file: 'signpost', folder: 'kenney-extra', h: 1.1, spots: [[0.5, 6.9, -0.2], [1.1, -5.2, 0.3]] },
-    { file: 'barrel-open', folder: 'kenney-extra', h: 0.7, spots: [[5.4, -8.2, 0.4], [4.8, -8.6, -0.3]] },
-  ]
 
   // boats are collected so the sea loop can rock them gently
   const boats: { obj: THREE.Object3D; baseY: number; phase: number }[] = []
@@ -201,53 +196,56 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
     oval(-.105,.48,.24,.024,.024,.024,0x393530)
   }
 
-  const jobs: Promise<unknown>[] = [
-    ...['flowers', 'flowers-tall'].map((file, row) =>
-      loadProto(loader, `${BASE}map/kenney-platformer/${file}.glb`, .45 + row * .12).then(proto => {
-        if (!alive) return
-        const beds: Spot[] = Array.from({ length: 7 }, (_, i) => [4.2 + row * .6, -5.6 + i * .26, i * .7])
-        if (!gardenSite) return
-        for (const [x,z,rot=0] of beds) {
-          const flower=proto.clone()
-          flower.position.set((x-4.5)*LAND_WIDTH_SCALE,0,(z+4.82)*LAND_LENGTH_SCALE)
-          flower.rotation.y=rot
-          garden.add(flower)
+  // Always in this order, so everything finds the same place each time. Returns what floats and rocks.
+  function* placeModels(): Steps<THREE.Object3D[]> {
+    for (const [row, name] of FLOWERS.entries()) {
+      const file = yield loadModel(name)
+      if (!file || !gardenSite) continue
+      const bed = proto(file, .45 + row * .12)
+      for (let i = 0; i < 7; i++) {
+        const flower = bed.clone()
+        flower.position.set((4.2 + row * .6 - 4.5) * LAND_WIDTH_SCALE, 0, (-5.6 + i * .26 + 4.82) * LAND_LENGTH_SCALE)
+        flower.rotation.y = i * .7
+        garden.add(flower)
+      }
+    }
+    for (const [name, height, spots] of [[PINE, 2.1, pines], [TREE, 1.9, leafy]] as const) {
+      const file = yield loadModel(name)
+      if (file) scatter(proto(file, height), spots, 0.4)
+      yield
+    }
+    for (const p of props) {
+      const file = yield loadModel(path(p))
+      if (!file) continue
+      const model = proto(file, p.h), afloat = p.file === 'boat-ship'
+      // boat floats on the water, slightly below island top
+      const y = afloat ? 0.05 : GROUND
+      p.spots.forEach(([x, z, rot = 0], k) => {
+        const px = x * LAND_WIDTH_SCALE, pz = z * LAND_LENGTH_SCALE
+        const angle = Math.atan2(pz, px)
+        const coast = coastAt(angle)
+        const radius = Math.hypot(px, pz)
+        const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3())
+        const clearance = Math.hypot(size.x, size.z) / 2 + 0.25
+        const anchored = afloat ? Math.max(radius, coast + clearance) : Math.min(radius, coast - clearance)
+        const g = model.clone()
+        g.position.set(Math.cos(angle) * anchored, y, Math.sin(angle) * anchored)
+        g.rotation.y = rot
+        if (!afloat) {
+          const pt = freeSpot(g.position.x, g.position.z, clearance)
+          if (!pt) return
+          g.position.set(pt.x, y, pt.z)
         }
-      }),
-    ),
-    loadProto(loader, `${BASE}map/kenney-platformer/tree-pine.glb`, 2.1).then(p => alive && scatter(p, pines, 0.4)),
-    loadProto(loader, `${BASE}map/kenney-platformer/tree.glb`, 1.9).then(p => alive && scatter(p, leafy, 0.4)),
-    ...props.map(p =>
-      loadProto(loader, `${BASE}map/${p.folder}/${p.file}.glb`, p.h).then(proto => {
-        if (!alive) return
-        // boat floats on the water, slightly below island top
-        const y = p.file === 'boat-ship' ? 0.05 : GROUND
-        p.spots.forEach(([x, z, rot = 0], k) => {
-          const px = x * LAND_WIDTH_SCALE, pz = z * LAND_LENGTH_SCALE
-          const angle = Math.atan2(pz, px)
-          const coast = coastAt(angle)
-          const radius = Math.hypot(px, pz)
-          const size = new THREE.Box3().setFromObject(proto).getSize(new THREE.Vector3())
-          const clearance = Math.hypot(size.x, size.z) / 2 + 0.25
-          const anchored = p.file === 'boat-ship'
-            ? Math.max(radius, coast + clearance)
-            : Math.min(radius, coast - clearance)
-          const g = proto.clone()
-          g.position.set(Math.cos(angle) * anchored, y, Math.sin(angle) * anchored)
-          g.rotation.y = rot
-          if (p.file !== 'boat-ship') {
-            const pt = freeSpot(g.position.x,g.position.z,clearance)
-            if (!pt) return
-            g.position.set(pt.x,y,pt.z)
-          }
-          group.add(g)
-          if (p.file === 'boat-ship') g.traverse(o => { o.castShadow = false })
-          if (p.file === 'boat-ship') boats.push({ obj: g, baseY: y, phase: k * 2.1 })
-        })
-      }),
-    ),
-  ]
-  Promise.allSettled(jobs)
+        group.add(g)
+        if (afloat) {
+          g.traverse(o => { o.castShadow = false })
+          boats.push({ obj: g, baseY: y, phase: k * 2.1 })
+        }
+      })
+      yield
+    }
+    return [...boats.map(b => b.obj), ...gulls.map(s => s.g)]
+  }
 
   // seagulls: tiny white chevrons circling above the sea
   const gullGeo = new THREE.BufferGeometry()
@@ -276,16 +274,5 @@ export function addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Ob
   }
   update(0)
 
-  // disposer: drop every geometry/material this group created and detach it
-  const dispose = () => {
-    alive = false
-    group.traverse(o => {
-      const m = o as THREE.Mesh
-      if (m.geometry) m.geometry.dispose()
-      const mm = m.material as THREE.Material | THREE.Material[] | undefined
-      if (Array.isArray(mm)) mm.forEach(x => x.dispose()); else mm?.dispose()
-    })
-    scene.remove(group)
-  }
-  return { update, dispose }
+  return { update, placeModels }
 }

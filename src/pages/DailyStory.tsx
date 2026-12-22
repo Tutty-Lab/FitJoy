@@ -5,7 +5,8 @@ import { Brand, GoldButton, Hearts } from '../components/Adventure'
 import { DiceIcon, StarIcon } from '../components/adventureArt'
 import { InkBook, InkDice, InkGear, InkMap, InkPlay, InkTest } from '../components/inkIcons'
 import { SaveInvite } from '../components/SaveInvite'
-import Loader, { useImagesReady } from '../components/Loader'
+import Loader from '../components/Loader'
+import { usePictures } from '../lib/pictures'
 import { Heart } from '../components/game'
 import { atDesk, DeskPose, homeFiles, HomeScene } from '../components/homeScenes'
 import { bonusKind } from '../data/bonusSchedule'
@@ -56,7 +57,7 @@ export default function DailyStory() {
   }
 
   const desk = test || atDesk(day), still = test || cheer !== 'no' // the old desk pictures: before the self-test, and for the cheer at the desk
-  const ready = useImagesReady([...(desk ? [ROOM, ...VESTIBU] : []), ...(test ? [] : homeFiles(day))])
+  const ready = usePictures([...(desk ? [ROOM, ...VESTIBU] : []), ...(test ? [] : homeFiles(day))])
   const prop = (to: string, label: string, icon: ReactNode) => <button type="button" className="home-prop" onClick={() => navigate(to)}>{icon}<span>{label}</span></button>
   // The teaser's question stands out below its opening line.
   const part = test ? partsDone() : 0

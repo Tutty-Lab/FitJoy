@@ -110,7 +110,7 @@ export default function WorkoutDetail() {
     setStage(show ? 'done' : injected?.bonus ? 'bonus' : showBonus ? 'bonusPick' : 'practice')
   }, [day, session, showBonus]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { window.scrollTo(0, 0) }, [stage])
-  useEffect(preloadVestibu, [])
+  useEffect(() => { void preloadVestibu('hug', 'encore') }, []) // after a minute he jumps in at once
   useEffect(() => {
     const pause = () => { if (document.hidden) { player.current?.pause(); setRunning(false) } }
     document.addEventListener('visibilitychange', pause)

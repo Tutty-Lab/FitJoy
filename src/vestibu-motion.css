@@ -425,3 +425,5 @@
 @keyframes vm-keep-a { 0% { opacity:1; } 21.500%,100% { opacity:0; } } @keyframes vm-keep-b { 0% { opacity:0; } 21.500%,100% { opacity:1; } }
 @keyframes vm-keep { 0% { transform:none; } 12% { transform:translateY(1%) rotate(2deg) scale(1.01,.98); } 21% { transform:translateY(2.500%) scale(1.05,.92); animation-timing-function:cubic-bezier(.2,.7,.4,1); } 30% { transform:translateY(-6%) scale(.97,1.04); animation-timing-function:cubic-bezier(.6,0,.8,.3); } 39% { transform:translateY(1%) scale(1.05,.94); animation-timing-function:cubic-bezier(.2,.7,.4,1); } 48% { transform:translateY(-4%) scale(.98,1.03); animation-timing-function:cubic-bezier(.6,0,.8,.3); } 57% { transform:scale(1.03,.96); } 66%,100% { transform:none; } }
 @keyframes vm-keep-head { 0%,14% { transform:rotate(5deg) translateY(-1%); } 21% { transform:rotate(3deg) translateY(2%); } 30% { transform:rotate(-5deg); } 48% { transform:rotate(5deg); } 66%,100% { transform:rotate(-2deg); } }
+/* Until all his pictures are there he stays away and his movement waits, so he never appears in pieces. */
+.vm.is-coming,.vm.is-coming *{visibility:hidden!important;animation-play-state:paused!important}

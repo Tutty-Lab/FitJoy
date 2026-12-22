@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { loadPicture, usePictures } from '../lib/pictures'
 import '../vestibu-motion.css'
 
 // Vestibu in separate parts (scripts/vestibu-line-art.mjs motion). Boxes are [x, y, width, height] in drawing units, as in the script.
@@ -41,22 +42,24 @@ const file = (name: string) => `${import.meta.env.BASE_URL}vestibu/motion/${name
 /** The pictures one performance needs. */
 export const actFiles = (act: Act) => ACTS[act].files.map(file)
 
-/** Loads every part ahead, so nothing is missing when a scene opens. */
-export function preloadVestibu() {
-  new Set(Object.values(ACTS).flatMap(a => a.files)).forEach(name => { new Image().src = file(name) })
+/** Loads every part ahead, so nothing is missing when a scene opens; the parts of `first`, the next scenes, before the others. */
+export async function preloadVestibu(...first: Act[]) {
+  await Promise.all(first.flatMap(actFiles).map(loadPicture))
+  for (const { files } of Object.values(ACTS)) await Promise.all(files.map(file).map(loadPicture))
 }
 
 /** Little performances, each with a face of its own: waving hello with a wink, balancing on one leg, peeping round the door with a finger on the lips, and at the desk ringing for attention, thinking about the test, resting with the hands behind the head; then throwing a gift, amazed, jumping for joy. Getting ready: "psst" over the huge watch, walking along the tape, pressing on the chair. Safety: dizzy, then he sits down and breathes slowly; the cheek on his fist, watching a snail. `children` stand in front of him. */
 /** `canvas`: the box of a place he visits with different movements. */
 export function VestibuMotion({ act, face = 'head-hello', className = '', canvas, children }: { act: Act; face?: string; className?: string; canvas?: Box; children?: ReactNode }) {
   const [x, y, w, h] = canvas ?? ACTS[act].box
+  const whole = usePictures(act === 'stand' ? [...actFiles(act), file(face)] : actFiles(act))
   const at = (b: Box): CSSProperties => ({ left: `${(b[0] - x) / w * 100}%`, top: `${(b[1] - y) / h * 100}%`, width: `${b[2] / w * 100}%`, height: `${b[3] / h * 100}%` })
   const part = (name: string, b: Box) => <img src={file(name)} alt="" draggable={false} decoding="sync" style={at(b)} />
   /** Drawn frame by frame, the frames lie below each other. */
   const film = (name: string, count: number, b: Box) => <i className="vm-film" style={{ ...at(b), backgroundImage: `url(${file(name)})`, backgroundSize: `100% ${count * 100}%` }} />
   const faces = (names: string[]) => names.map(f => <img key={f} src={file(f)} alt="" draggable={false} decoding="sync" className={`vm-${f}`} />)
   const head = (...names: string[]) => <div className="vm-head" style={at(HEAD)}>{faces(names)}</div>
-  return <div className={`vm is-${act} ${className}`} style={{ aspectRatio: `${w}/${h}` }} aria-hidden="true">
+  return <div className={`vm is-${act} ${className} ${whole ? '' : 'is-coming'}`} style={{ aspectRatio: `${w}/${h}` }} aria-hidden="true">
     {act === 'wave' && <>{film('wave-arm', 10, [240, 170, 220, 190])}{part('wave-body', [60, 260, 250, 160])}{head('head-hello', 'wink', 'lids')}</>}
     {act === 'balance' && <div className="vm-whole">{film('balance-body', 8, [-24, 212, 480, 300])}{head('head-steady', 'head-oh', 'lids')}</div>}
     {act === 'hush' && <div className="vm-whole">{part('hush-body', [60, 256, 300, 256])}{head('head-oh', 'lids')}<div className="vm-hand" style={at([180, 206, 170, 194])}><img src={file('hush-hand')} alt="" draggable={false} decoding="sync" /></div></div>}

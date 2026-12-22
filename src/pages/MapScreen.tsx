@@ -12,14 +12,26 @@ import Map2D from './Map2D'
 import { regions } from '../data/story'
 import { dayPoints, mapPlaces, stops } from '../data/mapPlaces'
 import type { MapPlace } from '../data/mapPlaces'
-import { useCompleted } from '../lib/progress'
+import { progressNow, useCompleted } from '../lib/progress'
 import { L } from '../lib/i18n'
-import IslandScene from '../components/map3d/IslandScene'
+import IslandScene, { type Island, islandReady, prepareIsland } from '../components/map3d/IslandScene'
 
 const TOTAL_DAYS = regions[regions.length - 1].end
 const BASE = import.meta.env.BASE_URL
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-const webglOk = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } }
+let webgl: boolean | undefined
+const webglOk = () => webgl ??= (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } })()
+
+/** What the island shows on this day. Each sign shows a small ink picture of its place; places still ahead stay grey. */
+const islandOf = (completed: number[], current: number): Island => ({
+  current, completed, vestibuUrl: `${BASE}vestibu/line/map.webp`, reducedMotion: reduced(), dayWord: L('Tag', 'Ngày'),
+  places: mapPlaces.map(p => ({ ...p, text: L(p.name.de, p.name.vi), img: placeIcon(p.stop, p.main), seen: p.days.some(d => completed.includes(d)) || p.days.includes(current) })),
+})
+/** Builds the island in the background, so the map opens at once. */
+export function prepareMap() {
+  const { completed, current } = progressNow()
+  if (webglOk()) prepareIsland(islandOf(completed, current))
+}
 
 export default function MapScreen() {
   const ok = useMemo(() => webglOk(), [])
@@ -30,21 +42,17 @@ export default function MapScreen() {
 function Map3D() {
   const { completed, current } = useCompleted()
   const navigate = useNavigate()
-  const rm = useMemo(() => reduced(), [])
 
   const { day, linked, setDay, back } = useMapDay()
   const region = regions.find(r => day >= r.start && day <= r.end) ?? regions[0]
 
-  // Each sign shows a small ink picture of its place; places still ahead stay grey.
-  const places = useMemo(() => mapPlaces.map(p => {
-    const seen = p.days.filter(d => completed.includes(d))
-    return { ...p, text: L(p.name.de, p.name.vi), img: placeIcon(p.stop, p.main), seen: seen.length > 0 || p.days.includes(current) }
-  }), [completed, current])
-
+  const island = useMemo(() => islandOf(completed, current), [completed, current])
   const [place, setPlace] = useState<MapPlace>()
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState(() => islandReady(island))
   const camera = (detail: string) => window.dispatchEvent(new CustomEvent('fitjoy:map-camera', { detail }))
-  const select = (d: number, at?: MapPlace, fly = true) => { setPlace(at); setDay(d); camera((fly ? 'day:' : 'select:') + d) }
+  // The key at the top goes up to see the whole island, and back down to today.
+  const [far, setFar] = useState(false)
+  const select = (d: number, at?: MapPlace, fly = true) => { setFar(false); setPlace(at); setDay(d); camera((fly ? 'day:' : 'select:') + d) }
   const pickPlace = (i: number) => {
     const p = mapPlaces[i]
     // A sign always opens its physical landmark, even on a later return to the same room.
@@ -52,11 +60,11 @@ function Map3D() {
     const distance = (d: number) => Math.hypot(dayPoints[d-1][0]-x, dayPoints[d-1][1]-z)
     select(p.days.reduce((a,b) => distance(a) <= distance(b) ? a : b), p)
   }
-  const close = () => { setPlace(undefined); setDay(); camera('reset'); camera('select:' + current) }
+  const today = () => { setFar(false); setPlace(undefined); setDay(); camera('day:' + current) }
 
   return (
     <div className="fixed inset-0 overflow-hidden select-none island-map is-ink">
-      <IslandScene current={current} vestibuUrl={`${BASE}vestibu/line/map.webp`} reducedMotion={rm} onReady={() => setReady(true)} completed={completed} onPick={d => select(d)} places={places} onPlace={pickPlace} focusDay={linked} fromJournal={back.startsWith('/journal/')} dayWord={L('Tag', 'Ngày')} />
+      <IslandScene island={island} onReady={() => setReady(true)} onPick={d => select(d)} onPlace={pickPlace} focusDay={day} fromJournal={back.startsWith('/journal/')} />
       {!ready && <Loader />}
 
       {/* floating chrome */}
@@ -65,7 +73,7 @@ function Map3D() {
         <Chevron />
       </button>
       <div className="absolute top-[calc(env(safe-area-inset-top)+8px)] right-3 z-[20] flex items-center gap-2">
-        <button type="button" aria-label={L('Gesamtansicht', 'Xem toàn đảo')} onClick={() => camera('reset')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-md"><InkFit width={30} /></button>
+        <button type="button" aria-label={far ? L('Zu heute', 'Về ngày hôm nay', 'Back to today') : L('Gesamtansicht', 'Xem toàn đảo')} aria-pressed={far} onClick={() => { if (far) today(); else { setFar(true); camera('reset') } }} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-md"><InkFit width={30} /></button>
         <Link to={completed.includes(day) ? `/journal/${day}` : "/journal"} state={{ from: "/map" }} aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><InkBook width={31} /></Link>
       </div>
 
@@ -74,14 +82,7 @@ function Map3D() {
         <p className="whitespace-nowrap text-sm font-bold opacity-95">{L(`Tag ${day} / ${TOTAL_DAYS}`, `Ngày ${day} / ${TOTAL_DAYS}`, `Day ${day} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
       </div>
 
-      <MapDayCard day={day} place={place} onDay={d => select(d, place)} onClose={linked ? close : undefined} />
+      <MapDayCard day={day} place={place} onDay={d => select(d, place)} onClose={linked ? today : undefined} />
     </div>
   )
-}
-
-// Every 3D model the island uses. Fetching them once puts them in the app's image/model cache,
-// so the first visit to the map does not wait for downloads.
-const MAP_MODELS = ['map/kenney-extra/barrel-open.glb','map/kenney-extra/boat-ship.glb','map/kenney-extra/campfire.glb','map/kenney-extra/cannon.glb','map/kenney-extra/fish.glb','map/kenney-extra/lamp-post.glb','map/kenney-extra/lounge-chair.glb','map/kenney-extra/pot-stew.glb','map/kenney-extra/rock-flat-grass.glb','map/kenney-extra/rock-flat.glb','map/kenney-extra/rock-formation.glb','map/kenney-extra/rock.glb','map/kenney-extra/signpost.glb','map/kenney-extra/tent.glb','map/kenney-platformer/arrow.glb','map/kenney-platformer/arrows.glb','map/kenney-platformer/barrel.glb','map/kenney-platformer/chest.glb','map/kenney-platformer/crate-item.glb','map/kenney-platformer/crate-strong.glb','map/kenney-platformer/crate.glb','map/kenney-platformer/fence-corner-curved.glb','map/kenney-platformer/fence-low-corner-curved.glb','map/kenney-platformer/fence-low-corner.glb','map/kenney-platformer/fence-low-straight.glb','map/kenney-platformer/fence-rope.glb','map/kenney-platformer/fence-straight.glb','map/kenney-platformer/flag.glb','map/kenney-platformer/flowers-tall.glb','map/kenney-platformer/flowers.glb','map/kenney-platformer/grass.glb','map/kenney-platformer/hedge-corner.glb','map/kenney-platformer/hedge.glb','map/kenney-platformer/ladder.glb','map/kenney-platformer/mushrooms.glb','map/kenney-platformer/plant.glb','map/kenney-platformer/poles.glb','map/kenney-platformer/rocks.glb','map/kenney-platformer/sign.glb','map/kenney-platformer/stones.glb','map/kenney-platformer/tree-pine-small.glb','map/kenney-platformer/tree-pine.glb','map/kenney-platformer/tree.glb',]
-export function preloadMapModels() {
-  for (const f of MAP_MODELS) void fetch(import.meta.env.BASE_URL + f, { priority: 'low' } as RequestInit).catch(() => {})
 }

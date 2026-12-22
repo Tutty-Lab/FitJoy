@@ -9,7 +9,7 @@ import { L } from '../../lib/i18n'
 // Login and sign-up in the ink style: one paper sheet with the fields, like the lists in Settings.
 
 export function AuthPage({ onBack, className = '', children }: { onBack?: () => void; className?: string; children: ReactNode }) {
-  useEffect(preloadVestibu, [])
+  useEffect(() => { void preloadVestibu() }, [])
   return <main className={`adv-page is-flow is-ink st au ${className}`}>
     <div className="adv-col">
       <header className="st-top">{onBack ? <BackKey onClick={onBack} /> : <span className="st-gap" />}<Brand small /><span className="st-gap" /></header>

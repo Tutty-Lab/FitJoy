@@ -13,8 +13,11 @@ import { storyScenery } from '../generators/StoryScenery'
 import { lighthouse } from '../generators/LighthouseGenerator'
 import { createHarbor } from '../generators/HarborGenerator'
 import { townDetails } from '../generators/TownDetails'
-import { addKenneyScenery } from '../generators/KenneyScenery'
-import { addKenneyExtra } from '../generators/KenneyExtra'
+import { addKenneyScenery, sceneryModels } from '../generators/KenneyScenery'
+import { addKenneyExtra, extraModels } from '../generators/KenneyExtra'
+import { loadModel } from '../core/Models'
+import { batchStatic } from '../core/StaticBatch'
+import type { Steps } from '../core/Steps'
 
 import { landscape } from '../generators/DetailGenerator'
 import { buildForest } from '../generators/TreeGenerator'
@@ -25,27 +28,42 @@ export type BuildOpts = {
   current: number
   vestibuUrl: string
   reducedMotion: boolean
-  onReady?: () => void
   completed?: number[]
   onPick?: (day: number) => void
   places?: { text: string; main?: boolean; stop: Stop; img?: string; seen?: boolean }[]
   onPlace?: (index: number) => void
-  focusDay?: number // day to show close up once the island is ready
   dayWord?: string
 }
 
 const onLand = (px: number, py: number, margin = 0.6) =>
   Math.hypot(wx(px), wz(py)) < coastAt(Math.atan2(wz(py), wx(px))) - margin
 
-// Assemble the whole Soft Clay world into `host` and run its render loop. Returns a dispose function.
-export function buildWorld(host: HTMLElement, opts: BuildOpts) {
+export type World = { dispose: () => void; pause: () => void; resume: () => void; show: (day: number) => void }
+
+/** Assembles the whole Soft Clay world into `host`, in small steps (see core/Steps.ts). It stands still until `resume()`. */
+export function* buildWorld(host: HTMLElement, opts: BuildOpts): Steps<World> {
+  for (const file of [...extraModels, ...sceneryModels]) void loadModel(file)
+  let portrait: THREE.Texture | undefined
+  const vestibuLoaded = new THREE.TextureLoader().loadAsync(opts.vestibuUrl).then(t => { portrait = t }, () => {})
+  const renderer = createRenderer(host)
+  let finished = false
+  try {
+    const world = yield* assemble(host, opts, renderer, vestibuLoaded, () => portrait)
+    finished = true
+    return world
+  } finally { if (!finished) renderer.dispose() } // left before it was built
+}
+
+function* assemble(host: HTMLElement, opts: BuildOpts, renderer: THREE.WebGLRenderer, vestibuLoaded: Promise<void>, portrait: () => THREE.Texture | undefined): Steps<World> {
+  yield
   const scene = new THREE.Scene()
   applyAtmosphere(scene)
-  const renderer = createRenderer(host)
   const camera = createCamera()
   addLighting(scene)
   createIsland(scene)
+  yield
   const updateWater = createWater(scene)
+  yield
 
   // ---- decor: place generated objects on the terrain, each with a soft contact shadow ----
   const decor = new THREE.Group(); scene.add(decor)
@@ -63,9 +81,13 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   // deliberate composition, driven by WorldConfig
   place(lighthouse(), ...percent([stops.tower[0], stops.tower[1] - 1.6]), -.1)
   place(cottage(0xffedcd, 0xad5830, 3.4, 2.1, 2.6), ...percent([stops.home[0], stops.home[1] - 2.5]))
-  const updateHarbor = createHarbor(scene)
+  yield
+  const harbor = createHarbor(scene)
+  yield
   const {placeHouse:placeParcel, freeSpot, reserve, clear} = createParcelPlacer(scene)
+  yield
   storyScenery(scene, reserve)
+  yield
   townDetails(scene)
   // Waterfront, market street, and the two cottages at the forest edge.
   const homes = [
@@ -74,27 +96,29 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     [-4.5, 2.85, .9], [-1.85, 2.6, .35], [3.45, 2.65, -.85],
     [4.5, -4.2, -.7], [-3.35, -7.05, .65], [-1.1, -11.3, .35],
   ]
-  homes.forEach(([x, z], index) => {
+  for (const [index, [x, z]] of homes.entries()) {
+    yield
     const c = COTTAGES[index]
     const house = cottage(c.wall, c.roof, c.w, c.h, c.d)
     house.scale.setScalar(index < 3 ? 1 : .84)
     if (placeParcel(house, x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE)) decor.add(house)
-  })
-  // Static sun and land props. Refresh the depth map once more after GLBs finish.
-  renderer.shadowMap.autoUpdate = false
-  renderer.shadowMap.needsUpdate = true
-  const manager = new THREE.LoadingManager(() => { renderer.shadowMap.needsUpdate = true })
-  const extra = addKenneyExtra(scene, placeParcel, freeSpot, manager)
-  const releaseScenery = addKenneyScenery(scene, freeSpot, manager)
+  }
+  const extra = yield* addKenneyExtra(scene, placeParcel, freeSpot)
+  yield
   for (const [px, py, s] of BUSHES) { const pt=freeSpot(wx(px),wz(py),s); if(pt) { const obj=bush(s);obj.position.set(pt.x,heightAt(pt.x,pt.z),pt.z);decor.add(obj) } }
   for (const [px, py, s] of ROCKS) { const pt=freeSpot(wx(px),wz(py),s); if(pt) { const obj=rock(s);obj.position.set(pt.x,heightAt(pt.x,pt.z),pt.z);decor.add(obj) } }
+  yield
   // Keep the tree layout stable across journal returns.
   const treeTf = GROVES.filter(([px, py]) => onLand(px, py) && homes.every(([x,z]) => Math.hypot(wx(px)-x*LAND_WIDTH_SCALE,wz(py)-z*LAND_LENGTH_SCALE) > 1.8)).flatMap(([px,py,s]) => { const pt=freeSpot(wx(px),wz(py),s); return pt ? [{...pt,y:heightAt(pt.x,pt.z),s:s*.9,rot:px*1.6+py}] : [] })
   decor.add(buildForest(treeTf))
   for (const t of treeTf) shadowTf.push({ x: t.x, y: t.y + 0.03, z: t.z, r: t.s })
 
+  yield
   createPaths(scene)
-  landscape(scene, freeSpot, clear)
+  yield* landscape(scene, freeSpot, clear)
+  const moving = [...harbor.moving, ...yield* extra.placeModels()]
+  yield* addKenneyScenery(scene, freeSpot)
+  yield* batchStatic(scene, moving)
 
   // ---- Vestibu (existing character) stands on the terrain near the village ----
   const day = opts.current
@@ -145,11 +169,11 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if (best) opts.onPick?.(best)
   }
   renderer.domElement.addEventListener('pointerdown', onDown); renderer.domElement.addEventListener('pointerup', onUp)
-  let disposed = false
-  const portrait = new THREE.TextureLoader().load(opts.vestibuUrl, t => {
-    if (disposed) { t.dispose(); return }
-    t.colorSpace = THREE.SRGBColorSpace
-    const vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }))
+  yield vestibuLoaded
+  const picture = portrait()
+  if (picture) {
+    picture.colorSpace = THREE.SRGBColorSpace
+    const vestibu = new THREE.Sprite(new THREE.SpriteMaterial({ map: picture, transparent: true, depthWrite: false }))
     // The feet in wave-cut.webp sit at 50% of the width, on the bottom edge.
     vestibu.center.set(.5, 0)
     vestibu.material.depthTest = false // keep the head visible in front of roofs and tree canopies
@@ -158,7 +182,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     vestibu.position.y += .17
     vestibu.renderOrder = 2
     scene.add(vestibu)
-  })
+  }
 
   // all contact shadows as one InstancedMesh (single draw call)
   const shadowGeo = new THREE.PlaneGeometry(2, 2)
@@ -180,7 +204,7 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     const el = document.createElement('span'); el.className = cls
     if (img) { const pic = document.createElement('img'); pic.src = img; pic.alt = ''; el.appendChild(pic) }
     el.appendChild(document.createTextNode(text)); host.appendChild(el)
-    const tag = { el, p, minZoom: 0, dy: 10, w: el.offsetWidth, h: el.offsetHeight, shown: false, ...more }
+    const tag = { el, p, minZoom: 0, dy: 10, w: 0, h: 0, shown: false, ...more }
     tags.push(tag); return tag
   }
   const word = opts.dayWord ?? ''
@@ -198,8 +222,11 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
   placeTags(true)
   placeTags(false)
   for (const d of markers) if (d % 10 !== 0) dayTag(d, d % 5 === 0 ? 1.6 : 2.3)
+  yield
+  const measure = () => { tagsDirty = true; for (const t of tags) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight } }
+  measure()
   // Web fonts can change the widths after the first measurement.
-  document.fonts?.ready.then(() => { tagsDirty = true; for (const t of tags) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight } })
+  document.fonts?.ready.then(measure)
 
   let selected = day
   function select(d: number) {
@@ -209,7 +236,6 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     selectedTag.p = p; selectedTag.minZoom = d === day ? Infinity : 0; selectedTag.el.textContent = `${word} ${d}`
     selectedTag.w = selectedTag.el.offsetWidth
   }
-  if (opts.focusDay) select(opts.focusDay)
   const lv = new THREE.Vector3()
   const updateTags = () => {
     const w = host.clientWidth, h = host.clientHeight
@@ -291,17 +317,15 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if(picked){const d=Number(picked[2]);select(d);if(picked[1]==='day')flyTo(closeUp(d));return}
     const cur=pose();flyTo({...cur,z:THREE.MathUtils.clamp(camera.zoom*(action==='in'?1.3:1/1.3),controls.minZoom,controls.maxZoom)},350)
   }
-  // A deep link or journal return starts at its final pose on the very first frame.
-  if (opts.focusDay) flyTo(closeUp(opts.focusDay), 0)
   window.addEventListener('fitjoy:map-camera',onCamera)
   resize(); const ro = new ResizeObserver(resize); ro.observe(host)
 
-  let raf = 0, running = true
+  let raf = 0, running = false, paused = true
   const tick = () => {
     if (!running) return
     raf = requestAnimationFrame(tick); stepTween(performance.now()); controls.update()
     const t = performance.now() / 1000
-    if (!opts.reducedMotion) { updateHarbor(t); updateWater(t); extra.update(t) }
+    if (!opts.reducedMotion) { harbor.update(t); updateWater(t); extra.update(t) }
     if (camera.zoom !== lastZoom) {
       fitFrustum(camera, host.clientWidth, host.clientHeight)
       tagsDirty = true
@@ -311,14 +335,19 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     if (ring.visible && !opts.reducedMotion) ring.scale.setScalar(1 + .14 * Math.sin(t * 3))
     if (tagsDirty) { updateTags(); tagsDirty = false }
   }
-  tick()
-  opts.onReady?.()
-  let paused = false
+  // The sun and the land stand still, so the shadows are drawn only once.
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+  renderer.domElement.addEventListener('webglcontextrestored', () => { renderer.shadowMap.needsUpdate = true })
+  yield renderer.compileAsync(scene, camera)
+  renderer.render(scene, camera) // hands everything to the graphics chip, so opening the map is instant
+  updateTags()
+  yield
   const onVis = () => { if (document.hidden || paused) { running = false; cancelAnimationFrame(raf) } else if (!running) { running = true; tick() } }
   document.addEventListener('visibilitychange', onVis)
 
   const dispose = () => {
-    disposed = true; running = false; cancelAnimationFrame(raf); portrait.dispose(); document.removeEventListener('visibilitychange', onVis)
+    running = false; paused = true; cancelAnimationFrame(raf); picture?.dispose(); document.removeEventListener('visibilitychange', onVis)
     window.removeEventListener('fitjoy:map-camera',onCamera)
     renderer.domElement.removeEventListener('pointerdown', onDown); renderer.domElement.removeEventListener('pointerup', onUp)
     tags.forEach(l => l.el.remove())
@@ -328,14 +357,14 @@ export function buildWorld(host: HTMLElement, opts: BuildOpts) {
     })
     shadowMat.map?.dispose()
     if (scene.background instanceof THREE.Texture) scene.background.dispose()
-    releaseScenery()
-    extra.dispose()
     ro.disconnect(); controls.dispose()
-    scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mm = m.material as THREE.Material | THREE.Material[] | undefined; if (Array.isArray(mm)) mm.forEach(x => x.dispose()); else mm?.dispose() })
+    scene.traverse(o => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mm = m.material as THREE.Material | THREE.Material[] | undefined; for (const x of ([] as THREE.Material[]).concat(mm ?? [])) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose() } })
     renderer.dispose(); host.removeChild(renderer.domElement)
   }
   // Kept in memory between visits: stop drawing while the map is closed, start again when it opens.
   const pause = () => { paused = true; running = false; cancelAnimationFrame(raf) }
   const resume = () => { paused = false; if (!running) { running = true; resize(); tick() } }
-  return Object.assign(dispose, { pause, resume })
+  // A deep link or journal return starts at its final pose on the very first frame.
+  const show = (d: number) => { select(d); flyTo(closeUp(d), 0) }
+  return { dispose, pause, resume, show }
 }
