@@ -4,7 +4,7 @@ import { atDesk, DeskPose, homeFiles, HomeScene } from './homeScenes'
 
 const ROOM = `${import.meta.env.BASE_URL}home/study.webp`
 /** Which part of Home's drawing (its units: ears at y -16, table at y 388) the frame shows: left, top, width, height. */
-const CROPS = { page: [-50, -48, 500, 456], card: [-60, -50, 520, 450] } as const
+const CROPS = { page: [-50, -48, 500, 456], card: [-60, -50, 520, 450], wide: [-58, -48, 560, 430] } as const
 export type Crop = keyof typeof CROPS
 
 /** The day as Home shows it, in a frame: his place, and Vestibu doing that day's movement (journal, map card). */

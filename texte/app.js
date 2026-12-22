@@ -93,7 +93,7 @@ function list(kind) {
 function detail(i) {
   const l = kinds(i.kind), at = l.indexOf(i), go = (x, t, cls = '') => x ? `<a class="btn ${cls}" href="#/${i.kind}/${x.id}">${t}</a>` : ''
   app.innerHTML = `<p><a href="#/${i.kind}">Zur Übersicht</a></p><h1>${esc(i.title)}</h1><p class="muted">${at + 1} von ${l.length}</p>
-    <div class="work ${i.two ? 'is-wide' : ''}"><div><div class="pic ${i.two ? 'wide' : ''}"><img src="${pic(i)}" alt="${esc(i.title)}" /></div>${i.n ? `<h2>Bild zur Geschichte</h2><img class="story" src="/days/day${i.n}.webp" alt="Bild zu Tag ${i.n}" loading="lazy" width="320" style="max-width:100%;height:auto" />` : ''}</div>
+    <div class="work ${i.two ? 'is-wide' : ''}"><div><div class="pic ${i.two ? 'wide' : ''}"><img src="${pic(i)}" alt="${esc(i.title)}" /></div></div>
     <div>${i.fields.map(f => field(f.t, f.label)).join('')}
       ${i.day ? `<p class="muted">Titel, Geschichte und Gedanke stehen bei <a href="#/tage/d${i.day}">Tag ${i.day}</a>.</p>` : ''}
       <div id="pins"></div><div class="field"><label for="note">Notiz zum Aussehen (oder ins Bild klicken)</label><textarea id="note" rows="2">${esc(me.note[i.id] ?? '')}</textarea></div>

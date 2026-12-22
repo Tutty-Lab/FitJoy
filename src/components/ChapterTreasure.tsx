@@ -6,7 +6,7 @@ import { GoldButton } from './Adventure'
 import { InkLetter, InkShell } from './inkIcons'
 import { VestibuMotion } from './VestibuMotion'
 import { chapterFor } from '../data/story'
-import { dayArt } from '../data/dayArt'
+import { DayPicture } from './DayPicture'
 import { MAP_PIECES, TreasureMap } from './TreasureMap'
 import { CodeRow, CodeSign } from './CodeSigns'
 import { signsFound } from '../lib/balanceCode'
@@ -35,6 +35,9 @@ function Envelope({ opening }: { opening: boolean }) {
 /** When every day of a chapter is done, the mailbox holds a postcard, as in the story: the client's picture of the
     chapter's last day, its closing words and, as its stamp, one sign of the balance code. Below it, the signs so far
     (they open the chest at the end, pages/Treasure.tsx) and how far the treasure map has come. */
+/** The drawn day whose scene fits the card of each chapter: boat, leaf, forest, tree house, brook, small lights, coast, lantern, lighthouse. */
+const SCENES = [25, 46, 14, 49, 42, 56, 70, 74, 88]
+
 export default function ChapterTreasure({ chapter, onClose }: { chapter: number; onClose: () => void }) {
   const navigate = useNavigate()
   const origin = useLocation().pathname
@@ -97,7 +100,7 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
         <footer className="ct-foot"><GoldButton art={<InkLetter />} onClick={reveal} disabled={opening}>{L('Postkarte öffnen', 'Mở thiệp', 'Open the postcard')}</GoldButton></footer>
       </> : <>
         <article className={`ct-card ${already ? '' : 'is-new'}`}>
-          <figure><img src={dayArt(Math.min(90, chapter * 10 + 10))} alt="" /></figure>
+          <figure><DayPicture day={SCENES[chapter]} crop="wide" /></figure>
           <span className="ct-stamp" aria-hidden="true"><CodeSign n={chapter} /></span>
           <p className="ct-note">{info.ending[lang]}</p>
         </article>
