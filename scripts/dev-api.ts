@@ -8,7 +8,7 @@ export function devApi(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost')
-        const routes = ['auth/login', 'auth/signup', 'auth/google', 'me', 'catalog', 'completions', 'admin/members', 'admin/licenses', 'admin/organizations', 'admin/audit', 'admin/video-upload', 'invites', 'redeem']
+        const routes = ['auth/login', 'auth/signup', 'auth/google', 'me', 'catalog', 'completions', 'texte', 'admin/members', 'admin/licenses', 'admin/organizations', 'admin/audit', 'admin/video-upload', 'invites', 'redeem']
         const route = url.pathname.replace(/^\/api\//, '')
         if (!url.pathname.startsWith('/api/')) return next()
         if (!routes.includes(route)) { res.statusCode = 404; res.end(); return }
@@ -30,7 +30,9 @@ export function devApi(): Plugin {
             res.end(JSON.stringify(value))
             return response
           }
-          const handler = await server.ssrLoadModule(`/api/${route}.ts`)
+          const auth = /^auth\/(\w+)$/.exec(route)?.[1]
+          if (auth) request.query.action = auth
+          const handler = await server.ssrLoadModule(auth ? '/api/auth/[action].ts' : `/api/${route}.ts`)
           await handler.default(request, response)
         } catch (error) {
           server.config.logger.error(String(error))

@@ -4,7 +4,7 @@ import { L } from '../lib/i18n'
 import { signInWithGoogleToken, type AuthResult } from './auth'
 
 // Google sign-in by redirect: this page → accounts.google.com → /auth/google with a signed ID token,
-// which api/auth/google.ts checks. The client id is public; there is no secret in this flow.
+// which api/auth/_google.ts checks. The client id is public; there is no secret in this flow.
 const CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
 const ready = apiEnabled && !!CLIENT_ID
 const KEY = 'fitjoy.google'

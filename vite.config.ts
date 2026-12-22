@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => {
       globPatterns: ['**/*.{js,css,html,png,svg,woff2}', 'audio/{tap,tick}.wav', 'audio/*.mp3', 'vestibu/{motion,days,line}/*.webp', 'home/study.webp', 'days/day[1-9]0.webp', 'map/island-warm.webp', 'map/kenney-*/*.glb'],
       globIgnores: ['**/node_modules/**/*', 'assets/AdminApp-*'],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-      navigateFallbackDenylist: [/^\/api(?:\/|$)/],
+      navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/texte(?:\/|$)/], // texte/ is the client's own page for texts and notes, not part of the app
       cleanupOutdatedCaches: true,
       skipWaiting: true,
       clientsClaim: true,
