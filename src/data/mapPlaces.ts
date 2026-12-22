@@ -38,7 +38,7 @@ const daysAt = (keys: string) => Array.from({ length: 90 }, (_, i) => i + 1).fil
 // World-space stops. Signs stay at the landmark, independent of the individual day markers.
 export type Point = [number, number]
 /** How roomy the island is (1: the first, tight one). Places and ways move apart; houses, trees and Vestibu keep their size. */
-export const ROOM = 1.6
+export const ROOM = 1.8
 /** The places as first measured; the puzzle picture is drawn from these. */
 export const near = {
   home: [0, 23], garden: [-5, 26], harbor: [0, 33.4],
@@ -102,22 +102,34 @@ const itinerary: [number, Point, ...Point[]][] = [
   [88, [9,-28], [6,-31], near.tower],
   [90, [-1,-32], [-2,-34]],
 ]
-export const steps: Point[] = [itinerary[0][1]]
-for (const [end, ...waypoints] of itinerary.slice(1)) {
-  const points = [steps[steps.length-1], ...waypoints]
-  const lengths = [0]
-  for (let i = 1; i < points.length; i++) {
-    const [x,z] = points[i], [a,b] = points[i-1]
-    lengths.push(lengths[i-1] + Math.hypot(x-a,z-b))
+const walk = (legs: typeof itinerary): Point[] => {
+  const spots: Point[] = [legs[0][1]]
+  for (const [end, ...waypoints] of legs.slice(1)) {
+    const points = [spots[spots.length-1], ...waypoints]
+    const lengths = [0]
+    for (let i = 1; i < points.length; i++) {
+      const [x,z] = points[i], [a,b] = points[i-1]
+      lengths.push(lengths[i-1] + Math.hypot(x-a,z-b))
+    }
+    const count = end-spots.length
+    for (let step=1; step<count; step++) {
+      const distance = lengths[lengths.length-1] * step/count
+      const i = lengths.findIndex(n => n >= distance)
+      const t = (distance-lengths[i-1]) / (lengths[i]-lengths[i-1])
+      const [x,z] = points[i-1], [a,b] = points[i]
+      spots.push([x+(a-x)*t, z+(b-z)*t])
+    }
+    spots.push(points[points.length-1])
   }
-  const count = end-steps.length
-  for (let step=1; step<count; step++) {
-    const distance = lengths[lengths.length-1] * step/count
-    const i = lengths.findIndex(n => n >= distance)
-    const t = (distance-lengths[i-1]) / (lengths[i]-lengths[i-1])
-    const [x,z] = points[i-1], [a,b] = points[i]
-    steps.push([x+(a-x)*t, z+(b-z)*t])
-  }
-  steps.push(points[points.length-1])
+  return spots
 }
-export const dayPoints: Point[] = steps.map(([x, z]) => [x * ROOM, z * ROOM])
+/** The way as first measured, for the puzzle picture. */
+export const steps = walk(itinerary)
+// On the island some legs take a shorter way: there the days stood much further apart than elsewhere.
+const direct: Record<number, Point[]> = {
+  36: [[9,3.6], near.park],
+  53: [[-8,-16.6], [-3.6,-16.6], near.brook],
+  56: [[-1.6,-10.8], [3,-14]],
+  60: [[0,-17.6], [-5,-19.6], near.lookout],
+}
+export const dayPoints: Point[] = walk(itinerary.map(([end, ...way]) => [end, ...(direct[end] ?? way)] as [number, Point, ...Point[]])).map(([x, z]) => [x * ROOM, z * ROOM])

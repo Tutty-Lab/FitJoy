@@ -3,53 +3,7 @@
 .games .is-picture { overflow:hidden; width:58px!important; }
 .games .is-picture img { width:100%; height:100%; object-fit:cover; }
 .games .adv-list span img { max-width:100%; }
-.game-stats,.game-dialog header,.jig-pages,.game-stats button { display:flex; align-items:center; gap:8px; }
-.game-stats,.game-dialog header { justify-content:space-between; }
-html .game-dialog { width:min(94vw,430px); max-height:92dvh; overflow:auto; margin:auto; padding:16px; border:0; border-radius:26px; background:var(--panel); color:var(--ink); overscroll-behavior:contain; animation:adv-up .28s ease-out; }
-.game-dialog::backdrop { background:#4a2c10a8; }
-.game-dialog h2 { font-size:21px; line-height:1.25; font-weight:900; }
-.game-dialog :is(header,.game-stats) button { min-height:44px; padding:0 13px; border-radius:15px; background:var(--tint); color:var(--ink); font-size:15px; font-weight:800; }
-.game-dialog header button { display:grid; place-items:center; flex:none; width:44px; padding:0; border-radius:50%; }
-.game-stats { min-height:44px; margin:10px 0; font-size:15px; font-weight:700; }
-.game-stats button[aria-pressed=true],.jig-tray button[aria-pressed=true] { outline:3px solid var(--gold); outline-offset:-3px; }
-.game-stats button:disabled { opacity:.45; }
-.jig-pages { gap:4px; }
-html .games .coll2-btn { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-height:54px; border:2px solid #ffe9a6; border-radius:99px; background:linear-gradient(#ffdc7a,var(--gold)); box-shadow:0 4px #b9842a; color:#6b3d16; font-size:17px; font-weight:900; }
-:is(.games, .gm) .puzzle-board {position:relative;overflow:hidden;border-radius:12px;background:#e9c27a;isolation:isolate}
-:is(.games, .gm) .jig-empty {fill:#6b411824;stroke:#edfdf9aa;stroke-dasharray:none;stroke-width:2}
-:is(.games, .gm) .jig-hint {stroke:#ffd449;stroke-width:6;fill:#ffd44966}
-.jig-slots {position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr)}
-.jig-slots button:focus-visible {outline:3px solid #ffe064;outline-offset:-3px}
-.game-guide {font-size:16px;font-weight:700;text-align:center;line-height:1.4;color:var(--sub);margin:14px 0}
-.jig-tray {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.jig-tray button {touch-action:none;aspect-ratio:1;border-radius:14px;background:var(--tint);cursor:grab}
-.jig-tray svg,.jig-ghost svg {width:100%;pointer-events:none;filter:drop-shadow(0 2px 2px #6b411840)}
-.jig-ghost {display:none;position:fixed;top:0;left:0;width:84px;pointer-events:none;z-index:2}
-@media(max-width:360px){.game-dialog{padding:12px}}
-
-.trail-board {
-  display:grid; gap:3px; padding:6px; background:#658e42;
-  border-radius:20px; box-shadow:0 4px #476d33; overflow:hidden;
-}
-.trail-cell {
-  --road:#fff1c5; --stripe:#caa665;
-  position:relative; aspect-ratio:1; overflow:hidden; border-radius:12%;
-  background:linear-gradient(#ccec91,#a8d86d);
-  box-shadow:inset 0 2px #ffffff50,inset 0 -3px #507d2830;
-  touch-action:manipulation;
-}
-.trail-cell:nth-child(even) {background:linear-gradient(#c2e88a,#a3d465)}
-.trail-cell[data-lit=true] {--road:#147962; --stripe:#c3ffcf}
-.trail-cell svg,.trail-cell img {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.trail-cell img,.trail-cell .cottage {inset:8%;width:84%;height:84%;object-fit:contain;filter:drop-shadow(0 2px 2px #6b411844)}
-.trail-cell:enabled:active {filter:brightness(.93)}
-.trail-cell:focus-visible {outline:3px solid #153e36;outline-offset:-3px}
-.trail-cell[data-hint=true]::after {content:'';position:absolute;inset:2px;border:4px solid #ffda2a;border-radius:11%;box-shadow:0 0 0 2px #976319,inset 0 0 0 1px #976319}
-.trail-reset {display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%;background:var(--tint);color:var(--accent);font-weight:800;border-radius:14px}
 @media(prefers-reduced-motion:no-preference){
-  .trail-road {transition:transform .18s ease-out}
-  .trail-road path {transition:stroke .2s}
-  .trail-cell[data-lit=true] .cottage {animation:arrive .5s ease-out}
   @keyframes arrive {50%{transform:translateY(-8%) scale(1.1)}}
 }
 
@@ -58,79 +12,24 @@ html .games .coll2-btn { display:flex; align-items:center; justify-content:cente
 .gm h3 small { flex-basis:100%; color:#7a4d2b; font:600 14.5px/1.3 var(--adv-font); }
 .gm-of { color:#7a4d2b; font:700 16px/1 var(--hand); }
 
-/* two game tiles side by side */
-.gm-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:26px; }
-.gm-tile { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:172px; padding:14px 13px 13px; border:2.5px solid var(--ink); border-radius:24px 19px 26px 18px/19px 25px 18px 24px; background:var(--paper); box-shadow:inset 0 -6px #f1d9a5; color:var(--ink); text-align:left; animation:adv-pop .45s both; }
-.gm-tile + .gm-tile { border-radius:19px 25px 18px 24px/24px 19px 26px 18px; animation-delay:.06s; }
-.gm-tile > svg, .gm-tile > img { width:58px; height:58px; margin:4px 0 6px; object-fit:contain; }
-.gm-tile b { font:800 18px/1.15 var(--hand); padding-top:2px; }
-.gm-tile small { color:#7a4d2b; font:600 13.5px/1.25 var(--adv-font); text-wrap:pretty; }
-.gm-tile:not(:disabled):active { transform:translateY(2px); box-shadow:inset 0 -2px #f1d9a5; }
-.gm-tile.is-today { background:#fff0cb; }
-.gm-tile.is-later { background:#f8eedb; box-shadow:inset 0 -6px #eadbb9; }
-.gm-tile.is-later > svg { opacity:.6; filter:saturate(.5); }
-.gm-when { position:absolute; right:10px; top:-14px; padding:5px 10px 2px; border:2.5px solid var(--ink); border-radius:11px 14px 10px 15px/14px 10px 15px 11px; background:var(--denim); color:#fff6df; font:700 13.5px/1.1 var(--hand); transform:rotate(2deg); white-space:nowrap; }
-.is-today .gm-when { background:var(--honey); color:var(--ink); }
-.gm-badge { position:absolute; right:10px; top:22px; width:36px; height:36px; }
-.gm-badge svg { width:100%; height:100%; }
-
 /* puzzles: picture, pieces bar, new pieces */
-.gm-puzzles .st-row { min-height:74px; }
 .gm-pic { flex:none; display:grid; place-items:center; width:66px; height:54px; overflow:hidden; border:2.5px solid var(--ink); border-radius:13px 10px 14px 9px/10px 14px 9px 13px; background:#f3e3c3; }
 .gm-pic img { width:100%; height:100%; object-fit:cover; }
 .gm-pic.is-icon { background:#fff0cb; }
 .gm-pic.is-icon svg { width:38px; height:38px; }
-.gm-puzzles .is-locked .gm-pic img { filter:grayscale(.8) sepia(.35) opacity(.7); }
-.gm-puzzles .is-locked b { color:#8a6a4c; }
 .gm-count { display:flex; align-items:center; gap:8px; margin-top:5px; color:#7a4d2b; font:700 13.5px/1 var(--hand); }
 .gm-bar { position:relative; display:flex; flex:1; max-width:120px; height:12px; overflow:hidden; border:2px solid var(--ink); border-radius:8px 10px 7px 11px; background:#f6e6c4; }
 .gm-bar i { display:block; height:100%; background:var(--honey); }
 .gm-bar em { display:block; height:100%; background:repeating-linear-gradient(-45deg,#ffd979 0 4px,#fff0cb 4px 8px); }
-.gm-new { flex:none; display:grid; place-items:center; min-width:44px; height:34px; padding:3px 8px 0; border:2.5px solid var(--ink); border-radius:14px 17px 13px 18px/17px 13px 18px 14px; background:var(--honey); color:var(--ink); font:800 17px/1 var(--hand); animation:gm-nudge 2.4s 1s ease-in-out infinite; }
-@keyframes gm-nudge { 0%,80%,100% { transform:none } 86% { transform:rotate(-7deg) scale(1.06) } 93% { transform:rotate(5deg) scale(1.06) } }
 .gm .gm-end { flex:none; width:32px; height:32px; }
 button.st-row:disabled { cursor:default; }
 
 .gm-empty { display:flex; align-items:center; gap:12px; padding:13px 15px; border:2px dashed #d9b27a; border-radius:18px; background:#fff6e2; color:#4a2410; font-size:15.5px; line-height:1.4; font-weight:600; }
 .gm-empty svg { flex:none; width:34px; height:34px; }
 
-/* the game dialog on paper with an ink line */
-html .gm .game-dialog { padding:16px 16px 18px; border:2.5px solid var(--ink); border-radius:27px 22px 29px 21px/22px 28px 21px 27px; background:var(--paper); color:var(--ink); }
-.gm .game-dialog::backdrop { background:#50200a8c; }
-.gm .game-dialog h2 { padding-top:3px; font:800 22px/1.15 var(--hand); }
-.gm .game-dialog header button { width:46px; height:44px; border:2.5px solid var(--ink); border-radius:17px 20px 16px 21px/20px 16px 21px 17px; background:var(--paper); box-shadow:inset 0 -4px #f1d9a5; }
-.gm .game-dialog header svg { stroke-width:3; }
-.gm .game-stats b { font:700 16px/1.1 var(--hand); padding-top:2px; }
-.gm .game-dialog .game-stats button, .gm .trail-reset { min-height:42px; padding:3px 13px 0; border:2.5px solid var(--ink); border-radius:15px 18px 14px 19px/18px 14px 19px 15px; background:var(--paper); box-shadow:inset 0 -4px #f1d9a5; color:var(--ink); font:700 15.5px/1 var(--hand); }
-.gm .game-dialog .game-stats button[aria-pressed=true] { outline:0; background:var(--honey); box-shadow:inset 0 -4px var(--honey-low); }
-.gm .game-dialog .game-stats button:disabled { opacity:.45; }
-.gm .jig-pages { gap:8px; font:700 15px/1 var(--hand); }
-.gm .jig-pages button { width:44px; padding:0!important; justify-content:center; }
-.gm .puzzle-board { border:2.5px solid var(--ink); border-radius:16px 13px 17px 12px/13px 17px 12px 16px; }
-.gm .game-guide { color:#4a2410; font:700 16px/1.35 var(--hand); }
-.gm .jig-tray button { border:2px dashed #d9b27a; border-radius:14px 11px 15px 10px; background:#f8ecd4; }
-.gm .jig-tray button[aria-pressed=true] { outline:0; border:2.5px solid var(--ink); background:#fff0cb; }
-html .gm .coll2-btn { gap:10px; min-height:58px; border:2.5px solid var(--ink); border-radius:26px 31px 27px 33px/30px 26px 33px 28px; background:var(--honey); box-shadow:inset 0 -6px var(--honey-low); color:var(--ink); font:800 19px/1.1 var(--hand); }
-.gm .trail-reset { width:100%; min-height:50px; justify-content:center; }
-
 /* the way home on paper: sand tiles, ink-edged roads, the lit road in honey */
-.gm .trail-board { gap:3px; padding:5px; border:2.5px solid var(--ink); border-radius:18px 15px 19px 14px/15px 19px 14px 18px; background:#e6d0a2; box-shadow:none; }
-.gm .trail-cell { --road:#fbf3e0; --stripe:#d9b27a; border-radius:10px; background:#f8ecd2; box-shadow:none; }
-.gm .trail-cell:nth-child(even) { background:#f4e4c3; }
-.gm .trail-cell[data-lit=true] { --road:var(--honey); --stripe:#50200a; }
-.gm .trail-road path:first-child { stroke:var(--ink); }
-.gm .trail-cell[data-hint=true]::after { border-color:var(--denim); box-shadow:none; }
-.gm .trail-cell:focus-visible { outline-color:var(--denim); }
-@media (max-width:360px) { .gm-pair { gap:10px; } .gm-tile { padding:13px 11px 12px; } .gm-tile b { font-size:17px; } .gm-pic { width:58px; height:48px; } }
+@media (max-width:360px) { .gm-pic { width:58px; height:48px; } }
 .gm .st-row > svg:first-child path, .gm-empty svg path { fill:var(--honey); }
-
-/* The next game day alone, as one wide tile (the way-home game left the page). */
-.gm-next { flex-direction:row; align-items:center; gap:12px; width:100%; min-height:98px; margin-top:26px; padding:14px 14px 14px 12px; }
-.gm-next > svg { flex:none; width:62px; height:62px; margin:0; }
-.gm-next-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; text-align:left; }
-.gm-next .gm-badge { position:static; flex:none; }
-.st-row b .gm-lit { display:flex; align-items:center; gap:5px; margin-top:3px; color:#8a5a00; font:700 13.5px/1.2 var(--hand); }
-.gm-lit::before { content:''; flex:none; width:10px; height:10px; border:2px solid var(--ink); border-radius:50%; background:var(--honey); box-shadow:0 0 6px 2px #ffc53d; }
 /* Demo key under a locked game day (lib/demo.ts): plays it now, saves nothing. */
 .gm-demo { align-self:flex-end; min-height:40px; margin-top:2px; padding:4px 6px; color:#8a7458; font:600 13.5px/1.2 var(--adv-font); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
 
@@ -138,6 +37,8 @@ html .gm .coll2-btn { gap:10px; min-height:58px; border:2.5px solid var(--ink); 
 .gm-map { margin-top:12px; padding:9px; border:2.5px solid var(--ink); border-radius:20px 16px 22px 15px/16px 21px 15px 20px; background:var(--paper); box-shadow:0 6px 0 #f1d9a5; }
 .gm-soon, .gm-found { display:flex; align-items:center; gap:12px; margin-top:18px; padding:12px 15px; border:2px dashed #d9b27a; border-radius:18px; background:#fff6e2; color:#4a2410; font:700 15.5px/1.35 var(--hand); text-align:left; }
 .gm-found { width:100%; border:2.5px solid var(--ink); background:#fff0cb; }
+.gm-found .st-go { margin-left:auto; }
+.gm .adv-col > .gm-demo { display:block; margin:6px auto 0; align-self:center; }
 .gm-soon svg, .gm-found svg { flex:none; width:34px; height:34px; }
 .gm h3:last-of-type { margin-top:30px; }
 .gm-pic.is-map { background:#f6e8c8; }

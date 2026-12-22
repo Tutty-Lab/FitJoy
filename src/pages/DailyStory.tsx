@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import './home.css'
 import { Brand, GoldButton, Hearts } from '../components/Adventure'
 import { DiceIcon, StarIcon } from '../components/adventureArt'
-import { InkBook, InkDice, InkGear, InkMap, InkPlay, InkTest } from '../components/inkIcons'
+import { InkBook, InkChest, InkDice, InkGear, InkMap, InkPlay, InkTest } from '../components/inkIcons'
 import { SaveInvite } from '../components/SaveInvite'
 import Loader from '../components/Loader'
 import { usePictures } from '../lib/pictures'
@@ -14,6 +14,7 @@ import { homeInvite } from '../data/homeInvite'
 import { SESSIONS_PER_DAY, TEST_UNLOCK_ALL } from '../data/program'
 import { dayTitle } from '../data/story'
 import { checkInToday, sessionsDone, useCompleted } from '../lib/progress'
+import { chestState } from '../lib/balanceCode'
 import { PARTS, partsDone, testDone, testLabel } from '../lib/checks'
 import { loadProfile } from '../lib/profile'
 import { SHOW_STREAK } from '../lib/flags'
@@ -27,7 +28,7 @@ const VESTIBU = ['desk', 'desk-blink', 'desk-happy'].map(n => `${BASE}vestibu/li
 /** Home: Vestibu says what is next, at his desk or where the day happens on the map (homeScenes.tsx); one row of keys above him, one gold button below.
     The gold button is the first self-test until that is done, then the day's minute. */
 export default function DailyStory() {
-  const { current, finished } = useCompleted()
+  const { completed, current, finished } = useCompleted()
   const navigate = useNavigate()
   // Development only: /?day=42 shows the Home screen of any day.
   const [params] = useSearchParams()
@@ -37,6 +38,7 @@ export default function DailyStory() {
   const next = Math.min(SESSIONS_PER_DAY, done + 1)
   const full = done >= SESSIONS_PER_DAY
   const title = dayTitle(day), teaser = homeInvite(day), kind = bonusKind(day)
+  const chest = chestState(completed) === 'ready'
   const test = !testDone(), lastTest = !test && finished && !loadProfile()?.checks?.end
 
   // Self-encouragement, on every tap: Vestibu beams and little hearts fly from the button to the heart counter, which pops when they land.
@@ -96,6 +98,7 @@ export default function DailyStory() {
       {cheer !== 'no' && <div key={tap >> 1} className="home-hearts" style={flight} aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} style={{ '--i': i } as CSSProperties}><Heart size={30} /></i>)}</div>}
 
       <footer className="home-foot">
+        {chest && <button type="button" className="home-test" onClick={() => navigate('/treasure')}><InkChest />{L('Deine Schatztruhe öffnen', 'Mở rương kho báu', 'Open your treasure chest')}<i>›</i></button>}
         {lastTest && !full && <button type="button" className="home-test" onClick={() => navigate('/check/end')}><InkTest />{L('Dein zweiter Selbsttest', 'Bài tự kiểm tra lần hai', 'Your second self-test')}<i>›</i></button>}
         <div className="home-row">
           <button ref={can} key={tap >> 1} type="button" className={`home-can ${tap ? 'is-tapped' : ''}`} onClick={encourage}><Heart size={24} />{cheer === 'earned' ? L('+1 Herz', '+1 tim', '+1 heart') : L('Ich schaffe das!', 'Mình làm được!', 'I can do it!')}</button>

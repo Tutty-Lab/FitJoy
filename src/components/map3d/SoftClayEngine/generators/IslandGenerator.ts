@@ -1,6 +1,6 @@
 import { coastAt, LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/WorldConfig'
 import * as THREE from 'three'
-import { terrainColor } from '../materials/GrassMaterial'
+import { groundMaterial } from '../materials/GrassMaterial'
 
 // percent (0–100) → world coordinate (kept for placing props by map percent)
 const SPAN = 24
@@ -12,12 +12,11 @@ export function heightAt(_x: number, _z: number) { return 0.55 }
 const BASE_Y = -0.35
 
 // A chunky island block: a rolling grass top clipped to the organic coastline, thick stone cliff
-// sides and a bottom cap — one merged, vertex-coloured mesh so it reads as a solid handcrafted base.
+// sides and a bottom cap — one merged mesh, painted by GrassMaterial, so it reads as a solid handcrafted base.
 function buildIslandSolid() {
   const AN = 320, RA = 76
-  const positions: number[] = [], colors: number[] = [], indices: number[] = []
-  const col = new THREE.Color()
-  const push = (x: number, y: number, z: number, c: THREE.Color) => { positions.push(x, y, z); colors.push(c.r, c.g, c.b) }
+  const positions: number[] = [], inland: number[] = [], indices: number[] = []
+  const push = (x: number, y: number, z: number, fromCoast: number) => { positions.push(x, y, z); inland.push(fromCoast) }
 
   // --- top cap: radial grid clipped at the coastline ---
   for (let a = 0; a <= AN; a++) {
@@ -25,8 +24,7 @@ function buildIslandSolid() {
     for (let r = 0; r <= RA; r++) {
       const rad = coast * (r / RA)
       const x = Math.cos(th) * rad, z = Math.sin(th) * rad, y = heightAt(x, z)
-      terrainColor(coast-rad, x, z, col)
-      push(x, y, z, col)
+      push(x, y, z, coast - rad)
     }
   }
   for (let a = 0; a < AN; a++) for (let r = 0; r < RA; r++) {
@@ -36,14 +34,13 @@ function buildIslandSolid() {
 
   // --- cliff side wall: coast edge down to BASE_Y, banded sand → stone ---
   const wallStart = positions.length / 3
-  const cTop = new THREE.Color(0xf5c689), cLow = new THREE.Color(0x996546)
   for (let a = 0; a <= AN; a++) {
     const th = (a / AN) * Math.PI * 2, coast = coastAt(th)
     const x = Math.cos(th) * coast, z = Math.sin(th) * coast, yTop = heightAt(x, z)
     // a little outward flare at the base so the cliff looks weighty
     const flare = 1.06
-    push(x, yTop, z, cTop)
-    push(x * flare, BASE_Y, z * flare, cLow)
+    push(x, yTop, z, -1)
+    push(x * flare, BASE_Y, z * flare, -1)
   }
   for (let a = 0; a < AN; a++) {
     const t0 = wallStart + a * 2, b0 = t0 + 1, t1 = wallStart + (a + 1) * 2, b1 = t1 + 1
@@ -52,7 +49,7 @@ function buildIslandSolid() {
 
   // --- bottom cap fan ---
   const botCenter = positions.length / 3
-  push(0, BASE_Y, 0, cLow)
+  push(0, BASE_Y, 0, -1)
   for (let a = 0; a < AN; a++) {
     const b0 = wallStart + a * 2 + 1, b1 = wallStart + (a + 1) * 2 + 1
     indices.push(botCenter, b1, b0)
@@ -60,14 +57,14 @@ function buildIslandSolid() {
 
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geo.setAttribute('inland', new THREE.Float32BufferAttribute(inland, 1))
   geo.setIndex(indices); geo.computeVertexNormals()
   return geo
 }
 
 // Build the island block and add to the scene.
 export function createIsland(scene: THREE.Scene) {
-  const island = new THREE.Mesh(buildIslandSolid(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }))
+  const island = new THREE.Mesh(buildIslandSolid(), groundMaterial())
   island.castShadow = true; island.receiveShadow = true; scene.add(island)
 
   return island

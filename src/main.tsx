@@ -3,12 +3,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
-import './story.css'
-import './adventure.css'
-import './flow.css'
-import './dark.css'
 import './palette.css'
-import { applyTheme } from './lib/theme'
+import './motion.css'
 import { apiEnabled } from './lib/api'
 import { pullCatalog, pullUser } from './services/remote'
 
@@ -26,7 +22,6 @@ async function boot() {
     const known = !!localStorage.getItem('fitjoy.profile')
     await Promise.race([pull, new Promise(r => setTimeout(r, known ? 600 : 2000))])
   }
-  applyTheme()
   const { default: App } = await import('./App')
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

@@ -37,11 +37,18 @@
 .ct-stamp svg { width:44px; height:44px; }
 .ct-note { margin-top:12px; padding:0 4px; color:#4a2410; font:700 17px/1.45 var(--hand); text-wrap:pretty; background:repeating-linear-gradient(transparent 0 23.6px,#ecd6ae 23.6px 24.6px); }
 
+/* the signs of the balance code collected so far (code-signs.css) */
+.ct-code { margin-top:20px; animation:adv-pop .45s .12s both; }
+.ct-code > b { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:7px; padding:0 3px; color:var(--ink); font:800 17.5px/1.2 var(--hand); }
+.ct-code small { color:#7a4d2b; font:700 15px/1.2 var(--hand); }
+.pc-map { position:relative; } .pc-map > svg:last-child { position:absolute; left:4%; bottom:5%; width:30%; height:auto; filter:drop-shadow(0 3px 0 #50200a33); animation:pc-land .7s .5s backwards,ct-wiggle 2.6s 2s ease-in-out infinite; transform-origin:50% 90%; }
+@keyframes pc-land { 0% { opacity:0; transform:translateY(-190%); animation-timing-function:cubic-bezier(.5,0,.9,.6); } 10% { opacity:1; } 55% { transform:scale(1.08,.88); animation-timing-function:ease-out; } 75% { transform:translateY(-9%); animation-timing-function:ease-in; } }
+
 .ct-puzzle { display:flex; align-items:center; gap:12px; width:100%; min-height:72px; margin-top:22px; padding:8px 14px 8px 10px; border:2.5px solid var(--ink); border-radius:22px 18px 24px 17px/18px 23px 17px 22px; background:var(--paper); color:var(--ink); text-align:left; animation:adv-pop .45s .35s both; }
 .ct-puzzle:active { background:#fff0cb; }
 .ct-puzzle b { flex:1; min-width:0; padding-top:3px; font:700 16.5px/1.2 var(--hand); }
 @media (max-width:360px) { .ct h1 { font-size:24px; } .ct-say { font-size:16.5px; } .ct-note { font-size:16px; } }
-@media (prefers-reduced-motion:reduce) { .ct, .ct-card.is-new, .ct-card.is-new .ct-stamp, .ct-env:not(.is-opening) { animation:none; } .ct-flap { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .pc-map > svg:last-child, .ct, .ct-card.is-new, .ct-card.is-new .ct-stamp, .ct-env:not(.is-opening) { animation:none; } .ct-flap { transition:none; } }
 
 /* The postcard of a finished puzzle (PicturePostcard): honey tag, star stamp, Vestibu signs it. */
 .pc .ct-tag { background:var(--honey); color:var(--ink); transform:rotate(1.5deg); }

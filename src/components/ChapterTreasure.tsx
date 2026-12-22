@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -8,6 +8,8 @@ import { VestibuMotion } from './VestibuMotion'
 import { chapterFor } from '../data/story'
 import { dayArt } from '../data/dayArt'
 import { MAP_PIECES, TreasureMap } from './TreasureMap'
+import { CodeRow, CodeSign } from './CodeSigns'
+import { signsFound } from '../lib/balanceCode'
 import { mapPlaced, mapWaiting } from '../lib/treasureMap'
 import { useCompleted } from '../lib/progress'
 import { loadProfile, saveProfile } from '../lib/profile'
@@ -31,16 +33,18 @@ function Envelope({ opening }: { opening: boolean }) {
 }
 
 /** When every day of a chapter is done, the mailbox holds a postcard, as in the story: the client's picture of the
-    chapter's last day, its closing words and the shell stamp. Below it, how far the treasure map has come. */
+    chapter's last day, its closing words and, as its stamp, one sign of the balance code. Below it, the signs so far
+    (they open the chest at the end, pages/Treasure.tsx) and how far the treasure map has come. */
 export default function ChapterTreasure({ chapter, onClose }: { chapter: number; onClose: () => void }) {
   const navigate = useNavigate()
   const origin = useLocation().pathname
   const { completed } = useCompleted()
   const info = chapterFor(chapter * 10 + 1)
-  const already = (loadProfile()?.treasures ?? []).includes(chapter)
+  const [already] = useState(() => (loadProfile()?.treasures ?? []).includes(chapter)) // as it was when the page came up: opening the envelope saves it
   const [opening, setOpening] = useState(already)
   const [open, setOpen] = useState(already)
   const [closing, setClosing] = useState(false)
+  const signs = [...new Set([...signsFound(completed), chapter])]
   const placed = mapPlaced(), waiting = mapWaiting(completed, placed).length
   useEffect(() => {
     const els = [document.documentElement, document.body], o = els.map(e => e.style.overflow)
@@ -49,6 +53,21 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
     window.addEventListener('keydown', key)
     return () => { els.forEach((e, i) => { e.style.overflow = o[i] }); window.removeEventListener('keydown', key) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const page = useRef<HTMLDivElement>(null)
+  useEffect(() => { // the new sign flies from the stamp into its place in the code
+    if (!open || already || window.matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    let sign: SVGElement | undefined
+    const t = setTimeout(() => {
+      const stamp = page.current?.querySelector<SVGElement>('.ct-stamp svg'), slot = page.current?.querySelector('.code-row .is-fresh')
+      if (!stamp || !slot) return
+      const a = stamp.getBoundingClientRect(), b = slot.getBoundingClientRect(), x = b.x + b.width / 2 - a.x - a.width / 2, y = b.y + b.height / 2 - a.y - a.height / 2, size = b.width / a.width
+      sign = stamp.cloneNode(true) as SVGElement
+      Object.assign(sign.style, { position: 'fixed', left: `${a.x}px`, top: `${a.y}px`, width: `${a.width}px`, height: `${a.height}px`, zIndex: '90', pointerEvents: 'none' })
+      document.body.append(sign)
+      sign.animate([{ transform: 'none' }, { transform: `translate(${x * .3}px,${y * .3 - 46}px) scale(1.7) rotate(-14deg)`, offset: .4 }, { transform: `translate(${x}px,${y}px) scale(${size})` }], { duration: 760, easing: 'cubic-bezier(.45,0,.4,1)' }).onfinish = () => sign?.remove()
+    }, 820)
+    return () => { clearTimeout(t); sign?.remove() }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => { setClosing(true); setTimeout(onClose, 260) }
   const reveal = () => {
     if (opening) return
@@ -60,7 +79,7 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
   }
   const toPuzzle = () => { setClosing(true); setTimeout(() => navigate('/collection', { state: { from: origin } }), 240) }
 
-  return createPortal(<div className={`adv-page is-flow is-ink ct ${closing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-label={L('Postkarte', 'Thiệp', 'Postcard')}>
+  return createPortal(<div ref={page} className={`adv-page is-flow is-ink ct ${closing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-label={L('Postkarte', 'Thiệp', 'Postcard')}>
     <div className="adv-col">
       <header className="ct-top">
         <button type="button" className="adv-sq ct-x" aria-label={L('Schließen', 'Đóng', 'Close')} onClick={close}><X size={24} strokeWidth={3} /></button>
@@ -79,9 +98,11 @@ export default function ChapterTreasure({ chapter, onClose }: { chapter: number;
       </> : <>
         <article className={`ct-card ${already ? '' : 'is-new'}`}>
           <figure><img src={dayArt(Math.min(90, chapter * 10 + 10))} alt="" /></figure>
-          <span className="ct-stamp" aria-hidden="true"><InkShell /></span>
+          <span className="ct-stamp" aria-hidden="true"><CodeSign n={chapter} /></span>
           <p className="ct-note">{info.ending[lang]}</p>
         </article>
+        <section className="ct-code"><b>{L('Dein Code', 'Mật mã của bạn', 'Your code')}<small>{signs.length === 9 ? L('alle 9 Zeichen gefunden', 'đủ cả 9 ký hiệu', 'all 9 signs found') : L(`${signs.length} von 9 Zeichen`, `${signs.length}/9 ký hiệu`, `${signs.length} of 9 signs`)}</small></b>
+          <CodeRow found={signs} fresh={already ? undefined : chapter} /></section>
         <button type="button" className="ct-puzzle" onClick={toPuzzle}>
           <span className="gm-pic is-map" aria-hidden="true"><TreasureMap days={placed} /></span>
           <b>{L('Schatzkarte', 'Bản đồ kho báu', 'Treasure map')}

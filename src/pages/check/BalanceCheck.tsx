@@ -34,7 +34,7 @@ export default function BalanceCheck() {
     if (open >= 0) { if (partOf(open) === partOf(page)) setPage(open); else setStage('part'); return }
     saveCheck(phase, { date: todayKey(), entries })
     localStorage.removeItem(draftKey(phase))
-    if (isStart) setStage('finish'); else navigate('/compare', { replace: true })
+    if (isStart) setStage('finish'); else navigate('/treasure', { replace: true })
   }, [finishing]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { window.scrollTo(0, 0) }, [stage, page])
 

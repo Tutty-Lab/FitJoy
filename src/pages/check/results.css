@@ -1,7 +1,7 @@
 /* My results in the ink style of Settings: Vestibu's bubble, felt steadiness, then the tasks in three lists. */
 .rs h3 { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; }
 .rs h3 small { flex-basis:100%; color:#7a4d2b; font:600 14.5px/1.3 var(--adv-font); }
-.rs .st-hello img { width:96px; }
+.rs .st-buddy { width:108px; }
 
 .rs-parts { display:flex; gap:6px; margin-top:12px; }
 .rs-parts i { flex:1; height:13px; border:2.5px solid var(--ink); border-radius:8px 10px 7px 11px; background:#f6e6c4; }
@@ -42,8 +42,6 @@
 .rs-thought { padding:11px 14px 10px; border:2px dashed #d9b27a; border-radius:16px; background:#fff3d6; color:var(--ink)!important; font:700 16.5px/1.4 var(--hand)!important; }
 .adv-sheet-box .rs-cancel { display:block; margin:6px auto 0; }
 @media (max-width:360px) { .rs-steady { gap:10px; } .rs-steady b { font-size:34px; } .rs-v { min-width:66px; } }
-/* Vestibu on the right of his bubble, turned so his finger points at it */
-.rs .st-hello img { transform:scaleX(-1); }
 .rs-part b { padding-top:5px; }
 .rs-part.is-done b { color:#7a4d2b; }
 .rs-part.is-done .rs-n { background:var(--honey); }
@@ -59,3 +57,5 @@
 .rs-row.is-two .rs-v + .rs-v { border-color:var(--ink); background:#fff0cb; }
 .rs-v em { color:var(--denim); font:700 12.5px/1.2 var(--hand); font-style:normal; }
 .rs-v.is-none { justify-content:center; }
+/* the way to the paper from the chest (pages/Treasure.tsx) */
+.is-ink .rs-code { margin:22px 0 6px; }

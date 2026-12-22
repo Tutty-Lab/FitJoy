@@ -1,19 +1,16 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BackKey, GoldButton, Hearts, pose, Sheet } from '../../components/Adventure'
-import { InkDone, InkTest } from '../../components/inkIcons'
+import { BackKey, GoldButton, Hearts, Sheet } from '../../components/Adventure'
+import { InkChest, InkDone, InkTest } from '../../components/inkIcons'
 import { groupLabel, groupOf, groups, obsLabel, taskText, tasks, PROGRAM_DAYS } from '../../data/balanceCheck'
 import { loadProfile } from '../../lib/profile'
-import { PART_SIZE, PARTS, partsDone, testLabel, testTasks, type Check, type Entry } from '../../lib/checks'
+import { avgSafety, PART_SIZE, PARTS, partsDone, testLabel, testTasks, type Entry } from '../../lib/checks'
 import { L, locale } from '../../lib/i18n'
+import Buddy from '../../components/Buddy'
 import '../settings.css'
 import './results.css'
 
 const fmt = (d?: string) => d ? new Date(d).toLocaleDateString(locale) : ''
-const avgSafety = (c?: Check) => {
-  const v = tasks.map(t => c?.entries[t.id]?.safety).filter((n): n is number => typeof n === 'number')
-  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : undefined
-}
 const one = (n?: number) => n === undefined ? '–' : n.toLocaleString(locale, { maximumFractionDigits: 1 })
 const remarks = (e?: Entry) => e ? [...e.notes.map(obsLabel), e.comment].filter(Boolean).join(', ') : ''
 
@@ -40,7 +37,7 @@ export default function Compare() {
             <p>{L('Wenn alle drei Teile fertig sind, stehen deine Werte hier.', 'Làm xong cả 3 phần thì kết quả của bạn sẽ hiện ở đây.', 'Once all three parts are done, your results appear here.')}</p>
             <span className="rs-parts" aria-hidden="true">{Array.from({ length: PARTS }, (_, i) => <i key={i} className={i < parts ? 'is-done' : ''} />)}</span>
           </div>
-          <img src={pose('point')} alt="" />
+          <Buddy act="show" box={[0, -16, 430, 540]} flip />
         </section>
         <h3>{L('Die drei Teile', 'Ba phần của bài', 'The three parts')}<small>{L('Je etwa 10 Minuten, Pausen dazwischen', 'Mỗi phần khoảng 10 phút, nghỉ giữa các phần', 'About 10 minutes each, breaks in between')}</small></h3>
         <div className="st-list">
@@ -71,8 +68,10 @@ export default function Compare() {
           <p>{end ? L('So kannst du selbst sehen, wo du heute stehst.', 'Để bạn tự nhìn lại hôm nay mình đang ở đâu.', 'So you can see for yourself where you stand today.')
             : L(`Nach ${PROGRAM_DAYS} Tagen machst du den Test noch einmal, dann stehen beide nebeneinander.`, `Sau ${PROGRAM_DAYS} ngày bạn làm lại bài này, hai lần sẽ đặt cạnh nhau.`, `After ${PROGRAM_DAYS} days you do the test again, then both stand side by side.`)}</p>
         </div>
-        <img src={pose('point')} alt="" />
+        <Buddy act="show" box={[0, -16, 430, 540]} flip />
       </section>
+
+      {start && end && <GoldButton className="rs-code" art={<InkChest />} onClick={() => navigate('/treasure', { state: { from: '/compare' } })}>{L('Mein Gleichgewichts-Code', 'Mật mã cân bằng của tôi', 'My balance code')}</GoldButton>}
 
       {end && <section className="rs-thanks">
         <h2>{L('Danke für deine ehrliche Bestandsaufnahme!', 'Cảm ơn bạn đã thành thật nhìn lại!')}</h2>
@@ -112,7 +111,7 @@ export default function Compare() {
 
       <footer className="rs-foot">
         {!start && <GoldButton art={<InkTest />} onClick={() => navigate('/check/start')}>{L('Selbsttest starten', 'Làm bài tự kiểm tra', 'Start the self-test')}</GoldButton>}
-        {start && <button type="button" className="st-link" onClick={() => setAgain(true)}>{L('Selbsttest neu starten', 'Làm lại bài tự kiểm tra', 'Start the self-test again')}</button>}
+        {start && !end && <button type="button" className="st-link" onClick={() => setAgain(true)}>{L('Selbsttest neu starten', 'Làm lại bài tự kiểm tra', 'Start the self-test again')}</button>}
       </footer>
     </div>
     {again && <Sheet title={L('Selbsttest neu starten?', 'Làm lại từ đầu?', 'Start the self-test again?')} onClose={() => setAgain(false)}>

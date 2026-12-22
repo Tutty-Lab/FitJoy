@@ -3,7 +3,6 @@ import { api, apiEnabled, getToken, setToken } from '../lib/api'
 import { gameKey } from '../lib/puzzle'
 import { loadProfile, saveProfile } from '../lib/profile'
 import { reloadProgress } from '../lib/progress'
-import { applyTheme } from '../lib/theme'
 import { clearLocalUser, guestProgress, holdGuest, pullUser } from './remote'
 
 // Username/password accounts in Neon; legacy emails still work for sign-in.
@@ -34,7 +33,6 @@ async function openSession(path: string, body: object): Promise<AuthResult> {
       setToken(null)
       return { ok: false, error: L('Konto konnte nicht geladen werden. Bitte melde dich erneut an.', 'Không tải được tài khoản. Vui lòng đăng nhập lại.') }
     }
-    applyTheme()
     reloadProgress()
     return { ok: true }
   } catch (e) {

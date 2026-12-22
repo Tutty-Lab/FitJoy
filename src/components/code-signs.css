@@ -1,0 +1,12 @@
+/* The nine signs of the balance code in a row (CodeSigns.tsx): on the chapter postcards and in front of the chest. */
+.code-row { display:grid; grid-template-columns:repeat(9,1fr); gap:4px; width:100%; margin:0; padding:0; list-style:none; }
+.code-row li { display:grid; place-items:center; aspect-ratio:1/1.12; border:2px dashed #d9b27a; border-radius:10px 8px 11px 7px/8px 11px 7px 10px; background:#fff6e2; }
+.code-row li.is-found { border:2.5px solid var(--ink); background:#fff0cb; }
+.code-row svg { display:block; width:100%; height:auto; }
+.code-row li.is-fresh { background:var(--honey); animation:code-fill .3s 1.55s both; } .code-row .is-fresh svg { animation:code-stamp .45s 1.55s cubic-bezier(.3,1.7,.5,1) both; }
+@keyframes code-fill { from { border-color:#d9b27a; background:#fff6e2; } }
+@keyframes code-stamp { 0% { opacity:0; transform:scale(1); } 1% { opacity:1; } 45% { transform:scale(1.35) rotate(-8deg); } 100% { transform:none; } }
+/* the code is entered: one sign after the other lights up */
+.code-row.is-entered li { animation:code-turn .4s calc(var(--i) * .14s) cubic-bezier(.3,1.5,.5,1) forwards; }
+@keyframes code-turn { 45% { transform:translateY(-9px) scale(1.16); } 100% { background:var(--honey); } }
+@media (prefers-reduced-motion:reduce) { .code-row li.is-fresh, .code-row .is-fresh svg { animation:none; } }

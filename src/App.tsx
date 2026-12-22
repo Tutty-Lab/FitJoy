@@ -1,6 +1,6 @@
 import { warmUp } from './lib/warmup'
 import { syncWidget, widgetLaunchRoute } from './lib/widget'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Loader from './components/Loader'
 import DailyStory from './pages/DailyStory'
@@ -12,6 +12,7 @@ import SignUp from './pages/auth/SignUp'
 import GoogleReturn from './pages/auth/GoogleReturn'
 import BalanceCheck from './pages/check/BalanceCheck'
 import Compare from './pages/check/Compare'
+import Treasure from './pages/Treasure'
 import WorkoutDetail from './pages/workouts/WorkoutDetail'
 import Celebration from './pages/workouts/Celebration'
 import Profile from './pages/Profile'
@@ -73,12 +74,17 @@ function AppGate({ onboarded }: { onboarded?: boolean }) {
   return <Outlet />
 }
 
+/** How deep a page lies: Home, what opens from Home, what opens from there. Decides from which side a page comes in. */
+const depth = (path: string) => path === '/' ? 0 : /^\/(compare|reminders|privacy|treasure)/.test(path) ? 2 : 1
+
 export default function App() {
   const { pathname } = useLocation()
+  const trip = useRef({ path: pathname, back: false })
+  if (trip.current.path !== pathname) trip.current = { path: pathname, back: depth(pathname) < depth(trip.current.path) }
   const navigate = useNavigate()
   // Gets the map and the next Vestibu ready in small steps as soon as a calm screen stands; not during exercises, tests or the intro.
   useEffect(() => {
-    if (!/^\/($|journal|collection|profile|reminders|compare)/.test(pathname)) return
+    if (!/^\/($|journal|collection|profile|reminders|compare|treasure)/.test(pathname)) return
     const t = window.setTimeout(() => {
       warmUp()
       const { current } = progressNow()
@@ -104,7 +110,7 @@ export default function App() {
 
   return (
     <>
-    <div key={pathname.split('/')[1] || 'home'} className="route-enter">
+    <div key={pathname.split('/')[1] || 'home'} className={`route-enter ${trip.current.back ? 'is-back' : ''}`}>
     <Routes>
       <Route path="/admin/*" element={<Suspense fallback={<Loader />}><AdminApp /></Suspense>} />
       <Route path="/login" element={<Login />} />
@@ -127,6 +133,7 @@ export default function App() {
         <Route path="/journal/:day" element={<Journal />} />
         <Route path="/" element={<DailyStory />} />
         <Route path="/compare" element={<Compare />} />
+        <Route path="/treasure" element={<Treasure />} />
         <Route path="/days/:day" element={<DayPage />} />
         <Route path="/collection" element={<Collection />} />
         <Route path="/reminders" element={<Reminders />} />

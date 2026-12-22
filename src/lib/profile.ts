@@ -33,6 +33,8 @@ export type Profile = {
   treasures?: number[]
   /** Days whose piece of the treasure map has been put in place (1..90); a completed day not in here still waits. */
   mapPieces?: number[]
+  /** The chest at the end of the map has been opened. */
+  codeOpened?: boolean
   // Date (YYYY-MM-DD) each day was first completed; drives the advent-calendar unlock.
   dayDates?: Record<number, string>
   name: string
@@ -52,7 +54,6 @@ export type Profile = {
   onboarded?: boolean
   pushAlerts?: boolean
   chime?: boolean
-  darkMode?: boolean
   reminderTimes?: string[]
   history?: Measurement[]
   photos?: { before?: string; after?: string }

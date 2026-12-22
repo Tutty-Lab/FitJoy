@@ -6,10 +6,10 @@ import { COTTAGES, PATHS, LAND_WIDTH_SCALE, LAND_LENGTH_SCALE } from '../world/W
 import { coastAt, heightAt, wx, wz } from '../generators/IslandGenerator'
 import { civicHouse, cottage } from '../generators/HouseGenerator'
 import { bush } from '../generators/VegetationGenerator'
+import { buildFirs, buildForest } from './TreeGenerator'
 
 // Extra scenery that thickens the island into a proper little town + forest, built from free CC0
-// Kenney props. The forest reuses the platformer-kit trees (public/map/kenney-platformer) so it
-// matches the rest of the scenery; the hand-picked props come from public/map/kenney-extra.
+// Kenney props from public/map/kenney-extra; the forest is made of the island's own trees.
 // Everything lives in one group and never touches the other generators.
 
 const GROUND = 0.55 // flat island top (heightAt returns 0.55)
@@ -74,26 +74,19 @@ const props: { file: string; folder: string; h: number; spots: Spot[] }[] = [
   { file: 'signpost', folder: 'kenney-extra', h: 1.1, spots: [[0.5, 6.9, -0.2], [1.1, -5.2, 0.3]] },
   { file: 'barrel-open', folder: 'kenney-extra', h: 0.7, spots: [[5.4, -8.2, 0.4], [4.8, -8.6, -0.3]] },
 ]
-const FLOWERS = ['flowers', 'flowers-tall'].map(f => `kenney-platformer/${f}`), PINE = 'kenney-platformer/tree-pine', TREE = 'kenney-platformer/tree'
+const FLOWERS = ['flowers', 'flowers-tall'].map(f => `kenney-platformer/${f}`)
 const path = (p: { folder: string; file: string }) => `${p.folder}/${p.file}`
-export const extraModels = [...FLOWERS, PINE, TREE, ...props.map(path)]
+export const extraModels = [...FLOWERS, ...props.map(path)]
 
 export function* addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.Object3D, x: number, z: number) => boolean, freeSpot: FreeSpot): Steps<{ update: (t: number) => void; placeModels: () => Steps<THREE.Object3D[]> }> {
   const group = new THREE.Group()
   scene.add(group)
-  const scatter = (proto: THREE.Object3D, spots: Spot[], jitterScale = 0) => {
+  const grow = (spots: Spot[], size: number) => {
     const rng = mulberry32(spots.length * 131 + 7)
-    for (const [x, z, rot = 0] of spots) {
-      const g = proto.clone()
-      const j = jitterScale ? 1 + (rng() - 0.5) * jitterScale : 1
-      g.scale.multiplyScalar(j)
-      g.position.set(x * LAND_WIDTH_SCALE, GROUND, z * LAND_LENGTH_SCALE); g.rotation.y = rot
-      const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3())
-      const pt = freeSpot(g.position.x,g.position.z,Math.hypot(size.x,size.z)/2)
-      if (!pt) continue
-      g.position.set(pt.x,GROUND,pt.z)
-      group.add(g)
-    }
+    return spots.flatMap(([x, z, rot = 0]) => {
+      const s = size * (1 + (rng() - .5) * .4), pt = freeSpot(x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE, s)
+      return pt ? [{ ...pt, y: GROUND, s, rot }] : []
+    })
   }
 
   // The civic buildings share the cottage palette but have distinct rooflines.
@@ -103,7 +96,7 @@ export function* addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.O
     yield
     const c = COTTAGES[(i + 4) % COTTAGES.length]
     const house = i === 1 || i === 5 ? civicHouse(i === 5) : cottage(c.wall, c.roof, c.w, c.h, c.d)
-    house.scale.setScalar(i === 1 || i === 5 ? 1 : .84)
+    house.scale.setScalar(i === 1 || i === 5 ? 1.2 : 1.15)
     house.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } })
     if (!placeParcel(house, x * LAND_WIDTH_SCALE, z * LAND_LENGTH_SCALE)) continue
     group.add(house)
@@ -130,7 +123,7 @@ export function* addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.O
     if (Math.hypot(nearest.x - px, nearest.z - pz) < 2) continue
     const c = COTTAGES[allHomes.length % COTTAGES.length]
     const house = cottage(c.wall, c.roof, c.w, c.h, c.d)
-    house.scale.setScalar(.76)
+    house.scale.setScalar(1.05)
     if (!placeParcel(house, px, pz)) continue
     group.add(house)
     allHomes.push([house.position.x / LAND_WIDTH_SCALE, house.position.z / LAND_LENGTH_SCALE])
@@ -142,7 +135,7 @@ export function* addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.O
   const trees: Spot[] = []
   const groves = [[-6,-3],[-5,-8],[6,-1],[5,-8]]
   let tries = 0
-  while (trees.length < 64 && tries < 9000) {
+  while (trees.length < 80 && tries < 9000) {
     if (tries++ % 60 === 0) yield
     const [cx, cz] = groves[tries % groves.length]
     const bearing = rng() * Math.PI * 2, distance = Math.sqrt(rng())
@@ -209,11 +202,8 @@ export function* addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.O
         garden.add(flower)
       }
     }
-    for (const [name, height, spots] of [[PINE, 2.1, pines], [TREE, 1.9, leafy]] as const) {
-      const file = yield loadModel(name)
-      if (file) scatter(proto(file, height), spots, 0.4)
-      yield
-    }
+    group.add(buildFirs(grow(pines, .86)), buildForest(grow(leafy, .8)))
+    yield
     for (const p of props) {
       const file = yield loadModel(path(p))
       if (!file) continue
@@ -244,32 +234,13 @@ export function* addKenneyExtra(scene: THREE.Scene, placeParcel: (house: THREE.O
       })
       yield
     }
-    return [...boats.map(b => b.obj), ...gulls.map(s => s.g)]
+    return boats.map(b => b.obj)
   }
-
-  // seagulls: tiny white chevrons circling above the sea
-  const gullGeo = new THREE.BufferGeometry()
-  gullGeo.setAttribute('position', new THREE.Float32BufferAttribute([
-    0.35, 0, 0, -0.25, 0.12, 0.5, -0.1, 0, 0,
-    0.35, 0, 0, -0.1, 0, 0, -0.25, 0.12, -0.5,
-  ], 3))
-  gullGeo.computeVertexNormals()
-  const gullMat = new THREE.MeshBasicMaterial({ color: 0xf7f9fb, side: THREE.DoubleSide })
-  const gulls = Array.from({ length: 5 }, (_, i) => {
-    const g = new THREE.Mesh(gullGeo, gullMat); g.scale.setScalar(0.8 + (i % 3) * 0.2)
-    group.add(g)
-    return { g, cx: (i - 2) * 3.5, cz: -2 + (i % 2) * 5, r: 5.5 + (i % 3) * 2, h: 6 + (i % 3), speed: 0.22 + i * 0.03, phase: i * 1.7 }
-  })
 
   const update = (t: number) => {
     for (const b of boats) {
       b.obj.position.y = b.baseY + Math.sin(t * .9 + b.phase) * .08
       b.obj.rotation.z = Math.sin(t * .7 + b.phase) * .05
-    }
-    for (const s of gulls) {
-      const ang = s.phase + t * s.speed
-      s.g.position.set(s.cx + Math.cos(ang) * s.r, s.h + Math.sin(t * 1.3 + s.phase) * .5, s.cz + Math.sin(ang) * s.r)
-      s.g.rotation.y = Math.PI / 2 - ang
     }
   }
   update(0)

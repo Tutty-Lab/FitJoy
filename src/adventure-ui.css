@@ -27,11 +27,6 @@
 .is-vivid .adv-brand:lang(en) { font-size:clamp(42px,13.4vw,58px); }
 .is-vivid .adv-brand:lang(vi) { font-size:clamp(44px,14vw,62px); }
 .is-vivid .adv-brand:lang(vi) span { display:block; margin-top:.06em; }
-
-.adv-hero {
-  width:min(250px,34dvh); height:min(250px,34dvh); margin:10px 0 -30px; object-fit:contain; transform-origin:50% 100%; pointer-events:none;
-  filter:drop-shadow(0 6px 6px #6b411866); animation:adv-sway 3.6s ease-in-out infinite;
-}
 .adv-bubble {
   position:relative; z-index:1; max-width:100%; margin-bottom:22px; padding:10px 22px; border:2px solid var(--cream); border-radius:23px;
   background:linear-gradient(#fff5dc,#f4dfb6); box-shadow:0 4px #ad7b42,0 7px 12px #6b411833;
@@ -57,8 +52,6 @@
 .adv-field input:-webkit-autofill { -webkit-text-fill-color:#4d2f17; transition:background-color 99999s; }
 .adv-field button { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:14px; color:#805a35; }
 html :is(.adv-island,.adv-page) :is(button,a):focus-visible { outline:3px solid #8a4a14; outline-offset:2px; }
-
-.adv-error { padding:10px 14px; border:2px solid #ffd9c9; border-radius:16px; background:#fff0e6; color:#a3241b; font-size:14px; line-height:20px; font-weight:700; text-align:center; }
 .adv-gold {
   display:grid; grid-template-columns:36px 1fr 28px; gap:6px; align-items:center; min-height:62px; margin-top:8px; padding:6px 14px 6px 11px;
   border:2px solid #fff0b7; border-bottom:5px solid #aa631e; border-radius:999px; background:linear-gradient(#ffe58e,#ffc744 65%,#f7b12e);
@@ -74,18 +67,7 @@ html :is(.adv-island,.adv-page) :is(button,a):focus-visible { outline:3px solid 
 }
 .adv-link { margin-top:20px; padding:10px 16px; color:#6b4423; font-size:15px; line-height:20px; font-weight:600; text-align:center; }
 .adv-link u { color:#99450c; font-weight:900; text-decoration-thickness:2px; text-underline-offset:4px; }
-
-.adv-consent { display:flex; align-items:center; gap:12px; padding:2px 4px; color:#6b4423; font-size:14px; line-height:20px; font-weight:600; cursor:pointer; }
-.adv-consent input { appearance:none; display:grid; place-items:center; flex:none; width:32px; height:32px; border:2.5px solid #8a5a2b; border-radius:10px; background:#fffdf6; box-shadow:0 3px #76512e; cursor:pointer; }
-.adv-consent input:checked { border-color:#307460; background:#4b9b7d; box-shadow:0 3px #24594a; }
-.adv-consent input:checked::after { content:""; width:8px; height:14px; margin-top:-4px; border:solid #fff; border-width:0 4px 4px 0; transform:rotate(45deg); }
-.adv-consent input:focus-visible { outline:3px solid #8a4a14; outline-offset:2px; }
-.adv-consent a { color:#99450c; text-decoration:underline; text-underline-offset:3px; }
 .adv-ok { display:grid; place-items:center; flex:none; width:24px; height:24px; margin-right:8px; border:2px solid #fff2cc; border-radius:50%; background:#4b9b7d; box-shadow:0 2px #307460; color:#fff; }
-.adv-match { margin-top:-6px; padding:0 12px; color:#2f6a52; font-size:13px; line-height:18px; font-weight:700; }
-.adv-match.is-wrong { color:#a3241b; }
-/* Why the button is still inactive; keeps its line so the button does not jump. */
-.adv-missing { min-height:20px; margin-bottom:-8px; color:#6b4423; font-size:14px; line-height:20px; font-weight:800; text-align:center; text-wrap:balance; }
 
 /* One key for the language; the list opens in a sheet, so any number of languages fits. */
 .adv-lang { width:100%; text-align:left; transition:transform .12s; }
@@ -276,7 +258,6 @@ html :is(.adv-island,.adv-page) :is(button,a):focus-visible { outline:3px solid 
 
 /* Longer forms: a smaller Vestibu so everything still fits on a phone. */
 .is-compact .adv-brand { font-size:clamp(28px,8.700vw,38px); }
-.is-compact .adv-hero { width:min(150px,16dvh); height:min(150px,16dvh); margin:6px 0 -16px; }
 .is-compact .adv-bubble { margin-bottom:13px; padding:8px 18px; font-size:19px; line-height:24px; }
 .is-compact .adv-form { gap:9px; }
 .is-compact .adv-google { min-height:50px; }

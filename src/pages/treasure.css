@@ -1,0 +1,26 @@
+/* The chest by the lighthouse and the paper inside it (Treasure.tsx). The chest itself moves as in workouts/chest.css. */
+.tr-beam { opacity:0; transform-origin:446px 26px; }
+.is-opening .tr-beam { animation:tr-beam .7s 1.95s ease-out forwards; }
+@keyframes tr-beam { 0% { opacity:0; transform:scaleX(.1); } 30% { opacity:1; } 45% { opacity:.5; } 100% { opacity:1; transform:none; } }
+.is-opening .tr-lamp { animation:tr-lamp .3s 1.95s forwards; } @keyframes tr-lamp { to { fill:#ffc53d; } }
+/* arriving: the chest lands, then the nine signs show up */
+@media (prefers-reduced-motion:no-preference) {
+  .tr-tower .sp-chest:last-child:not(.is-opening) { animation:tr-land .8s .3s backwards; }
+  @keyframes tr-land { 0% { transform:translateY(-110%); animation-timing-function:cubic-bezier(.5,0,.9,.6); } 52% { transform:none; animation-timing-function:ease-out; } 68% { transform:translateY(-5%); animation-timing-function:ease-in; } 84% { transform:none; animation-timing-function:ease-out; } 92% { transform:translateY(-1.2%); } }
+  .tr-talk .code-row:not(.is-entered) li { animation:tr-sign .4s calc(.75s + var(--i) * .06s) cubic-bezier(.3,1.6,.5,1) backwards; }
+  @keyframes tr-sign { from { opacity:0; transform:scale(.4) rotate(-14deg); } }
+}
+.tr-talk .code-row { margin:12px 0 6px; }
+.is-ink .tr-talk p { margin:0; }
+
+.tr .ct-top { position:relative; z-index:2; }
+.tr-paper { position:relative; z-index:1; width:100%; margin:16px auto 0; }
+.tr-paper img { display:block; width:100%; height:auto; border-radius:10px; filter:drop-shadow(0 5px 0 #f1d9a5); -webkit-touch-callout:default; -webkit-user-select:auto; user-select:auto; }
+.tr-paper.is-coming { aspect-ratio:2/3; }
+.tr.is-new .tr-paper img { transform-origin:50% 0; animation:tr-unroll .8s cubic-bezier(.3,1.15,.5,1) both; }
+@keyframes tr-unroll { 0% { opacity:0; clip-path:inset(0 0 92% 0); transform:translateY(24px) scale(.92); } 25% { opacity:1; } 100% { clip-path:inset(0 0 0 0); transform:none; } }
+.tr-rain { position:absolute; inset:0 0 auto; z-index:3; height:100dvh; overflow:hidden; pointer-events:none; animation:tr-fade 1.2s 6s forwards; } @keyframes tr-fade { to { opacity:0; visibility:hidden; } }
+.tr-hold { margin-top:14px; padding:10px 14px; border:2px dashed #d9b27a; border-radius:16px; background:#fff6e2; color:#4a2410; font:700 16px/1.35 var(--hand); text-align:center; }
+.tr .ct-foot { position:relative; z-index:2; padding-top:18px; }
+.tr .chk-links { margin-bottom:0; }
+@media (prefers-reduced-motion:reduce) { .tr.is-new .tr-paper img { animation:none; } .tr-rain { display:none; } }

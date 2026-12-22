@@ -5,15 +5,24 @@ import { coastAt, heightAt, wx, wz } from './IslandGenerator'
 
 // Gentle sand paths linking the buildings — flattened clay ribbons laid on the terrain, following
 // the curves defined in WorldConfig.
-export function createPaths(scene: THREE.Scene) {
-  const trail = clay(PAL.trail, 1)
-  const lane = clay(PAL.lane, 1)
+/** The way up to `today` is golden. */
+export function createPaths(scene: THREE.Scene, today: number) {
+  const trail = clay(PAL.trail, 1), lane = clay(PAL.lane, 1), edge = clay(PAL.edge, 1), walked = clay(PAL.walked, 1)
+  const ribbon = (curve: THREE.Curve<THREE.Vector3>, pieces: number, width: number, thick: number, up: number, color: THREE.Material) => {
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, pieces, width, 10, false), color)
+    m.scale.y = thick; m.position.y = heightAt(0,0) + up; m.receiveShadow = true; scene.add(m)
+  }
   for (const [index, pts] of PATHS.entries()) {
     const primary = index === 0
     const v = pts.map(([px, py]) => new THREE.Vector3(wx(px), 0, wz(py)))
     const curve = new THREE.CatmullRomCurve3(v, false, 'catmullrom', 0.5)
-    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(90, pts.length * 6), primary ? .9 : .46, 10, false), primary ? trail : lane)
-    m.scale.y = 0.1; m.position.y = heightAt(0,0)+0.035; m.receiveShadow = true; scene.add(m)
+    const pieces = Math.max(90, pts.length * 6), width = primary ? .9 : .46
+    ribbon(curve, pieces, width + .09, .05, primary ? .012 : 0, edge)
+    ribbon(curve, pieces, width, .1, primary ? .035 : .015, primary ? trail : lane)
+    if (primary && today > 1) {
+      const done = new THREE.CatmullRomCurve3(Array.from({ length: (today - 1) * 6 + 1 }, (_, i) => curve.getPoint(i / 6 / (pts.length - 1))))
+      ribbon(done, (today - 1) * 6, .62, .1, .075, walked)
+    }
   }
 }
 
@@ -21,10 +30,10 @@ export function createPaths(scene: THREE.Scene) {
 export function createParcelPlacer(scene: THREE.Scene) {
   const road = PATHS.flatMap(points => {
     const curve = new THREE.CatmullRomCurve3(points.map(([x,z]) => new THREE.Vector3(wx(x),0,wz(z))), false, 'catmullrom', .5)
-    return curve.getSpacedPoints(Math.ceil(curve.getLength() * 5))
+    return curve.getSpacedPoints(Math.ceil(curve.getLength() * 3))
   })
   const occupied: {x:number; z:number; radius:number}[] = []
-  const gravel = clay(PAL.lane, 1)
+  const gravel = clay(PAL.lane, 1), rim = clay(PAL.edge, 1)
   const placeHouse = (house: THREE.Object3D, x: number, z: number) => {
     const size = new THREE.Box3().setFromObject(house).getSize(new THREE.Vector3())
     const radius = Math.hypot(size.x,size.z) / 2
@@ -47,10 +56,13 @@ export function createParcelPlacer(scene: THREE.Scene) {
         const y = heightAt(px,pz)
         house.position.set(px,y,pz)
         house.rotation.y = Math.atan2(join.x-px,join.z-pz)
-        const path = new THREE.Mesh(new THREE.BoxGeometry(.52,.04,length),gravel)
-        path.position.set((px+join.x)/2,y+.035,(pz+join.z)/2)
-        path.rotation.y = house.rotation.y
-        scene.add(path)
+        for (const [width,up,color] of [[.7,.012,rim],[.52,.035,gravel]] as const) {
+          const path = new THREE.Mesh(new THREE.BoxGeometry(width,.04,length),color)
+          path.position.set((px+join.x)/2,y+up,(pz+join.z)/2)
+          path.rotation.y = house.rotation.y
+          path.receiveShadow = true
+          scene.add(path)
+        }
         occupied.push({x:px,z:pz,radius})
         // Reserve the entrance for every parcel placed after this one.
         for (let d = radius; d < length; d += .45) {

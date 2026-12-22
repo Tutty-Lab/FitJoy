@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import Buddy from '../components/Buddy'
 import './settings.css'
 import { BackKey } from '../components/Adventure'
 import { InkMoon, InkSun, InkSunrise } from '../components/inkIcons'
@@ -47,7 +48,7 @@ export default function Reminders() {
           <h2>{L('Wann passt es dir?', 'Lúc nào tiện cho bạn?', 'When suits you?')}</h2>
           <p>{L('Ich erinnere dich sanft an deine Minuten.', 'Mình sẽ nhắc bạn nhẹ nhàng mỗi lần đến giờ tập.', 'I’ll gently remind you of your minutes.')}</p>
         </div>
-        <img src={`${import.meta.env.BASE_URL}vestibu/line/wave.webp`} alt="" draggable={false} />
+        <Buddy act="hush" box={[14, -16, 372, 540]} />
       </section>
       <div className="st-slots">
         {SLOTS.map(({ title, Icon }, i) => <section key={title} className={`st-slot ${on[i] ? '' : 'is-off'}`}>

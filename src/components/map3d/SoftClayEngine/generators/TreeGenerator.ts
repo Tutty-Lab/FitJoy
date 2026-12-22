@@ -1,54 +1,38 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { ink, swaying } from '../materials/InkMaterial'
 
-import { clay } from '../materials/ClayMaterial'
-import { PAL } from '../world/WorldConfig'
-
-const CANOPY = [PAL.foliageDark, PAL.foliageLight, 0xd57c34, 0xf6ab25]
-
-// A unit tree (scale 1): a short trunk under a chunky rounded-cube canopy (a big cube plus a smaller
-// offset one), the stylized "box tree" look. Built once and reused as instanced geometry.
-const unitTrunk = (() => { const g = new THREE.CylinderGeometry(0.18, 0.24, 0.7, 12); g.translate(0, 0.34, 0); return g })()
-const unitFoliage = (() => {
-  const lobes = [
-    [0, 1.75, 0, .88, 1.04, .8],
-    [-.6, 1.52, .08, .65, .73, .66],
-    [.56, 1.72, .12, .64, .78, .66],
-    [.12, 2.4, -.12, .62, .72, .6],
-  ]
-  const parts = lobes.map(([x,y,z,sx,sy,sz]) => {
-    const g = new THREE.SphereGeometry(1, 16, 12)
-    g.scale(sx,sy,sz); g.translate(x,y,z)
-    const colors = new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*3),3)
-    for (let i=0; i<colors.count; i++) {
-      const f = g.attributes.position.getY(i)/3
-      colors.setXYZ(i,.52+.65*f,.32+.78*f,.42+.58*f)
-    }
-    g.setAttribute('color',colors)
-    return g
-  })
-  return mergeGeometries(parts, false)!
-})()
-
+// Two kinds of trees, drawn round and simple like the rest of the story: leafy ones like little clouds and pointed firs.
+// All trees of a kind are one InstancedMesh; the crowns sway in the wind, the trunks stand still.
 export type TreeTransform = { x: number; y: number; z: number; s: number; rot: number }
 
-// Build the whole forest as two InstancedMeshes (trunks + canopies), each canopy tinted per tree.
-export function buildForest(transforms: TreeTransform[]) {
+const LEAVES = [0x9cbf5f, 0x86ad55, 0xb4cc6b, 0x9cbf5f, 0xf2bf4a, 0x86ad55, 0xe89a45]
+const FIRS = [0x5f9270, 0x4f8066, 0x739f6c]
+
+const trunk = new THREE.CylinderGeometry(.15, .24, 1, 10).translate(0, .5, 0)
+const crown = mergeGeometries([
+  [0, 1.72, 0, .92], [-.68, 1.4, .1, .64], [.68, 1.46, .08, .66], [-.32, 2.28, -.1, .62], [.4, 2.2, -.05, .58], [.05, 1.3, .5, .56],
+].map(([x, y, z, r]) => new THREE.SphereGeometry(r, 16, 12).translate(x, y, z)))
+const fir = mergeGeometries([0, 1, 2].map(i => new THREE.LatheGeometry(
+  [[0, 1.12], [.3, .62], [.62, .18], [.82, .02], [.72, -.06], [0, -.02]].reverse().map(([r, y]) => new THREE.Vector2(r * (1 - i * .2), y * (1 - i * .06))), 14).translate(0, .62 + i * .72, 0)))
+
+function kind(shape: THREE.BufferGeometry, trees: TreeTransform[], colors: number[], trunkHeight: number) {
   const g = new THREE.Group()
-  const n = transforms.length
-  const trunks = new THREE.InstancedMesh(unitTrunk, clay(PAL.trunk), n)
-  const canopy = new THREE.InstancedMesh(unitFoliage, clay(0xffffff), n) // base white × per-instance foliage
-  canopy.material.vertexColors = true
-  trunks.castShadow = trunks.receiveShadow = true
-  canopy.castShadow = canopy.receiveShadow = true
-  const m = new THREE.Matrix4(), col = new THREE.Color()
-  transforms.forEach((t, i) => {
-    m.makeTranslation(t.x, t.y, t.z).multiply(new THREE.Matrix4().makeRotationY(t.rot)).multiply(new THREE.Matrix4().makeScale(t.s, t.s, t.s))
-    trunks.setMatrixAt(i, m); canopy.setMatrixAt(i, m)
-    canopy.setColorAt(i, col.setHex(CANOPY[Math.abs(Math.round(t.x*7+t.z*31)) % CANOPY.length]))
+  if (!trees.length) return g
+  const trunks = new THREE.InstancedMesh(trunk, ink({ color: 0x8d5a34 }), trees.length)
+  const crowns = new THREE.InstancedMesh(shape, ink({ color: 0xffffff }, 'crown', swaying(.6, .035)), trees.length)
+  trunks.castShadow = trunks.receiveShadow = crowns.castShadow = true // no shade within a crown: it stays one clear shape
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color()
+  trees.forEach((t, i) => {
+    q.setFromAxisAngle(up, t.rot); at.set(t.x, t.y, t.z)
+    crowns.setMatrixAt(i, m.compose(at, q, size.setScalar(t.s)))
+    trunks.setMatrixAt(i, m.compose(at, q, size.set(t.s, t.s * trunkHeight, t.s)))
+    crowns.setColorAt(i, tint.setHex(colors[Math.abs(Math.round(t.x * 7 + t.z * 31)) % colors.length]))
   })
-  trunks.instanceMatrix.needsUpdate = true; canopy.instanceMatrix.needsUpdate = true
-  if (canopy.instanceColor) canopy.instanceColor.needsUpdate = true
-  g.add(trunks, canopy)
+  trunks.frustumCulled = crowns.frustumCulled = false
+  g.add(trunks, crowns)
   return g
 }
+
+export const buildForest = (trees: TreeTransform[]) => kind(crown, trees, LEAVES, 1.1)
+export const buildFirs = (trees: TreeTransform[]) => kind(fir, trees, FIRS, .7)

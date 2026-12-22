@@ -12,8 +12,7 @@ export const S = 24
 
 // Controlled, harmonious pastel palette.
 export const PAL = {
-  grass: 0xf7d77c, grove: 0xc99d5d, wheat: 0xe3b456, sand: 0xffebbf,
-  foliageDark: 0xa76535, foliageLight: 0xffc73d, trail: 0xfff3d7, lane: 0xe7c798,
+  hill: 0xa9c56c, trail: 0xfff1cf, lane: 0xf3dcab, edge: 0xb98a52, walked: 0xffcf57,
   wall: 0xf4e9d8, roof: 0x9c5330, door: 0x84482c, ocean: 0x90b5b1, trunk: 0x804624,
   white: 0xf6efe0, lamp: 0xffe6a0,
 }
@@ -26,18 +25,18 @@ export const CAMERA_TARGET: [number, number, number] = [0, 0, 0]
 export type CottageDef = { wall: number; roof: number; w: number; h: number; d: number; px: number; py: number; rot: number }
 export const COTTAGES: CottageDef[] = [
   {wall:0xffead1,roof:0xf39b52,w:1.8,h:1.4,d:1.6,px:18,py:18,rot:0},
-  {wall:0xf3dbc1,roof:0x945038,w:1.9,h:1.7,d:1.7,px:32,py:12,rot:0},
-  {wall:0xf8e6cf,roof:0xd58a36,w:1.8,h:1.35,d:1.6,px:47,py:12,rot:0},
-  {wall:0xf5e4c9,roof:0xb77436,w:2.2,h:1.65,d:1.7,px:64,py:14,rot:0},
+  {wall:0xf3dbc1,roof:0x2c5470,w:1.9,h:1.7,d:1.7,px:32,py:12,rot:0},
+  {wall:0xf8e6cf,roof:0xe8a23c,w:1.8,h:1.35,d:1.6,px:47,py:12,rot:0},
+  {wall:0xf5e4c9,roof:0x3f6d86,w:2.2,h:1.65,d:1.7,px:64,py:14,rot:0},
   {wall:0xffefd7,roof:0xf4ab61,w:2.1,h:1.6,d:1.9,px:84,py:27,rot:-Math.PI/2},
   {wall:0xecd8c0,roof:0xe88d5a,w:1.8,h:1.35,d:1.6,px:89,py:44,rot:-Math.PI/2},
-  {wall:0xffecd2,roof:0x915332,w:2.2,h:1.65,d:1.65,px:30,py:32,rot:0},
-  {wall:0xf7e9d3,roof:0x8d4b2c,w:1.65,h:1.4,d:1.6,px:43,py:30,rot:0},
+  {wall:0xffecd2,roof:0x2c5470,w:2.2,h:1.65,d:1.65,px:30,py:32,rot:0},
+  {wall:0xf7e9d3,roof:0xc25a34,w:1.65,h:1.4,d:1.6,px:43,py:30,rot:0},
   {wall:0xf0cda6,roof:0xc77334,w:1.8,h:1.8,d:1.7,px:57,py:30,rot:0},
-  {wall:0xfff0d4,roof:0xb36736,w:1.8,h:1.35,d:1.6,px:70,py:34,rot:0},
+  {wall:0xfff0d4,roof:0xcc6a3c,w:1.8,h:1.35,d:1.6,px:70,py:34,rot:0},
   {wall:0xeacdb4,roof:0xfa9d57,w:1.8,h:1.5,d:1.6,px:28,py:54,rot:Math.PI},
-  {wall:0xf9e9cc,roof:0x9e5739,w:1.8,h:1.35,d:1.6,px:43,py:54,rot:Math.PI},
-  {wall:0xffefd4,roof:0x965630,w:2.2,h:1.6,d:1.7,px:65,py:55,rot:Math.PI},
+  {wall:0xf9e9cc,roof:0x3f6d86,w:1.8,h:1.35,d:1.6,px:43,py:54,rot:Math.PI},
+  {wall:0xffefd4,roof:0xc25a34,w:2.2,h:1.6,d:1.7,px:65,py:55,rot:Math.PI},
 ]
 
 // Seeded bearings and reaches form unequal coves and headlands around the inhabited core.

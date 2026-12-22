@@ -4,6 +4,8 @@ import { clay } from '../materials/ClayMaterial'
 import { coastAt, heightAt } from './IslandGenerator'
 import { ROOM } from '../../../../data/mapPlaces'
 import type { FreeSpot } from './PathGenerator'
+import { buildFirs, type TreeTransform } from './TreeGenerator'
+import { PAL } from '../world/WorldConfig'
 import type { Steps } from '../core/Steps'
 
 // Instanced scenery. Keep the same outcrops and flower beds on every journal return.
@@ -31,7 +33,7 @@ export function* landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:num
   }
 
   const bluff = batch(new THREE.DodecahedronGeometry(1,0),160,true)
-  const slate = [0x987259,0xbf9c79,0xd2b797,0x80604a]
+  const slate = [0xb8a78f,0xcfc0a8,0xddd0ba,0xa3917a]
   for (let i=0;i<17;i++) {
     const angle = i*2.39996 + .32
     if (Math.abs(angle%(Math.PI*2)-Math.PI/2)<.24) continue // keep the port open
@@ -44,34 +46,31 @@ export function* landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:num
   }
 
   yield
-  const hill = batch(new THREE.SphereGeometry(1,18,10),10,true)
-  const fir = batch(mergeGeometries([0,1,2].map(i =>
-    new THREE.ConeGeometry(.84-i*.14,1.55,9).translate(0,1.06+i*.67,0))),60,true)
-  const trunk = batch(new THREE.CylinderGeometry(.12,.19,.84,7),60,true)
-  const pine = (x:number,y:number,z:number,s:number) => {
-    trunk(x,y+.42*s,z,s,s,s,0x875a43)
-    fir(x,y,z,s,s,s,rand()>.5 ? 0x96522e : 0xb77a32)
-  }
+  const hill = batch(new THREE.SphereGeometry(1,24,12),10,true)
+  const firs: TreeTransform[] = []
+  const pine = (x:number,y:number,z:number,s:number) => firs.push({x,y,z,s,rot:rand()*6})
   for (const [x,z] of [[1,3],[14,4],[8,-8],[3,-24],[-10,5]]) {
     const pt = freeSpot(x*ROOM,z*ROOM,2.15)
     if (!pt) continue
     const y = heightAt(pt.x,pt.z), h = .95+rand()*.68
-    hill(pt.x,y-.16,pt.z,2.08,h,2.08,0xe6ac46)
+    hill(pt.x,y-.16,pt.z,2.08,h,2.08,PAL.hill)
     pine(pt.x-.6,y+h-.34,pt.z,.86)
     pine(pt.x+.7,y+h-.35,pt.z-.42,.58)
   }
-  for (let i=0; i<28; i++) {
+  for (let i=0; i<34; i++) {
     if (i%7 === 0) yield
     const x = (i%2 ? -1 : 1)*(4+rand()*10)*ROOM, z = (rand()*25-24)*ROOM
     const pt = freeSpot(x,z,.74)
     if (pt) pine(pt.x,heightAt(pt.x,pt.z),pt.z,.65+rand()*.48)
   }
 
+  scene.add(buildFirs(firs))
+
   const tuft = batch(mergeGeometries([-.6,0,.6].map(a =>
-    new THREE.SphereGeometry(1,6,4).scale(.055,.18,.067).translate(0,.134,0).rotateZ(a))),2700)
-  const bloom = batch(new THREE.IcosahedronGeometry(1,0),2700)
-  const petals = [0xffc329,0xfff6d9,0xff896f,0xfff6d9]
-  for (let i=0;i<900;i++) {
+    new THREE.SphereGeometry(1,6,4).scale(.055,.18,.067).translate(0,.134,0).rotateZ(a))),3300)
+  const bloom = batch(new THREE.IcosahedronGeometry(1,0),3300)
+  const petals = [0xffc53d,0xfffaf0,0xf07a52,0xfffaf0]
+  for (let i=0;i<1100;i++) {
     if (i%60 === 0) yield
     const x = (rand()*36-18)*ROOM, z = (rand()*68-34)*ROOM
     if (Math.hypot(x,z)+1.6 > coastAt(Math.atan2(z,x)) || !clear(x,z)) continue
@@ -79,8 +78,8 @@ export function* landscape(scene: THREE.Scene, freeSpot: FreeSpot, clear: (x:num
     for (let j=0;j<3;j++) {
       const px=x+rand()*.68-.34, pz=z+rand()*.68-.34
       const y=heightAt(px,pz), s=.68+rand()*.57
-      tuft(px,y,pz,s,s,s,j===0 ? 0xac7029 : 0xe39220)
-      if (i%3 === 0) bloom(px,y+.26*s,pz,.1*s,.086*s,.1*s,color)
+      tuft(px,y,pz,s,s,s,j===0 ? 0x6f9a48 : 0x8db557)
+      if (i%3 === 0) bloom(px,y+.26*s,pz,.13*s,.1*s,.13*s,color)
     }
   }
 }

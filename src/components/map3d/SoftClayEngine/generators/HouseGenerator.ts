@@ -60,6 +60,7 @@ function makeCottage(wallC: number, roofC: number, w: number, h: number, d: numb
 
   const chim = new THREE.Mesh(roundedBox(0.26, 0.5, 0.26, 0.07, 3), clay(roofC))
   chim.position.set(w * 0.26, h + h * 0.55, -d * 0.1); g.add(chim)
+  const smoke = new THREE.Object3D(); smoke.name = 'smoke'; smoke.position.copy(chim.position).y += .3; g.add(smoke) // where the smoke rises, see LifeGenerator
   const detail=(ww:number,hh:number,dd:number,x:number,y:number,z:number,c:number)=>{
     const m=new THREE.Mesh(roundedBox(ww,hh,dd,.02,2),clay(c));m.position.set(x,y,z);g.add(m)
   }
@@ -92,7 +93,7 @@ function makeCottage(wallC: number, roofC: number, w: number, h: number, d: numb
 
 // Distinct silhouettes for the village school and hilltop chapel.
 export function civicHouse(chapel: boolean) {
-  const roof = chapel ? 0x834831 : 0xaa5d2e
+  const roof = chapel ? 0x2c5470 : 0xc25a34
   const wall = chapel ? 0xfff3d2 : 0xffcc68
   const house = cottage(wall,roof,2.35,1.52,2)
   const tower = new THREE.Mesh(roundedBox(.82,1.6,.82,.06,2),clay(wall))

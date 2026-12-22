@@ -366,6 +366,21 @@ const BoatBack = () => <>
   <path d="M-1400 446H1800V1400H-1400Z" fill="#dcae76" {...ink} />
   <path d="M-1400 478H1800M-1400 520H1800M-1400 572H1800M-20 448V478M250 448V478M130 478V520M500 478V520M30 520V572M330 520V572" fill="none" stroke="#bd8549" strokeWidth="4" />
 </>
+/** The end of the map: on the hill by the lighthouse, with the chest from the X. Same canvas as the boat, so the chest opens in the same way (pages/treasure.css lights the lamp). */
+const TowerBack = () => <>
+  <path d="M-1400 -1400H1800V1400H-1400Z" fill="#dcecec" />
+  <path className="tr-beam" d="M446 26L-1300 -330V250Z" fill="#fdeec4" /><path className="tr-beam" d="M446 26L1800 -210V250Z" fill="#fdeec4" />
+  <g fill="#fffaf0"><path d="M-40 96Q-36 66 -4 70Q14 38 50 58Q80 54 84 96Z" /><path d="M548 178Q552 154 578 158Q596 132 624 150Q650 148 654 178Z" /></g>
+  <g className="sp-sea"><path d="M-1400 330H1800V900H-1400Z" fill="#aed3cc" /><path d="M-52 358Q-40 349 -28 358T-4 358M10 392Q22 383 34 392T58 392M524 356Q536 347 548 356T572 356" fill="none" stroke="#84b8af" strokeWidth="5" strokeLinecap="round" /></g>
+  <path d="M-1400 1400V470C-600 440 -180 452 0 432C160 414 300 380 440 374C560 370 700 392 1800 420V1400Z" fill="#c9dfae" />
+  <path d="M404 384L418 66H474L488 384Q446 394 404 384Z" fill="#fffaf0" {...ink} />
+  <path d="M414 150H478L481 212H411ZM408 276H484L487 340H405Z" fill="#e4613f" {...ink} /><path d="M437 96Q437 86 446 86T455 96V114H437ZM437 238Q437 228 446 228T455 238V256H437Z" fill="#2c5470" {...ink} strokeWidth={2.800} />
+  <path d="M424 0H468V54H424Z" fill="#fffaf0" {...ink} /><path className="tr-lamp" d="M432 8H460V48H432Z" fill="#f6e6c4" {...ink} strokeWidth={2.600} />
+  <path d="M408 54H484V68H408Z" fill="#c67c3d" {...ink} /><path d="M414 0Q418 -36 446 -44Q474 -36 478 0Z" fill="#e4613f" {...ink} /><path d="M446 -44V-60" fill="none" {...ink} />
+  <path d="M-1400 1400V520C-500 478 -200 470 0 462C240 452 480 446 700 450C1000 456 1400 486 1800 500V1400Z" fill="#d8e8bd" />
+  <g fill="none" stroke="#a9c98f" strokeWidth="5" strokeLinecap="round"><path d="M-30 540Q-28 524 -36 514M-22 540Q-22 522 -18 512M-14 540Q-10 526 -2 520M534 482Q536 466 528 456M542 482Q542 464 546 454M550 482Q554 468 562 462" /></g>
+  <ellipse cx="206" cy="512" rx="120" ry="12" fill={shade} />
+</>
 /** The paper from the chest, still rolled up and tied. */
 export const Scroll = () => <svg viewBox="0 0 320 74" aria-hidden="true">
   <path d="M30 8H290V66H30Z" fill="#fffaf0" {...ink} /><path d="M34 52H286" stroke="#f0d9a8" strokeWidth="9" />
@@ -447,7 +462,7 @@ const GalleryBack = () => <>
   <path d="M-900 330H1700V900H-900Z" fill="#fbf1dc" {...ink} /><path d="M-900 352H1700" stroke="#ead6ae" strokeWidth="7" /><path d={Array.from({ length: 9 }, (_, i) => `M${i * 190 - 560} 378h150v200h-150Z`).join('')} fill="none" stroke="#ead6ae" strokeWidth="6" strokeLinejoin="round" />
 </>
 
-const places = { night: [STAGE, NightBack, NightFront], meadow: [MEADOW, MeadowBack], room: [ROOM, RoomBack, RoomFront], terrace: [STAGE, TerraceBack, TerraceFront], garden: [STAGE, GardenBack, GardenFront], check: [STAGE, CheckBack], square: [SQUARE, SquareBack, SquareFront], sheet: [SHEET, SheetBack], path: [PATH, PathBack], stage: [STAGE_DONE, StageBack], boat: [BOAT.join(' '), BoatBack], fair: [FAIR.join(' '), FairBack], bath: [BATH.join(' '), BathBack, BathFront], gallery: ['0 -30 720 450', GalleryBack] } as const
+const places = { night: [STAGE, NightBack, NightFront], meadow: [MEADOW, MeadowBack], room: [ROOM, RoomBack, RoomFront], terrace: [STAGE, TerraceBack, TerraceFront], garden: [STAGE, GardenBack, GardenFront], check: [STAGE, CheckBack], square: [SQUARE, SquareBack, SquareFront], sheet: [SHEET, SheetBack], path: [PATH, PathBack], stage: [STAGE_DONE, StageBack], boat: [BOAT.join(' '), BoatBack], tower: [BOAT.join(' '), TowerBack], fair: [FAIR.join(' '), FairBack], bath: [BATH.join(' '), BathBack, BathFront], gallery: ['0 -30 720 450', GalleryBack] } as const
 export type PlaceName = keyof typeof places
 /** One of the places, and what stands there in front of him. */
 export const Place = ({ name }: { name: PlaceName }) => { const [box, Back] = places[name]; return <svg className="adv-room" viewBox={box} aria-hidden="true"><Back /></svg> }

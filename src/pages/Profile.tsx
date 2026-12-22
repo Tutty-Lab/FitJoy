@@ -2,13 +2,13 @@ import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './settings.css'
 import { BackKey, GoldButton, Hearts, Sheet } from '../components/Adventure'
-import { InkAlarm, InkBell, InkBook, InkDice, InkDoor, InkGlobe, InkMoon, InkShield, InkSound, InkTest } from '../components/inkIcons'
+import { InkAlarm, InkBell, InkBook, InkDoor, InkGlobe, InkShield, InkSound, InkTest } from '../components/inkIcons'
 import { LanguageSheet } from '../components/LanguageSheet'
 import { PROGRAM_DAYS } from '../data/program'
 import { L, LANGUAGES, setLang, uiLang } from '../lib/i18n'
 import { hasAccount, loadProfile, saveProfile } from '../lib/profile'
+import Buddy from '../components/Buddy'
 import { useCompleted } from '../lib/progress'
-import { applyTheme } from '../lib/theme'
 import { deleteAccount, signOutEverywhere } from '../services/auth'
 
 /** A drawn on/off key: honey when on. */
@@ -26,16 +26,15 @@ export default function Profile() {
   const guest = !hasAccount(p)
   const days = completed.length
 
-  const toggle = (key: 'pushAlerts' | 'chime' | 'darkMode', fallback: boolean) => {
+  const toggle = (key: 'pushAlerts' | 'chime', fallback: boolean) => {
     const next = !(p?.[key] ?? fallback)
     if (key === 'pushAlerts' && next && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {})
     setP(saveProfile({ [key]: next }))
-    if (key === 'darkMode') applyTheme(next)
   }
-  const logout = async () => { await signOutEverywhere(); applyTheme(false); navigate('/login', { replace: true }) }
+  const logout = async () => { await signOutEverywhere(); navigate('/login', { replace: true }) }
   const remove = async () => {
     const result = await deleteAccount()
-    if (result.ok) { applyTheme(false); navigate(guest ? '/' : '/login', { replace: true }) }
+    if (result.ok) navigate(guest ? '/' : '/login', { replace: true })
     else setError(result.error ?? L('Das hat nicht geklappt.', 'Chưa thực hiện được.', 'That didn’t work.'))
   }
 
@@ -44,7 +43,7 @@ export default function Profile() {
     return onClick ? <button type="button" className="st-row" onClick={onClick}>{inner}</button> : <div className="st-row">{inner}</div>
   }
   const go = (icon: ReactNode, title: string, to: string, more?: string) => row(icon, title, <i className="st-go" aria-hidden="true" />, () => navigate(to), more)
-  const option = (icon: ReactNode, title: string, key: 'pushAlerts' | 'chime' | 'darkMode', fallback: boolean) => row(icon, title, <InkSwitch label={title} on={p?.[key] ?? fallback} onChange={() => toggle(key, fallback)} />)
+  const option = (icon: ReactNode, title: string, key: 'pushAlerts' | 'chime', fallback: boolean) => row(icon, title, <InkSwitch label={title} on={p?.[key] ?? fallback} onChange={() => toggle(key, fallback)} />)
 
   return <main className="adv-page is-flow is-ink st">
     <div className="adv-col">
@@ -57,7 +56,7 @@ export default function Profile() {
           <p>{days ? L(`Du hast schon ${days} von ${PROGRAM_DAYS} Tagen geübt.`, `Bạn đã tập ${days} trên ${PROGRAM_DAYS} ngày rồi.`, `You have practised ${days} of ${PROGRAM_DAYS} days.`) : L('Deine Reise beginnt gerade.', 'Hành trình của bạn vừa bắt đầu.', 'Your journey is just beginning.')}</p>
           <span className="st-bar" aria-hidden="true"><i style={{ width: `${Math.max(3, days / PROGRAM_DAYS * 100)}%` }} /></span>
         </div>
-        <img src={`${import.meta.env.BASE_URL}vestibu/line/wave.webp`} alt="" draggable={false} />
+        <Buddy act="stand" box={[14, -16, 372, 540]} />
       </section>
 
       {guest && <section className="st-save">
@@ -70,7 +69,6 @@ export default function Profile() {
       <h3>{L('Gleichgewicht', 'Thăng bằng', 'Balance')}</h3>
       <div className="st-list">
         {go(<InkTest />, L('Meine Ergebnisse', 'Kết quả của tôi', 'My results'), '/compare')}
-        {go(<InkDice />, L('Spiele & Lieblingsübungen', 'Trò chơi & bài yêu thích', 'Games & favourites'), '/collection')}
         {go(<InkBook />, L('Einführung ansehen', 'Xem lại giới thiệu', 'See the introduction'), '/onboarding?look=1')}
       </div>
 
@@ -84,7 +82,6 @@ export default function Profile() {
       <h3>{L('App', 'Ứng dụng', 'App')}</h3>
       <div className="st-list">
         {row(<InkGlobe />, L('Sprache', 'Ngôn ngữ', 'Language'), <span className="st-value">{LANGUAGES.find(l => l.id === uiLang)?.name}<i className="st-go" aria-hidden="true" /></span>, () => setPicking(true))}
-        {option(<InkMoon />, L('Dunkelmodus', 'Chế độ tối', 'Dark mode'), 'darkMode', false)}
         {go(<InkShield />, L('Datenschutz', 'Chính sách bảo mật', 'Privacy'), '/privacy')}
         {!guest && row(<InkDoor />, L('Abmelden', 'Đăng xuất', 'Sign out'), null, logout)}
       </div>

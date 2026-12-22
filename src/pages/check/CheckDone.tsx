@@ -103,9 +103,9 @@ export function PartDone({ part, go, later, isStart = true }: { part: number; go
     ? L('*Teil 1 geschafft!* Gönn dir eine kleine Pause. Noch *2 Teile*, je etwa *10 Minuten* – gleich weiter oder später. Danach vergleichen wir mit Tag 1!',
       '*Xong phần 1 rồi!* Nghỉ một chút nhé. Còn *2 phần*, mỗi phần khoảng *10 phút* – làm luôn hay để lúc khác đều được. Xong hết là mình cùng so với ngày 1!',
       '*Part 1 done!* Take a little break. *2 parts* to go, about *10 minutes* each – now or later. Then we compare with day 1!')
-    : L('*Teil 2 geschafft!* Nur noch *der letzte Teil*, etwa *10 Minuten*. Danach siehst du deinen Vergleich mit Tag 1!',
-      '*Xong phần 2 rồi!* Chỉ còn *phần cuối*, khoảng *10 phút*. Xong là xem kết quả so với ngày 1!',
-      '*Part 2 done!* Only *the last part* left, about *10 minutes*. Then you see how you compare with day 1!'))
+    : L('*Teil 2 geschafft!* Nur noch *der letzte Teil*, etwa *10 Minuten*. Danach öffnet sich *die Schatztruhe*!',
+      '*Xong phần 2 rồi!* Chỉ còn *phần cuối*, khoảng *10 phút*. Xong là *rương kho báu* mở ra!',
+      '*Part 2 done!* Only *the last part* left, about *10 minutes*. Then *the treasure chest* opens!'))
     : part === 0
     ? L('*Teil 1 geschafft!* Gönn dir eine kleine Pause. Noch *2 Teile*, je etwa *10 Minuten* – gleich weiter oder später, wie es dir passt. Danach üben wir zusammen!',
       '*Xong phần 1 rồi!* Nghỉ một chút nhé. Còn *2 phần*, mỗi phần khoảng *10 phút* – làm luôn hay để lúc khác đều được. Xong hết là mình cùng tập!',

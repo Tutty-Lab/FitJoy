@@ -166,7 +166,7 @@ export function TreasureMap({ days, landed, hint, className = '' }: { days: numb
   const glow = landed ? PIECE_OF_DAY[landed - 1] : undefined
   const help = hint ? PIECE_OF_DAY[hint - 1] : undefined
   const place = (i: number) => ({ left: `${box(i).x / W * 100}%`, top: `${box(i).y / H * 100}%`, width: `${164 / W * 100}%` })
-  return <div className={`tm ${done ? 'is-done' : ''} ${className}`}>
+  return <div className={`tm ${done ? 'is-done' : ''} ${done && landed ? 'is-fresh' : ''} ${className}`}>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={L(`Schatzkarte, ${have.size} von ${MAP_PIECES} Teilen`, `Bản đồ kho báu, ${have.size}/${MAP_PIECES} mảnh`, `Treasure map, ${have.size} of ${MAP_PIECES} pieces`)}>
       {done ? <MapArt /> : <>
         <defs><clipPath id={`${id}-have`}>{[...have].map(i => <path key={i} d={shapes[i]} />)}</clipPath></defs>

@@ -5,7 +5,7 @@ import { CAMERA_POS, CAMERA_TARGET, FOREST_EXTENSION, LAND_LENGTH_SCALE, LAND_WI
 
 // Orthographic three-quarter camera for the miniature-diorama look (no perspective distortion).
 export function createCamera() {
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 300)
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -220, 340)
   camera.position.set(...CAMERA_POS); camera.lookAt(...CAMERA_TARGET)
   return camera
 }
@@ -21,7 +21,7 @@ export function fitFrustum(camera: THREE.OrthographicCamera, w: number, h: numbe
   const extent = (axis: THREE.Vector3) => Math.abs(axis.x) * (6.7 * LAND_WIDTH_SCALE + FOREST_EXTENSION)
     + Math.abs(axis.z) * 15 * LAND_LENGTH_SCALE + Math.abs(axis.y) * 4
   // The island fits between the title and the day card, so it sits a little above the middle.
-  const top = 112, bottom = 176
+  const top = 70, bottom = 150
   const halfW = 1.06 * Math.max(extent(right), w / Math.max(200, h - top - bottom) * extent(up))
   const halfH = halfW / aspect
   camera.left = -halfW; camera.right = halfW; const lift = halfH * (bottom - top) / (h * camera.zoom)
@@ -34,7 +34,7 @@ export function createControls(camera: THREE.OrthographicCamera, dom: HTMLElemen
   const controls = new OrbitControls(camera, dom)
   controls.enableDamping = false
   controls.enableRotate = false
-  controls.enableZoom = true; controls.minZoom = 1; controls.maxZoom = 8 * ROOM
+  controls.enableZoom = true; controls.minZoom = 1; controls.maxZoom = 12 * ROOM
   controls.enablePan = true; controls.touches.ONE = THREE.TOUCH.PAN; controls.screenSpacePanning = false; controls.panSpeed = 1
   controls.touches.TWO = THREE.TOUCH.DOLLY_PAN
   controls.mouseButtons.LEFT = THREE.MOUSE.PAN // drag with the mouse to roam the map (was locked)

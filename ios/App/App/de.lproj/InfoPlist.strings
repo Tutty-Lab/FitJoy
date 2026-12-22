@@ -1,2 +1,4 @@
 /* The name under the app icon */
 "CFBundleDisplayName" = "Gleichgewicht";
+/* Asked when the paper from the treasure chest is saved to the photos */
+"NSPhotoLibraryAddUsageDescription" = "Damit du deinen Gleichgewichts-Code als Bild in deinen Fotos sichern kannst.";

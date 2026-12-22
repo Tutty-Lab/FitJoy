@@ -44,7 +44,6 @@ function Map3D() {
   const navigate = useNavigate()
 
   const { day, linked, setDay, back } = useMapDay()
-  const region = regions.find(r => day >= r.start && day <= r.end) ?? regions[0]
 
   const island = useMemo(() => islandOf(completed, current), [completed, current])
   const [place, setPlace] = useState<MapPlace>()
@@ -63,7 +62,7 @@ function Map3D() {
   const today = () => { setFar(false); setPlace(undefined); setDay(); camera('day:' + current) }
 
   return (
-    <div className="fixed inset-0 overflow-hidden select-none island-map is-ink">
+    <div className={`fixed inset-0 overflow-hidden select-none island-map is-ink${far ? ' is-far-off' : ''}`}>
       <IslandScene island={island} onReady={() => setReady(true)} onPick={d => select(d)} onPlace={pickPlace} focusDay={day} fromJournal={back.startsWith('/journal/')} />
       {!ready && <Loader />}
 
@@ -77,9 +76,9 @@ function Map3D() {
         <Link to={completed.includes(day) ? `/journal/${day}` : "/journal"} state={{ from: "/map" }} aria-label={L('Tagebuch', 'Nhật ký')} className="grid size-11 place-items-center rounded-2xl bg-white/90 shadow-[0_3px_8px_rgba(11,74,84,0.25)]"><InkBook width={31} /></Link>
       </div>
 
-      <div className="map-heading pointer-events-none absolute left-1/2 top-[calc(env(safe-area-inset-top)+58px)] z-10 -translate-x-1/2 text-center">
-        <h1 className="text-[26px] font-black leading-tight">{L('Vestibu-Insel', 'Đảo Vestibu')}</h1>
-        <p className="whitespace-nowrap text-sm font-bold opacity-95">{L(`Tag ${day} / ${TOTAL_DAYS}`, `Ngày ${day} / ${TOTAL_DAYS}`, `Day ${day} / ${TOTAL_DAYS}`)} · {L(region.name.de, region.name.vi)}</p>
+      <div className="map-heading pointer-events-none absolute left-[66px] right-[120px] top-[calc(env(safe-area-inset-top)+8px)] z-10 text-center">
+        <h1>{L('Vestibu-Insel', 'Đảo Vestibu')}</h1>
+        <p>{L(`Tag ${day} / ${TOTAL_DAYS}`, `Ngày ${day} / ${TOTAL_DAYS}`, `Day ${day} / ${TOTAL_DAYS}`)}</p>
       </div>
 
       <MapDayCard day={day} place={place} onDay={d => select(d, place)} onClose={linked ? today : undefined} />

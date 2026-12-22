@@ -3,8 +3,8 @@ import { ROOM } from '../../../../data/mapPlaces'
 
 // Aim along the shorter axis of the shadow frustum and cover both headlands.
 export function addLighting(scene: THREE.Scene) {
-  scene.add(new THREE.HemisphereLight(0xfff8ef, 0xb6d6ea, 1.08))
-  const key = new THREE.DirectionalLight(0xffedd4, 2.35)
+  scene.add(new THREE.HemisphereLight(0xe9ecff, 0xd9d3c4, 2.05))
+  const key = new THREE.DirectionalLight(0xfff0d2, 1.3)
   key.position.set(-36 * ROOM, 54 * ROOM, 21 * ROOM)
   key.castShadow = true
   key.shadow.mapSize.set(3072, 3072)
@@ -15,7 +15,4 @@ export function addLighting(scene: THREE.Scene) {
   })
   key.shadow.camera.updateProjectionMatrix()
   scene.add(key)
-  const rim = new THREE.DirectionalLight(0xd4f5ff, .65)
-  rim.position.set(5, 6, -15)
-  scene.add(rim)
 }

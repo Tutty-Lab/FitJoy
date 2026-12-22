@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { GoldButton, pose } from './Adventure'
-import { InkStar } from './inkIcons'
+import { InkChest, InkStar } from './inkIcons'
 import { MAP_PIECES, TreasureCrop } from './TreasureMap'
 import MapPuzzle from './MapPuzzle'
 import { playGameSound } from '../lib/gameAudio'
@@ -56,8 +56,9 @@ export default function TreasureSheet({ day, onClose }: { day: number; onClose: 
   </div>, document.body)
 }
 
-/** Day 90, the last piece: a postcard from Vestibu with the X by the lighthouse. */
-export function TreasurePostcard({ onClose }: { onClose: () => void }) {
+/** Day 90, the last piece: the X by the lighthouse shows where the chest is. It opens after the second self-test (pages/Treasure.tsx).
+    `go`: the way there, when it is open already; without it the day simply goes on. */
+export function TreasurePostcard({ onClose, go }: { onClose: () => void; go?: { label: string; run: () => void } }) {
   const { closing, close } = useSheet(onClose)
   useEffect(() => chime('success'), [])
   return createPortal(<div className={`adv-page is-flow is-ink ct pc ${closing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-label={L('Postkarte', 'Thiệp', 'Postcard')}>
@@ -67,16 +68,17 @@ export function TreasurePostcard({ onClose }: { onClose: () => void }) {
         <p className="ct-tag">{L('90 Tage · 90 Teile', '90 ngày · 90 mảnh', '90 days · 90 pieces')}</p>
         <i className="ct-gap" />
       </header>
-      <h1>{L('Du hast den Schatz gefunden!', 'Bạn đã tìm ra kho báu!', 'You found the treasure!')}</h1>
+      <h1>{L('Hier liegt der Schatz!', 'Kho báu ở đây!', 'Here is the treasure!')}</h1>
       <article className="ct-card is-new">
-        <figure><TreasureCrop /></figure>
+        <figure className="pc-map"><TreasureCrop /><InkChest /></figure>
         <span className="ct-stamp" aria-hidden="true"><InkStar /></span>
-        <p className="ct-note">{L('Die Karte ist ganz, und das X liegt beim Leuchtturm. Der Schatz ist dein Gleichgewichts-Code – Tag für Tag hast du ihn gefunden.',
-          'Bản đồ đã trọn vẹn, dấu X nằm cạnh ngọn hải đăng. Kho báu chính là mật mã cân bằng – bạn đã tìm ra nó, từng ngày một.',
-          'The map is whole, and the X lies by the lighthouse. The treasure is your balance code – you found it, day by day.')}</p>
+        <p className="ct-note">{L('Deine Karte ist ganz! Beim Leuchtturm steht eine Truhe. Darin liegt dein Gleichgewichts-Code. Nach deinem zweiten Selbsttest geht sie auf.',
+          'Bản đồ đã trọn vẹn! Cạnh hải đăng có một chiếc rương, trong đó là mật mã cân bằng của bạn. Làm xong bài tự kiểm tra lần hai, rương sẽ mở.',
+          'Your map is whole! By the lighthouse stands a chest, and inside lies your balance code. It opens after your second self-test.')}</p>
         <p className="pc-sign"><img src={pose('face')} alt="" />Vestibu</p>
       </article>
-      <footer className="ct-foot"><GoldButton next onClick={close}>{L('Weiter', 'Tiếp tục', 'Continue')}</GoldButton></footer>
+      <footer className="ct-foot">{go ? <><GoldButton next onClick={go.run}>{go.label}</GoldButton><button type="button" className="pc-later" onClick={close}>{L('Später', 'Để sau', 'Later')}</button></>
+        : <GoldButton next onClick={close}>{L('Weiter', 'Tiếp tục', 'Continue')}</GoldButton>}</footer>
     </div>
   </div>, document.body)
 }

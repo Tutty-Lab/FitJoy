@@ -284,7 +284,7 @@ const seated = ({ left, right, mood, brow, edge = 395, over = [] }) => {
     + `<g clip-path="url(#${bodyId})">${left === 'leftRest' ? '' : arms[left]()}${right === 'rightRest' ? '' : arms[right]()}</g>${over.map(a => arms[a]()).join('')}<g clip-path="url(#${bodyId})">${trunk()}</g>`
     + `<g clip-path="url(#${armId})">${over.map(a => arms[a]()).join('')}</g>` + head(mood, brow)
 }
-const doc = (inner, [x, y, w, h], k) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${Math.round(w * k)}" height="${Math.round(h * k)}"><defs><filter id="b1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".8"/></filter><filter id="b2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="b3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><filter id="black"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></defs>${inner}</svg>`)
+const doc = (inner, [x, y, w, h], k) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${Math.round(w * k)}" height="${Math.round(h * k)}"><defs><filter id="b1" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation=".8"/></filter><filter id="b2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="b3" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter><filter id="black"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></defs>${inner}</svg>`)
 const save = async (name, inner, box = [-60, -30, 540, 600]) => {
   const art = await sharp(doc(inner, box, 3)).png().toBuffer()
   const cut = await sharp(art).trim({ threshold: 1 }).extend({ top: 4, bottom: 4, left: 4, right: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer()
@@ -420,12 +420,13 @@ const ink = (d, color, w = 3) => fill(d, color) + line(d, w)
 const oval2 = (cx, cy, rx, ry, color, w = 3) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${color}" ${w ? `stroke="${INK}" stroke-width="${w}"` : ''}/>`
 const CREAM = '#fffaf0', CORAL = '#e4613f', DENIM = '#2c5470', HONEY = '#ffc53d', WOOD = '#c67c3d', PALE = '#a9cbdc'
 /** An arm away from the body (right one in the picture; `mirror` makes the left one). */
-const free = (pts, hand, opt = {}, hem = 10, hemAt = [297, 319]) => arm(pts, hand, { size: 1.5, ...opt }) + sleeve(R1, R2, hemAt, hem)
+const R3 = [252, 344] // the lower end of the sleeve, well behind the trunk: no gap in the armpit, on the mirrored side either
+const free = (pts, hand, opt = {}, hem = 10, hemAt = [297, 319]) => arm(pts, hand, { size: 1.5, ...opt }) + sleeve(R1, R3, hemAt, hem)
 const beside = inner => besideTrunk(inner, 600)
 /** An arm bent in front of the body: the upper arm goes down beside him, the lower arm with the hand lies on top. */
 const bent = (elbow, wrist, hand, { via, held = '', over = '', hem = 44, hemAt = [300, 330], tube: wide = 38, ...opt } = {}) => {
   const up = [[280, 320], [(280 + elbow[0]) / 2 + 6, (320 + elbow[1]) / 2 - 4], elbow], tube = line(smooth(up), wide + 5.2) + line(smooth(up), wide, SKIN)
-  return { under: tube + sleeve(R1, R2, hemAt, hem), top: held + arm([elbow, via ?? [(elbow[0] + wrist[0]) / 2, (elbow[1] + wrist[1]) / 2 + 4], wrist], hand, { size: 1.5, flip: true, shade: false, ...opt }) + over }
+  return { under: tube + sleeve(R1, R3, hemAt, hem), top: held + arm([elbow, via ?? [(elbow[0] + wrist[0]) / 2, (elbow[1] + wrist[1]) / 2 + 4], wrist], hand, { size: 1.5, flip: true, shade: false, ...opt }) + over }
 }
 const right = b => beside(b.under) + b.top, left = b => beside(mirror(b.under)) + mirror(b.top)
 /** A hand that holds the face: fingers together, curling over the cheek (seen from the back). */
@@ -464,9 +465,9 @@ const jarArt = (turn = 0) => ink('M-36 -60H36Q44 -52 42 -40L38 0Q0 8 -38 0L-42 -
 const film = (count, draw) => ({ count, draw }), still = draw => ({ count: 1, draw })
 const fingersUp = ['point', 'two', 'three']
 const parts = {
-  half: still(() => shadow + clip(trunk(), 0, 395)),
+  half: still(() => `<g filter="url(#b2)" opacity=".38"><ellipse cx="213" cy="396" rx="98" ry="7" fill="#4a2010"/></g>` + clip(trunk(), 0, 395)),
   stand: still(() => feet() + trunk()),
-  restL: still(() => besideTrunk(arms.leftRest())), restR: still(() => besideTrunk(arms.rightRest())),
+  restL: still(() => besideTrunk(arms.leftRest(), 359)), restR: still(() => besideTrunk(arms.rightRest(), 359)),
   outL: still(() => beside(arms.leftOut())),
   downL: still(() => beside(arms.leftDown())), downR: still(() => beside(arms.rightDown())),
   hips: still(() => { const a = free([[280, 318], [328, 324], [342, 362], [304, 390], [276, 392]], 'fist', { size: 1.4 }, 16, [298, 320]); return beside(a) + beside(mirror(a)) }),
@@ -480,8 +481,8 @@ const parts = {
   listen: film(8, t => { const k = ease(t); return beside(free(mix([[280, 316], [342, 346], [404, 326], [402, 272]], [[280, 316], [342, 338], [396, 308], [380, 250]], k), 'open', { turn: -22, size: 2 }, 14)) }),
   earth: film(6, t => { const k = ease(t), a = mirror(free([[280, 316], [322, 334], [360, 326], [386, 306]], 'fist', { turn: -6, size: 2.1 - .3 * k })), lump = ink(`M${-18 - 4 * k} 268C${-14} ${240 + 8 * k} ${40} ${238 + 8 * k} ${48 + 4 * k} 266L${52} 306C${46} ${330 - 4 * k} ${-12} ${334 - 4 * k} ${-18} 308Z`, '#8a5a34'); return beside(lump + a) + [[-8, 330, 8], [14, 340, 10], [34, 332, 7]].map(([x, y, r], i) => oval2(x, y + t * (34 + 8 * i), r, r * .86, '#8a5a34', 2.4)).join('') }),
   pocket: film(8, t => { const i = Math.round(t * 7); if (i < 3) return right(bent([338, 352], [268 - 9 * i, 318 + 5 * i], 'rest', { turn: -14, size: 1.9, via: [306, 326] })) + pocketPatch(); const k = ease((i - 3) / 4), W = [lerp(356, 376, k), lerp(330, 290, k)]; return at(W[0] + 18, W[1] - 30, -74, keyArt, 1.6) + beside(free([[280, 316], [322, 338], [W[0] - 14, W[1] + 34], W], 'fist', { size: 1.85, turn: -4 })) }),
-  sides: film(8, t => { const k = ease(t), rest = [[280, 318], [318, 342], [322, 372], [288, 388], [258, 388]], out = [[280, 314], [312, 320], [338, 316], [358, 302], [374, 280]]; const one = (q, m) => { const a = arm(mix(rest, out, q), q > .45 ? 'point' : 'rest', { flip: q <= .45, size: q > .45 ? 2 : 1.6, turn: q > .45 ? 14 : 2 }) + sleeve(R1, R2, [300 - 3 * q, 328 - 11 * q], 34 - 28 * q); return besideTrunk(m ? mirror(a) : a) }; return one(1 - k) + one(k, true) }),
-  write: film(6, t => { const x = 30 * Math.sin(t * Math.PI), y = 6 * Math.sin(t * Math.PI * 2), W = [356 - x, 350 + y]; return beside(at(430 - W[0] + 12, W[1] + 66, -112, pencilArt, 2) + mirror(arm([[280, 318], [322, 330], [350, 326], W], 'fist', { size: 1.85, turn: -58 }) + sleeve(R1, R2, [299, 323], 18))) }),
+  sides: film(8, t => { const k = ease(t), rest = [[280, 318], [318, 342], [322, 372], [288, 388], [258, 388]], out = [[280, 314], [312, 320], [338, 316], [358, 302], [374, 280]]; const one = (q, m) => { const a = arm(mix(rest, out, q), q > .45 ? 'point' : 'rest', { flip: q <= .45, size: q > .45 ? 2 : 1.6, turn: q > .45 ? 14 : 2 }) + sleeve(R1, R3, [300 - 3 * q, 328 - 11 * q], 34 - 28 * q); return besideTrunk(m ? mirror(a) : a) }; return one(1 - k) + one(k, true) }),
+  write: film(6, t => { const x = 30 * Math.sin(t * Math.PI), y = 6 * Math.sin(t * Math.PI * 2), W = [356 - x, 350 + y]; return beside(at(430 - W[0] + 12, W[1] + 66, -112, pencilArt, 2) + mirror(arm([[280, 318], [lerp(304, W[0], .3), 337], [lerp(304, W[0], .66), W[1] - 1], W], 'fist', { size: 1.85, turn: 8 }) + sleeve(R1, R3, [299, 323], 24))) }),
   key: film(6, t => { const k = ease(t); return at(372, 284, -8, `<g transform="scale(1.55 ${n(1.55 * lerp(1, -.8, k))})">${keyArt}</g>`) + beside(free([[280, 316], [306, 338], [326, 334], [338, 308]], 'fist', { turn: 4 + 26 * k, size: 1.85 })) }),
   letgo: film(6, t => { const open = t > .4, k = ease(t); return beside(mirror((open ? '' : at(386, 320, 60, keyArt, 1.3)) + free([[280, 316], [318, 338], [346, 338], [362, 320 - 4 * k]], open ? 'open' : 'fist', { size: open ? 2.1 : 2, turn: open ? 20 : -8, flip: !open }))) + (open ? at(40, 298 - 16 * k, -16, keyArt, 1.7) : '') }),
   look: film(6, t => { const k = ease(t); return left(bent([380, 284 - 5 * k], [358, 162 - 4 * k], 'open', { turn: -60, size: 1.85, via: [384, 222], hem: 0, hemAt: [298, 318] })) }),
@@ -491,25 +492,25 @@ const parts = {
   bookR: still(() => at(292, 366, 10, ink('M-34 -44H34V44H-34Z', DENIM) + ink('M-24 -44H34V38H-24Z', '#3d6a88', 2.4), 1.25) + right(bent([340, 366], [306, 374], 'rest', { turn: 4, size: 1.8 }))),
   reach: film(8, t => { const k = ease(t); return beside(free(mix([[280, 318], [326, 346], [358, 326], [344, 284]], [[280, 312], [306, 314], [328, 308], [352, 296]], k), 'open', { turn: lerp(-30, 4, k), size: 1.95 }, lerp(16, 0, k))) }),
   heart: still(() => right(bent([334, 366], [280, 352], 'open', { turn: 12, size: 1.95 }))),
-  pinch: film(8, t => { const k = ease(t); return beside(mirror(arm([[280, 318], [322, 344], [364, 342], [384, 312]], pinched(1 - k), { size: 2.2, turn: 2 }) + sleeve(R1, R2, [297, 320], 12))) }),
-  feather: film(6, t => { const k = ease(t), a = arm([[280, 318], [322, 342], [358, 336], [374, 308]], pinched(.1), { size: 1.95, turn: 2 }); return beside(at(16, 260, lerp(-38, -8, k), featherArt, 1.5) + mirror(a + sleeve(R1, R2, [297, 320], 12))) }),
+  pinch: film(8, t => { const k = ease(t); return beside(mirror(arm([[280, 318], [322, 344], [364, 342], [384, 312]], pinched(1 - k), { size: 2.2, turn: 2 }) + sleeve(R1, R3, [297, 320], 12))) }),
+  feather: film(6, t => { const k = ease(t), a = arm([[280, 318], [322, 342], [358, 336], [374, 308]], pinched(.1), { size: 1.95, turn: 2 }); return beside(at(16, 260, lerp(-38, -8, k), featherArt, 1.5) + mirror(a + sleeve(R1, R3, [297, 320], 12))) }),
   bowl: film(6, t => { const y = 26 * ease(t), b = bent([340, 358 + y * .5], [316, 344 + y], 'open', { turn: 34, size: 1.75 }); return beside(b.under) + beside(mirror(b.under)) + at(214, 310 + y, 0, bowlArt, 1.45) + b.top + mirror(b.top) }),
   stamp: film(8, t => { const k = ease(t), W = [lerp(370, 360, k), lerp(268, 356, k)]; return at(430 - W[0] - 22, lerp(292, 416, k), lerp(-10, 0, k), stampArt, 1.75) + beside(mirror(free([[280, 316], [324, lerp(332, 336, k)], [lerp(362, 360, k), lerp(314, 336, k)], W], 'fist', { size: 1.9, turn: lerp(-10, -60, k) }))) }),
   elbows: film(8, t => { const k = ease(t), a = free(mix([[280, 320], [312, 342], [324, 364], [302, 380], [284, 384]], [[280, 308], [350, 288], [390, 318], [342, 354], [290, 362]], k), 'fist', { size: 1.5, flip: true }, lerp(40, -8, k), [299, lerp(330, 312, k)]); return beside(a) + beside(mirror(a)) }),
-  shoe: film(6, t => { kick = 1; const body = feet() + trunk(); kick = 0; const k = ease(t), x = lerp(70, 92, k), y = lerp(486, 478, k); return body + beside(mirror(arm([[280, 320], [320, 350], [340, 392], [346 - 12 * k, 430]], 'fist', { size: 1.4, flip: true }) + sleeve(R1, R2, [301, 330], 48))) + `<g transform="translate(${x} ${y}) scale(-1 1) rotate(-6)">${shoeArt}</g>` }),
-  bag: film(8, t => { const k = ease(t), y = lerp(346, 384, k); return beside(at(376, Math.min(y + 134, 514), lerp(-6, 0, k), bagArt, 1.45) + arm([[280, 320], [324, 326 + 6 * k], [364, 326 + 16 * k], [374, y]], k > .9 ? 'open' : 'fist', { size: 1.75, flip: true }) + sleeve(R1, R2, [301, 325], 26)) }),
+  shoe: film(6, t => { kick = 1; const body = feet() + trunk(); kick = 0; const k = ease(t), x = lerp(70, 92, k), y = lerp(486, 478, k); return body + beside(mirror(arm([[280, 320], [320, 350], [340, 392], [346 - 12 * k, 430]], 'fist', { size: 1.4, flip: true }) + sleeve(R1, R3, [301, 330], 48))) + `<g transform="translate(${x} ${y}) scale(-1 1) rotate(-6)">${shoeArt}</g>` }),
+  bag: film(8, t => { const k = ease(t), y = lerp(346, 384, k); return beside(at(376, Math.min(y + 134, 514), lerp(-6, 0, k), bagArt, 1.45) + arm([[280, 320], [324, 326 + 6 * k], [364, 326 + 16 * k], [374, y]], k > .9 ? 'open' : 'fist', { size: 1.75, flip: true }) + sleeve(R1, R3, [301, 325], 26)) }),
   clasp: film(4, t => { const b = bent([336, 372], [262, 360], 'rest', { size: 2 }), r = right(b), l = left(b), swap = t > .5, thumb = side => at(214 + side * 15, 336, side * 52, `<rect x="-11" y="-34" width="22" height="52" rx="11" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>`); return swap ? r + l + thumb(1) + thumb(-1) : l + r + thumb(-1) + thumb(1) }),
   push: film(8, t => { const k = ease(t), x = lerp(326, 376, k); return at(74, 420, 0, glassArt, 1.6) + left(bent([326, 366], [330, 386], 'fist', { size: 1.75, turn: -70 })) + at(x, 410, 0, plateArt, 1.2) + beside(free(mix([[280, 318], [326, 324], [346, 344], [332, 368]], [[280, 318], [334, 336], [362, 350], [368, 372]], k), 'open', { size: 1.8, turn: lerp(10, -20, k), flip: true }, 26)) }),
   roll: film(8, t => { const k = ease(t), x = lerp(84, 206, k), h = (w, g) => bent([338, 362], [w, 366 - 8 * g], 'rest', { size: 1.8, turn: 4 }); return right(h(lerp(306, 346, k), k)) + left(h(lerp(346, 306, k), 1 - k)) + at(x, 384, 0, pencilArt, 1.9) }),
   pass: film(8, t => { const k = ease(t), x = lerp(58, 372, k), y = 346 - 14 * Math.sin(k * Math.PI), hand = (far, hold) => bent([338, 376], [Math.min(far, 366), hold ? y + 14 : 372], 'open', { size: 1.75, turn: far > 330 ? 60 : 12, flip: far <= 330 }), r = hand(k > .35 ? Math.max(x - 18, 290) : 318, k > .35), l = hand(k < .65 ? Math.max(430 - x - 18, 290) : 318, k < .65); return beside(r.under) + beside(mirror(l.under)) + r.top + mirror(l.top) + at(x, y, 0, plateArt, 1.25) }),
   light: film(6, t => { const k = ease(t), y = 262 - 8 * k; return beside(mirror(free([[280, 316], [318, 340], [342, 340], [362, 326]], 'open', { size: 2, turn: 14 }))) + `<circle cx="28" cy="${y}" r="${n(50 + 12 * k)}" fill="#fff3b0" opacity=".4"/><circle cx="28" cy="${y}" r="${n(32 + 6 * k)}" fill="#fff3b0" opacity=".7"/>` + at(0, 0, 0, spark(28, y, 34 + 4 * k)) }),
   read: film(6, t => { const y = -10 * ease(t); return at(34, 300 + y, -8, listArt, 1.65) + beside(mirror(free([[280, 316], [322, 340], [346, 350 + y], [362, 338 + y]], 'fist', { size: 1.85, turn: 10 }))) }),
-  behind: film(8, t => { const k = ease(t), a = arm(mix([[280, 318], [318, 342], [322, 372], [288, 388], [258, 388]], [[280, 314], [336, 322], [350, 350], [306, 372], [270, 374]], k), 'rest', { size: 1.5, flip: true }) + sleeve(R1, R2, [300, lerp(329, 323, k)], lerp(34, 16, k)), put = t < .5 ? besideTrunk : beside; return put(a) + put(mirror(a)) }),
+  behind: film(8, t => { const k = ease(t), a = arm(mix([[280, 318], [318, 342], [322, 372], [288, 388], [258, 388]], [[280, 314], [336, 322], [350, 350], [306, 372], [270, 374]], k), 'rest', { size: 1.5, flip: true }) + sleeve(R1, R3, [300, lerp(329, 323, k)], lerp(34, 16, k)), put = t < .5 ? besideTrunk : beside; return put(a) + put(mirror(a)) }),
   map: film(8, t => { const k = ease(t), r = lerp(-30, 0, k), b = h => bent([340, 368], [306, 350 + h], 'fist', { size: 1.75, turn: 8 }), a = b(-40 * (1 - k)), c = b(40 * (1 - k)); return beside(a.under) + beside(mirror(c.under)) + at(214, 344, r, mapArt, 1.4) + a.top + mirror(c.top) }),
   picture: film(8, t => { const k = ease(t), r = lerp(20, 0, k), a = bent([340, 372], [310, 352 + 28 * (1 - k)], 'fist', { size: 1.75, turn: 8 }), c = bent([340, 372], [310, 352 - 28 * (1 - k)], 'fist', { size: 1.75, turn: 8 }); return beside(a.under) + beside(mirror(c.under)) + at(214, 346, r, pictureArt, 1.32) + a.top + mirror(c.top) }),
   spiral: film(8, t => { const a = t * Math.PI * 2 * 7 / 8, x = 374 + 20 * Math.cos(a), y = 302 + 20 * Math.sin(a); return beside(mirror(free([[280, 316], [322, 338], [(x + 322) / 2 + 12, 334], [x, y]], 'point', { size: 2, turn: 4 }))) }),
   count: film(3, t => beside(mirror(free([[280, 316], [322, 340], [362, 338], [380, 306]], fingersUp[Math.round(t * 2)], { size: 2.15, turn: 0 })))),
-  lamp: film(6, t => { const k = ease(t), W = [410 - 4 * k, 226 - 40 * k]; return beside(arm([[278, 312], [336, 316], [392, 290 - 10 * k], W], 'fist', { size: 1.75 }) + sleeve(R1, R2, [297, 316], -2) + at(W[0] + 10, W[1] + 2, 0, line('M0 0V14', 3) + ink('M-18 22H18L14 62H-14Z', '#fff3c4') + ink('M-22 22Q0 0 22 22Z', CORAL) + ink('M-16 62H16V70H-16Z', CORAL), 1.65)) }),
+  lamp: film(6, t => { const k = ease(t), W = [410 - 4 * k, 226 - 40 * k]; return beside(arm([[278, 312], [336, 316], [392, 290 - 10 * k], W], 'fist', { size: 1.75 }) + sleeve(R1, R3, [297, 316], -2) + at(W[0] + 10, W[1] + 2, 0, line('M0 0V14', 3) + ink('M-18 22H18L14 62H-14Z', '#fff3c4') + ink('M-22 22Q0 0 22 22Z', CORAL) + ink('M-16 62H16V70H-16Z', CORAL), 1.65)) }),
   swap: film(8, t => { const k = ease(t), one = (q, thing) => { const y = lerp(384, 318, q); return at(400, y + 34, 0, thing, 1.5) + beside(free([[280, 316], [324, 344], [346, lerp(366, 344, q)], [368, y]], 'fist', { size: 1.8, turn: 4 }, 24)) }; return mirror(one(1 - k, glassArt)) + one(k, cupArt(180)) }),
   shoulder: film(6, t => { const k = ease(t); return right(bent([328, 376], [232 - 22 * k, 346 - 8 * k], 'open', { size: 1.85, turn: 14, via: [282, 364] })) }),
   knee: film(6, t => { kick = 1.3; const body = feet() + trunk(); kick = 0; const k = ease(t); return body + right(bent([326, 362], [214 - 40 * k, 404 + 12 * k], 'open', { size: 1.75, turn: 4, via: [276, 398] })) }),
@@ -557,22 +558,22 @@ const POSES = {
   cheeks: { rhythm: 'swing', under: ['half'], top: ['cheeks'], face: ['dreamy', 'calm'], head: [[-3, 0, 8], [2, 0, 11, .97, 1.01]] },
   shrug: { under: ['half', 'shrug'], face: ['sigh', 'oh'], head: [[2, 0, 0], [-2, 0, 6]] },
   listen: { under: ['half', 'restL', 'listen'], face: ['right', 'rightOh'], head: [[2], [8]] },
-  earth: { rhythm: 'beat', under: ['half', 'restL', 'earth'], face: ['down', 'tongue'], head: [[-2], [-6, 0, 3]] },
+  earth: { rhythm: 'beat', under: ['half', 'restR', 'earth'], face: ['down', 'tongue'], head: [[-2], [-6, 0, 3]] },
   pocket: { rhythm: 'beat', under: ['half', 'restL', 'pocket'], face: ['up', 'dreamy'], head: [[4], [-4]] },
   sides: { under: ['half', 'sides'], face: ['right', 'leftOh'], head: [[6], [-7]] },
-  write: { rhythm: 'beat', under: ['half', 'restL', 'write'], face: ['down', 'up'], head: [[-5, 0, 4], [5]] },
+  write: { rhythm: 'beat', under: ['half', 'restR', 'write'], face: ['down', 'up'], head: [[-5, 0, 4], [5]] },
   key: { under: ['half', 'restL', 'key'], face: ['right', 'tongue'], head: [[5], [8]] },
-  letgo: { under: ['half', 'restL', 'letgo'], face: ['effort', 'downOh'], head: [[-2], [-6, 0, 3]] },
+  letgo: { under: ['half', 'restR', 'letgo'], face: ['effort', 'downOh'], head: [[-2], [-6, 0, 3]] },
   look: { under: ['half', 'restR'], top: ['look'], face: ['far', 'right'], head: [[.5, 2, 2], [6]] },
   jar: { rhythm: 'beat', under: ['half', 'jar'], face: ['tongue', 'down'], head: [[-3], [3, 0, 3]] },
-  cup: { under: ['half', 'restL', 'cup'], face: ['down', 'calm'], head: [[3], [-3]] },
+  cup: { under: ['half', 'restR', 'cup'], face: ['down', 'calm'], head: [[3], [-3]] },
   other: { under: ['half', 'bookR', 'cupL'], face: ['effortLeft', 'left'], head: [[-4], [-7]] },
   reach: { under: ['half', 'restL', 'reach'], face: ['calm', 'right'], head: [[-2], [7]], body: [[0], [1, -10]] },
   hum: { under: ['half', 'restR'], top: ['cheekL'], face: ['hum', 'dreamy'], head: [[-5], [4]] },
   pinch: { under: ['half', 'restR', 'pinch'], face: ['left', 'leftOh'], head: [[-3], [-7]] },
   feather: { under: ['half', 'restR', 'feather'], face: ['left', 'leftOh'], head: [[-4], [-8]] },
   bowl: { under: ['half', 'bowl'], face: ['down', 'calm'], head: [[0], [3, 0, 3]] },
-  stamp: { under: ['half', 'restL', 'stamp'], face: ['calm', 'down'], head: [[0], [-4, 0, 8]] },
+  stamp: { under: ['half', 'restR', 'stamp'], face: ['calm', 'down'], head: [[0], [-4, 0, 8]] },
   elbows: { rhythm: 'beat', under: ['half', 'elbows'], face: ['calm', 'tongue'], head: [[0], [-3, 0, -2]] },
   clasp: { under: ['half', 'clasp'], face: ['down', 'calm'], head: [[-4, 0, 3], [4]] },
   push: { under: ['half', 'push'], face: ['down', 'right'], head: [[-4], [5]] },
@@ -597,13 +598,13 @@ const POSES = {
   lamp: { whole: 1, under: ['stand', 'downL', 'lamp'], face: ['right', 'joy'], head: [[4], [8]] },
   knee: { whole: 1, rhythm: 'beat', under: ['knee', 'outL'], face: ['down', 'tongue'], head: [[-6], [-9]] },
   flag: { whole: 1, rhythm: 'loop', under: ['step', 'downL', 'flag'], face: ['rightOh', 'laugh'], head: [[-3], [4]], body: [[3], [7]] },
-  glass: { whole: 1, under: ['stand', 'downL', 'glass'], face: ['down', 'left'], head: [[3], [-6]] },
+  glass: { whole: 1, under: ['stand', 'downR', 'glass'], face: ['down', 'left'], head: [[3], [-6]] },
   turn: { under: ['half', 'restL', 'restR'], face: ['calm', 'rightOh'], head: [[-3], [10, 5]], body: [[0], [0, 5]] },
   scoot: { under: ['half', 'restL', 'restR'], face: ['down', 'calm'], head: [[-4, 0, 4], [3]], body: [[0, 0, 0, .97, .97], [0, 0, 0, 1.04, 1.04]] },
   press: { under: ['half', 'restL', 'restR'], face: ['tongue', 'calm'], head: [[-2, 0, 5], [2]], body: [[0, 0, 0, 1.02, .97], [0, 0, 0, 1, 1.04]] },
   offer: { under: ['half', 'bowl'], face: ['calm', 'downOh'], head: [[2], [-4, 0, 8]], body: [[0], [0, 0, 6, 1.06, 1.05]] },
   feel: { rhythm: 'beat', under: ['half', 'restL', 'feel'], face: ['dreamy', 'oh'], head: [[-5], [4]] },
-  draw: { rhythm: 'beat', under: ['half', 'restL', 'write'], face: ['tongue', 'calm'], head: [[-5, 0, 4], [3]] },
+  draw: { rhythm: 'beat', under: ['half', 'restR', 'write'], face: ['tongue', 'calm'], head: [[-5, 0, 4], [3]] },
   stance: { whole: 1, under: ['step', 'hips'], face: ['down', 'up'], head: [[-4], [4]] },
   sidestep: { whole: 1, under: ['step', 'wide'], face: ['right', 'calm'], head: [[3], [-3]], body: [[1, 30], [-1, -22]] },
   walk: { whole: 1, rhythm: 'swing', under: ['step', 'downL', 'downR'], face: ['calm', 'dreamy'], head: [[2], [-2]], body: [[-1.6, 8], [1.6, -8]] },

@@ -7,6 +7,11 @@ export type Check = { date: string; entries: Record<string, Entry> }
 export type Phase = 'start' | 'end'
 
 export const emptyEntry = (): Entry => ({ value: '', safety: null, notes: [], comment: '' })
+/** How steady all answered tasks felt on average, 1–10. */
+export const avgSafety = (c?: Check) => {
+  const v = tasks.map(t => c?.entries[t.id]?.safety).filter((n): n is number => typeof n === 'number')
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : undefined
+}
 export const todayKey = () => new Date().toLocaleDateString('en-CA')
 
 /** Answers of an unfinished self-test stay on the device under this key. */

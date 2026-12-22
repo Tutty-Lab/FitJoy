@@ -8,11 +8,11 @@ import { buildForest } from './TreeGenerator'
 
 type Reserve = (x: number, z: number, radius: number) => void
 
-// Fixed story props go in first. Later Kenney scenery fills only unoccupied parcels.
+// Fixed story props go in first. Later Kenney scenery fills only unoccupied parcels. Returns the water, for what moves on it.
 export function storyScenery(scene: THREE.Scene, reserve: Reserve) {
   const batches = new Map<number, THREE.BufferGeometry[]>()
-  const wood = 0xae6843, honey = 0xedb766, teal = 0x7b4933, cream = 0xfff0cc
-  const red = 0xd46a32, slate = 0x87664c, water = 0x77afaf, leaf = 0xd78c2c
+  const wood = 0xae6843, honey = 0xedb766, teal = 0x2c5470, cream = 0xfff0cc
+  const red = 0xe4613f, slate = 0x9a8d7c, water = 0x7cc4c6, leaf = 0x86ad55
   const add = (geo: THREE.BufferGeometry, color: number, x: number, y: number, z: number) => {
     geo.translate(x, heightAt(x,z) + y, z)
     if (!batches.has(color)) batches.set(color, [])
@@ -36,8 +36,8 @@ export function storyScenery(scene: THREE.Scene, reserve: Reserve) {
   }
   for (const [x,z] of Object.values(stops)) reserve(x,z,1.6)
   const [hx,hz] = stops.home
-  reserve(hx,hz-2.5,2.65)
-  for (const side of [-1,1]) flowers(hx+side*1.55,hz-.75)
+  reserve(hx,hz-3.1,3.3)
+  for (const side of [-1,1]) flowers(hx+side*1.95,hz-.75)
   const [gx,gardenZ] = stops.garden
   const gz = gardenZ+2.65
   reserve(gx,gz-1.5,2.3)
@@ -85,17 +85,16 @@ export function storyScenery(scene: THREE.Scene, reserve: Reserve) {
   const [mx,mz] = stops.bridge, [kx,kz] = stops.stones, [rx,rz] = stops.brook
   const course: Point[] = [[rx+.4,rz-2.6],[rx-2,rz],stops.stones,[-10*ROOM,-4*ROOM],[-13*ROOM,-1*ROOM],[-17.95*ROOM,1*ROOM]]
   const river = new THREE.CatmullRomCurve3(course.map(([x,z]) => new THREE.Vector3(x,0,z)))
-  for (const [width,y,c] of [[1.25,.11,0xf0d195],[1.04,.15,water]]) {
+  for (const [width,y,c] of [[1.25,.11,0xf6dfa8],[1.04,.15,water]]) {
     add(new THREE.TubeGeometry(river,72,width,12,false).scale(1,.035,1),c,0,y,0)
   }
   river.getSpacedPoints(Math.round(40*ROOM)).forEach(({x,z},i) => {
     reserve(x,z,1.32)
-    if (i%3 === 0) oval(0xb7ecdf,x+.35*Math.sin(i),.19,z,.24,.015,.06)
     if (i%4 === 1) oval(slate,x-1,.13,z-.4,.34,.27,.3)
   })
   oval(water,rx+.4,.13,rz-2.6,1.28,.09,1.1)
   const creek = new THREE.CatmullRomCurve3([[mx+1,mz-3],[mx,mz],[mx-1,mz+3],[-12.4*ROOM,24*ROOM]].map(([x,z]) => new THREE.Vector3(x,0,z)))
-  for (const [width,y,c] of [[1.18,.11,0xf0d195],[.94,.15,water]]) {
+  for (const [width,y,c] of [[1.18,.11,0xf6dfa8],[.94,.15,water]]) {
     add(new THREE.TubeGeometry(creek,42,width,12,false).scale(1,.035,1),c,0,y,0)
   }
   creek.getSpacedPoints(Math.round(16*ROOM)).forEach(({x,z}) => reserve(x,z,1.25))
@@ -159,4 +158,5 @@ export function storyScenery(scene: THREE.Scene, reserve: Reserve) {
     mesh.castShadow = mesh.receiveShadow = true
     scene.add(mesh)
   }
+  return { streams: [river, creek] as THREE.Curve<THREE.Vector3>[], ponds: [[mx+1,mz-3],[rx+.4,rz-2.6]] as [number, number][] }
 }
