@@ -2,27 +2,24 @@
 <html lang="de">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#fcf5e4" />
-  <title>Texte & Bilder · Der Gleichgewichts-Code</title>
-  <link rel="icon" href="/favicon.png" />
-  <link rel="stylesheet" href="/fonts/fonts.css" />
+  <title>Texte und Notizen</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/texte/style.css" />
 </head>
 <body>
-  <header class="top">
-    <a href="#/" class="brand">Texte &amp; Bilder</a>
+  <header>
+    <div class="bar"><strong>Der Gleichgewichts-Code: Texte und Notizen</strong><span id="saved" role="status"></span></div>
     <nav class="tabs" aria-label="Bereiche">
-      <a href="#/" data-tab="start"><svg viewBox="0 0 24 24"><path d="M4 11.500 12 4.500l8 7V20h-5.500v-5h-5v5H4Z" /></svg>Start</a>
-      <a href="#/bildschirme" data-tab="bildschirme"><svg viewBox="0 0 24 24"><path d="M7 3h10v18H7ZM10.500 18h3" /></svg>Bildschirme</a>
-      <a href="#/tage" data-tab="tage"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4ZM4 10.500h16M8.500 3.500V7M15.500 3.500V7" /></svg>90 Tage</a>
-      <a href="#/vestibu" data-tab="vestibu"><svg viewBox="0 0 24 24"><path d="M12 21a7.500 7.500 0 1 0 0-15 7.500 7.500 0 0 0 0 15ZM9.500 12v.6M14.500 12v.6M9 16c1.800 1.600 4.200 1.600 6 0M8 6.500a3 3 0 1 1 4-3 3 3 0 1 1 4 3" /></svg>Vestibu</a>
-      <a href="#/senden" data-tab="senden"><svg viewBox="0 0 24 24"><path d="M5 19.500 6 15 16.500 4.500l3 3L9 18ZM14 7l3 3" /></svg>Änderungen<b id="count" hidden></b></a>
+      <a href="#/bildschirme" data-tab="bildschirme">Bildschirme</a>
+      <a href="#/tage" data-tab="tage">90 Tage</a>
+      <a href="#/vestibu" data-tab="vestibu">Vestibu</a>
+      <a href="#/marke" data-tab="marke">Name &amp; Marke</a>
+      <a href="#/aenderungen" data-tab="aenderungen">Änderungen <span id="count"></span></a>
     </nav>
-    <span id="saved" role="status"></span>
   </header>
-  <main id="app" tabindex="-1"><p class="lead">Einen Moment…</p></main>
+  <main id="app" tabindex="-1"><p>Wird geladen…</p></main>
   <script type="module" src="/texte/app.js"></script>
 </body>
 </html>
